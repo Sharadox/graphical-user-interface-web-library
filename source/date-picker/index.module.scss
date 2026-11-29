@@ -7,30 +7,40 @@
   flex-direction: column;
 }
 
-:where(.anchor) > .field {
-  cursor: pointer;
-}
-
-:where(.button) {
-  display: flex;
-  align-items: center;
+// The field typed into fills the field box's content and takes its looks (the box draws the border and focus ring).
+:where(.input) {
+  box-sizing: border-box;
+  flex: 1 1 auto;
   inline-size: 100%;
+  min-inline-size: 0;
   min-block-size: var(--section-minimum-size);
   margin: 0;
   border: 0;
   outline: 0;
-  background: none;
+  background: transparent;
   color: inherit;
   font: inherit;
+  font-variant-numeric: tabular-nums;
   text-align: start;
-  cursor: inherit;
+
+  &::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
 }
 
-:where(.field:not([data-variant="filled"])) :where(.button) {
+:where(.field:not([data-variant="filled"])) :where(.input) {
   color: var(--current-hover-color);
 }
 
-:where(.placeholder) {
+// The zone chosen in the panel, beside the typed text, quieter.
+:where(.zone) {
+  flex: none;
+  white-space: nowrap;
   opacity: 0.6;
 }
 
