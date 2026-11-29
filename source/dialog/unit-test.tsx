@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { compile } from "sass";
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -170,4 +172,17 @@ test("takes every look: its panel's variant, color, line and size, its corners a
     }),
   );
   expect(panel.getAttribute("data-variant")).toBe("filled");
+});
+
+test("it leaves through keyframes of its own (a finished animation run backwards wouldn't restart: it would vanish)", () => {
+  const sheet = compile(join(process.cwd(), "source/dialog/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\[data-closing\] \{\s*animation: rise-out var\(--duration\) var\(--easing\) forwards/);
+  expect(sheet).toMatch(
+    /\[data-closing\]::backdrop \{\s*animation: fade-out var\(--duration\) var\(--easing\) forwards/,
+  );
+  expect(sheet).toMatch(/@keyframes rise-out \{\s*to \{\s*opacity: 0;/);
+  expect(sheet).toMatch(/@keyframes fade-out \{\s*to \{\s*opacity: 0;/);
+  expect(sheet).not.toMatch(/reverse/);
 });
