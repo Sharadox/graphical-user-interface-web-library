@@ -1,6 +1,8 @@
-// Every content in one grid cell: the size is the largest one's. The old one fades out, then the new one in.
+// Every content in one grid cell: the size is the largest one's. The old one fades out, then the new one in. The gap
+// where it sits passes on to each content's elements (in one cell, none of the grid's own shows).
 :where(.crossFade) {
   display: inline-grid;
+  gap: inherit;
 }
 
 :where(.item) {

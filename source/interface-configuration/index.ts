@@ -9,6 +9,12 @@ import type {
 /** The color style that follows the device's light or dark preference. */
 export const INHERIT_COLOR_STYLE = "inherit";
 
+/**
+ * The color that follows the parent: its current color, or the text on its fill when the parent is filled, so it
+ * always shows. Never one of the interface's own colors.
+ */
+export const INHERIT_COLOR = "inherit";
+
 const both = (rgb: string) => ({ white: rgb, black: rgb });
 
 /**
@@ -63,7 +69,7 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     },
     rainbow: { of: "foreground", on: "foreground", gradient: ["red", "yellow", "green", "cyan", "blue", "magenta"] },
   },
-  cornerStyles: { square: "0px", "rounded-square": "4px", circle: "10000px" },
+  cornerStyles: { square: "0px", "rounded-square": "4px", circle: "24px" },
   defaultCornerStyle: "rounded-square",
   lineStyles: { line: "solid", dotted: "dotted", dashed: "dashed" },
   defaultLineStyle: "line",
@@ -93,6 +99,10 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     // The coming curve turned around: a piece leaves exactly as it came in, backwards.
     "leaving-easing": "cubic-bezier(0.64, 0, 0.78, 0)",
     "glass-blur": "var(--scale-16)",
+    // Between the elements inside a section (an icon and its words), unless the box is given a gap; in running text
+    // (an inline box), closer, and also between its sections and its text.
+    "element-gap": "var(--scale-8)",
+    "inline-element-gap": "var(--scale-4)",
     "interactive-font-weight": "500",
     "field-font-weight": "400",
     "line-height": "1.25",
@@ -136,6 +146,7 @@ function check(configuration: InterfaceConfiguration): InterfaceConfiguration {
     if (style !== INHERIT_COLOR_STYLE && !styles.includes(style)) throw new Error(`no color style "${style}"`);
   }
   const { colors } = configuration;
+  if (colors[INHERIT_COLOR]) throw new Error(`"${INHERIT_COLOR}" is not a color`);
   for (const [name, color] of Object.entries(colors)) {
     if (!KEBAB_CASE.test(name)) throw new Error(`"${name}" is not a kebab-case name`);
     for (const style of styles) {

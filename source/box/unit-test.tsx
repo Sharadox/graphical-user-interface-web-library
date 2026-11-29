@@ -282,6 +282,38 @@ test("the edge is a border on outlined boxes and padding on the others, around t
   );
 });
 
+test("the elements inside a section sit 8 pixels apart, 4 in running text, where the sections also sit 4 from the text; a gap given wins", () => {
+  const box = css().replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+  const chosen = "var(--box-gap-chosen) * var(--box-gap) + (1 - var(--box-gap-chosen))";
+  // Between the box's own children: its gap when given; nothing by default, but 4 pixels in running text.
+  expect(box).toMatch(
+    new RegExp(
+      `:where\\(\\.box\\) \\{[^}]*gap: ${`calc(${chosen} * var(--box-inline) * var(--inline-element-gap));`.replace(/[()*+]/g, "\\$&")}`,
+    ),
+  );
+  // Between the elements inside the content, a prefix or a suffix (an icon and its words): the box's gap when given,
+  // otherwise 8 pixels, or 4 in running text.
+  expect(box).toContain(
+    `--section-element-gap: calc(${chosen} * (var(--box-inline) * var(--inline-element-gap) + (1 - var(--box-inline)) * var(--element-gap)));`,
+  );
+  expect(box).toMatch(/:where\(\.content\) \{[^}]*gap: var\(--section-element-gap\);/);
+  expect(box).toMatch(/:where\(\.section\) \{[^}]*gap: var\(--section-element-gap\);/);
+  expect(box).not.toMatch(/gap: inherit/);
+});
+
+test("color inherit is an attribute like any color, at every breakpoint", () => {
+  render(
+    <Box variant="filled" color="red">
+      <Box as="span" color={{ base: "inherit", 960: "blue" }}>
+        Inside
+      </Box>
+    </Box>,
+  );
+  const inside = screen.getByText("Inside");
+  expect(inside.getAttribute("data-color")).toBe("inherit");
+  expect(inside.getAttribute("data-color-960")).toBe("blue");
+});
+
 test("the line between a section and the content follows the box's direction, at every breakpoint", () => {
   const box = css();
   // The box passes down the side its direction leads from (set with the direction, per breakpoint, by the style

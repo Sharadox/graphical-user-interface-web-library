@@ -84,7 +84,7 @@ export interface InterfaceConfiguration {
   inheritColorStyles: Readonly<Record<ColorScheme, string>>;
   /** The color style before the visitor chooses: `inherit` or a color style's name. */
   defaultColorStyle: string;
-  /** Every color, by name (`red`, `foreground`, `brand`…). */
+  /** Every color, by name (`red`, `foreground`, `brand`…); `inherit` is the one that follows the parent, never set. */
   colors: Readonly<Record<string, ColorDefinition>>;
   /** The corner styles: each one's radius (`square: "0px"`). */
   cornerStyles: Readonly<Record<string, string>>;

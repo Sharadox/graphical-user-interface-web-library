@@ -52,11 +52,18 @@ export interface BoxModifications {
 /** Every look a box can take, each for every width or per breakpoint. */
 export interface BoxLook {
   variant?: Responsive<BoxVariant>;
-  /** Any color of the interface (`brand`, `red`, a brand's own…); the box and everything inside take it. */
-  color?: Responsive<string>;
+  /**
+   * Any color of the interface (`brand`, `red`, a brand's own…); the box and everything inside take it. `inherit`
+   * follows the parent: its current color, or the text on its fill inside a filled parent, so it always shows. Pieces
+   * without one wear `index`.
+   */
+  color?: Responsive<"inherit" | (string & {})>;
   /** A color style for this box and everything inside (`black`, `white`, `inherit`). */
   colorStyle?: Responsive<string>;
-  /** A corner style (`square`, `rounded-square`, `circle`). */
+  /**
+   * A corner style (`square`, `rounded-square`, `circle`: 24-pixel corners, so a box of any size, 16 to 48 pixels
+   * tall, has fully round ends, a radius never being more than half the box; a taller one has 24-pixel corners).
+   */
   corner?: Responsive<string>;
   /** A line style (`line`, `dotted`, `dashed`). */
   line?: Responsive<string>;

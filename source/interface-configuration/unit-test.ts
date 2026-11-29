@@ -36,7 +36,7 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   expect(DEFAULT_INTERFACE.colors.success).toEqual({ of: "green" });
   expect(DEFAULT_INTERFACE.colors.warn).toEqual({ of: "yellow" });
   expect(DEFAULT_INTERFACE.colors.error).toEqual({ of: "red" });
-  expect(DEFAULT_INTERFACE.cornerStyles).toEqual({ square: "0px", "rounded-square": "4px", circle: "10000px" });
+  expect(DEFAULT_INTERFACE.cornerStyles).toEqual({ square: "0px", "rounded-square": "4px", circle: "24px" });
   expect(DEFAULT_INTERFACE.defaultCornerStyle).toBe("rounded-square");
   expect(DEFAULT_INTERFACE.lineStyles).toEqual({ line: "solid", dotted: "dotted", dashed: "dashed" });
   expect(DEFAULT_INTERFACE.defaultLineStyle).toBe("line");
@@ -71,6 +71,9 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
     "focus-offset": "calc(-2 * var(--focus-thickness))",
     // Leaving mirrors coming: the coming curve turned around, so a piece goes out exactly as it came in, backwards.
     "leaving-easing": "cubic-bezier(0.64, 0, 0.78, 0)",
+    // Between the elements inside a section (an icon and its words); in running text, closer.
+    "element-gap": "var(--scale-8)",
+    "inline-element-gap": "var(--scale-4)",
   });
   expect(DEFAULT_INTERFACE.values).not.toHaveProperty("glow-start-angle");
   // Positions along each axis apart, so any horizontal one goes with any vertical one: logical (start and end follow
@@ -129,6 +132,8 @@ test("refuses a configuration that points nowhere", () => {
   expect(() => defineInterface({ colorStyles: { inherit: { scheme: "light" } } })).toThrow(
     '"inherit" is not a color style',
   );
+  // `inherit` is the color that follows the parent, never one of the interface's own.
+  expect(() => defineInterface({ colors: { inherit: { of: "white" } } })).toThrow('"inherit" is not a color');
   expect(() => defineInterface({ inheritColorStyles: { dark: "grey" } })).toThrow('no color style "grey"');
   expect(() => defineInterface({ defaultCornerStyle: "oval" })).toThrow('no corner style "oval"');
   expect(() => defineInterface({ defaultLineStyle: "wavy" })).toThrow('no line style "wavy"');
