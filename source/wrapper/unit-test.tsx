@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 test("the page's width, any element, and every box look", () => {
   const { container } = render(
@@ -22,4 +23,11 @@ test("its width includes its padding: never wider than --wrapper-width, sides an
   const css = compile(join(process.cwd(), "source/wrapper/index.module.scss")).css;
   expect(css).toContain("box-sizing: border-box");
   expect(css).toContain("max-inline-size: var(--wrapper-width)");
+});
+
+test("it builds on Box: every base property reaches it and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Wrapper {...base}>Page</Wrapper>,
+    (container) => container.querySelector("[data-wrapper]")!,
+  );
 });

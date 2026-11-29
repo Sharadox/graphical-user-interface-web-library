@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 test("eight bars in a circle, each starting its fade one eighth later, hidden from screen readers", () => {
   const { container } = render(<Spinner className="custom" />);
@@ -35,4 +36,13 @@ test("fades in wherever it shows (a loading button, a busy switch)", () => {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(/\.spinner\)[^{]*\{[^}]*animation: [\w-]*presence-in/);
+});
+
+test("it builds on Box: every base property reaches it and wins over its defaults", () => {
+  // Its bars are a drawing, not content: no prefix, suffix or icon around them.
+  buildsOnBox(
+    (base) => <Spinner {...base} />,
+    (container) => container.querySelector("[data-spinner]")!,
+    { without: ["prefix", "suffix", "icon"] },
+  );
 });

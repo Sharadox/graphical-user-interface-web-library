@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { CopyButton } from "@sharadox/graphical-user-interface-web-library/copy-button";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -70,4 +71,23 @@ test("takes every look, state and section of a button", () => {
   expect(button.getAttribute("data-variant")).toBe("filled");
   expect(button.getAttribute("data-state")).toBe("hover");
   expect(button.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});
+
+test("it builds on Box through its button: every base property reaches it and wins over its defaults", () => {
+  // Always a real button (for the keyboard), its icon its own (the copy icon, then a check).
+  buildsOnBox(
+    (base) => <CopyButton value="x" label="Copy" copiedLabel="Copied." {...base} />,
+    (container) => container.querySelector("button")!,
+    { without: ["as", "icon"] },
+  );
+});
+
+test("a passed click runs too, before it copies", async () => {
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  const click = vi.fn();
+  render(<CopyButton value="x" label="Copy" copiedLabel="Copied." onClick={click} />);
+  await act(async () => fireEvent.click(screen.getByRole("button")));
+  expect(click).toHaveBeenCalledOnce();
+  expect(writeText).toHaveBeenCalledWith("x");
 });

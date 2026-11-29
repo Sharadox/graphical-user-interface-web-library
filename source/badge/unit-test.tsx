@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 test("a filled index label in running text, any look", () => {
   const { container, rerender } = render(<Badge>New</Badge>);
@@ -19,4 +20,11 @@ test("a filled index label in running text, any look", () => {
   expect(badge.getAttribute("data-variant")).toBe("outlined");
   expect(badge.getAttribute("data-color")).toBe("success");
   expect(badge.firstElementChild!.getAttribute("data-section")).toBe("prefix");
+});
+
+test("it builds on Box: every base property reaches it and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Badge {...base}>New</Badge>,
+    (container) => container.querySelector("[data-badge]")!,
+  );
 });

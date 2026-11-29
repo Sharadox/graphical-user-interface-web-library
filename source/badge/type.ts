@@ -1,4 +1,4 @@
-import type { BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 
-/** A badge takes everything a box does. */
-export type BadgeProperties = BoxProperties;
+/** A badge builds on Box: it takes every base property. */
+export type BadgeProperties = BaseProperties;

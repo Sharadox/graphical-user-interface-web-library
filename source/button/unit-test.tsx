@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 afterEach(cleanup);
 import type { ButtonLinkProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 test("without href it is a button: filled, index, medium, left to the pointer (state index)", () => {
   const click = vi.fn();
@@ -142,4 +143,22 @@ test("a set active state looks pressed and refuses clicks; a set enabled or hove
     fireEvent.click(button);
   }
   expect(click).toHaveBeenCalledTimes(2);
+});
+
+test("it builds on Box: every base property reaches it and wins over its defaults, a button or a link", () => {
+  // Always a real button (for the keyboard) or its link component (`link`): its tag can't change.
+  buildsOnBox(
+    (base) => <Button {...base}>Save</Button>,
+    (container) => container.querySelector("[data-interactive]")!,
+    { without: ["as"] },
+  );
+  buildsOnBox(
+    (base) => (
+      <Button href="/en" {...base}>
+        Home
+      </Button>
+    ),
+    (container) => container.querySelector("[data-interactive]")!,
+    { without: ["as"] },
+  );
 });

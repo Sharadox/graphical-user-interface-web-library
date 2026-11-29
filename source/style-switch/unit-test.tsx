@@ -1,8 +1,16 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import { Choice } from "@sharadox/graphical-user-interface-web-library/choice";
 import { defineInterface } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
 import { interfaceStyles } from "@sharadox/graphical-user-interface-web-library/interface-styles";
 import { StyleSwitch } from "@sharadox/graphical-user-interface-web-library/style-switch";
+import { BASE_PROPERTIES } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+
+// The real choice, watched: what the switch passes it.
+vi.mock("@sharadox/graphical-user-interface-web-library/choice", async (original) => {
+  const module = await original<typeof import("@sharadox/graphical-user-interface-web-library/choice")>();
+  return { Choice: vi.fn(module.Choice) };
+});
 
 afterEach(cleanup);
 const STYLES = interfaceStyles(defineInterface());
@@ -34,4 +42,12 @@ test("a choice without a label shows its name", () => {
     "rounded-square",
     "circle",
   ]);
+});
+
+test("it builds on its choice: every base property reaches it, winning over its defaults", () => {
+  const sections = { prefix: "P", suffix: "S", icon: "check", as: "section" } as const;
+  render(<StyleSwitch configuration={STYLES} group="color" label="Color" {...BASE_PROPERTIES} {...sections} />);
+  expect(vi.mocked(Choice).mock.lastCall![0]).toEqual(
+    expect.objectContaining({ ...BASE_PROPERTIES, ...sections, label: "Color" }),
+  );
 });

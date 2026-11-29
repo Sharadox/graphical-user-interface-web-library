@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { CodeBoxes } from "@sharadox/graphical-user-interface-web-library/code-boxes";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -112,21 +113,19 @@ test("a box typed into after one is cleared fills just that box", () => {
 const looks = (element: Element) =>
   Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
 
-test("takes every look and state for its boxes", () => {
+test("its digit boxes take its color, color style, corner, line, size and glass; their own looks and state", () => {
   render(
     <CodeBoxes
       label="Code"
       digitLabel="Digit"
       ofLabel="of"
-      variant="filled"
-      state="hover"
       color="red"
       colorStyle="black"
       corner="circle"
       line="dashed"
       size="large"
       glass={false}
-      glow
+      digit={{ variant: "filled", state: "hover", glow: true }}
     />,
   );
   const box = boxes()[0]!.closest("[data-field]")!;
@@ -142,4 +141,23 @@ test("takes every look and state for its boxes", () => {
   );
   expect(box.getAttribute("data-variant")).toBe("filled");
   expect(box.getAttribute("data-state")).toBe("hover");
+});
+
+test("invalid boxes are in the error color, whatever color is passed", () => {
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" invalid color="red" digit={{ color: "blue" }} />);
+  expect(boxes()[0]!.closest("[data-field]")!.getAttribute("data-color")).toBe("error");
+});
+
+test("it builds on Box: every base property reaches its group and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <CodeBoxes label="Code" digitLabel="digit" ofLabel="of" {...base} />,
+    (container) => container.querySelector("[role=group]")!,
+  );
+});
+
+test("each digit box is a part: every base property reaches it, over its defaults", () => {
+  buildsOnBox(
+    (base) => <CodeBoxes label="Code" digitLabel="digit" ofLabel="of" digit={base} />,
+    (container) => container.querySelector("input")!.closest("[data-field]")!,
+  );
 });
