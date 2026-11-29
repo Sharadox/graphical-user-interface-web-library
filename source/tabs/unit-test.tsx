@@ -103,3 +103,9 @@ test("takes every look for its tabs (their variant until chosen, then filled), a
   expect(one!.getAttribute("data-variant")).toBe("filled");
   expect(one!.querySelector("svg")).not.toBeNull();
 });
+
+test("a chosen tab's panel fades in", () => {
+  expect(
+    compile(join(process.cwd(), "source/tabs/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css,
+  ).toMatch(/\.panel\)[^{]*\{[^}]*animation: [\w-]*presence-in/);
+});

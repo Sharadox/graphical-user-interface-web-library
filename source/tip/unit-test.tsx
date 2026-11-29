@@ -12,20 +12,20 @@ test("shows its tip on hover, focus and tap, and hides it on Escape", () => {
   const button = screen.getByRole("button", { name: "What's this?" });
   const tip = screen.getByRole("tooltip", { hidden: true });
   expect(button.getAttribute("aria-describedby")).toBe(tip.id);
-  expect(tip.hidden).toBe(true);
+  expect(tip.hasAttribute("data-open")).toBe(false);
   fireEvent.mouseEnter(button.parentElement!);
-  expect(tip.hidden).toBe(false);
+  expect(tip.hasAttribute("data-open")).toBe(true);
   fireEvent.mouseLeave(button.parentElement!);
-  expect(tip.hidden).toBe(true);
+  expect(tip.hasAttribute("data-open")).toBe(false);
   fireEvent.focus(button);
-  expect(tip.hidden).toBe(false);
+  expect(tip.hasAttribute("data-open")).toBe(true);
   fireEvent.keyDown(button, { key: "Escape" });
-  expect(tip.hidden).toBe(true);
+  expect(tip.hasAttribute("data-open")).toBe(false);
   fireEvent.keyDown(button, { key: "a" });
   fireEvent.click(button);
-  expect(tip.hidden).toBe(false);
+  expect(tip.hasAttribute("data-open")).toBe(true);
   fireEvent.blur(button);
-  expect(tip.hidden).toBe(true);
+  expect(tip.hasAttribute("data-open")).toBe(false);
 });
 
 const looks = (element: Element) =>
@@ -79,4 +79,19 @@ test("its tip sits on every side and corner, left and right swapping in right-to
   );
   expect(sheet).toMatch(/\[data-horizontal=end\][^{]*\.bubble[^{]*\{[^}]*inset-inline-start: 100%/);
   expect(sheet).toMatch(/\[data-horizontal=left\][^{]*\.bubble[^{]*\{[^}]*right: 100%/);
+});
+
+test("its tip fades in and out the same way", () => {
+  render(<Tip label="Help" text="A tip." />);
+  const button = screen.getByRole("button", { name: "Help" });
+  const tip = screen.getByRole("tooltip", { hidden: true });
+  fireEvent.focus(button);
+  expect(tip.hasAttribute("data-open")).toBe(true);
+  fireEvent.blur(button);
+  expect(tip.hasAttribute("data-open")).toBe(false);
+  const sheet = compile(join(process.cwd(), "source/tip/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.bubble \{[^}]*opacity: 0;[^}]*visibility: hidden;[^}]*transition:/);
+  expect(sheet).toMatch(/\.bubble\[data-open\] \{[^}]*opacity: 1;[^}]*visibility: visible/);
 });

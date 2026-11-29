@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import type { DatePickerProperties, Day } from "@sharadox/graphical-user-interface-web-library/date-picker/type";
@@ -111,6 +112,7 @@ export function DatePicker(properties: DatePickerProperties) {
   const [own, setOwn] = useState(defaultValue ?? "");
   const chosen = value ?? own;
   const [open, setOpen] = useState(false);
+  const calendar = usePresence(open);
   const [focused, setFocused] = useState(chosen || today);
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLButtonElement>(null);
@@ -210,10 +212,12 @@ export function DatePicker(properties: DatePickerProperties) {
               </span>
             </button>
           </Box>
-          {open && (
+          {calendar.present && (
             <Box
               role="dialog"
               aria-labelledby={`${control.id}-label`}
+              {...(calendar.leaving && { "data-leaving": "" })}
+              onAnimationEnd={calendar.onAnimationEnd}
               variant="outlined"
               color="foreground"
               direction="top-to-bottom"

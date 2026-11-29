@@ -245,6 +245,11 @@ Positions are given along each axis apart, so every combination exists: `horizon
 (following the reading direction) or `left`, `right`; `vertical` is `start`, `center`, `end` (or `top`, `bottom`). A
 brand adds its own (`positions: { horizontal: { "a-quarter": { inline: 0.25 } } }`).
 
+Motion: every piece comes in with a fade (and its own small move) and goes out the same way, backwards. Content that
+changes cross-fades: `<CrossFade shown={key} items={{ … }} />` keeps every content in one place, so its size never
+jumps. In your own pieces: `usePresence(open)` keeps one on the page while it leaves (`data-leaving`,
+`onAnimationEnd`), and `@include presence.presence` (with `--presence-translate`, `--presence-scale`) draws it.
+
 ## Develop
 
 `pnpm verify` runs formatting, lint, type-check, tests with 100% coverage, benchmarks and the build. Branches follow

@@ -1,3 +1,5 @@
+@use "presence";
+
 :where(.anchor) {
   position: relative;
   display: flex;
@@ -42,6 +44,9 @@
   background: rgb(var(--background-color-rgb) / 90%);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
+  --presence-translate: 0 calc(-1 * var(--scale-4));
+
+  @include presence.presence;
 }
 
 :where(.month) {

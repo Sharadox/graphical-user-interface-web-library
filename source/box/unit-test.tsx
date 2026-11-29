@@ -313,3 +313,7 @@ test("a field is pressable on its whole surface: anywhere outside its control fo
   fireEvent.click(box);
   expect(clicked).toHaveBeenCalled();
 });
+
+test("loading fades the content out (the spinner fades in), and back the same way", () => {
+  expect(css()).toMatch(/\.content\)[^{]*\{[^}]*transition: opacity var\(--quick-duration\) var\(--easing\)/);
+});

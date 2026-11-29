@@ -16,10 +16,18 @@ test("copies the value, says so for two seconds, and tells who asked", async () 
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy" })));
   expect(writeText).toHaveBeenCalledWith("ABCD");
   expect(copied).toHaveBeenCalledOnce();
-  expect(screen.getByRole("button").textContent).toBe("Copied.");
-  expect(screen.getByRole("button").getAttribute("data-variant")).toBe("outlined");
+  // Its words give way to a check in the same place (its size never changes); it keeps its name, and says it copied.
+  const button = screen.getByRole("button", { name: "Copy" });
+  const [words, check] = [...button.querySelector('[data-section="content"] > span')!.children];
+  expect(check!.hasAttribute("data-shown")).toBe(true);
+  expect(check!.querySelector("svg")).not.toBeNull();
+  expect(words!.getAttribute("aria-hidden")).toBe("true");
+  expect(screen.getByRole("status").textContent).toBe("Copied.");
+  expect(button.getAttribute("data-variant")).toBe("outlined");
   act(() => void vi.advanceTimersByTime(2000));
-  expect(screen.getByRole("button").textContent).toBe("Copy");
+  expect(words!.hasAttribute("data-shown")).toBe(true);
+  expect(words!.textContent).toBe("Copy");
+  expect(screen.getByRole("status").textContent).toBe("");
   expect(screen.getByRole("button").getAttribute("data-size")).toBe("medium");
   expect(screen.getByRole("button").getAttribute("data-color")).toBe("index");
   rerender(<CopyButton value="EFGH" label="Copy" copiedLabel="Copied." />);

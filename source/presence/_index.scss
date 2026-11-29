@@ -1,0 +1,33 @@
+// How a piece comes and goes: in with a fade (and any move it sets in `--presence-translate` and `--presence-scale`),
+// out the same way, backwards, while `usePresence` keeps it (`data-leaving`). A piece can replace the animation.
+@mixin presence {
+  animation: presence-in var(--duration) var(--easing) both;
+
+  &[data-leaving] {
+    animation: presence-out var(--duration) var(--easing) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+
+    &[data-leaving] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes presence-in {
+  from {
+    opacity: 0;
+    translate: var(--presence-translate, 0);
+    scale: var(--presence-scale, 1);
+  }
+}
+
+@keyframes presence-out {
+  to {
+    opacity: 0;
+    translate: var(--presence-translate, 0);
+    scale: var(--presence-scale, 1);
+  }
+}

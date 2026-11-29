@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { compile } from "sass";
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
@@ -26,4 +28,11 @@ test("takes a color and a size", () => {
   const { container } = render(<Spinner color="red" size="large" />);
   expect(container.firstElementChild!.getAttribute("data-color")).toBe("red");
   expect(container.firstElementChild!.getAttribute("data-size")).toBe("large");
+});
+
+test("fades in wherever it shows (a loading button, a busy switch)", () => {
+  const sheet = compile(join(process.cwd(), "source/spinner/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.spinner\)[^{]*\{[^}]*animation: [\w-]*presence-in/);
 });

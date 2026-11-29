@@ -7,6 +7,8 @@ export interface ListboxOption {
 }
 
 export interface ListboxProperties {
+  /** Whether it is open: it comes in with a fade, and leaves the same way before it goes. */
+  open: boolean;
   /** The list's id; each option's is the list's plus `-<index>`, for `aria-activedescendant`. */
   id: string;
   /** The id of what names the list (its field's label). */

@@ -149,18 +149,17 @@ export function Combobox(properties: ComboboxProperties) {
               className={styles.input}
             />
           </Box>
-          {open && (
-            <Listbox
-              id={`${control.id}-list`}
-              labelledBy={`${control.id}-label`}
-              options={shown}
-              chosen={chosen}
-              active={active}
-              onActive={setActive}
-              onChoose={choose}
-              empty={empty}
-            />
-          )}
+          <Listbox
+            open={open}
+            id={`${control.id}-list`}
+            labelledBy={`${control.id}-label`}
+            options={shown}
+            chosen={chosen}
+            active={active}
+            onActive={setActive}
+            onChoose={choose}
+            empty={empty}
+          />
         </div>
       )}
     </Field>

@@ -55,7 +55,7 @@ export function Tip({
         as="span"
         id={id}
         role="tooltip"
-        hidden={!open}
+        {...(open && { "data-open": "" })}
         variant="filled"
         color="foreground"
         size="small"

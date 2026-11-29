@@ -113,7 +113,7 @@ test("closed from the start it stays closed; an animation inside it, or while op
   expect(dialog.open).toBe(false);
 });
 
-test("while it leaves, it is no longer modal: the page behind works at once (a field can be typed in)", () => {
+test("while it leaves it stays on top with its backdrop, both fading as they came in, and only then closes", () => {
   const close = vi.fn();
   const { rerender, container } = render(
     <Dialog open onClose={close} title="T" closeLabel="Close">
@@ -121,15 +121,15 @@ test("while it leaves, it is no longer modal: the page behind works at once (a f
     </Dialog>,
   );
   const dialog = container.querySelector("dialog")!;
-  expect(dialog.dataset.modal).toBeUndefined();
   rerender(
     <Dialog open={false} onClose={close} title="T" closeLabel="Close">
       <p>Inside</p>
     </Dialog>,
   );
-  // Still on screen for its animation, shown without the modal's inert page.
+  // Still the modal it was (never shown again as a plain dialog under the page), until its animation ends.
   expect(dialog.open).toBe(true);
-  expect(dialog.dataset.modal).toBe("no");
+  expect(dialog.dataset.modal).toBeUndefined();
+  expect(dialog.dataset.closing).toBe("");
   fireEvent.animationEnd(dialog);
   expect(dialog.open).toBe(false);
 });

@@ -1,3 +1,5 @@
+@use "presence";
+
 // Under its field, above everything after it; a nearly opaque background behind the glass so options read.
 .list {
   position: absolute;
@@ -14,6 +16,9 @@
   scrollbar-width: thin;
   scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;
+  --presence-translate: 0 calc(-1 * var(--scale-4));
+
+  @include presence.presence;
 }
 
 :where(.option) {

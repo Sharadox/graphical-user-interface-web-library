@@ -1,3 +1,5 @@
+@use "presence";
+
 // A plain class, to beat the box's corners: the line runs straight.
 .list {
   padding-block-end: var(--scale-8);
@@ -7,6 +9,8 @@
 
 :where(.panel) {
   text-align: start;
+
+  @include presence.presence;
 
   &:focus-visible {
     outline: var(--focus-thickness) solid var(--focus-color);
