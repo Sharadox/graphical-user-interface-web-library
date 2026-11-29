@@ -39,7 +39,7 @@ test("a number input between a minus and a plus button, each its own section", (
   expect(input.value).toBe("3");
 });
 
-test("by default the field box and its buttons are outlined and medium, in the interface's corner and line; the field index, the buttons foreground", () => {
+test("by default the field box is outlined index and its buttons foreground with no background and square, all medium in the interface's line", () => {
   render(<NumberField label="Guests" decreaseLabel="Fewer" increaseLabel="More" />);
   const field = screen.getByRole("spinbutton", { name: "Guests" }).closest("[data-field]")!;
   for (const box of [
@@ -47,11 +47,11 @@ test("by default the field box and its buttons are outlined and medium, in the i
     screen.getByRole("button", { name: "Fewer" }),
     screen.getByRole("button", { name: "More" }),
   ]) {
-    expect(box.getAttribute("data-variant")).toBe("outlined");
+    expect(box.getAttribute("data-variant")).toBe(box === field ? "outlined" : "no-background");
     expect(box.getAttribute("data-color")).toBe(box === field ? "index" : "foreground");
     expect(box.getAttribute("data-size")).toBe("medium");
     expect(box.getAttribute("data-state")).toBe("index");
-    expect(box.hasAttribute("data-style-corner")).toBe(false);
+    expect(box.getAttribute("data-style-corner")).toBe(box === field ? null : "square");
     expect(box.hasAttribute("data-style-line")).toBe(false);
   }
 });
@@ -130,8 +130,8 @@ test("without limits the buttons never stop; an error colors it; leaving inside 
   );
   const input = screen.getByRole("spinbutton", { name: "Score" }) as HTMLInputElement;
   expect(input.closest("[data-field]")!.getAttribute("data-color")).toBe("error");
-  // A filled field's buttons stay outlined unless given their own variant.
-  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-variant")).toBe("outlined");
+  // A filled field's buttons keep no background unless given their own variant.
+  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-variant")).toBe("no-background");
   expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-color")).toBe("error");
   fireEvent.click(screen.getByRole("button", { name: "Less" }));
   expect(input.value).toBe("-1");

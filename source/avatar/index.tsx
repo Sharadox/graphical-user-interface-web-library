@@ -31,7 +31,7 @@ function cssUrl(address: string): string {
  * An avatar, drawn only from what it's given: without a `name` (nobody signed in) the user icon, named by `label`;
  * with a name, its initial (the first character, exactly as written); with a `picture`, the picture as the box's
  * own background, so its border and fill stay around and beneath it (and show if it can't load, with the initial).
- * A square, outlined, medium box in foreground (the interface's corner) by default; it builds on Box, so every base property works and wins.
+ * A square, outlined, medium box in index (the interface's corner) by default; it builds on Box, so every base property works and wins.
  *
  * The picture is a plain address: avatars come from anywhere (uploads, other services), which next/image would need
  * each site to allow by address.
@@ -54,7 +54,7 @@ export function Avatar({ name, picture, label = "Signed Out", className, style, 
       as="span"
       square
       size="medium"
-      color="foreground"
+      color="index"
       variant="outlined"
       {...defined(base)}
       role="img"

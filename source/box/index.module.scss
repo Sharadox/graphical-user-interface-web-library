@@ -131,16 +131,13 @@
 }
 
 // Pressable (a click on it does something): the hand cursor, the size's weight, text that a press doesn't select.
-// Any other box with states (an avatar, a card) turns when hovered and pressed with the default cursor.
+// The hand stays while it is pressed or set active, like hovered. Any other box with states (an avatar, a card) turns
+// when hovered and pressed with the default cursor.
 :where(.box[data-pressable]) {
   cursor: pointer;
   font-weight: var(--current-font-weight);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-
-  &:active {
-    cursor: default;
-  }
 }
 
 // The keyboard's focus ring: outside the box, a pixel from its edge, in the focus color; an outline follows the
@@ -156,8 +153,8 @@
   }
 }
 
-// Pressed, set to active or loading, or disabled: the default cursor (active and loading keep the pressed look).
-:where(.box[data-state="active"], .box[data-state="loading"], .box[data-state="disabled"]) {
+// Loading or disabled: the default cursor (loading keeps the pressed look); active keeps the hand.
+:where(.box[data-state="loading"], .box[data-state="disabled"]) {
   cursor: default;
 }
 

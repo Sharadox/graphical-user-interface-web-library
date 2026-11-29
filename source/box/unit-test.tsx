@@ -169,7 +169,12 @@ test("the hand cursor, the pressed weight and the unselectable text are a pressa
   expect(sheet).toMatch(
     /:where\(\.box\[data-pressable\]\) \{\s*cursor: pointer;\s*font-weight: var\(--current-font-weight\);\s*user-select: none;/,
   );
-  expect(sheet).toMatch(/:where\(\.box\[data-pressable\]\):active \{\s*cursor: default;/);
+  // Active (set, or while pressed) keeps the hand like hover; only loading and disabled take the default cursor.
+  expect(sheet).not.toMatch(/:where\(\.box\[data-pressable\]\):active \{\s*cursor: default;/);
+  expect(sheet).not.toMatch(/data-state="?active"?\][^{]*\{\s*cursor: default/);
+  expect(sheet).toMatch(
+    /:where\(\.box\[data-state="?loading"?\], \.box\[data-state="?disabled"?\]\) \{\s*cursor: default;/,
+  );
   expect(sheet).not.toMatch(/:where\(\.box\[data-interactive\]\) \{[^}]*cursor: pointer/);
   expect(sheet).toMatch(/:where\(\.box\[data-interactive\]\):focus-visible \{\s*outline:/);
   // A field's text cursor comes after, so it wins over the hand.

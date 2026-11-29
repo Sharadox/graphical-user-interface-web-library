@@ -2,8 +2,8 @@ import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 
-/** Filled, outlined, transparent, or inline (sitting in running text, like a link). */
-export type BoxVariant = "filled" | "outlined" | "transparent" | "inline";
+/** Filled, outlined, transparent, no-background (transparent without any background), or inline (sitting in running text, like a link). */
+export type BoxVariant = "filled" | "outlined" | "transparent" | "no-background" | "inline";
 export type BoxDirection = "left-to-right" | "right-to-left" | "top-to-bottom" | "bottom-to-top";
 export type BoxJustify = "start" | "center" | "end" | "left" | "right" | "space-between";
 export type BoxAlign = "start" | "center" | "end" | "stretch" | "baseline";
@@ -12,7 +12,7 @@ export type BoxTextAlign = "start" | "center" | "end" | "left" | "right";
 export type ScaleStep = 0 | 4 | 8 | 12 | 14 | 16 | 24 | 32 | 64 | 128;
 /**
  * A box's state. `index` (the default on a pressable box) leaves it to the pointer: it turns when hovered and pressed.
- * Any other is set and stays: `enabled` at rest (the default on a box nothing presses), `hover` hovered, `active` and `loading` pressed (with the default
+ * Any other is set and stays: `enabled` at rest (the default on a box nothing presses), `hover` hovered, `active` pressed (keeping the hand), `loading` pressed (with the default
  * cursor), `disabled` faded.
  */
 export type BoxState = "index" | "enabled" | "hover" | "active" | "loading" | "disabled";
@@ -61,7 +61,7 @@ export interface BoxLook {
   /** A color style for this box and everything inside (`black`, `white`, `inherit`). */
   colorStyle?: Responsive<string>;
   /**
-   * A corner style (`square`, `rounded-square`, `circle`: 24-pixel corners, so a box of any size, 16 to 48 pixels
+   * A corner style (`square`, `rounded`, `circle`: 24-pixel corners, so a box of any size, 16 to 48 pixels
    * tall, has fully round ends, a radius never being more than half the box; a taller one has 24-pixel corners).
    */
   corner?: Responsive<string>;

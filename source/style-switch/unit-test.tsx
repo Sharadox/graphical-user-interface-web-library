@@ -38,11 +38,7 @@ test("choosing applies the style to the page and remembers it", async () => {
 
 test("a choice without a label shows its name", () => {
   render(<StyleSwitch configuration={STYLES} group="corner" label="Corner" />);
-  expect(screen.getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
-    "square",
-    "rounded-square",
-    "circle",
-  ]);
+  expect(screen.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["square", "rounded", "circle"]);
 });
 
 test("it builds on its choice: every base property reaches it, winning over its defaults", () => {

@@ -100,11 +100,12 @@ test("the chosen option keeps the others' variant, active over their state, with
   expect(choose).toHaveBeenLastCalledWith(1);
 });
 
-test("the chosen option keeps the hand cursor: a press chooses it again and closes the list", () => {
+test("the chosen option keeps the hand cursor from the box (active keeps it), with no override of its own", () => {
   const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/\.option\[data-state=["']?active["']?\][^{]*\{[^}]*cursor: pointer/);
+  expect(sheet).toMatch(/\.option\) \{[^}]*cursor: pointer/);
+  expect(sheet).not.toMatch(/\.option\[data-state=["']?active["']?\]/);
 });
 
 test("an empty list says so when told what to say", () => {

@@ -6,14 +6,14 @@ import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
-test("an outlined index medium label in running text, any look", () => {
+test("an outlined index small label in running text, any look", () => {
   const { container, rerender } = render(<Badge>New</Badge>);
   const badge = container.firstElementChild!;
   expect(badge.tagName).toBe("SPAN");
   expect(badge.textContent).toBe("New");
   expect(badge.getAttribute("data-variant")).toBe("outlined");
   expect(badge.getAttribute("data-color")).toBe("index");
-  expect(badge.getAttribute("data-size")).toBe("medium");
+  expect(badge.getAttribute("data-size")).toBe("small");
   expect(badge.getAttribute("data-badge")).toBe("");
   rerender(
     <Badge variant="filled" color="success" size="medium" prefix="●">
