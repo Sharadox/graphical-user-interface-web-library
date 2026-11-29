@@ -77,9 +77,9 @@
   background: rgb(var(--background-color-rgb) / 90%);
 }
 
-// As wide as a week of days in every view (days, months, years), so it never jumps.
+// As wide as a week of days and their gaps in every view (days, months, years), so it never jumps.
 :where(.calendar) {
-  min-inline-size: calc(7 * var(--current-minimum-size) + 8px);
+  min-inline-size: calc(7 * var(--current-minimum-size) + 6 * var(--scale-4));
 }
 
 // The month and the year, side by side.
@@ -94,11 +94,11 @@
   text-transform: capitalize;
 }
 
-// One pixel between days.
+// 4px between days (none around them).
 .grid {
   border-collapse: separate;
-  border-spacing: 1px;
-  margin: -1px;
+  border-spacing: var(--scale-4);
+  margin: calc(-1 * var(--scale-4));
 }
 
 // In the calendar's own color, softer, so it reads on any fill.
@@ -114,14 +114,14 @@
   text-align: center;
 }
 
-// The months and years, a pixel apart (a gap passed wins), as wide as the days.
+// The months and years, 4px apart (a gap passed wins), as wide as the days.
 .selector:not([data-gap]) {
-  gap: 1px;
+  gap: var(--scale-4);
 }
 
 :where(.row) {
   display: flex;
-  gap: 1px;
+  gap: var(--scale-4);
 }
 
 :where(.item) {
@@ -133,10 +133,10 @@
   flex: 1;
 }
 
-// The years scroll, a few rows at a time.
+// The years scroll, six rows (and the gaps between them) at a time.
 :where(.years) {
   position: relative;
-  max-block-size: calc(6 * var(--current-minimum-size) + 5px);
+  max-block-size: calc(6 * var(--current-minimum-size) + 5 * var(--scale-4));
   overflow-y: auto;
   // Room for the keyboard's ring, drawn outside the focused year, which the scrolling would cut.
   padding: calc(var(--focus-offset) + var(--focus-thickness));
@@ -145,15 +145,15 @@
   overscroll-behavior: contain;
 }
 
-// The time's columns scroll on their own, as tall as seven options.
+// The time's columns scroll on their own, as tall as seven options 4px apart.
 :where(.columns) {
   display: flex;
 }
 
 :where(.column) {
   position: relative;
-  gap: 1px;
-  max-block-size: calc(7 * var(--current-minimum-size) + 6px);
+  gap: var(--scale-4);
+  max-block-size: calc(7 * var(--current-minimum-size) + 6 * var(--scale-4));
   overflow-y: auto;
   // Room for the keyboard's ring, drawn outside the focused option, which the scrolling would cut.
   padding: calc(var(--focus-offset) + var(--focus-thickness));

@@ -198,11 +198,12 @@ test("a password field has a button in its suffix showing and hiding the passwor
   expect(button.getAttribute("type")).toBe("button");
   expect(button.getAttribute("aria-pressed")).toBe("false");
   expect(button.getAttribute("aria-controls")).toBe(input.id);
-  // In the field box's suffix: a square, outlined index button of the field's size.
+  // In the field box's suffix: a square button with no background, index and in the index state, of the field's size.
   expect(button.closest('[data-section="suffix"]')!.parentElement).toBe(box(input));
   expect(button.hasAttribute("data-square")).toBe(true);
-  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-variant")).toBe("no-background");
   expect(button.getAttribute("data-color")).toBe("index");
+  expect(button.getAttribute("data-state")).toBe("index");
   expect(button.getAttribute("data-size")).toBe("medium");
   // An eye while hidden (press to show), a crossed eye while shown (press to hide).
   expect(button.querySelector("path")!.getAttribute("d")).toBe(ICON_PATHS.eye);

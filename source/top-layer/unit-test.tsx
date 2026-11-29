@@ -137,12 +137,7 @@ test("its style: fixed in the top layer, over the browser's popover defaults, fl
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(/\.panel \{[^}]*position: fixed;[^}]*inset: auto;[^}]*margin: 0;/);
-  expect(sheet).toMatch(
-    /position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --top-layer-below-start, --top-layer-above-start, --top-layer-below-end, --top-layer-above-end/,
-  );
-  // Last, when its anchor is half out of sight: below or above it, held to the viewport's start or end edge.
-  expect(sheet).toMatch(
-    /@position-try --top-layer-below-start \{[^}]*top: anchor\(bottom\);[^}]*inset-inline-start: 0;/,
-  );
-  expect(sheet).toMatch(/@position-try --top-layer-above-end \{[^}]*bottom: anchor\(top\);[^}]*inset-inline-end: 0;/);
+  expect(sheet).toMatch(/position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;/);
+  // Never thrown to an edge of the screen, away from its anchor: when nothing fits, it stays where it was placed.
+  expect(sheet).not.toMatch(/@position-try/);
 });

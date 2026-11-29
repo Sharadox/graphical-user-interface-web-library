@@ -20,9 +20,9 @@
   @include presence.presence;
 }
 
-// Its options 1px apart, unless given a gap of its own.
+// Its options 4px apart, unless given a gap of its own.
 .list:where(:not([data-gap])) {
-  gap: 1px;
+  gap: var(--scale-4);
 }
 
 // By default (no variant passed) a nearly opaque background behind the glass, so options read.

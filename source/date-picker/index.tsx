@@ -193,8 +193,9 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * any), read as it is typed: a valid entry is the value at once (and moves the panel); an invalid one (or a day
  * outside `min` and `max`) keeps its text, changes nothing, and once left is marked invalid (`aria-invalid`, the
  * error's color, and `invalidError` as the field's error); emptied, the value is empty; left, a valid text is
- * written the locale's way again. Beside it, a button (`openLabel`, the calendar or the clock) opens a panel under it
- * (Alt+ArrowDown in the field too)
+ * written the locale's way again. Being on the field (a press or Tab) opens a panel under it, the focus staying in
+ * the field; so does the button beside it (`openLabel`, the calendar or the clock), which moves the focus into the
+ * panel (Alt+ArrowDown in the field too)
  * (above it without room below), in the browser's top layer so no ancestor that scrolls or clips can cut it, with
  * the parts it is given, each on or off: the date (on by default) in a calendar, the time (`time`) in columns of
  * hours, minutes and (with `seconds`) seconds with a switch between the 24-hour clock (the default) and the 12-hour
@@ -205,7 +206,8 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * The calendar follows the ARIA date picker pattern: the arrows move by day and week, Home and End to the week's
  * start and end, Page Up and Page Down by month (with Shift, by year), Enter chooses; the month and the year in its
  * header open a grid of the months and a scrolling grid of the years to jump to one; days outside `min` and `max`
- * can't be chosen. Escape goes back to the days, then closes; a press outside closes; focus goes back to the field.
+ * can't be chosen. Escape goes back to the days, then closes; a press outside or the focus leaving (Tab) closes; focus goes
+ * back to the field, which opens it again only on its next press or typing.
  *
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its input, an
  * `aria-describedby` joining the hint's, the error's and the zone's) and wins over its defaults (outlined, index or
@@ -213,7 +215,7 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
  * color, color style, corner, line, size and glass) and is in the index state; inside a filled one everything takes
  * the fill's text color. Its parts, each taking the look of the box it sits in first: `openButton` (a square
- * outlined `Button`); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
+ * `Button` with no background, index or the error's color, in the index state); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
  * active); `timeBox`; `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a `Switch`); and
  * `timeZoneCombobox` (a `Combobox`).
@@ -320,6 +322,10 @@ export function DatePicker(properties: DatePickerProperties) {
   const panelElement = useRef<HTMLDivElement>(null);
   // Set when the panel opens, so the focus moves into it even from the field.
   const focusPanel = useRef(false);
+  // Asked each time the focus should move into the panel, even when it is already open.
+  const [focusAsked, setFocusAsked] = useState(0);
+  // Set while the panel gives the focus back to the field, which then doesn't open it again.
+  const givingBack = useRef(false);
   // In the top layer while it is on the page (leaving too), by its field; shown before the focus moves in.
   useTopLayer(panelElement, presence.present);
   const shown = parseIsoDate(focused) as Required<Pick<DateTimeParts, "year" | "month" | "day">>;
@@ -351,7 +357,7 @@ export function DatePicker(properties: DatePickerProperties) {
       years: `[data-year="${at.year}"]`,
     };
     panelElement.querySelector<HTMLElement>(target[view])!.focus();
-  }, [open, view, focused, dateShown]);
+  }, [open, view, focused, dateShown, focusAsked]);
   // The years open scrolled to the year shown, in the middle.
   useEffect(() => {
     if (view !== "years") return;
@@ -387,13 +393,23 @@ export function DatePicker(properties: DatePickerProperties) {
     });
   const show = () => {
     focusPanel.current = true;
+    setFocusAsked((asked) => asked + 1);
+    setFocused(chosenDay ?? today);
+    setView("days");
+    setOpen(true);
+  };
+  /** Opens the panel with the focus left in the field, on the chosen day or today. */
+  const showFromField = () => {
+    if (open) return;
     setFocused(chosenDay ?? today);
     setView("days");
     setOpen(true);
   };
   const close = () => {
     setOpen(false);
+    givingBack.current = true;
     field.current!.focus();
+    givingBack.current = false;
   };
 
   // What the field takes: the date, then any time; or the time alone; or nothing (the zone alone, chosen in the panel).
@@ -409,11 +425,7 @@ export function DatePicker(properties: DatePickerProperties) {
   const typeInto = (text: string) => {
     setTyped(text);
     // Typing opens the panel (the focus stays in the field), on the chosen day or today until a day is typed.
-    if (!open) {
-      setFocused(chosenDay ?? today);
-      setView("days");
-      setOpen(true);
-    }
+    showFromField();
     const parts = text.trim() === "" ? {} : read(text);
     if (!parts) return;
     setInvalid(false);
@@ -579,7 +591,16 @@ export function DatePicker(properties: DatePickerProperties) {
       id={id}
     >
       {(control) => (
-        <div ref={root} className={styles.anchor}>
+        <div
+          ref={root}
+          className={styles.anchor}
+          // The focus leaving the picker (Tab) closes the panel; moving within it, or nowhere (a press on the panel's
+          // own surface), doesn't.
+          onBlur={(event) => {
+            const to = event.relatedTarget as Node | null;
+            if (open && to && !root.current!.contains(to)) setOpen(false);
+          }}
+        >
           {name && <input type="hidden" name={name} value={whole} />}
           {name && dateShown && <input type="hidden" name={`${name}-date`} value={isoDate ?? ""} />}
           {name && timeShown && <input type="hidden" name={`${name}-time`} value={isoTime ?? ""} />}
@@ -597,9 +618,10 @@ export function DatePicker(properties: DatePickerProperties) {
             // The button beside the field opens the panel (a press elsewhere on the box focuses the field).
             suffix={
               <Button
-                variant="outlined"
+                variant="no-background"
                 color={marked ? "error" : "index"}
                 size="medium"
+                state="index"
                 square
                 icon={dateShown ? "calendar" : "clock"}
                 {...(ownProperties(buttonPart(base, openButton), {
@@ -635,6 +657,12 @@ export function DatePicker(properties: DatePickerProperties) {
               disabled={disabled}
               onChange={(event) => typeInto(event.target.value)}
               onBlur={leave}
+              // Being on the field is enough to open the panel, the focus staying there; not when the panel gives the
+              // focus back (Escape, a day chosen): then its next press or typing does.
+              onFocus={() => {
+                if (!givingBack.current) showFromField();
+              }}
+              onClick={showFromField}
               onKeyDown={(event) => {
                 if (event.key === "ArrowDown" && event.altKey) {
                   event.preventDefault();
