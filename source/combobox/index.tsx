@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
@@ -29,8 +29,12 @@ export function matches(label: string, typed: string): boolean {
  * of the ones that match. The arrows, Home and End move, Enter chooses, Escape closes and puts back the chosen
  * option's words, and a click outside closes. With a `name`, the chosen value goes in a hidden field for forms.
  *
+ * It builds on Box: every base property reaches its field box (a `div` by default; `className` too) and wins over
+ * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
+ * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first.
+ *
  * @example
- * <Combobox label="City" name="city" options={cities} empty="No city found." />
+ * <Combobox label="City" name="city" options={cities} empty="No city found." option={{ corner: "square" }} />
  */
 export function Combobox(properties: ComboboxProperties) {
   const {
@@ -46,21 +50,22 @@ export function Combobox(properties: ComboboxProperties) {
     placeholder,
     empty,
     disabled,
-    state,
     id,
     className,
-    color,
-    ...look
+    listbox,
+    option,
+    children,
+    ...base
   } = properties;
   const [own, setOwn] = useState(defaultValue ?? "");
   const chosen = value ?? own;
-  const words = (chosenValue: string) => options.find((option) => option.value === chosenValue)?.label ?? "";
+  const words = (chosenValue: string) => options.find((each) => each.value === chosenValue)?.label ?? "";
   const [typed, setTyped] = useState(() => words(chosen));
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   // Until something new is typed, every option shows; then only those that match.
-  const shown = typed === words(chosen) ? options : options.filter((option) => matches(option.label, typed));
+  const shown = typed === words(chosen) ? options : options.filter((each) => matches(each.label, typed));
 
   const show = () => {
     if (disabled) return;
@@ -72,10 +77,10 @@ export function Combobox(properties: ComboboxProperties) {
     setTyped(words(chosen));
   };
   const choose = (index: number) => {
-    const option = shown[index]!;
-    if (value === undefined) setOwn(option.value);
-    onChange?.(option.value);
-    setTyped(option.label);
+    const picked = shown[index]!;
+    if (value === undefined) setOwn(picked.value);
+    onChange?.(picked.value);
+    setTyped(picked.label);
     setOpen(false);
   };
   useEffect(() => {
@@ -115,17 +120,18 @@ export function Combobox(properties: ComboboxProperties) {
   };
 
   return (
-    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id} className={className}>
+    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
       {(control) => (
         <div ref={root} className={styles.anchor}>
           {name && <input type="hidden" name={name} value={chosen} />}
           <Box
             field
             variant="outlined"
-            color={color ?? (error === undefined ? "index" : "error")}
-            state={state ?? (disabled ? "disabled" : "index")}
+            color={error === undefined ? "index" : "error"}
+            state={disabled ? "disabled" : "index"}
             suffix={<Icon name="chevron-down" />}
-            {...look}
+            {...base}
+            className={className}
           >
             <input
               {...control}
@@ -148,8 +154,11 @@ export function Combobox(properties: ComboboxProperties) {
               onKeyDown={keyDown}
               className={styles.input}
             />
+            {children}
           </Box>
           <Listbox
+            {...partProperties(base, listbox)}
+            option={{ ...listbox?.option, ...option }}
             open={open}
             id={`${control.id}-list`}
             labelledBy={`${control.id}-label`}

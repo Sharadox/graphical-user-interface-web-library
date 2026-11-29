@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
 import type { SelectProperties } from "@sharadox/graphical-user-interface-web-library/select/type";
@@ -15,8 +15,12 @@ import styles from "./index.module.scss";
  * starting with it (and chooses it while closed), and a click outside closes. With a `name`, the value goes in a
  * hidden field for forms.
  *
+ * It builds on Box: every base property reaches its field box (a `div` by default; `className` too) and wins over
+ * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
+ * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first.
+ *
  * @example
- * <Select label="Month" name="month" placeholder="Choose a month" options={[{ value: "1", label: "January" }]} />
+ * <Select label="Month" name="month" placeholder="Choose a month" options={[{ value: "1", label: "January" }]} listbox={{ corner: "square" }} />
  */
 export function Select(properties: SelectProperties) {
   const {
@@ -31,23 +35,24 @@ export function Select(properties: SelectProperties) {
     name,
     placeholder,
     disabled,
-    state,
     id,
     className,
-    color,
-    ...look
+    listbox,
+    option,
+    children,
+    ...base
   } = properties;
   const [own, setOwn] = useState(defaultValue ?? "");
   const chosen = value ?? own;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
-  const chosenIndex = options.findIndex((option) => option.value === chosen);
+  const chosenIndex = options.findIndex((each) => each.value === chosen);
 
   const choose = (index: number) => {
-    const option = options[index]!;
-    if (value === undefined) setOwn(option.value);
-    onChange?.(option.value);
+    const picked = options[index]!;
+    if (value === undefined) setOwn(picked.value);
+    onChange?.(picked.value);
     setOpen(false);
   };
   const show = () => {
@@ -108,18 +113,18 @@ export function Select(properties: SelectProperties) {
   };
 
   return (
-    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id} className={className}>
+    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
       {(control) => (
         <div ref={root} className={styles.anchor}>
           {name && <input type="hidden" name={name} value={chosen} />}
           <Box
             field
             variant="outlined"
-            color={color ?? (error === undefined ? "index" : "error")}
-            state={state ?? (disabled ? "disabled" : "index")}
+            color={error === undefined ? "index" : "error"}
+            state={disabled ? "disabled" : "index"}
             suffix={<Icon name="chevron-down" className={classNames(styles.chevron, open && styles.open)} />}
-            {...look}
-            className={styles.field}
+            {...base}
+            className={classNames(styles.field, className)}
           >
             <button
               {...control}
@@ -138,8 +143,11 @@ export function Select(properties: SelectProperties) {
                 {chosenIndex < 0 ? placeholder : options[chosenIndex]!.label}
               </span>
             </button>
+            {children}
           </Box>
           <Listbox
+            {...partProperties(base, listbox)}
+            option={{ ...listbox?.option, ...option }}
             open={open}
             id={`${control.id}-list`}
             labelledBy={`${control.id}-label`}

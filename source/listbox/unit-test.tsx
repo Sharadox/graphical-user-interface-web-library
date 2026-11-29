@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 const OPTIONS = [
@@ -83,4 +84,41 @@ test("comes in with a fade and leaves the same way, backwards, before it goes", 
     compile(join(process.cwd(), "source/listbox/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] })
       .css,
   ).toMatch(/presence-in/);
+});
+
+const LIST = {
+  open: true,
+  id: "list",
+  labelledBy: "label",
+  options: OPTIONS,
+  chosen: "a",
+  active: 0,
+  onActive: () => {},
+  onChoose: () => {},
+};
+
+test("it builds on Box: every base property reaches the list and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Listbox {...LIST} {...base} />,
+    (container) => container.querySelector('[role="listbox"]')!,
+  );
+});
+
+test("each option builds on Box: its own properties reach it and win, after the list's look", () => {
+  buildsOnBox(
+    (base) => <Listbox {...LIST} option={base} />,
+    (container) => container.querySelector('[role="option"]')!,
+  );
+  render(<Listbox {...LIST} color="blue" corner="circle" option={{ corner: "square" }} />);
+  const option = screen.getAllByRole("option")[0]!;
+  expect(option.getAttribute("data-color")).toBe("blue");
+  expect(option.getAttribute("data-style-corner")).toBe("square");
+  expect(option.tagName).toBe("LI");
+});
+
+test("its own animation end handler runs too", () => {
+  const ended = vi.fn();
+  render(<Listbox {...LIST} onAnimationEnd={ended} />);
+  fireEvent.animationEnd(screen.getByRole("listbox"));
+  expect(ended).toHaveBeenCalled();
 });
