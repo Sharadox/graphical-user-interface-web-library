@@ -6,7 +6,6 @@
   min-inline-size: 0;
   min-block-size: var(--section-minimum-size);
   margin: 0;
-  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
@@ -25,9 +24,14 @@
   }
 }
 
+// Two lines and room around them, as before it held the content's padding (which it takes now, to fill the box).
 :where(textarea.control) {
-  min-block-size: calc(var(--section-minimum-size) * 2);
-  padding-block: var(--scale-8);
+  min-block-size: calc(
+    2 * (var(--section-minimum-size) - 2 * var(--section-edge)) + var(--control-padding-block-start) +
+      var(--control-padding-block-end)
+  );
+  padding-block: calc(var(--control-padding-block-start) + var(--scale-8))
+    calc(var(--control-padding-block-end) + var(--scale-8));
   resize: vertical;
 }
 

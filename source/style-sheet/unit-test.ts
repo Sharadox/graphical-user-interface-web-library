@@ -338,8 +338,31 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
 });
 
 test("direction, alignment, gap and padding are values of the box too", () => {
-  expect(rule(sheet, '[data-direction="right-to-left"]')).toEqual(["--box-direction:row-reverse"]);
-  expect(rule(sheet, '[data-direction="bottom-to-top"]')).toEqual(["--box-direction:column-reverse"]);
+  expect(rule(sheet, '[data-direction="right-to-left"]')).toEqual([
+    "--box-direction:row-reverse",
+    "--box-leading-inline-start:0",
+    "--box-leading-inline-end:1",
+    "--box-leading-block-start:0",
+    "--box-leading-block-end:0",
+  ]);
+  expect(rule(sheet, '[data-direction="bottom-to-top"]')).toEqual([
+    "--box-direction:column-reverse",
+    "--box-leading-inline-start:0",
+    "--box-leading-inline-end:0",
+    "--box-leading-block-start:0",
+    "--box-leading-block-end:1",
+  ]);
+  // The side the direction leads from (where a prefix sits) goes with it, at every breakpoint, so sections part
+  // from the content on the right side whatever the direction; left to right by default.
+  expect(
+    inBreakpoint(
+      960,
+      '[data-direction-960="top-to-bottom"]{--box-direction:column;--box-leading-inline-start:0;--box-leading-inline-end:0;--box-leading-block-start:1;--box-leading-block-end:0}',
+    ),
+  ).toBe(true);
+  expect(sheet).toContain('@property --box-leading-inline-start{syntax:"*";inherits:false;initial-value:1}');
+  for (const side of ["inline-end", "block-start", "block-end"])
+    expect(sheet).toContain(`@property --box-leading-${side}{syntax:"*";inherits:false;initial-value:0}`);
   expect(rule(sheet, '[data-justify="end"]')).toEqual(["--box-justify:end"]);
   expect(rule(sheet, '[data-align="stretch"]')).toEqual(["--box-align:stretch"]);
   expect(rule(sheet, '[data-text-align="start"]')).toEqual(["--box-text-align:start"]);

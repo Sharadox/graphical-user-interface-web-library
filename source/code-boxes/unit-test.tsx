@@ -166,3 +166,14 @@ test("a property passed as undefined keeps its default", () => {
   render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" gap={undefined} />);
   expect(screen.getByRole("group").getAttribute("data-gap")).toBe("8");
 });
+
+import { join } from "node:path";
+import { compile } from "sass";
+
+test("each input fills its box to the edge: no padding of its own to beat the box's filling", () => {
+  const sheet = compile(join(process.cwd(), "source/code-boxes/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.box\) \{/);
+  expect(sheet).not.toMatch(/\.box\) \{[^}]*padding/);
+});

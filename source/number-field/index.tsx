@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
@@ -76,7 +75,9 @@ export function NumberField(properties: NumberFieldProperties) {
           "aria-label": direction === 1 ? increaseLabel : decreaseLabel,
           disabled: limited || Boolean(part?.disabled),
           onClick: () => by(direction),
-          className: classNames(styles.button, part?.className),
+          // It fills its section to the field's edge (the box sees to it), in the corner style, so the field is
+          // exactly its size and a click on that edge presses it.
+          className: part?.className,
         }) as object)}
       />
     );

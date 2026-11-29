@@ -31,11 +31,17 @@
   text-decoration: none;
   // The box's own values don't pass down (they are registered without inheritance); its sections take these.
   --section-padding: var(--box-section-padding);
-  --section-minimum-size: calc(var(--box-minimum-size) - 2 * var(--box-edge-thickness));
+  // Sections hold the edge's padding themselves (only an outlined box's border stays outside them).
+  --section-minimum-size: calc(var(--box-minimum-size) - 2 * var(--box-border-thickness));
   // Sections are parted like the box's edge: by a border on outlined boxes, by as much space on the others.
   --section-border-thickness: var(--box-border-thickness);
   --section-border-color: var(--box-border-color);
   --section-edge: calc(var(--box-edge-thickness) - var(--box-border-thickness));
+  // The side the box's direction leads from (1 there, 0 elsewhere), so the lines part sections on the right side.
+  --section-leading-inline-start: var(--box-leading-inline-start);
+  --section-leading-inline-end: var(--box-leading-inline-end);
+  --section-leading-block-start: var(--box-leading-block-start);
+  --section-leading-block-end: var(--box-leading-block-end);
   // A line of text in a section fits inside the box's minimum size; and a box with sections pads inside them.
   --section-line-limit: var(--box-line-limit);
   --section-box-padding: var(--box-padding);
@@ -78,9 +84,9 @@
 }
 
 // A box with sections (a prefix, a suffix, an interactive box's content) pads inside them, not around them, so the
-// lines between them run from one edge to the other.
+// lines between them run from one edge to the other and the sections (and the controls filling them) reach the edge.
 :where(.box:has(> [data-section])) {
-  padding: calc(var(--box-edge-thickness) - var(--box-border-thickness));
+  padding: 0;
 }
 
 :where(.box[data-glow-boundary="outside"]) {
@@ -149,8 +155,10 @@
   cursor: default;
 }
 
-// Sections: the content padded by the size's section padding, prefix and suffix at least square.
+// Sections: the content padded by the size's section padding, prefix and suffix at least square. Each holds the box's
+// edge on its sides (`--control-padding-*`, which a control filling it takes instead).
 :where(.content) {
+  box-sizing: border-box;
   display: flex;
   flex: 1 1 auto;
   flex-direction: inherit;
@@ -159,23 +167,84 @@
   gap: inherit;
   align-self: stretch;
   min-inline-size: 0;
-  padding: var(--section-box-padding) calc(var(--section-padding) + var(--section-box-padding));
+  // The edge on every side but those a prefix (on the side the direction leads from) or a suffix (on the other)
+  // parts it on: their line or space is the edge there.
+  --content-after-prefix: 0;
+  --content-before-suffix: 0;
+  --section-edge-block-start: calc(
+    var(--section-edge) *
+      (
+        1 - var(--content-after-prefix) * var(--section-leading-block-start) - var(--content-before-suffix) *
+          var(--section-leading-block-end)
+      )
+  );
+  --section-edge-block-end: calc(
+    var(--section-edge) *
+      (
+        1 - var(--content-after-prefix) * var(--section-leading-block-end) - var(--content-before-suffix) *
+          var(--section-leading-block-start)
+      )
+  );
+  --section-edge-inline-start: calc(
+    var(--section-edge) *
+      (
+        1 - var(--content-after-prefix) * var(--section-leading-inline-start) - var(--content-before-suffix) *
+          var(--section-leading-inline-end)
+      )
+  );
+  --section-edge-inline-end: calc(
+    var(--section-edge) *
+      (
+        1 - var(--content-after-prefix) * var(--section-leading-inline-end) - var(--content-before-suffix) *
+          var(--section-leading-inline-start)
+      )
+  );
+  --control-padding-block-start: calc(var(--section-box-padding) + var(--section-edge-block-start));
+  --control-padding-block-end: calc(var(--section-box-padding) + var(--section-edge-block-end));
+  --control-padding-inline-start: calc(
+    var(--section-padding) + var(--section-box-padding) + var(--section-edge-inline-start)
+  );
+  --control-padding-inline-end: calc(
+    var(--section-padding) + var(--section-box-padding) + var(--section-edge-inline-end)
+  );
+  padding-block: var(--control-padding-block-start) var(--control-padding-block-end);
+  padding-inline: var(--control-padding-inline-start) var(--control-padding-inline-end);
   // Loading fades it out under the spinner, and back.
   transition: opacity var(--quick-duration) var(--easing);
   line-height: min(calc(var(--line-height) * 1em), var(--section-line-limit));
 }
 
+:where([data-section="prefix"] + .content) {
+  --content-after-prefix: 1;
+}
+
+:where(.content:has(+ [data-section="suffix"])) {
+  --content-before-suffix: 1;
+}
+
+// The line between a section and the content: on the prefix's side away from where the direction leads (its inline
+// end left to right, its block end top to bottom…), on the suffix's side toward it.
 :where(.box) > :where([data-section="prefix"]) {
-  border-inline-end: var(--section-border-thickness) var(--line-style) var(--section-border-color);
-  padding-inline-end: calc(var(--section-box-padding) + var(--section-edge));
+  border-style: var(--line-style);
+  border-color: var(--section-border-color);
+  border-block-width: calc(var(--section-border-thickness) * var(--section-leading-block-end))
+    calc(var(--section-border-thickness) * var(--section-leading-block-start));
+  border-inline-width: calc(var(--section-border-thickness) * var(--section-leading-inline-end))
+    calc(var(--section-border-thickness) * var(--section-leading-inline-start));
 }
 
 :where(.box) > :where([data-section="suffix"]) {
-  border-inline-start: var(--section-border-thickness) var(--line-style) var(--section-border-color);
-  padding-inline-start: calc(var(--section-box-padding) + var(--section-edge));
+  border-style: var(--line-style);
+  border-color: var(--section-border-color);
+  border-block-width: calc(var(--section-border-thickness) * var(--section-leading-block-start))
+    calc(var(--section-border-thickness) * var(--section-leading-block-end));
+  border-inline-width: calc(var(--section-border-thickness) * var(--section-leading-inline-start))
+    calc(var(--section-border-thickness) * var(--section-leading-inline-end));
 }
 
+// A prefix or a suffix pads by the edge on every side, the one parting it from the content included.
 :where(.section) {
+  box-sizing: border-box;
   display: flex;
   flex: none;
   justify-content: center;
@@ -183,7 +252,12 @@
   align-self: stretch;
   min-block-size: var(--section-minimum-size);
   min-inline-size: var(--section-minimum-size);
-  padding: var(--section-box-padding);
+  --control-padding-block-start: calc(var(--section-box-padding) + var(--section-edge));
+  --control-padding-block-end: calc(var(--section-box-padding) + var(--section-edge));
+  --control-padding-inline-start: calc(var(--section-box-padding) + var(--section-edge));
+  --control-padding-inline-end: calc(var(--section-box-padding) + var(--section-edge));
+  padding-block: var(--control-padding-block-start) var(--control-padding-block-end);
+  padding-inline: var(--control-padding-inline-start) var(--control-padding-inline-end);
   transition: opacity var(--quick-duration) var(--easing);
   line-height: min(calc(var(--line-height) * 1em), var(--section-line-limit));
 }
@@ -202,9 +276,11 @@
 :where(.box[data-square]) {
   aspect-ratio: 1;
 
+  // Its content keeps only the edge across.
   > :where(.content) {
     justify-content: center;
-    padding-inline: 0;
+    --control-padding-inline-start: var(--section-edge-inline-start);
+    --control-padding-inline-end: var(--section-edge-inline-end);
   }
 }
 
@@ -222,4 +298,33 @@
   position: absolute;
   inset: 0;
   margin: auto;
+}
+
+// Last, to win over a control's own box: a form control beside others (an icon) takes none of the browser's padding;
+// one alone in a section (a field's input, a select's button, a number field's minus) fills it to the box's edge and
+// takes its padding, so its text stays where the section put it and a click anywhere on it reaches it. Its corners
+// round like the box's, so a click outside the curve still misses.
+// The section passes down the box's corner inside its border: a control that is a box itself (a Button) would read
+// its own values.
+:where(.content, .section) {
+  --control-radius: max(0px, calc(var(--corner-radius) - var(--section-border-thickness)));
+}
+
+:where(.box > :is(.content, .section) > :is(input, textarea, select, button):not(.box)) {
+  padding: 0;
+}
+
+:where(.box > :is(.content, .section):has(> :is(input, textarea, select, button):only-child)) {
+  padding: 0;
+}
+
+:where(.box > :is(.content, .section) > :is(input, textarea, select, button):only-child) {
+  box-sizing: border-box;
+  align-self: stretch;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding-block: var(--control-padding-block-start) var(--control-padding-block-end);
+  padding-inline: var(--control-padding-inline-start) var(--control-padding-inline-end);
+  border-radius: var(--control-radius);
 }

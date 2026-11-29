@@ -9,6 +9,11 @@ import type {
 export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-display": "flex",
   "box-direction": "row",
+  // The side the direction leads from, where a prefix sits (1) and a suffix doesn't: left to right, the inline start.
+  "box-leading-inline-start": "1",
+  "box-leading-inline-end": "0",
+  "box-leading-block-start": "0",
+  "box-leading-block-end": "0",
   "box-justify": "center",
   "box-align": "center",
   "box-text-align": "center",
@@ -159,13 +164,36 @@ const simple = (attribute: string, property: string, values: Record<string, stri
 });
 const same = (...names: string[]) => Object.fromEntries(names.map((name) => [name, name]));
 
-/** The direction sections and children follow; left to right follows the reading direction (it flips in Arabic). */
-export const DIRECTION_AXIS = simple("data-direction", "box-direction", {
-  "left-to-right": "row",
-  "right-to-left": "row-reverse",
-  "top-to-bottom": "column",
-  "bottom-to-top": "column-reverse",
-});
+/** The logical sides of a box. */
+const SIDES = ["inline-start", "inline-end", "block-start", "block-end"] as const;
+
+/** Each direction's flex direction and the logical side it leads from. */
+const DIRECTIONS: Record<string, [string, (typeof SIDES)[number]]> = {
+  "left-to-right": ["row", "inline-start"],
+  "right-to-left": ["row-reverse", "inline-end"],
+  "top-to-bottom": ["column", "block-start"],
+  "bottom-to-top": ["column-reverse", "block-end"],
+};
+
+/**
+ * The direction sections and children follow; left to right follows the reading direction (it flips in Arabic). With
+ * it goes the side it leads from (`--box-leading-<side>`: 1 on that side, 0 on the others), so the line between a
+ * section and the content lands between them whatever the direction, at every breakpoint.
+ */
+export const DIRECTION_AXIS: Axis = {
+  attribute: "data-direction",
+  values: Object.fromEntries(
+    Object.entries(DIRECTIONS).map(([name, [direction, leading]]) => [
+      name,
+      {
+        rest: {
+          "box-direction": direction,
+          ...Object.fromEntries(SIDES.map((side) => [`box-leading-${side}`, side === leading ? "1" : "0"])),
+        },
+      },
+    ]),
+  ),
+};
 /** Along the direction: start, center (the default), end; left and right only where a side must be fixed. */
 export const JUSTIFY_AXIS = simple(
   "data-justify",

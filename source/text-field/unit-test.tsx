@@ -149,3 +149,18 @@ test("a property passed as undefined keeps its default: an error keeps its color
   const { container } = render(<TextField label="Email" error="Wrong." color={undefined} />);
   expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
 });
+
+import { join } from "node:path";
+import { compile } from "sass";
+
+test("its input fills the field box to its edge (the box gives it the content's padding), a text area with room around its lines", () => {
+  const sheet = compile(join(process.cwd(), "source/text-field/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  // No padding of its own to beat the box's filling.
+  expect(sheet).not.toMatch(/\(\.control\) \{[^}]*padding/);
+  // As tall as two lines and their padding were inside the content, now that it holds the content's padding.
+  expect(sheet).toMatch(
+    /textarea\.control\) \{[^}]*min-block-size: calc\(2 \* \(var\(--section-minimum-size\) - 2 \* var\(--section-edge\)\) \+ var\(--control-padding-block-start\) \+ var\(--control-padding-block-end\)\);[^}]*padding-block: calc\(var\(--control-padding-block-start\) \+ var\(--scale-8\)\) calc\(var\(--control-padding-block-end\) \+ var\(--scale-8\)\);/,
+  );
+});
