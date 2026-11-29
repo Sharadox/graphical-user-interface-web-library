@@ -1,3 +1,5 @@
+@use "shimmer";
+
 :where(.skeleton) {
   display: flex;
   flex-direction: column;
@@ -9,11 +11,7 @@
 :where(.shape) {
   display: block;
   border-radius: var(--corner-radius);
-  background:
-    linear-gradient(90deg, transparent 0%, rgb(var(--foreground-color-rgb) / 6%) 50%, transparent 100%) 0 0 / 200% 100%
-      no-repeat,
-    var(--foreground-transparent-color);
-  animation: shimmer 1.6s linear infinite;
+  @include shimmer.shimmer;
 }
 
 :where(.line) {
@@ -73,24 +71,4 @@
   flex: none;
   inline-size: var(--scale-64);
   block-size: var(--scale-32);
-}
-
-@keyframes shimmer {
-  from {
-    background-position:
-      100% 0,
-      0 0;
-  }
-
-  to {
-    background-position:
-      -100% 0,
-      0 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :where(.shape) {
-    animation: none;
-  }
 }

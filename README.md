@@ -52,7 +52,7 @@ everything below it: on the page, in one part of it, or on one piece.
   | `--red-color-rgb-alpha`                                                               | its alpha: `var(--color-rgb-alpha)` (100%)                                                    |
   | `--red-color`                                                                         | `rgb(var(--red-color-rgb) / var(--red-color-rgb-alpha))`                                      |
   | `--red-on-color`, `--red-hover-color`, `--red-active-color`, `--red-background-color` | each part's color                                                                             |
-  | `--red-transparent-color-rgb-alpha`, `--red-transparent-color`                        | its background at `--transparent-color-rgb-alpha` (12.5%)                                     |
+  | `--red-transparent-color-rgb-alpha`, `--red-transparent-color`                        | its background at `--transparent-color-rgb-alpha` (15%)                                       |
   | `--red-transparent-hover-color`, `--red-transparent-active-color`                     | at `--transparent-hover-…` and `--transparent-active-color-rgb-alpha`                         |
   | `--red-border-color`                                                                  | its border at the transparent alpha                                                           |
   | `--red-focus-color`                                                                   | its focus ring                                                                                |

@@ -147,3 +147,11 @@ test("its minus and plus fill their sections, so the field is exactly its size",
     /\.button \{[^}]*min-block-size: var\(--section-minimum-size\);[^}]*min-inline-size: var\(--section-minimum-size\);[^}]*padding: 0;/,
   );
 });
+
+test("its minus and plus take the corner style, as round as the field in circle", () => {
+  expect(
+    compile(join(process.cwd(), "source/number-field/index.module.scss"), {
+      loadPaths: [join(process.cwd(), "source")],
+    }).css,
+  ).not.toMatch(/border-radius: 0/);
+});

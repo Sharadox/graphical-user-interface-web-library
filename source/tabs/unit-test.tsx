@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Tabs } from "@sharadox/graphical-user-interface-web-library/tabs";
@@ -55,4 +57,10 @@ test("controlled, and any look for the tabs", () => {
   expect(screen.getByRole("tabpanel").textContent).toBe("Security panel");
   expect(screen.getByRole("tab", { name: "Security" }).getAttribute("data-color")).toBe("blue");
   expect(screen.getByRole("tab", { name: "Security" }).getAttribute("data-size")).toBe("small");
+});
+
+test("the tab list's line runs straight, without corners", () => {
+  expect(
+    compile(join(process.cwd(), "source/tabs/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css,
+  ).toMatch(/\.list \{[^}]*border-radius: 0/);
 });

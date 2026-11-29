@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-library/responsive";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
@@ -23,6 +24,23 @@ const LOOK_ATTRIBUTES: ReadonlyArray<[keyof BoxLook, string]> = [
   ["padding", "data-padding"],
   ["glowPosition", "data-glow-position"],
 ];
+
+/** What takes a click of its own inside a field: its control, a section's button, an option of an open list. */
+const CONTROL = "input, textarea, select, button, a[href], label, [role], [tabindex]";
+
+/**
+ * A field is pressable on its whole surface: a click anywhere outside a control of its own (its edge, padding, a
+ * prefix or suffix that is only an icon) focuses its control, or presses it when the control is a button.
+ */
+function pressControl(event: MouseEvent<HTMLElement>) {
+  const box = event.currentTarget;
+  const own = (event.target as Element).closest(CONTROL);
+  if (own && own !== box && box.contains(own)) return;
+  const control = box.querySelector<HTMLElement>(`[data-section="content"] :is(${CONTROL})`);
+  if (!control) return;
+  if (control instanceof HTMLButtonElement) control.click();
+  else control.focus();
+}
 
 /** The attributes for a set of looks, each for every width or per breakpoint. */
 export function lookAttributes(look: BoxLook): Record<string, string> {
@@ -74,9 +92,16 @@ export function Box(properties: BoxProperties) {
     <GlowLayer attributes={lookAttributes({ color, colorStyle, glowPosition })} boundary={glowBoundary} />
   );
   const inside = glowBoundary === "inside" && glow;
+  const onClick = element.onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined;
   const box = (
     <Element
       {...element}
+      {...(field && {
+        onClick: (event: MouseEvent<HTMLElement>) => {
+          onClick?.(event);
+          pressControl(event);
+        },
+      })}
       className={classNames(styles.box, className)}
       {...lookAttributes(look)}
       {...(square && { "data-square": "" })}

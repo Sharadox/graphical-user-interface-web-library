@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { compile } from "sass";
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
@@ -26,4 +28,14 @@ test("shaped like what comes: a card, a list of rows, a profile, a grid of cards
   expect(container.querySelectorAll("[data-part='card']")).toHaveLength(4);
   rerender(<Skeleton label="Loading" shape="list" />);
   expect(container.querySelectorAll("[data-part='row']")).toHaveLength(3);
+});
+
+test("its light is one band across the screen that loops without a seam, so it never seems to start again", () => {
+  const sheet = compile(join(process.cwd(), "source/skeleton/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/background-attachment: fixed/);
+  expect(sheet).toMatch(/background-size: 100vw 100%/);
+  expect(sheet).toMatch(/from \{\s*background-position-x: 0\b/);
+  expect(sheet).toMatch(/to \{\s*background-position-x: 100vw/);
 });

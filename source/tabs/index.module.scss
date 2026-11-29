@@ -1,6 +1,8 @@
-:where(.list) {
+// A plain class, to beat the box's corners: the line runs straight.
+.list {
   padding-block-end: var(--scale-8);
   border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+  border-radius: 0;
 }
 
 :where(.panel) {

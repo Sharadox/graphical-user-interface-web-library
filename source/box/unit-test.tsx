@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { compile } from "sass";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
 
 afterEach(cleanup);
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
@@ -268,4 +268,40 @@ test("a box without glass in its modifications never blurs, even where a compone
   expect(css()).toMatch(
     /\n\.box\[data-modifications\]:not\(\[data-modifications~=glass\]\) \{\s*-webkit-backdrop-filter: none;\s*backdrop-filter: none/,
   );
+});
+
+test("a field is pressable on its whole surface: anywhere outside its control focuses or presses the control", () => {
+  const { container, rerender } = render(
+    <Box field prefix="€" suffix={<button aria-label="Clear" />}>
+      <input aria-label="Price" />
+    </Box>,
+  );
+  const box = container.firstElementChild as HTMLElement;
+  fireEvent.click(box.querySelector('[data-section="prefix"]')!);
+  expect(document.activeElement).toBe(screen.getByLabelText("Price"));
+  (document.activeElement as HTMLElement).blur();
+  fireEvent.click(box);
+  expect(document.activeElement).toBe(screen.getByLabelText("Price"));
+  // A control of its own (the suffix's button) keeps its click.
+  (document.activeElement as HTMLElement).blur();
+  fireEvent.click(screen.getByLabelText("Clear"));
+  expect(document.activeElement).not.toBe(screen.getByLabelText("Price"));
+  // A button as the control (a select's) is pressed.
+  const pressed = vi.fn();
+  rerender(
+    <Box field suffix="▾">
+      <button onClick={pressed}>Choose</button>
+    </Box>,
+  );
+  fireEvent.click(box.querySelector('[data-section="suffix"]')!);
+  expect(pressed).toHaveBeenCalledTimes(1);
+  // Its own click handler still runs; a box with no control does nothing more.
+  const clicked = vi.fn();
+  rerender(
+    <Box field onClick={clicked}>
+      Nothing
+    </Box>,
+  );
+  fireEvent.click(box);
+  expect(clicked).toHaveBeenCalled();
 });

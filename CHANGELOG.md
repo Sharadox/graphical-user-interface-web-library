@@ -16,7 +16,7 @@
 - Every module style sheet is tested to compile as a pure CSS module, as Next.js needs.
 - States: `index` (the default) follows the pointer; any other state is set and stays (`enabled` never turns on
   hover). `active` and `loading` look pressed with the default cursor, and a button ignores clicks in them.
-- Transparent colors at 12.5%.
+- Transparent colors at 15%.
 - Colors have parts, each another color: `on`, `hover`, `active` (its hover by default), `background` and `border`
   (its background by default). Middleground is a color like any other.
 - `index`: every component's color by default (middleground text turning foreground, on foreground's fill and
@@ -33,6 +33,9 @@
   and plus fill their sections.
 - Glass only where there is a background: an outlined or transparent box blurs what is behind it only while hovered
   or pressed.
+- A field is pressable on its whole surface: a click on its edge, padding or an icon-only prefix or suffix focuses its
+  control (or presses it, a select's). A number field's minus and plus take the corner style; tab lists' lines run
+  straight. Skeletons share one light across the screen that loops without a seam.
 - A box with sections pads inside them, so the lines between them run from edge to edge. The bar's line has no
   corners.
 - Positions: every physical and logical place on a box, and a brand's own (`positions`).

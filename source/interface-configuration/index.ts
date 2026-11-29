@@ -96,7 +96,7 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
   defaultGlowPosition: "bottom",
   values: {
     "color-rgb-alpha": "100%",
-    "transparent-color-rgb-alpha": "12.5%",
+    "transparent-color-rgb-alpha": "15%",
     "transparent-hover-color-rgb-alpha": "var(--transparent-color-rgb-alpha)",
     "transparent-active-color-rgb-alpha": "var(--transparent-hover-color-rgb-alpha)",
     "disabled-opacity": "50%",
