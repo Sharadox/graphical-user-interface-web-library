@@ -72,16 +72,6 @@ export interface BoxLook {
   padding?: Responsive<ScaleStep>;
 }
 
-/** The looks every piece takes: variant, color, color style, corner, line, size, glass and glow. */
-export interface PieceLook
-  extends Pick<BoxLook, "variant" | "color" | "colorStyle" | "corner" | "line" | "size">, BoxModifications {}
-
-/** An interactive piece's looks: a piece's, and a state. */
-export interface InteractiveLook extends PieceLook {
-  /** A state that stays (`index`, the default, follows the pointer). */
-  state?: BoxState;
-}
-
 /** A piece's sections around its content: a prefix, a suffix, an icon first in the content. */
 export interface Sections {
   /** A section before the content (an icon, a character…), at least square. */

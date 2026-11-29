@@ -105,7 +105,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/interface-style`         | `InterfaceStyle({ configuration })`                                                                                       | That CSS in a `<style>` element, for the root layout                                                 |
 | `…/responsive`              | `responsiveAttributes(name, value, fallback?)`                                                                            | `data-*` attributes for a value or a value per breakpoint                                            |
 | `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES` | The ways a box varies, and each value's look                                                         |
-| `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`                                                  | The base of every piece, and the look a piece's parts take from it                                   |
+| `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`, `ownProperties(caller, own)`                    | The base of every piece, and the look a piece's parts take from it                                   |
 | `…/glow-layer`              | `GlowLayer({ attributes, boundary? })`                                                                                    | The glow modification's layer, outside its box or inside it                                          |
 | `…/spinner`                 | `Spinner({ color?, size?, className? })`                                                                                  | Eight bars lit one after another clockwise, leaving a trail                                          |
 | `…/button`                  | `Button(properties)`                                                                                                      | A button, or with `href` a link that looks the same (a client component)                             |
@@ -217,6 +217,37 @@ every piece can, and a new piece built on another inherits everything the one be
 ```tsx
 <Select label="Fruit" options={fruits} variant="filled" color="green" listbox={{ variant: "outlined" }} />
 ```
+
+| Piece                                                     | Main box (takes the base properties) | Parts                                                                                                   |
+| --------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Button, SkipLink                                          | the button or link                   | —                                                                                                       |
+| CopyButton                                                | the button                           | —                                                                                                       |
+| Card                                                      | the article                          | `body`, `actionBox`                                                                                     |
+| Skeleton                                                  | the column of shapes                 | `card`                                                                                                  |
+| CodeBoxes                                                 | the group                            | `digit`                                                                                                 |
+| Field                                                     | the column                           | `labelBox`, `hintBox`, `errorBox`                                                                       |
+| TextField                                                 | the field box                        | `container`, `labelBox`, `hintBox`, `errorBox`                                                          |
+| NumberField                                               | the field box                        | `container`, `labelBox`, `hintBox`, `errorBox`, `decreaseButton`, `increaseButton`                      |
+| Checkbox, ToggleMark                                      | the mark                             | `container`, `labelBox`                                                                                 |
+| RadioGroup                                                | the group                            | `labelBox`, `errorBox`, `checkbox`                                                                      |
+| Switch                                                    | the track                            | `container`, `thumb`, `labelBox`                                                                        |
+| Choice, StyleSwitch                                       | the group                            | `option`                                                                                                |
+| Listbox                                                   | the list                             | `option`                                                                                                |
+| Select, Combobox                                          | the field box                        | `listbox`, `option`                                                                                     |
+| DatePicker                                                | the field box                        | `calendar`, `navigation`, `previousMonthButton`, `nextMonthButton`, `day`                               |
+| Dialog                                                    | the panel                            | `header`, `closeButton`                                                                                 |
+| Tip                                                       | the button                           | `bubble`                                                                                                |
+| NotificationProvider                                      | each notification                    | `region`, `closeButton`                                                                                 |
+| Navigation                                                | the bar                              | `wrapper`, `brandBox`, `list`, `actionsBox`, `menuButton`, `menu`, `menuList`, `menuActionsBox`, `link` |
+| Tabs                                                      | the whole                            | `list`, `tab`, `panel`                                                                                  |
+| Accordion                                                 | the whole                            | `item`, `heading`, `summary`, `contentBox`                                                              |
+| Avatar, Badge, Wrapper, Separator, Spinner, SkeletonValue | itself                               | —                                                                                                       |
+
+A variant or state passed to a piece styles its main box; give a part its own (`tab={{ variant: "outlined" }}`,
+`option={{ state: "hover" }}`). A chosen tab, option or day, and a checked mark or switch, are always filled: that is
+how they show it. An error stays in the error color. Buttons stay `<button>`s (or links) whatever `as` says, labels
+stay `<label>`s: their keyboard and click behavior depends on it. A piece's own event handlers join the caller's
+(`ownProperties`): the caller's runs first, then the piece's, unless the caller prevented the event's default.
 
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
