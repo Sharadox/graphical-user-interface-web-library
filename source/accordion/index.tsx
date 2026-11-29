@@ -63,9 +63,6 @@ export function Accordion({
               className={classNames(styles.heading, heading?.className)}
             >
               <Box
-                variant="outlined"
-                color="index"
-                size="medium"
                 justify="space-between"
                 gap={16}
                 textAlign="start"

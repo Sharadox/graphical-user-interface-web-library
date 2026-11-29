@@ -81,14 +81,7 @@ export function Switch(properties: SwitchProperties) {
         {...defined(base)}
         className={classNames(styles.track, base.className)}
       >
-        <Box
-          as="span"
-          variant="outlined"
-          color="index"
-          size="medium"
-          {...partProperties(base, thumb)}
-          className={classNames(styles.knob, thumb?.className)}
-        >
+        <Box as="span" {...partProperties(base, thumb)} className={classNames(styles.knob, thumb?.className)}>
           {pending && <Spinner />}
         </Box>
       </Box>

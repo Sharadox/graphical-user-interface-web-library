@@ -67,10 +67,12 @@ test("each title is a button that opens its region, one at a time by default", (
   expect(change).toHaveBeenLastCalledWith([]);
 });
 
-test("by default each item and each summary is outlined, index and medium, in the interface's corner and line", () => {
+test("by default each item is outlined, index and medium; its summary fills it, with no variant of its own", () => {
   const { container } = render(<Accordion items={ITEMS} />);
   const item = container.firstElementChild!.firstElementChild!;
-  for (const box of [item, container.querySelector("[aria-expanded]")!]) {
+  // The summary fills its item to the item's edge (a 32 pixel item, not a 32 pixel summary inside it).
+  expect(container.querySelector("[aria-expanded]")!.hasAttribute("data-variant")).toBe(false);
+  for (const box of [item]) {
     expect(box.getAttribute("data-variant")).toBe("outlined");
     expect(box.getAttribute("data-color")).toBe("index");
     expect(box.getAttribute("data-size")).toBe("medium");
@@ -100,9 +102,9 @@ test("several open at once when allowed, starting open when told; headings at a 
   expect(one!.getAttribute("aria-expanded")).toBe("true");
   expect(two!.getAttribute("aria-expanded")).toBe("true");
   expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(2);
-  // The item around the heading; its summary keeps its own variant.
+  // The item around the heading takes the variant; its summary fills it, with none of its own.
   expect(screen.getAllByRole("heading", { level: 4 })[0]!.parentElement!.getAttribute("data-variant")).toBe("filled");
-  expect(one!.getAttribute("data-variant")).toBe("outlined");
+  expect(one!.hasAttribute("data-variant")).toBe(false);
 });
 
 test("controlled: shows what it is given", () => {
