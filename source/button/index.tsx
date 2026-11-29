@@ -11,7 +11,8 @@ import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-li
  * corner, line and size, each per breakpoint too, a prefix and a suffix section, one square icon, glass, glow,
  * layout) and wins over its defaults (filled, index). Its tag stays its own, for the keyboard. While `loading` it
  * shows the spinner, is marked busy and ignores clicks, so an action never runs twice; a set `active` state (the
- * current page, say) ignores them too; disabled, a link loses its address. It is a client component (it handles
+ * current page, say) ignores them too, while a `chosen` one (a tab, an option, a day) shows the same active look and
+ * still takes clicks and focus; disabled, a link loses its address. It is a client component (it handles
  * clicks), so a server page can use it with serializable properties.
  *
  * @example
@@ -20,12 +21,27 @@ import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-li
  * <Button square icon="close" variant="transparent" aria-label="Close" />
  */
 export function Button(properties: ButtonProperties) {
-  const { state, loading = false, disabled = false, onClick, link: Anchor = Link, href, type, ...base } = properties;
+  const {
+    state,
+    loading = false,
+    disabled = false,
+    chosen = false,
+    onClick,
+    link: Anchor = Link,
+    href,
+    type,
+    ...base
+  } = properties;
   // Its tag is its own: a real button for the keyboard, or the link component.
   delete (base as { as?: unknown }).as;
-  const currentState: BoxState = state ?? (disabled ? "disabled" : loading ? "loading" : "index");
-  // Pressed for good (active), busy or disabled: a click does nothing.
-  const ignored = currentState === "active" || currentState === "loading" || currentState === "disabled";
+  // Chosen (a tab, an option, a day): active whatever state is set, unless disabled or busy; it still takes clicks.
+  const shownChosen = chosen && !disabled && !loading;
+  const currentState: BoxState = shownChosen
+    ? "active"
+    : (state ?? (disabled ? "disabled" : loading ? "loading" : "index"));
+  // Pressed for good (a set active state), busy or disabled: a click does nothing.
+  const ignored =
+    !shownChosen && (currentState === "active" || currentState === "loading" || currentState === "disabled");
   const click = (event: MouseEvent<HTMLElement>) => {
     if (ignored) event.preventDefault();
     else (onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined)?.(event);

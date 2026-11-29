@@ -20,6 +20,11 @@ export interface ButtonProperties
   /** Shows the spinner instead of the words and ignores clicks while an action runs. */
   loading?: boolean;
   disabled?: boolean;
+  /**
+   * Chosen (a tab, an option, a day): the active state, over any set one, without ignoring clicks, so it can still be
+   * pressed and focused. Disabled and loading still win.
+   */
+  chosen?: boolean;
   /** Where it leads: a link that looks like a button. */
   href?: string;
   /** The link component (a site's own, such as one gliding to sections): next/link's `Link` by default. */

@@ -11,7 +11,7 @@ export interface ChoiceOption {
 
 /**
  * One choice among a few, side by side. It builds on Box: every base property goes to the group's box and wins over
- * its defaults; its options take its look, then their `option` part's (their variant until chosen, then filled).
+ * its defaults; its options take its look, then their `option` part's (their variant; the chosen one active).
  */
 export interface ChoiceProperties extends Omit<BaseProperties, "children" | "onChange"> {
   /** The group's name for screen readers. */
@@ -19,6 +19,6 @@ export interface ChoiceProperties extends Omit<BaseProperties, "children" | "onC
   options: readonly ChoiceOption[];
   value: string;
   onChange: (value: string) => void;
-  /** Every option's button: every property of a `Button` (transparent until chosen by default). */
+  /** Every option's button: every property of a `Button` (transparent by default; the chosen one active). */
   option?: Partial<ButtonProperties>;
 }

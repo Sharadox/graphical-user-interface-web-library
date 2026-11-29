@@ -9,13 +9,13 @@ import styles from "./index.module.scss";
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 };
 
 /**
- * Tabs: a row of tab buttons (the chosen one filled) over the chosen tab's panel. As the ARIA tabs pattern asks, the
+ * Tabs: a row of tab buttons (the chosen one active) over the chosen tab's panel. As the ARIA tabs pattern asks, the
  * row is one stop in the tab order; the arrow keys choose the next or previous tab (wrapping around) and Home and End
  * the first and last; the panel is named by its tab and can be reached with Tab.
  *
  * It builds on Box: every base property reaches the whole tabs box (a column) and wins. Its parts take its color,
- * color style, corner, line, size and glass, then their own: `list` (the tab list), `tab` (every tab: its variant
- * until chosen, its state…) and `panel`.
+ * color style, corner, line, size and glass, then their own: `list` (the tab list), `tab` (every tab: its variant,
+ * its state until chosen, then active…) and `panel`.
  *
  * @example
  * <Tabs label="Account" tabs={[{ value: "profile", label: "Profile", content: <Profile /> }, …]} />
@@ -74,8 +74,8 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
             variant="transparent"
             color="index"
             {...ownProperties(tabProperties, {
-              // The chosen tab shows it is chosen: filled, whatever the others' variant.
-              ...(at === index && { variant: "filled" as const }),
+              // The chosen tab keeps the others' variant and shows the active state, still taking clicks.
+              chosen: at === index,
               icon: each.icon ?? tab?.icon,
               id: `${id}-tab-${at}`,
               role: "tab",

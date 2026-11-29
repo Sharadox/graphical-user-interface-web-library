@@ -145,6 +145,37 @@ test("a set active state looks pressed and refuses clicks; a set enabled or hove
   expect(click).toHaveBeenCalledTimes(2);
 });
 
+test("chosen: the active look over any set state, still taking clicks and focus; disabled and loading still win", () => {
+  const click = vi.fn();
+  const { rerender } = render(
+    <Button chosen state="hover" onClick={click}>
+      Chosen
+    </Button>,
+  );
+  const button = screen.getByRole("button", { name: "Chosen" });
+  expect(button.getAttribute("data-state")).toBe("active");
+  expect(button.hasAttribute("chosen")).toBe(false);
+  fireEvent.click(button);
+  expect(click).toHaveBeenCalledTimes(1);
+  button.focus();
+  expect(document.activeElement).toBe(button);
+  rerender(
+    <Button chosen disabled onClick={click}>
+      Chosen
+    </Button>,
+  );
+  expect(button.getAttribute("data-state")).toBe("disabled");
+  fireEvent.click(button);
+  rerender(
+    <Button chosen loading onClick={click}>
+      Chosen
+    </Button>,
+  );
+  expect(button.getAttribute("data-state")).toBe("loading");
+  fireEvent.click(button);
+  expect(click).toHaveBeenCalledTimes(1);
+});
+
 test("it builds on Box: every base property reaches it and wins over its defaults, a button or a link", () => {
   // Always a real button (for the keyboard) or its link component (`link`): its tag can't change.
   buildsOnBox(

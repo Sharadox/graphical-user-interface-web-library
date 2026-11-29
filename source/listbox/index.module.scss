@@ -35,6 +35,11 @@
   transition: background-color var(--quick-duration) var(--easing);
 }
 
+// The chosen option, active, still takes a press (it is chosen again): the hand cursor.
+.option[data-state="active"] {
+  cursor: pointer;
+}
+
 // Padded like a section, unless given a padding of its own.
 :where(.option:not([data-padding])) {
   padding-block: 0;
