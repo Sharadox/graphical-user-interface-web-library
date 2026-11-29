@@ -2,6 +2,10 @@
 
 ## 0.2.0
 
+- A state never changes a variant: filled stays still on hover and press (only the cursor shows it), a checked mark
+  only shows its check, a switch that is on only moves its knob, and a chosen tab, option or day keeps the others'
+  variant in the active state (`Button`'s `chosen`). A tip's bubble is its button's variant, pressed. Code boxes'
+  digits are squares of their size (medium by default), spread over the width.
 - `circle` corners are 24px. Elements inside a section sit 8px apart (4px in inline boxes, whose sections sit 4px
   from their text). Every sized piece is exactly 16, 32 or 48 pixels tall (a small badge was 17; a closed accordion
   item was 50).
@@ -11,8 +15,7 @@
 - `RadioGroup`: pressing the chosen radio unchecks it; `value` and `onChange` take `null` for none.
 - Close buttons take their piece's size; the navigation bar's buttons and links, style switches and tips are medium.
 - A piece's own looks give way to a passed variant, corner or padding.
-- Every box follows the pointer unless a `state` is set, a plain `<Box>` included; filled boxes turn too (their text
-  color over the fill at the hover and pressed transparencies).
+- Every box follows the pointer unless a `state` is set, a plain `<Box>` included.
 - Every piece follows the pointer by default (hover and pressed looks) unless a `state` is set; the hand cursor only
   where a click does something (`data-pressable`). Text and icons are always the size's text size (an avatar's
   initial and icon, a card's description, hints, errors, weekdays, code digits).
