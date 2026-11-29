@@ -56,3 +56,10 @@ test("its padding along the line is a default: a passed padding shows instead", 
   expect(container.firstElementChild!.className).not.toMatch("padded");
   expect(container.firstElementChild!.getAttribute("data-padding")).toBe("4");
 });
+
+test("a badge is exactly its size's height: its one line of text fits inside it (a small badge is 16)", () => {
+  const sheet = compile(join(process.cwd(), "source/badge/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.badge \{[^}]*line-height: min\(var\(--line-height\) \* 1em, var\(--box-line-limit\)\);/);
+});

@@ -2,6 +2,8 @@
   display: inline-flex;
   vertical-align: middle;
   white-space: nowrap;
+  // Its one line of text fits inside its size (the box's line limit), so a small badge is exactly 16.
+  line-height: min(calc(var(--line-height) * 1em), var(--box-line-limit));
 }
 
 // Its padding along the line, while none is passed: a plain class, to beat the box's own (zero-weight) padding.
