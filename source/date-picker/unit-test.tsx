@@ -1160,3 +1160,13 @@ test("its panel's style: in the top layer, below its field (above without room),
   expect(css).toMatch(/\.panel \{[^}]*inline-size: max-content;/);
   expect(css).not.toMatch(/inset-block-start: calc\(100%/);
 });
+
+test("the years and the time columns scroll with room for the keyboard's ring inside them", () => {
+  const sheet = compile(join(process.cwd(), "source/date-picker/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  for (const part of ["years", "column"])
+    expect(sheet, part).toMatch(
+      new RegExp(`\\.${part}\\) \\{[^}]*padding: calc\\(var\\(--focus-offset\\) \\+ var\\(--focus-thickness\\)\\);`),
+    );
+});

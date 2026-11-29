@@ -124,6 +124,8 @@
   position: relative;
   max-block-size: calc(6 * var(--current-minimum-size) + 5px);
   overflow-y: auto;
+  // Room for the keyboard's ring, drawn outside the focused year, which the scrolling would cut.
+  padding: calc(var(--focus-offset) + var(--focus-thickness));
   scrollbar-width: thin;
   scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;
@@ -139,6 +141,8 @@
   gap: 1px;
   max-block-size: calc(7 * var(--current-minimum-size) + 6px);
   overflow-y: auto;
+  // Room for the keyboard's ring, drawn outside the focused option, which the scrolling would cut.
+  padding: calc(var(--focus-offset) + var(--focus-thickness));
   scrollbar-width: thin;
   scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;

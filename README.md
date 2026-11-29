@@ -48,14 +48,12 @@ everything below it: on the page, in one part of it, or on one piece.
   | `--red-color-rgb`                                                                     | the source                                                                                    |
   | `--red-on-color-rgb`, `--red-hover-color-rgb`, `--red-active-color-rgb`               | its parts' channels: text on its fill (foreground), hovered text and pressed text (red's own) |
   | `--red-background-color-rgb`, `--red-border-color-rgb`                                | what it fills and tints with, and its border (red's own)                                      |
-  | `--red-focus-color-rgb`                                                               | the focus ring on its fill: brand, foreground on a brand fill, background on a foreground one |
   | `--red-color-rgb-alpha`                                                               | its alpha: `var(--color-rgb-alpha)` (100%)                                                    |
   | `--red-color`                                                                         | `rgb(var(--red-color-rgb) / var(--red-color-rgb-alpha))`                                      |
   | `--red-on-color`, `--red-hover-color`, `--red-active-color`, `--red-background-color` | each part's color                                                                             |
   | `--red-transparent-color-rgb-alpha`, `--red-transparent-color`                        | its background at `--transparent-color-rgb-alpha` (15%)                                       |
   | `--red-transparent-hover-color`, `--red-transparent-active-color`                     | at `--transparent-hover-…` and `--transparent-active-color-rgb-alpha`                         |
   | `--red-border-color`                                                                  | its border at the transparent alpha                                                           |
-  | `--red-focus-color`                                                                   | its focus ring                                                                                |
   | `--red-color-paint`                                                                   | its fill: its gradient, or the flat color                                                     |
   | `--red-color-gradient`, `--red-transparent-color-gradient`…                           | a gradient color's gradients, at each alpha (unset when flat)                                 |
 
@@ -74,9 +72,10 @@ everything below it: on the page, in one part of it, or on one piece.
 - **A new color** needs only its channels: `defineInterface({ colors: { gold: { rgb: { white, black } } } })`,
   optionally a `gradient` (color names) and its parts: `on`, `hover`, `active` (its hover color by default),
   `background` and `border` (its background color by default), each another color's name.
-- **The focus ring** is drawn inside a box's edge, so it is seen against the box: brand on the page, outlined,
-  transparent and inline boxes; on a fill, brand, or foreground where brand would not show, or background where
-  foreground would not either.
+- **The focus ring** shows only for the keyboard (`:focus-visible`; a field's only when its control was reached by
+  the keyboard, `…/focus-source`): outside the piece, 1px away (`--focus-offset`), twice a line thick
+  (`--focus-thickness`), in the `focus` color (magenta by default, `colors: { focus: { of: "blue" } }` to change it),
+  following the piece's corners. Scrolling lists leave room for it inside them.
 - **Positions:** every place something can sit on a box, from 0 to 1 of its width and height. Physical (`center`,
   `top`, `bottom`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) and logical, following
   the reading direction (`start`, `end`, `start-start`, `start-end`, `end-start`, `end-end`, `top-start`,
@@ -90,8 +89,8 @@ everything below it: on the page, in one part of it, or on one piece.
   changing an alpha on one piece changes only that piece.
 - **Shared values** sit once on the root: the scale (`--scale-0` … `--scale-128`: 0 4 8 12 14 16 24 32 64 128), the
   breakpoints (640, 960, 1280), sizes, corners, lines, timings (`--quick-duration` 0.1s, `--duration` 0.25s), the
-  glass blur, font weights, the wrapper (1280 wide with its 16 a side inside), the focus ring (`--focus-thickness` 2,
-  `--focus-offset` twice that inside), the glow (`--glow-range` 128, `--glow-overflow` 8, `--glow-size` 60% of the
+  glass blur, font weights, the wrapper (1280 wide with its 16 a side and 32 above and below inside, `--wrapper-block-padding`), the focus ring (`--focus-thickness` twice
+  the line, `--focus-offset` 1px outside), the glow (`--glow-range` 128, `--glow-overflow` 8, `--glow-size` 60% of the
   box's width plus 60% of its height, at least 64, `--glow-opacity` 50%, `--glow-breathe-duration` 4s,
   `--glow-float-duration` 7s, `--glow-press-scale` 1.35).
 - **Per breakpoint:** every attribute has a version per breakpoint, mobile first (`data-color-960="blue"`), set by any
@@ -141,6 +140,8 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/tabs`                    | `Tabs({ label, tabs (value, label, content, icon?), value?, defaultValue?, onChange?, …look })`                               | Tab buttons over the chosen tab's panel, with the arrow keys                                                             |
 | `…/accordion`               | `Accordion({ items, multiple?, open?, defaultOpen?, onChange? })`                                                             | Titles that open and close their content smoothly                                                                        |
 | `…/date-picker`             | `DatePicker({ label, date?, time?, timeZone?, seconds?, value? (parts), onChange?, hourCycle?, minuteStep?, …labels })`       | A field opening a panel in its look: a calendar (months and years to jump), time columns (24h/12h switch), a zone list   |
+| `…/focus-source`            | `focusedByPointer()`                                                                                                          | Whether the last focus came from a pointer (fields hide their keyboard ring then)                                        |
+| `…/button-default`          | `ButtonDefault` (a context of Button properties)                                                                              | Defaults for the buttons inside (Navigation makes its actions transparent); what a button is given wins                  |
 | `…/top-layer`               | `useTopLayer(panel, shown, { placement?, matchWidth? })`; Sass `@include top-layer.panel($area)`                              | A floating panel (`popover="manual"`) in the top layer, beside its parent: never clipped, flipping where there's no room |
 | `…/top-layer-position`      | `topLayerPosition(anchor, panel, viewport, placement, rightToLeft?)`                                                          | Where a panel goes where CSS anchor positioning isn't supported: flips and the viewport clamp                            |
 | `…/date-time`               | `toIsoDate`, `toIsoTime`, `toTimestamp`, `toTimestampWithTimeZone`, `toInstant`, `parseIso`, `formatParts`, `timeZones`…      | Date and time parts (`{ year, month, day, hour, minute, second, utcTimeZone }`) as ISO, instants and any display style   |
@@ -255,7 +256,11 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
 (`ownProperties`): the caller's runs first, then the piece's, unless the caller prevented the event's default.
 
 - **Neutral defaults.** Every piece starts the same: outlined, index, medium, the interface's corner and line, glass
-  on, no glow; only defaults the owner set differ (code boxes large; full-width lines square). Every combination of
+  on, no glow; only defaults the owner set differ: code boxes large (any character, `characters="numbers"` for digits
+  only); full-width lines square; switches small; avatars foreground; notifications active (index, their close button
+  in their color); tabs, list options and navigation buttons transparent; number fields' buttons foreground; tips'
+  bubbles active; a checked mark, a chosen tab, option or day active (no check mark in lists); lists exactly their
+  field's width, options 1px apart, wrapping. Every combination of
   every look exists with its natural behavior, even ones that won't be used.
 - **States everywhere.** A pressable box (a button, link, label, control, field, something with `onClick` or a
   pressable role) follows the pointer by default (`state="index"`: outlined, transparent and inline turn on hover and
@@ -315,9 +320,9 @@ The skip link goes straight to the main content and shows only when the keyboard
 <Switch label="Email me" defaultChecked onChange={async (on) => (await save(on)).ok} />
 ```
 
-A field box (`Box field`) is interactive with a text cursor and the field's font weight. Its focus ring circles the
-whole field, and a line parts each prefix and suffix from the input. Text fields are outlined index by default, and
-switch to the error color when they have an error. A checkbox is drawn like a button in its variant, which it keeps when checked: only its check shows. In a `RadioGroup`
+A field box (`Box field`) is interactive with a text cursor and the field's font weight. It is active while its control has focus (typing
+shows it), its keyboard ring circles the whole field, and a line parts each prefix and suffix from the input. Text fields are outlined index by default, and
+switch to the error color when they have an error. A checkbox is drawn like a button in its variant, which it keeps when checked: its check shows and it is active. In a `RadioGroup`
 it looks the same but becomes one of the group's native radios: one choice, sharing the group's name and looks. The
 knob and checks move in 0.25 s.
 
