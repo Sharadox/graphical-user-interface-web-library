@@ -2,6 +2,14 @@
 
 ## 0.2.0
 
+- Every piece builds on Box: each takes all of Box's properties (every look, every layout value, `as`, any attribute)
+  plus its own, and what is passed wins over the piece's defaults. A piece made of several boxes takes them on its main
+  box, and each part through a property of its own (`listbox`, `panel`, `closeButton`…), starting from the piece's
+  look (`partProperties`). `BaseProperties` is the typed base every piece's properties extend.
+- A click just outside a rounded corner misses the piece: a box's content and sections leave the pointer to the box.
+- `Avatar` draws only the data it gets: without a `name`, the user icon (named by `label`, "Signed Out"); with one, its
+  first character exactly as written (`initial`, which replaces `initials`); with a `picture` (was `src`), the
+  picture as the box's own background, inside its border and over its fill.
 - Everything comes in with a fade and goes out the same way, backwards: `usePresence` keeps a piece while it leaves
   and the `presence` style mixin runs its coming animation backwards (`--presence-translate`, `--presence-scale` for
   a move). Lists, the calendar, the phone menu, notifications, tips, spinners and tab panels use it. The dialog stays

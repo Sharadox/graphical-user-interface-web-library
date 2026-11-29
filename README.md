@@ -105,7 +105,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/interface-style`         | `InterfaceStyle({ configuration })`                                                                                       | That CSS in a `<style>` element, for the root layout                                                 |
 | `…/responsive`              | `responsiveAttributes(name, value, fallback?)`                                                                            | `data-*` attributes for a value or a value per breakpoint                                            |
 | `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES` | The ways a box varies, and each value's look                                                         |
-| `…/box`                     | `Box(properties)`, `lookAttributes(look)`                                                                                 | The base of every piece                                                                              |
+| `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`                                                  | The base of every piece, and the look a piece's parts take from it                                   |
 | `…/glow-layer`              | `GlowLayer({ attributes, boundary? })`                                                                                    | The glow modification's layer, outside its box or inside it                                          |
 | `…/spinner`                 | `Spinner({ color?, size?, className? })`                                                                                  | Eight bars lit one after another clockwise, leaving a trail                                          |
 | `…/button`                  | `Button(properties)`                                                                                                      | A button, or with `href` a link that looks the same (a client component)                             |
@@ -123,7 +123,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/card`                    | `Card({ title?, headingLevel?, description?, action?, children })`                                                        | One thing: content on one side, its actions centered on the other                                    |
 | `…/separator`               | `Separator({ orientation?, color?, line? })`                                                                              | A horizontal (or vertical) line in the line style; a gradient color's is its gradient on whole lines |
 | `…/badge`                   | `Badge(box)`                                                                                                              | A short label in running text: small, filled, brand                                                  |
-| `…/avatar`                  | `Avatar({ name, src?, …look })`, `initials(name)`                                                                         | A picture, or the initials when there is none; round                                                 |
+| `…/avatar`                  | `Avatar({ name?, picture?, label?, …base })`, `initial(name)`                                                             | A picture as its background, else the name's first character, else the user icon; round              |
 | `…/listbox`                 | `Listbox({ id, labelledBy, options, chosen, active, onActive, onChoose, empty? })`                                        | The list a select or combobox opens: a glass panel, the chosen one checked                           |
 | `…/select`                  | `Select({ label, options, value?, defaultValue?, onChange?, name?, placeholder? })`                                       | A select drawn by the interface, with a native select's keyboard                                     |
 | `…/combobox`                | `Combobox({ label, options, … , empty? })`, `matches(label, typed)`                                                       | A text field that filters its options as you type                                                    |
@@ -198,6 +198,29 @@ and swells while the box is pressed. With `cursor: true` it shows only while the
 `boundary`: `outside` (the default) puts it behind the box, a little past its edges (a filled box hides its middle; an outlined one lets it show through), anchored to the box (CSS anchor
 positioning); `inside` clips it to the box, over its fill (in its text's color) and under its content. It costs nothing
 off screen (`followPointerPosition` from `@sharadox/pointer-web-library`) and keeps still for reduced motion.
+
+### Every piece builds on Box
+
+Box is the one place every look and behavior is written: each component takes **all of Box's properties** (variant,
+color, color style, corner, line, size, state, glass, glow, prefix, suffix, icon, direction, justify, align, text
+alignment, wrap, gap, padding, `as`, and any attribute) plus its own, and passes them down. So whatever a box can do,
+every piece can, and a new piece built on another inherits everything the one below it does.
+
+- **What you pass wins.** A component's own settings (an avatar is square and round, a card an outlined article) are
+  only defaults. Only what accessibility needs (roles, linked ids, a real `<button>` or `<input>`) stays the
+  component's.
+- **`as`** changes the element (`div` by default), so each piece can take the right semantics where it is used.
+- **Parts.** A piece made of several boxes takes the base properties on its main box. Each part (a select's options
+  panel, a dialog's close button…) takes its own through a property named after it, starting from the piece's color,
+  color style, corner, line, size and glass (`partProperties`), with its own winning:
+
+```tsx
+<Select label="Fruit" options={fruits} variant="filled" color="green" listbox={{ variant: "outlined" }} />
+```
+
+- **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
+  pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
+  take it themselves.
 
 ### Button
 

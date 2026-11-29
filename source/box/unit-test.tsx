@@ -354,3 +354,14 @@ test("a part takes its piece's look (color, color style, corner, line, size, gla
   });
   expect(partProperties({}, undefined)).toEqual({});
 });
+
+test("a click outside a rounded corner misses the box: its content and sections leave the pointer to it, only controls inside take it", () => {
+  const sheet = compile(join(process.cwd(), "source/box/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  // The box's own hit area follows its corners; its rectangular children would take clicks beyond the curve.
+  expect(sheet).toMatch(/\.box\[data-interactive\]\) > :where\(\.content, \.section\) \{\s*pointer-events: none;/);
+  expect(sheet).toMatch(
+    /\.box\[data-interactive\]\) > :where\(\.content, \.section\) :where\(input, textarea, select, button, a\[href\], label, \[role\], \[tabindex\]\) \{\s*pointer-events: auto;/,
+  );
+});
