@@ -82,4 +82,6 @@ test("a click outside the mark's rounded corner misses it: the invisible input t
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(/\.native\) \{[^}]*border-radius: var\(--corner-radius\);/);
+  // A native radio's own drawing ignores the corners in its hit area: none, so the curve holds.
+  expect(sheet).toMatch(/\.native\) \{[^}]*appearance: none;/);
 });
