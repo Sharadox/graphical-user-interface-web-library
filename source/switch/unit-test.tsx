@@ -108,7 +108,20 @@ test("it builds on Box: every base property reaches its track and wins over its 
   buildsOnBox(
     (base) => <Switch label="A" {...(base as object)} />,
     (container) => container.querySelector('[role="switch"]')!.firstElementChild!,
+    // Aria attributes go to the switch's button, which a screen reader reads.
+    { without: ["aria-describedby"] },
   );
+});
+
+test("aria attributes go to the switch's button, never the track; its own checked state stays", () => {
+  render(
+    <Switch label="Email me" aria-describedby="note" aria-checked="mixed" container={{ "aria-details": "more" }} />,
+  );
+  const button = screen.getByRole("switch", { name: "Email me" });
+  expect(button.getAttribute("aria-describedby")).toBe("note");
+  expect(button.getAttribute("aria-details")).toBe("more");
+  expect(button.getAttribute("aria-checked")).toBe("false");
+  expect(track(button).hasAttribute("aria-describedby")).toBe(false);
 });
 
 test("its container, thumb and label are parts, each with every base property", () => {

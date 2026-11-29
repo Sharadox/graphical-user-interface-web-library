@@ -136,7 +136,20 @@ test("it builds on Box: every base property reaches its field box and wins over 
   buildsOnBox(
     (base) => <Select label="Month" options={MONTHS} {...(base as object)} />,
     (container) => container.querySelector("[data-field]")!,
+    // Aria attributes go to its button, which a screen reader reads.
+    { without: ["aria-describedby"] },
   );
+});
+
+test("aria attributes go to its button, the description joined with its hint's; its own combobox ones stay", () => {
+  render(
+    <Select label="Month" options={MONTHS} hint="Help." aria-describedby="note" aria-required="true" aria-expanded />,
+  );
+  const button = screen.getByRole("combobox", { name: "Month" });
+  expect(button.getAttribute("aria-describedby")!.split(" ")).toEqual(["note", expect.stringMatching(/-hint$/)]);
+  expect(button.getAttribute("aria-required")).toBe("true");
+  expect(button.getAttribute("aria-expanded")).toBe("false");
+  expect(button.closest("[data-field]")!.hasAttribute("aria-describedby")).toBe(false);
 });
 
 test("its list builds on Box: the field's look first, then its own, which win", () => {

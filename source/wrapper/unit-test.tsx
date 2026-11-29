@@ -39,3 +39,15 @@ test("it is a layout box that follows the pointer like every box, unless given a
     (container) => container.firstElementChild!,
   );
 });
+
+test("its padding on each side is a default: a passed padding shows instead", () => {
+  const sheet = compile(join(process.cwd(), "source/wrapper/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).not.toMatch(/\.wrapper \{[^}]*padding/);
+  expect(sheet).toMatch(/\.padded \{[^}]*padding-inline: var\(--wrapper-padding\)/);
+  const { container, rerender } = render(<Wrapper>Page</Wrapper>);
+  expect(container.firstElementChild!.className).toMatch("padded");
+  rerender(<Wrapper padding={24}>Page</Wrapper>);
+  expect(container.firstElementChild!.className).not.toMatch("padded");
+});

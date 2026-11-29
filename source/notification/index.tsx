@@ -70,7 +70,7 @@ function NotificationItem({
         ...(presence.leaving && { "data-leaving": "" }),
         onAnimationEnd: presence.onAnimationEnd,
         role: notification.tone === "error" ? "alert" : "status",
-        className: classNames(styles.notification, base.className),
+        className: classNames(styles.notification, base.variant === undefined && styles.frosted, base.className),
         onMouseEnter: () => setPaused(true),
         onMouseLeave: () => setPaused(false),
       })}
@@ -81,7 +81,6 @@ function NotificationItem({
         square
         variant="transparent"
         color="index"
-        size="small"
         icon="close"
         {...ownProperties(partProperties(base, closeButton), {
           "aria-label": dismissLabel,

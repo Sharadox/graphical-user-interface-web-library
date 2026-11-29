@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
 import styles from "./index.module.scss";
@@ -14,7 +15,8 @@ const decimals = (step: number) => (String(step).split(".")[1] ?? "").length;
  * away `step` and stop at `min` and `max`; typing sets any number, brought within the limits on leaving the field.
  *
  * It builds on Box: every base property goes to its outlined field box and wins over its defaults, but `prefix` and
- * `suffix` (its sections hold the buttons). Its parts, each with every base property after the field box's color,
+ * `suffix` (its sections hold the buttons); every `aria-*` goes to the input (an `aria-describedby` joins the hint's and
+ * the error's). Its parts, each with every base property after the field box's color,
  * color style, corner, line, size and glass: `container` (the column around everything), `labelBox` (always a
  * `<label>`), `hintBox`, `errorBox`, and `decreaseButton` and `increaseButton` (each every property of a `Button`).
  *
@@ -44,8 +46,10 @@ export function NumberField(properties: NumberFieldProperties) {
     errorBox,
     decreaseButton,
     increaseButton,
-    ...base
+    ...given
   } = properties;
+  // Aria attributes go to the input, which a screen reader reads; everything else to the field box.
+  const { aria, rest: base } = splitAria(given);
   const [own, setOwn] = useState(defaultValue === undefined ? "" : String(defaultValue));
   const text = value === undefined ? own : String(value);
   const number = text === "" ? undefined : Number(text);
@@ -103,7 +107,7 @@ export function NumberField(properties: NumberFieldProperties) {
           suffix={button(1)}
         >
           <input
-            {...control}
+            {...controlAria(aria, control)}
             type="number"
             inputMode="decimal"
             name={name}

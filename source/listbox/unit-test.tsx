@@ -61,7 +61,7 @@ test("its own background is glass", () => {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(
-    /\.list \{[^}]*background: [^;]+;[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
+    /\.list \{[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
   );
 });
 
@@ -182,4 +182,32 @@ test("the list and each option follow the pointer by default; only an option has
     (container) => container.querySelector('[role="option"]')!,
     { pressable: true },
   );
+});
+
+test("its nearly opaque glass background is a default: a passed variant shows its own", () => {
+  const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).not.toMatch(/\.list \{[^}]*background:/);
+  expect(sheet).toMatch(/\.frosted \{[^}]*background: rgb\(var\(--background-color-rgb\) ?\/ ?85%\)/);
+  const list = (variant?: "filled") =>
+    render(
+      <Listbox
+        open
+        id="list"
+        labelledBy="label"
+        options={OPTIONS}
+        chosen="a"
+        active={0}
+        onActive={() => {}}
+        onChoose={() => {}}
+        variant={variant}
+      />,
+    );
+  list();
+  expect(screen.getByRole("listbox").className).toMatch("frosted");
+  cleanup();
+  list("filled");
+  expect(screen.getByRole("listbox").className).not.toMatch("frosted");
+  expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("filled");
 });

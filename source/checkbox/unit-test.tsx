@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Checkbox } from "@sharadox/graphical-user-interface-web-library/checkbox";
+import { RadioGroup } from "@sharadox/graphical-user-interface-web-library/radio-group";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
@@ -60,7 +61,27 @@ test("it builds on Box: every base property reaches its mark and wins over its d
   buildsOnBox(
     (base) => <Checkbox label="A" {...(base as object)} />,
     (container) => container.querySelector("[data-square]")!,
+    // Aria attributes go to the native input: the mark is hidden from screen readers.
+    { without: ["aria-describedby"] },
   );
+});
+
+test("aria attributes go to the native input, never the hidden mark, alone and in a radio group", () => {
+  render(<Checkbox label="Terms" aria-describedby="note" aria-required="true" />);
+  const input = screen.getByRole("checkbox", { name: "Terms" });
+  expect(input.getAttribute("aria-describedby")).toBe("note");
+  expect(input.getAttribute("aria-required")).toBe("true");
+  expect(mark(input).hasAttribute("aria-describedby")).toBe(false);
+  expect(mark(input).getAttribute("aria-hidden")).toBe("true");
+  cleanup();
+  render(
+    <RadioGroup label="Plan">
+      <Checkbox value="a" label="A" aria-describedby="note" />
+    </RadioGroup>,
+  );
+  const radio = screen.getByRole("radio", { name: "A" });
+  expect(radio.getAttribute("aria-describedby")).toBe("note");
+  expect(mark(radio).hasAttribute("aria-describedby")).toBe(false);
 });
 
 test("its container and label are parts, each with every base property", () => {

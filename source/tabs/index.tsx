@@ -61,7 +61,12 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
         {...partProperties(base, list)}
         role="tablist"
         aria-label={label}
-        className={classNames(styles.list, list?.className)}
+        className={classNames(
+          list?.variant === undefined && styles.lined,
+          list?.corner === undefined && styles.straight,
+          list?.padding === undefined && styles.padded,
+          list?.className,
+        )}
       >
         {tabs.map((each, at) => (
           <Button

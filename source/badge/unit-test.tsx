@@ -1,4 +1,6 @@
 import { render } from "@testing-library/react";
+import { join } from "node:path";
+import { compile } from "sass";
 import { expect, test } from "vitest";
 import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -40,4 +42,17 @@ test("it follows the pointer by default (hover and pressed looks), without the h
     (base) => <Badge {...base}>New</Badge>,
     (container) => container.querySelector("[data-badge]")!,
   );
+});
+
+test("its padding along the line is a default: a passed padding shows instead", () => {
+  const sheet = compile(join(process.cwd(), "source/badge/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).not.toMatch(/\.badge \{[^}]*padding/);
+  expect(sheet).toMatch(/\.padded \{[^}]*padding-inline: var\(--scale-8\)/);
+  const { container, rerender } = render(<Badge>New</Badge>);
+  expect(container.firstElementChild!.className).toMatch("padded");
+  rerender(<Badge padding={4}>New</Badge>);
+  expect(container.firstElementChild!.className).not.toMatch("padded");
+  expect(container.firstElementChild!.getAttribute("data-padding")).toBe("4");
 });

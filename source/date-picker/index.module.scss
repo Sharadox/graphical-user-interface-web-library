@@ -40,12 +40,16 @@
   inset-block-start: calc(100% + var(--scale-4));
   inset-inline-start: 0;
   inline-size: max-content;
-  background: rgb(var(--background-color-rgb) / 90%);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
   --presence-translate: 0 calc(-1 * var(--scale-4));
 
   @include presence.presence;
+}
+
+// By default (no variant passed to the calendar) a nearly opaque background behind the glass, so the days read.
+.frosted {
+  background: rgb(var(--background-color-rgb) / 90%);
 }
 
 :where(.month) {

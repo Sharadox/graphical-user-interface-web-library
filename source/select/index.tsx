@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
 import type { SelectProperties } from "@sharadox/graphical-user-interface-web-library/select/type";
@@ -15,7 +16,8 @@ import styles from "./index.module.scss";
  * starting with it (and chooses it while closed), and a click outside closes. With a `name`, the value goes in a
  * hidden field for forms.
  *
- * It builds on Box: every base property reaches its field box (a `div` by default; `className` too) and wins over
+ * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its button, an
+ * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
  * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
  * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first.
  *
@@ -40,8 +42,10 @@ export function Select(properties: SelectProperties) {
     listbox,
     option,
     children,
-    ...base
+    ...given
   } = properties;
+  // Aria attributes go to the button, which a screen reader reads; everything else to the field box.
+  const { aria, rest: base } = splitAria(given);
   const [own, setOwn] = useState(defaultValue ?? "");
   const chosen = value ?? own;
   const [open, setOpen] = useState(false);
@@ -127,7 +131,7 @@ export function Select(properties: SelectProperties) {
             className={classNames(styles.field, className)}
           >
             <button
-              {...control}
+              {...controlAria(aria, control)}
               type="button"
               role="combobox"
               aria-haspopup="listbox"

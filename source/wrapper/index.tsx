@@ -12,5 +12,11 @@ import styles from "./index.module.scss";
  * <Wrapper as="main" direction="top-to-bottom" gap={64}>…</Wrapper>
  */
 export function Wrapper({ className, ...box }: WrapperProperties) {
-  return <Box {...defined(box)} data-wrapper="" className={classNames(styles.wrapper, className)} />;
+  return (
+    <Box
+      {...defined(box)}
+      data-wrapper=""
+      className={classNames(styles.wrapper, box.padding === undefined && styles.padded, className)}
+    />
+  );
 }

@@ -1,7 +1,10 @@
-// A plain class, so its padding beats the box's own (zero-weight) padding.
 .badge {
   display: inline-flex;
   vertical-align: middle;
-  padding-inline: var(--scale-8);
   white-space: nowrap;
+}
+
+// Its padding along the line, while none is passed: a plain class, to beat the box's own (zero-weight) padding.
+.padded {
+  padding-inline: var(--scale-8);
 }

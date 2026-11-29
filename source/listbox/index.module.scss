@@ -1,6 +1,6 @@
 @use "presence";
 
-// Under its field, above everything after it; a nearly opaque background behind the glass so options read.
+// Under its field, above everything after it, glass.
 .list {
   position: absolute;
   z-index: 20;
@@ -10,7 +10,6 @@
   margin: 0;
   overflow-y: auto;
   list-style: none;
-  background: rgb(var(--background-color-rgb) / 85%);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
   scrollbar-width: thin;
@@ -19,6 +18,11 @@
   --presence-translate: 0 calc(-1 * var(--scale-4));
 
   @include presence.presence;
+}
+
+// By default (no variant passed) a nearly opaque background behind the glass, so options read.
+.frosted {
+  background: rgb(var(--background-color-rgb) / 85%);
 }
 
 // An option is a box: its justification and gap are the box's (space between, 8), so a passed one wins.

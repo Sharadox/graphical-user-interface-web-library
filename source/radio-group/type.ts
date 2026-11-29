@@ -13,11 +13,12 @@ export interface RadioGroupProperties extends Omit<BaseProperties, "children" | 
   children: ReactNode;
   /** The form field's name; one is made otherwise. */
   name?: string;
-  /** Controlled: the chosen value. */
-  value?: string;
-  /** Uncontrolled: the value chosen at first. */
+  /** Controlled: the chosen value, or `null` for none (`undefined` leaves the group uncontrolled). */
+  value?: string | null;
+  /** Uncontrolled: the value chosen at first (none by default). */
   defaultValue?: string;
-  onChange?: (value: string) => void;
+  /** Told the value chosen, or `null` when the chosen radio was pressed again and unchecked. */
+  onChange?: (value: string | null) => void;
   disabled?: boolean;
   /** What is wrong, under the options; marks the group invalid. */
   error?: ReactNode;
