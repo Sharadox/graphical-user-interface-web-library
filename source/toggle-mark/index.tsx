@@ -78,8 +78,18 @@ export function ToggleMark({
           variant="outlined"
           color="index"
           size="medium"
-          state={disabled ? "disabled" : checked ? "active" : "index"}
           {...defined(base)}
+          // Left to the pointer (no state, or `index`): it turns when hovered and pressed, and is active once checked
+          // (disabled when it is). Any other state passed stays.
+          state={
+            base.state !== undefined && base.state !== "index"
+              ? base.state
+              : disabled
+                ? "disabled"
+                : checked
+                  ? "active"
+                  : "index"
+          }
           aria-hidden="true"
           // It turns with its label: hovering or pressing the words turns the mark as well.
           data-follow-pressable=""
