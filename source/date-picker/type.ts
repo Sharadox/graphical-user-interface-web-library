@@ -9,8 +9,8 @@ export interface Day {
   day: number;
 }
 
-/** A button of the calendar (a month button, a day): a `Button`'s properties, never a link's. */
-export type DatePickerButtonProperties = Partial<Extract<ButtonProperties, { href?: undefined }>>;
+/** A button of the calendar (a month button, a day): a `Button`'s properties. */
+export type DatePickerButtonProperties = Partial<ButtonProperties>;
 
 /**
  * A date picker. It builds on Box: every base property reaches its field box and wins over its defaults; its parts
