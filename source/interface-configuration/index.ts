@@ -90,6 +90,8 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     "quick-duration": "0.1s",
     duration: "0.25s",
     easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    // The coming curve turned around: a piece leaves exactly as it came in, backwards.
+    "leaving-easing": "cubic-bezier(0.64, 0, 0.78, 0)",
     "glass-blur": "var(--scale-16)",
     "interactive-font-weight": "500",
     "field-font-weight": "400",

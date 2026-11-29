@@ -28,13 +28,14 @@
     animation: rise var(--duration) var(--easing);
   }
 
-  // Leaving: the same movement, backwards.
+  // Leaving: the same movement, backwards, through keyframes of its own (a finished animation only turned around
+  // doesn't play again: it would jump to its end and vanish).
   &[data-closing] {
-    animation: rise var(--duration) var(--easing) reverse forwards;
+    animation: rise-out var(--duration) var(--leaving-easing) forwards;
   }
 
   &[data-closing]::backdrop {
-    animation: fade var(--duration) var(--easing) reverse forwards;
+    animation: fade-out var(--duration) var(--leaving-easing) forwards;
   }
 }
 
@@ -60,6 +61,19 @@
 
 @keyframes fade {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--scale-16)) scale(0.98);
+  }
+}
+
+@keyframes fade-out {
+  to {
     opacity: 0;
   }
 }

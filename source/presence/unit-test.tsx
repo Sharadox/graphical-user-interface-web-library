@@ -50,7 +50,7 @@ test("comes in with a fade (and any move a piece sets) and leaves the same way, 
   }).css;
   expect(sheet).toMatch(/animation: [\w-]*presence-in var\(--duration\) var\(--easing\) both/);
   expect(sheet).toMatch(
-    /\[data-leaving\][^{]*\{\s*animation: [\w-]*presence-out var\(--duration\) var\(--easing\) both/,
+    /\[data-leaving\][^{]*\{\s*animation: [\w-]*presence-out var\(--duration\) var\(--leaving-easing\) both/,
   );
   expect(sheet).toMatch(
     /@keyframes presence-in \{\s*from \{\s*opacity: 0;\s*translate: var\(--presence-translate, 0\);\s*scale: var\(--presence-scale, 1\)/,

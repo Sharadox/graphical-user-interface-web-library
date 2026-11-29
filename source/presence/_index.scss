@@ -4,7 +4,7 @@
   animation: presence-in var(--duration) var(--easing) both;
 
   &[data-leaving] {
-    animation: presence-out var(--duration) var(--easing) both;
+    animation: presence-out var(--duration) var(--leaving-easing) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
