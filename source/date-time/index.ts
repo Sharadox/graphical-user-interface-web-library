@@ -312,6 +312,226 @@ export function parseIso(text: string | undefined): DateTimeParts | undefined {
   return fromInstant(new Date(toInstant(wall)!.getTime() - minutesEast * 60_000));
 }
 
+const localFormatters = new Map<string, Intl.DateTimeFormat>();
+/**
+ * A formatter writing parts the way they are typed in a locale: its order and separators, the day and month in two
+ * digits, the time on a clock; Latin digits and the Gregorian calendar whatever the locale's own (one per kind, kept).
+ */
+const localFormatter = (locale: string, date: boolean, time: boolean, hourCycle: 12 | 24, seconds: boolean) => {
+  const key = [locale, date, time, hourCycle, seconds].join(" ");
+  let formatter = localFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      timeZone: "UTC",
+      numberingSystem: "latn",
+      calendar: "gregory",
+      ...(date && { year: "numeric", month: "2-digit", day: "2-digit" }),
+      ...(time && {
+        hour: hourCycle === 12 ? "numeric" : "2-digit",
+        minute: "2-digit",
+        ...(seconds && { second: "2-digit" }),
+        hourCycle: hourCycle === 12 ? "h12" : "h23",
+      }),
+    });
+    localFormatters.set(key, formatter);
+  }
+  return formatter;
+};
+
+/** Parts written as typed: only what they hold whole, the year in four digits; an empty string when nothing is. */
+const formatLocal = (
+  parts: DateTimeParts,
+  locale: string,
+  date: boolean,
+  time: boolean,
+  hourCycle: 12 | 24,
+  seconds: boolean,
+) => {
+  const showDate = date && hasDate(parts);
+  const showTime = time && hasTime(parts);
+  if (!showDate && !showTime) return "";
+  const day = showDate ? parts : { year: 2000, month: 1, day: 1 };
+  const clock = showTime ? parts : { hour: 0, minute: 0, second: 0 };
+  return localFormatter(locale, showDate, showTime, hourCycle, seconds)
+    .formatToParts(utc(day.year, day.month, day.day, clock.hour, clock.minute, clock.second ?? 0))
+    .map(({ type, value }) => (type === "year" ? pad(Number(value), 4) : value))
+    .join("");
+};
+
+/**
+ * A date written the way it is typed in a locale: its order and separators, the day and month in two digits and the
+ * year in four (`27/11/2026` in `pt-PT`, `11/27/2026` in `en-US`), or an empty string without a whole date.
+ *
+ * @example
+ * formatLocalDate({ year: 2026, month: 11, day: 27 }, "pt-PT"); // "27/11/2026"
+ */
+export function formatLocalDate(parts: DateTimeParts, locale = "en"): string {
+  return formatLocal(parts, locale, true, false, 24, false);
+}
+
+/**
+ * A time written the way it is typed in a locale, on the 24-hour clock (`14:30`) or the 12-hour one (`2:30 PM`, in
+ * the locale's words), with `seconds` or without; an empty string without a whole time.
+ *
+ * @example
+ * formatLocalTime({ hour: 14, minute: 30 }, "en-US", 12); // "2:30 PM"
+ */
+export function formatLocalTime(parts: DateTimeParts, locale = "en", hourCycle: 12 | 24 = 24, seconds = false): string {
+  return formatLocal(parts, locale, false, true, hourCycle, seconds);
+}
+
+/**
+ * A date and a time written the way they are typed in a locale (`27/11/2026, 14:30` in `pt-PT`), or the one of them
+ * the parts hold whole, or an empty string.
+ *
+ * @example
+ * formatLocalDateTime({ year: 2026, month: 11, day: 27, hour: 14, minute: 30 }, "en-US", 12); // "11/27/2026, 2:30 PM"
+ */
+export function formatLocalDateTime(
+  parts: DateTimeParts,
+  locale = "en",
+  hourCycle: 12 | 24 = 24,
+  seconds = false,
+): string {
+  return formatLocal(parts, locale, true, true, hourCycle, seconds);
+}
+
+/** Every decimal digit (Arabic-Indic, Devanagari…) as its Latin one: Unicode keeps each script's ten in a row. */
+const latinDigits = (text: string) =>
+  text.replace(/\p{Nd}/gu, (digit) => {
+    const code = digit.codePointAt(0)!;
+    let zero = code;
+    while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero -= 1;
+    return String((code - zero) % 10);
+  });
+
+/** A word's letters alone, in lower case and without accents ("p. m." is "pm"). */
+const letters = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/\P{L}/gu, "");
+
+/** English's words for the morning and the afternoon, understood in every locale (its own win). */
+const ENGLISH_PERIODS: ReadonlyArray<[string, number]> = [
+  ["am", 0],
+  ["a", 0],
+  ["pm", 1],
+  ["p", 1],
+];
+
+interface LocaleWords {
+  /** The order of the date's numbers. */
+  order: string[];
+  /** The words the locale writes between its numbers ("г." in Bulgarian, "klo" in Finnish, "h" in Canadian French). */
+  literals: string[];
+  /** Each word for a part of the day, by its letters: 0 for the morning, 1 for the afternoon. */
+  periods: Map<string, number>;
+}
+const learned = new Map<string, LocaleWords>();
+/** What a locale's typed dates and times are made of, learned from how it writes one (kept). */
+const localeWords = (locale: string): LocaleWords => {
+  let words = learned.get(locale);
+  if (!words) {
+    const sample = utc(2026, 11, 27, 18, 30, 5);
+    const full = localFormatter(locale, true, true, 24, true).formatToParts(sample);
+    const twelve = localFormatter(locale, true, true, 12, true).formatToParts(sample);
+    const clock = localFormatter(locale, false, true, 12, false);
+    words = {
+      order: full.filter(({ type }) => ["year", "month", "day"].includes(type)).map(({ type }) => type),
+      literals: [...full, ...twelve]
+        .filter(({ type }) => type === "literal")
+        .flatMap(({ value }) => value.match(/\p{L}+/gu) ?? []),
+      // Every hour's word, for a locale with more than two (zh-TW's noon, evening…).
+      periods: new Map([
+        ...ENGLISH_PERIODS,
+        ...Array.from({ length: 24 }, (_, hour) =>
+          clock
+            .formatToParts(utc(2000, 1, 1, hour))
+            .filter(({ type }) => type === "dayPeriod")
+            .map(({ value }): [string, number] => [letters(value), Math.floor(hour / 12)]),
+        ).flat(),
+      ]),
+    };
+    learned.set(locale, words);
+  }
+  return words;
+};
+
+/** The text with Latin digits and without the locale's own words between numbers. */
+const plainText = (text: string, locale: string) =>
+  localeWords(locale).literals.reduce(
+    (plain, word) => plain.replace(new RegExp(`(?<!\\p{L})${word}(?!\\p{L})`, "giu"), " "),
+    latinDigits(text),
+  );
+
+const SEPARATED_DATE = /^[^\p{L}\d]*(\d+)[^\p{L}\d]+(\d+)[^\p{L}\d]+(\d+)[^\p{L}\d]*$/u;
+
+/**
+ * A date typed in a locale: its three numbers in the locale's order, between any separators (`27/11/2026`,
+ * `27-11-2026` or `27.11.2026` in `pt-PT`; `11/27/2026` in `en-US`), or ISO `yyyy-mm-dd` in any locale; the
+ * locale's own digits too. The year has its four digits (so a year still being typed isn't read as an early one),
+ * the day and month one or two. `undefined` when it isn't one, or the day doesn't exist.
+ *
+ * @example
+ * parseLocalDate("27/11/2026", "pt-PT"); // { year: 2026, month: 11, day: 27 }
+ */
+export function parseLocalDate(text: string, locale = "en"): DateTimeParts | undefined {
+  const plain = plainText(text, locale).trim();
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(plain);
+  const match = iso ?? SEPARATED_DATE.exec(plain);
+  if (!match) return undefined;
+  const fields = iso ? ["year", "month", "day"] : localeWords(locale).order;
+  const typed = Object.fromEntries(fields.map((field, index) => [field, match[index + 1]!]));
+  if (typed.year!.length !== 4 || typed.month!.length > 2 || typed.day!.length > 2) return undefined;
+  const parts = { year: Number(typed.year), month: Number(typed.month), day: Number(typed.day) };
+  return hasDate(parts) ? parts : undefined;
+}
+
+/**
+ * A time typed in a locale: hours, minutes in two digits (so a minute still being typed isn't read as an early one)
+ * and any seconds, between any separators or the locale's own words (`14:30`, `14.30`, `14 h 30`); on the 12-hour
+ * clock with a word for the morning or the afternoon, the locale's (any it writes for a part of the day) or
+ * English's (`AM`, `p.m.`, `p`), on the 24-hour clock without one. `undefined` when it isn't one.
+ *
+ * @example
+ * parseLocalTime("2:30 PM", "en-US"); // { hour: 14, minute: 30 }
+ */
+export function parseLocalTime(text: string, locale = "en"): DateTimeParts | undefined {
+  const plain = plainText(text, locale);
+  const words = letters(plain);
+  const period = words ? localeWords(locale).periods.get(words) : undefined;
+  const match = /^\D*?(\d{1,2})\D+(\d{2})(?:\D+(\d{2}))?\D*$/.exec(plain);
+  if (!match || (words && period === undefined)) return undefined;
+  const hour = Number(match[1]);
+  if (period !== undefined && (hour < 1 || hour > 12)) return undefined;
+  const parts = {
+    hour: period === undefined ? hour : (hour % 12) + 12 * period,
+    minute: Number(match[2]),
+    ...(match[3] !== undefined && { second: Number(match[3]) }),
+  };
+  return hasTime(parts) ? parts : undefined;
+}
+
+/**
+ * A date typed in a locale (as `parseLocalDate` reads it), then any time (as `parseLocalTime` reads it), between any
+ * separators or ISO's `T`: `27/11/2026, 14:30`, `11/27/2026 2:30 PM`, `2026-11-27T14:30`, or the date alone.
+ * `undefined` when it isn't one.
+ *
+ * @example
+ * parseLocalDateTime("27/11/2026, 14:30", "pt-PT"); // { year: 2026, month: 11, day: 27, hour: 14, minute: 30 }
+ */
+export function parseLocalDateTime(text: string, locale = "en"): DateTimeParts | undefined {
+  const match = /^([^\p{L}\d]*\d+[^\p{L}\d]+\d+[^\p{L}\d]+\d+)(?:T(?=\d))?(.*)$/u.exec(plainText(text, locale));
+  const date = match && parseLocalDate(match[1]!, locale);
+  if (!date) return undefined;
+  const rest = match[2]!;
+  if (/^[^\p{L}\d]*$/u.test(rest)) return date;
+  const time = parseLocalTime(rest, locale);
+  return time && { ...date, ...time };
+}
+
 /**
  * The day `days` after a `yyyy-mm-dd` day (before, when negative).
  *

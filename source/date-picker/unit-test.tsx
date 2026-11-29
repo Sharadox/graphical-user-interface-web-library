@@ -18,12 +18,14 @@ const sheet = () =>
   compile(join(process.cwd(), "source/date-picker/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] })
     .css;
 const WORDS = {
+  openLabel: "Choose",
   previousLabel: "Previous month",
   nextLabel: "Next month",
   chooseMonthLabel: "Choose a Month",
   chooseYearLabel: "Choose a Year",
 };
 const TIME = {
+  openLabel: "Choose",
   time: true,
   timeLabel: "Time",
   hourLabel: "Hour",
@@ -32,10 +34,21 @@ const TIME = {
   periodLabel: "Morning or Afternoon",
   twelveHourLabel: "12-Hour Clock",
 } as const;
-const ZONE = { timeZone: true, timeZoneLabel: "Time Zone", timeZoneEmpty: "No time zone found." } as const;
+const ZONE = {
+  openLabel: "Choose",
+  timeZone: true,
+  timeZoneLabel: "Time Zone",
+  timeZoneEmpty: "No time zone found.",
+} as const;
 const FEBRUARY_10 = { year: 2026, month: 2, day: 10 };
-const field = () => screen.getByRole("button", { name: /Visit/ });
-const open = () => fireEvent.click(field());
+/** The field typed into. */
+const field = () => screen.getByRole("textbox", { name: "Visit" }) as HTMLInputElement;
+/** The button beside it that opens the panel. */
+const opener = () => screen.getByRole("button", { name: "Choose" }) as HTMLButtonElement;
+const open = () => fireEvent.click(opener());
+const type = (text: string) => fireEvent.change(field(), { target: { value: text } });
+const hidden = (name: string) => (document.querySelector(`input[name="${name}"]`) as HTMLInputElement).value;
+const fieldBox = () => field().closest("[data-field]")!;
 const key = (name: string, options: object = {}) =>
   fireEvent.keyDown(document.activeElement!, { key: name, ...options });
 const focusedDay = () => (document.activeElement as HTMLElement).getAttribute("data-day");
@@ -45,10 +58,12 @@ const deviceZone = (timeZone: string) =>
     timeZone,
   } as Intl.ResolvedDateTimeFormatOptions);
 
-test("a field showing the day in the page's language; the calendar opens on it", () => {
+test("a field showing the day as typed in the page's language; the calendar opens on it", () => {
   const change = vi.fn();
   render(<DatePicker label="Visit" name="visit" defaultValue={FEBRUARY_10} locale="en" onChange={change} {...WORDS} />);
-  expect(field().textContent).toContain("February 10, 2026");
+  expect(field().value).toBe("02/10/2026");
+  // The field itself has no name: the value goes in the hidden fields.
+  expect(field().name).toBe("");
   expect((document.querySelector('input[name="visit"]') as HTMLInputElement).value).toBe("2026-02-10");
   expect((document.querySelector('input[name="visit-date"]') as HTMLInputElement).value).toBe("2026-02-10");
   // Only the parts it shows go in the form.
@@ -72,7 +87,7 @@ test("a field showing the day in the page's language; the calendar opens on it",
   expect(grid.querySelector("[data-outside] button")!.textContent).toBe("26");
   fireEvent.click(screen.getByRole("button", { name: /February 12, 2026/ }));
   expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 2, day: 12 });
-  expect(field().textContent).toContain("February 12, 2026");
+  expect(field().value).toBe("02/12/2026");
   // A date alone: choosing it closes.
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
   expect(document.activeElement).toBe(field());
@@ -129,7 +144,8 @@ test("the arrows change month; days outside the limits can't be chosen; a press 
       today="2026-02-20"
     />,
   );
-  expect(field().textContent).toContain("Choose a day");
+  expect(field().value).toBe("");
+  expect(field().placeholder).toBe("Choose a day");
   // Nothing whole yet: nothing in the form.
   expect((document.querySelector('input[name="visit"]') as HTMLInputElement).value).toBe("");
   open();
@@ -158,7 +174,7 @@ test("the arrows change month; days outside the limits can't be chosen; a press 
   fireEvent.pointerDown(document.body);
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
   // Controlled: it shows what it is given.
-  expect(field().textContent).toContain("Choose a day");
+  expect(field().value).toBe("");
 });
 
 test("the month in the header opens the months, to jump to one; Escape goes back to the days", () => {
@@ -320,7 +336,7 @@ test("with a time, choosing a day keeps it open for the time; the time's columns
   expect(fourteen.getAttribute("aria-selected")).toBe("true");
   expect(fourteen.getAttribute("data-state")).toBe("active");
   expect(fourteen.getAttribute("data-variant")).toBe("transparent");
-  expect(field().textContent).toContain("February 12, 2026 at 14:35");
+  expect(field().value).toBe("02/12/2026, 14:35");
   expect((document.querySelector('input[name="visit"]') as HTMLInputElement).value).toBe("2026-02-12T14:35:00");
   expect((document.querySelector('input[name="visit-time"]') as HTMLInputElement).value).toBe("14:35:00");
 });
@@ -329,8 +345,9 @@ test("a time alone: no calendar, the columns with the keyboard, typed digits jum
   vi.useFakeTimers({ now: new Date("2026-02-10T12:00:00Z") });
   const change = vi.fn();
   render(<DatePicker label="Visit" date={false} name="visit" onChange={change} placeholder="--:--" {...TIME} />);
-  expect(field().textContent).toContain("--:--");
-  expect(field().closest("[data-field]")!.querySelector('[data-section="suffix"] svg')).not.toBeNull();
+  expect(field().placeholder).toBe("--:--");
+  // The button beside it shows a clock.
+  expect(fieldBox().querySelector('[data-section="suffix"] button svg')).not.toBeNull();
   open();
   expect(screen.queryByRole("grid")).toBeNull();
   const hours = screen.getByRole("listbox", { name: "Hour" });
@@ -373,7 +390,7 @@ test("a time alone: no calendar, the columns with the keyboard, typed digits jum
   expect(document.activeElement!.textContent).toBe("08");
   expect((document.querySelector('input[name="visit"]') as HTMLInputElement).value).toBe("08:00:00");
   expect(document.querySelector('input[name="visit-date"]')).toBeNull();
-  expect(field().textContent).toContain("08:00");
+  expect(field().value).toBe("08:00");
   key("Escape");
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
@@ -390,7 +407,7 @@ test("the switch shows the 12-hour clock, with a column for the morning and afte
   expect(clock.getAttribute("aria-checked")).toBe("false");
   expect(screen.queryByRole("listbox", { name: "Morning or Afternoon" })).toBeNull();
   fireEvent.click(clock);
-  expect(field().textContent).toMatch(/9:00:00\sAM/);
+  expect(field().value).toMatch(/^9:00:00\sAM$/);
   const hours = within(screen.getByRole("listbox", { name: "Hour" })).getAllByRole("option");
   expect(hours.map((hour) => hour.textContent)).toEqual([
     "12",
@@ -472,7 +489,11 @@ test("the time zone: a searchable list of every zone, by place, the device's fir
       {...ZONE}
     />,
   );
-  expect(field().textContent).toContain("July 15, 2026 at 12:00, Lisbon (UTC+01:00)");
+  expect(field().value).toBe("07/15/2026, 12:00");
+  // The zone is chosen in the panel, not typed: it shows beside what is typed, and describes the field.
+  const zoneWords = fieldBox().querySelector("[data-time-zone]")!;
+  expect(zoneWords.textContent).toBe("Lisbon (UTC+01:00)");
+  expect(field().getAttribute("aria-describedby")).toBe(zoneWords.id);
   expect((document.querySelector('input[name="visit"]') as HTMLInputElement).value).toBe(
     "2026-07-15T12:00:00+01:00[Europe/Lisbon]",
   );
@@ -495,7 +516,7 @@ test("the time zone: a searchable list of every zone, by place, the device's fir
     minute: 0,
     utcTimeZone: "America/Sao_Paulo",
   });
-  expect(field().textContent).toContain("Sao Paulo (UTC-03:00)");
+  expect(fieldBox().querySelector("[data-time-zone]")!.textContent).toBe("Sao Paulo (UTC-03:00)");
   // The combobox's Escape closes its list, not the picker.
   fireEvent.change(zone, { target: { value: "zzz" } });
   expect(screen.getByText("No time zone found.")).toBeDefined();
@@ -503,12 +524,30 @@ test("the time zone: a searchable list of every zone, by place, the device's fir
   expect(screen.getByRole("dialog")).toBeDefined();
   fireEvent.keyDown(zone, { key: "Escape" });
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  // Typed, the date and time keep the zone chosen.
+  type("16/07/2026 09:15");
+  expect(change).toHaveBeenCalledTimes(1);
+  type("07/16/2026 09:15");
+  expect(change).toHaveBeenLastCalledWith({
+    year: 2026,
+    month: 7,
+    day: 16,
+    hour: 9,
+    minute: 15,
+    utcTimeZone: "America/Sao_Paulo",
+  });
+  // Emptied, only the zone stays.
+  type("");
+  expect(change).toHaveBeenLastCalledWith({ utcTimeZone: "America/Sao_Paulo" });
 });
 
 test("a time zone alone; a time and zone without a date", () => {
   deviceZone("Asia/Tokyo");
   const { unmount } = render(<DatePicker label="Visit" date={false} name="visit" {...ZONE} />);
-  expect(field().textContent).toContain("Tokyo (UTC+09:00)");
+  // Nothing to type: the field shows the zone, read only.
+  expect(field().value).toBe("Tokyo (UTC+09:00)");
+  expect(field().readOnly).toBe(true);
+  expect(document.querySelector("[data-time-zone]")).toBeNull();
   expect((document.querySelector('input[name="visit"]') as HTMLInputElement).value).toBe("");
   open();
   // The combobox takes the focus.
@@ -532,7 +571,8 @@ test("a time zone alone; a time and zone without a date", () => {
       {...ZONE}
     />,
   );
-  expect(field().textContent).toContain("08:30, UTC (UTC+00:00)");
+  expect(field().value).toBe("08:30");
+  expect(document.querySelector("[data-time-zone]")!.textContent).toBe("UTC (UTC+00:00)");
   expect((document.querySelector('input[name="visit"]') as HTMLInputElement).value).toBe("08:30:00[UTC]");
   // With a date but no time, its midnight.
   cleanup();
@@ -550,23 +590,193 @@ test("a time zone alone; a time and zone without a date", () => {
   );
 });
 
-test("its own display options replace the default words", () => {
+test("a date typed in the page's language, or as ISO, is the value; the panel opens on it; left, it is rewritten", () => {
+  const change = vi.fn();
+  render(<DatePicker label="Visit" name="visit" locale="pt-PT" onChange={change} {...WORDS} today="2026-02-20" />);
+  type("27/11/2026");
+  expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 11, day: 27 });
+  expect(hidden("visit")).toBe("2026-11-27");
+  expect(field().getAttribute("aria-invalid")).toBeNull();
+  open();
+  expect(screen.getByRole("dialog").textContent).toContain("novembro");
+  expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("27");
+  key("Escape");
+  // Focus goes back to the field.
+  expect(document.activeElement).toBe(field());
+  type("2026-03-05");
+  expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 3, day: 5 });
+  // What was typed stays as typed while it is typed; left, it is written the locale's way.
+  expect(field().value).toBe("2026-03-05");
+  fireEvent.blur(field());
+  expect(field().value).toBe("05/03/2026");
+  type("1-5-2026");
+  fireEvent.keyDown(field(), { key: "Enter" });
+  expect(field().value).toBe("01/05/2026");
+  // Leaving without typing changes nothing.
+  fireEvent.blur(field());
+  expect(field().value).toBe("01/05/2026");
+  // A day picked in the panel is written in the field.
+  open();
+  fireEvent.click(screen.getByRole("button", { name: /, 2 de maio de 2026/ }));
+  expect(field().value).toBe("02/05/2026");
+  expect(change).toHaveBeenCalledTimes(4);
+});
+
+test("in English the month comes first; a time is typed after the date on either clock", () => {
+  const change = vi.fn();
+  render(<DatePicker label="Visit" locale="en-US" defaultHourCycle={12} onChange={change} {...WORDS} {...TIME} />);
+  type("11/27/2026");
+  // A date alone in a date and time field: the date, no time.
+  expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 11, day: 27 });
+  type("11/27/2026 2:3");
+  expect(change).toHaveBeenCalledTimes(1);
+  type("11/27/2026 2:30 PM");
+  expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 11, day: 27, hour: 14, minute: 30 });
+  fireEvent.blur(field());
+  expect(field().value).toMatch(/^11\/27\/2026, 2:30\sPM$/);
+  // Picked in the panel, the time is written too.
+  open();
+  fireEvent.click(within(screen.getByRole("listbox", { name: "Minute" })).getByRole("option", { name: "45" }));
+  expect(field().value).toMatch(/^11\/27\/2026, 2:45\sPM$/);
+});
+
+test("an invalid entry keeps its text, marks the field invalid once left, and doesn't change the value", () => {
+  const change = vi.fn();
   render(
     <DatePicker
       label="Visit"
-      defaultValue={{ ...FEBRUARY_10, hour: 9, minute: 0, utcTimeZone: "Europe/Lisbon" }}
-      display={{ dateStyle: "short", timeZoneName: "shortOffset" }}
+      name="visit"
+      locale="pt-PT"
+      defaultValue={FEBRUARY_10}
+      min="2026-01-01"
+      max="2026-12-31"
+      invalidError="Not a day."
+      onChange={change}
       {...WORDS}
-      {...TIME}
-      {...ZONE}
     />,
   );
-  expect(field().textContent).toMatch(/^2\/10\/26, 09:00 GMT(\+0)?$/);
+  type("31/02/2026");
+  // Still being typed: not marked yet.
+  expect(field().getAttribute("aria-invalid")).toBeNull();
+  fireEvent.blur(field());
+  expect(field().value).toBe("31/02/2026");
+  expect(field().getAttribute("aria-invalid")).toBe("true");
+  expect(fieldBox().getAttribute("data-color")).toBe("error");
+  expect(screen.getByText("Not a day.")).toBeDefined();
+  expect(field().getAttribute("aria-describedby")).toMatch(/-error$/);
+  expect(change).not.toHaveBeenCalled();
+  expect(hidden("visit")).toBe("2026-02-10");
+  // Outside the limits isn't a day it takes either.
+  type("01/01/2027");
+  fireEvent.keyDown(field(), { key: "Enter" });
+  expect(field().getAttribute("aria-invalid")).toBe("true");
+  expect(change).not.toHaveBeenCalled();
+  // Typed right, it is valid again.
+  type("01/12/2026");
+  expect(field().getAttribute("aria-invalid")).toBeNull();
+  expect(fieldBox().getAttribute("data-color")).toBe("index");
+  expect(screen.queryByText("Not a day.")).toBeNull();
+  expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 12, day: 1 });
+  // A day picked in the panel replaces an invalid text.
+  type("junk");
+  fireEvent.blur(field());
+  open();
+  fireEvent.click(screen.getByRole("button", { name: /, 2 de dezembro de 2026/ }));
+  expect(field().value).toBe("02/12/2026");
+  expect(field().getAttribute("aria-invalid")).toBeNull();
+  // Emptied, the value is empty, and that isn't invalid.
+  type("junk");
+  fireEvent.blur(field());
+  type("");
+  expect(change).toHaveBeenLastCalledWith({});
+  expect(field().getAttribute("aria-invalid")).toBeNull();
+  fireEvent.blur(field());
+  expect(field().getAttribute("aria-invalid")).toBeNull();
+  expect(hidden("visit")).toBe("");
 });
 
-test("the panel follows its button's look; the button is active while it is open; the panel is in the index state", () => {
+test("invalid without words of its own: marked, in the error's color, with no message", () => {
+  render(<DatePicker label="Visit" {...WORDS} />);
+  type("13/13/2026");
+  fireEvent.blur(field());
+  expect(field().getAttribute("aria-invalid")).toBe("true");
+  expect(fieldBox().getAttribute("data-color")).toBe("error");
+  expect(field().hasAttribute("aria-describedby")).toBe(false);
+});
+
+test("a time typed alone; seconds filled when shown, dropped when not", () => {
+  const change = vi.fn();
+  const { unmount } = render(
+    <DatePicker label="Visit" date={false} locale="pt-PT" name="visit" onChange={change} {...TIME} />,
+  );
+  type("14:30:15");
+  expect(change).toHaveBeenLastCalledWith({ hour: 14, minute: 30 });
+  expect(hidden("visit")).toBe("14:30:00");
+  type("27/11/2026");
+  fireEvent.blur(field());
+  expect(field().getAttribute("aria-invalid")).toBe("true");
+  unmount();
+  render(<DatePicker label="Visit" date={false} seconds onChange={change} {...TIME} />);
+  type("9:05 pm");
+  expect(change).toHaveBeenLastCalledWith({ hour: 21, minute: 5, second: 0 });
+  fireEvent.blur(field());
+  expect(field().value).toBe("21:05:00");
+});
+
+test("Alt+ArrowDown opens the panel from the field; a press on the field box focuses the field, the button opens", () => {
+  render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} {...WORDS} />);
+  field().focus();
+  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.keyDown(field(), { key: "ArrowDown", altKey: true });
+  expect(screen.getByRole("dialog")).toBeDefined();
+  expect(focusedDay()).toBe("2026-02-10");
+  key("Escape");
+  expect(document.activeElement).toBe(field());
+  // The field box's surface focuses the field, and opens nothing.
+  opener().focus();
+  fireEvent.click(fieldBox());
+  expect(document.activeElement).toBe(field());
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  expect(opener().getAttribute("aria-haspopup")).toBe("dialog");
+  expect(opener().getAttribute("aria-expanded")).toBe("false");
+  open();
+  expect(opener().getAttribute("aria-expanded")).toBe("true");
+});
+
+test("typed while the panel is open, the calendar follows and the focus stays in the field", () => {
+  render(<DatePicker label="Visit" locale="pt-PT" defaultValue={FEBRUARY_10} {...WORDS} />);
+  open();
+  field().focus();
+  type("15/03/2026");
+  expect(document.activeElement).toBe(field());
+  expect(screen.getByRole("dialog").textContent).toContain("março");
+  expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("15");
+  // The keyboard in the calendar still moves the focus.
+  (screen.getByRole("gridcell", { selected: true }).querySelector("button") as HTMLElement).focus();
+  key("ArrowRight");
+  expect(focusedDay()).toBe("2026-03-16");
+});
+
+test("its open button builds on Box, with the field box's look first", () => {
+  buildsOnBox(
+    (base) => <DatePicker label="Visit" {...WORDS} openButton={base as object} />,
+    (container) => container.querySelector('[aria-haspopup="dialog"]')!,
+    BUTTON,
+  );
+  render(<DatePicker label="Visit" {...WORDS} color="blue" corner="square" openButton={{ variant: "transparent" }} />);
+  expect(opener().getAttribute("data-color")).toBe("blue");
+  expect(opener().getAttribute("data-style-corner")).toBe("square");
+  expect(opener().getAttribute("data-variant")).toBe("transparent");
+  cleanup();
+  render(<DatePicker label="Visit" {...WORDS} />);
+  expect(opener().getAttribute("data-variant")).toBe("outlined");
+  expect(opener().closest('[data-section="suffix"]')).not.toBeNull();
+});
+
+test("the panel follows its field's look; the field is active while it is open; the panel is in the index state", () => {
   render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} variant="filled" color="red" {...WORDS} {...TIME} />);
-  const box = field().closest("[data-field]")!;
+  const box = fieldBox();
   expect(box.getAttribute("data-state")).toBe("index");
   open();
   expect(box.getAttribute("data-state")).toBe("active");
@@ -584,7 +794,7 @@ test("the panel follows its button's look; the button is active while it is open
     screen.getAllByRole("option")[0]!,
   ])
     expect(button.getAttribute("data-color")).toBe("inherit");
-  fireEvent.click(field());
+  open();
   expect(box.getAttribute("data-state")).toBe("index");
 });
 
@@ -611,7 +821,7 @@ test("a filled panel's time zone list is filled like it", () => {
 
 test("by default everything is outlined, index and medium; the days, month arrows and time options transparent", () => {
   render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} {...WORDS} {...TIME} today="2026-02-20" />);
-  const box = field().closest("[data-field]")!;
+  const box = fieldBox();
   open();
   const panel = screen.getByRole("dialog");
   expect(panel.className).toMatch("frosted");
@@ -693,17 +903,19 @@ test("its style: the hand cursor on chosen buttons, one pixel between days and m
   expect(css).toMatch(/\.frosted \{[^}]*background: rgb\(var\(--background-color-rgb\) ?\/ ?90%\)/);
   expect(css).toMatch(/presence-in/);
   expect(fontSizes(compiledStyle("date-picker"), ".weekday")).toEqual(["var(--current-font-size)"]);
-  // Its button fills the field box to its edge: no padding of its own to beat the box's filling.
-  expect(css).toMatch(/\.button\) \{/);
-  expect(css).not.toMatch(/\.button\) \{[^}]*padding/);
+  // Its input fills the field box to its edge: no padding of its own to beat the box's filling.
+  expect(css).toMatch(/\.input\) \{/);
+  expect(css).not.toMatch(/\.input\) \{[^}]*padding/);
+  // The zone's words beside it stay on one line.
+  expect(css).toMatch(/\.zone\) \{[^}]*white-space: nowrap/);
 });
 
 test("disabled, an error and any look", () => {
   render(<DatePicker label="Visit" disabled error="Pick a day." color="blue" state="hover" {...WORDS} />);
-  const button = field() as HTMLButtonElement;
-  expect(button.disabled).toBe(true);
-  expect(button.getAttribute("aria-invalid")).toBe("true");
-  const box = button.closest("[data-field]")!;
+  expect(field().disabled).toBe(true);
+  expect(opener().disabled).toBe(true);
+  expect(field().getAttribute("aria-invalid")).toBe("true");
+  const box = fieldBox();
   expect(box.getAttribute("data-color")).toBe("blue");
   // A state passed wins over disabled's.
   expect(box.getAttribute("data-state")).toBe("hover");
@@ -714,7 +926,7 @@ test("disabled alone shows as disabled", () => {
   expect(field().closest("[data-field]")!.getAttribute("data-state")).toBe("disabled");
 });
 
-test("a second press on the field closes it; an error alone turns it to the error color", () => {
+test("a second press on the button closes it; an error alone turns it to the error color", () => {
   render(<DatePicker label="Visit" error="Pick a day." today="2026-02-20" {...WORDS} />);
   expect(field().closest("[data-field]")!.getAttribute("data-color")).toBe("error");
   open();
@@ -742,18 +954,17 @@ test("it builds on Box: every base property reaches its field box and wins over 
   buildsOnBox(
     (base) => <DatePicker label="Visit" {...WORDS} {...(base as object)} />,
     (container) => container.querySelector("[data-field]")!,
-    // Aria attributes go to its button, which a screen reader reads.
-    { without: ["aria-describedby"] },
+    // Aria attributes go to its input, which a screen reader reads; its suffix is the button that opens the panel.
+    { without: ["aria-describedby", "suffix"] },
   );
 });
 
-test("aria attributes go to its button, the description joined with its hint's; the field box keeps none", () => {
+test("aria attributes go to its input, the description joined with its hint's; the field box keeps none", () => {
   render(<DatePicker label="Visit" {...WORDS} hint="Help." aria-describedby="note" aria-required="true" />);
-  const button = screen.getByRole("button", { name: "Visit" });
-  expect(button.getAttribute("aria-describedby")!.split(" ")).toEqual(["note", expect.stringMatching(/-hint$/)]);
-  expect(button.getAttribute("aria-required")).toBe("true");
-  expect(button.getAttribute("aria-haspopup")).toBe("dialog");
-  expect(button.closest("[data-field]")!.hasAttribute("aria-describedby")).toBe(false);
+  expect(field().getAttribute("aria-describedby")!.split(" ")).toEqual(["note", expect.stringMatching(/-hint$/)]);
+  expect(field().getAttribute("aria-required")).toBe("true");
+  expect(fieldBox().hasAttribute("aria-describedby")).toBe(false);
+  expect(opener().hasAttribute("aria-required")).toBe(false);
 });
 
 // Opens the panel (and a view of it), then picks one of its parts out.
@@ -898,7 +1109,7 @@ test("a property passed as undefined keeps its default: an error keeps its color
   expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
 });
 
-test("the field box follows the pointer with the hand cursor; its layout boxes are enabled by default", () => {
+test("the field box follows the pointer; its layout boxes are enabled by default", () => {
   followsThePointer(
     (base) => <DatePicker label="Visit" {...WORDS} {...(base as object)} />,
     (container) => container.querySelector("[data-field]")!,
