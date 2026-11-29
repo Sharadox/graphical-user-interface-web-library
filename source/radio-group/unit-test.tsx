@@ -204,3 +204,22 @@ test("controlled: null chooses nothing, and pressing the chosen radio asks for n
   expect(email!.checked).toBe(false);
   expect(phone!.checked).toBe(false);
 });
+
+test("Space on the chosen radio unchecks it too (a browser presses nothing there); other keys and radios are left alone", () => {
+  const change = vi.fn();
+  render(
+    <RadioGroup label="Contact" defaultValue="email" onChange={change}>
+      <Checkbox value="email" label="Email" />
+      <Checkbox value="phone" label="Phone" />
+    </RadioGroup>,
+  );
+  const [email, phone] = screen.getAllByRole("radio") as HTMLInputElement[];
+  fireEvent.keyDown(email!, { key: "Enter" });
+  fireEvent.keyDown(phone!, { key: " " });
+  expect(change).not.toHaveBeenCalled();
+  const space = fireEvent.keyDown(email!, { key: " " });
+  // Its default is prevented, so the browser doesn't check it again afterwards.
+  expect(space).toBe(false);
+  expect(change).toHaveBeenLastCalledWith(null);
+  expect(email!.checked).toBe(false);
+});

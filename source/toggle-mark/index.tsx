@@ -59,6 +59,16 @@ export function ToggleMark({
           // A native radio can't uncheck itself: pressed while checked (a click, or Space, which presses it), it fires
           // no change, so its owner is asked to uncheck it here. The arrow keys check another, as they always do.
           onClick={type === "radio" && checked ? () => onChange(false) : undefined}
+          // Space presses a radio, but a browser presses nothing on a checked one: uncheck it here instead.
+          onKeyDown={
+            type === "radio" && checked
+              ? (event) => {
+                  if (event.key !== " ") return;
+                  event.preventDefault();
+                  onChange(false);
+                }
+              : undefined
+          }
           className={styles.native}
         />
         <Box
