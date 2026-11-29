@@ -10,7 +10,7 @@ import styles from "./index.module.scss";
  * The list a select or a combobox opens, under its field (its parent element), in the browser's top layer so no
  * ancestor that scrolls or clips can cut it (above the field when there is no room below; exactly as wide as it, long
  * options wrapping; coming in with a fade and leaving the same way): an outlined glass panel of transparent options
- * 1px apart (a `gap` passed wins), the chosen one active (in the others' variant, over their state, no check mark),
+ * 4px apart (a `gap` passed wins), the chosen one active (in the others' variant, over their state, no check mark),
  * the keyboard's one lit (`aria-activedescendant` points at it, and it scrolls into view). The pointer moves the
  * light; a click chooses. Focus stays on the field.
  *

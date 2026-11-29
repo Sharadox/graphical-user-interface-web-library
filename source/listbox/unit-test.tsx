@@ -364,11 +364,11 @@ test("its style: in the top layer, below its field and exactly as wide (long opt
   expect(sheet).not.toMatch(/inset-block-start: calc\(100%/);
 });
 
-test("its options sit 1px apart unless the list is given a gap", () => {
+test("its options sit 4px apart unless the list is given a gap", () => {
   const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/\.list:where\(:not\(\[data-gap\]\)\) \{[^}]*gap: 1px/);
+  expect(sheet).toMatch(/\.list:where\(:not\(\[data-gap\]\)\) \{[^}]*gap: var\(--scale-4\)/);
   render(<Listbox {...LIST} gap={8} />);
   expect(screen.getByRole("listbox").getAttribute("data-gap")).toBe("8");
 });

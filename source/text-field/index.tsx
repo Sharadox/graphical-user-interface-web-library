@@ -90,7 +90,8 @@ const CONTROL_ATTRIBUTES: ReadonlySet<string> = new Set([
  *
  * A password field (`type="password"`) has a button in its suffix (after any suffix given) that shows the password
  * and hides it again: named by `showPasswordLabel` and pressed while it shows (`aria-pressed`), it keeps the focus in
- * the input when pressed. It is a part, `passwordButton`: a square outlined `Button` taking the field box's color,
+ * the input when pressed. It is a part, `passwordButton`: a square `Button` with no background, index (the error's
+ * color with an error) and in the index state, taking the field box's color,
  * color style, corner, line, size and glass, then its own.
  *
  * @example
@@ -146,9 +147,10 @@ export function TextField(properties: TextFieldProperties) {
               <>
                 {base.suffix}
                 <Button
-                  variant="outlined"
+                  variant="no-background"
                   color={color}
                   size="medium"
+                  state="index"
                   square
                   icon={shown ? "eye-off" : "eye"}
                   {...(ownProperties(partProperties(base, passwordButton as PartProperties), {

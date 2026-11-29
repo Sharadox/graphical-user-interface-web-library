@@ -724,25 +724,81 @@ test("a time typed alone; seconds filled when shown, dropped when not", () => {
   expect(field().value).toBe("21:05:00");
 });
 
-test("Alt+ArrowDown opens the panel from the field; a press on the field box focuses the field, the button opens", () => {
+test("Alt+ArrowDown moves the focus into the panel from the field; a press on the field box focuses the field, the button opens and closes", () => {
   render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} {...WORDS} />);
   field().focus();
   fireEvent.keyDown(field(), { key: "ArrowDown" });
-  expect(screen.queryByRole("dialog")).toBeNull();
+  // Open since the field has the focus, the focus still in it.
+  expect(document.activeElement).toBe(field());
   fireEvent.keyDown(field(), { key: "ArrowDown", altKey: true });
   expect(screen.getByRole("dialog")).toBeDefined();
   expect(focusedDay()).toBe("2026-02-10");
   key("Escape");
   expect(document.activeElement).toBe(field());
-  // The field box's surface focuses the field, and opens nothing.
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  // From the button, the field box's surface focuses the field, which opens the panel.
   opener().focus();
   fireEvent.click(fieldBox());
   expect(document.activeElement).toBe(field());
-  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  expect(gone(screen.queryByRole("dialog"))).toBe(false);
   expect(opener().getAttribute("aria-haspopup")).toBe("dialog");
+  expect(opener().getAttribute("aria-expanded")).toBe("true");
+  open();
   expect(opener().getAttribute("aria-expanded")).toBe("false");
   open();
   expect(opener().getAttribute("aria-expanded")).toBe("true");
+});
+
+test("being on the field opens the panel, the focus staying in it; Escape closes it until the next press or typing; Tab out closes it", () => {
+  render(
+    <>
+      <DatePicker label="Visit" locale="pt-PT" defaultValue={FEBRUARY_10} {...WORDS} />
+      <button type="button">After</button>
+    </>,
+  );
+  const after = screen.getByRole("button", { name: "After" });
+  // Reached by a press or Tab, the field opens the panel on the chosen day, and keeps the focus.
+  act(() => field().focus());
+  expect(screen.getByRole("dialog")).toBeDefined();
+  expect(opener().getAttribute("aria-expanded")).toBe("true");
+  expect(document.activeElement).toBe(field());
+  expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("10");
+  // Typing still works, and the panel follows.
+  type("15/03/2026");
+  expect(document.activeElement).toBe(field());
+  expect(screen.getByRole("dialog").textContent).toContain("março");
+  // Escape closes it; the focus stays, and the panel stays closed.
+  fireEvent.keyDown(field(), { key: "Escape" });
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  expect(document.activeElement).toBe(field());
+  // The next press on the field opens it again; a press while open changes nothing.
+  fireEvent.click(field());
+  expect(gone(screen.queryByRole("dialog"))).toBe(false);
+  fireEvent.click(field());
+  expect(gone(screen.queryByRole("dialog"))).toBe(false);
+  // Escape from the panel brings the focus back to the field without opening it again.
+  (screen.getByRole("gridcell", { selected: true }).querySelector("button") as HTMLElement).focus();
+  key("Escape");
+  expect(document.activeElement).toBe(field());
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  // A day chosen closes it the same way.
+  fireEvent.click(field());
+  fireEvent.click(screen.getByRole("button", { name: /, 20 de março de 2026/ }));
+  expect(document.activeElement).toBe(field());
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  // Typing opens it again.
+  type("1");
+  expect(gone(screen.queryByRole("dialog"))).toBe(false);
+  // The focus moving within it (to its button, into the panel) or nowhere (a press on the panel itself) keeps it open.
+  fireEvent.focusOut(field(), { relatedTarget: opener() });
+  fireEvent.focusOut(field(), { relatedTarget: null });
+  expect(gone(screen.queryByRole("dialog"))).toBe(false);
+  // Tab out of it closes it.
+  fireEvent.focusOut(field(), { relatedTarget: after });
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  // Closed, the focus leaving changes nothing.
+  fireEvent.focusOut(field(), { relatedTarget: after });
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
 
 test("typing in the field opens the panel, the focus staying in the field; Escape there closes it", () => {
@@ -807,7 +863,10 @@ test("its open button builds on Box, with the field box's look first", () => {
   expect(opener().getAttribute("data-variant")).toBe("transparent");
   cleanup();
   render(<DatePicker label="Visit" {...WORDS} />);
-  expect(opener().getAttribute("data-variant")).toBe("outlined");
+  // By default with no background, index and in the index state, like every control in a section.
+  expect(opener().getAttribute("data-variant")).toBe("no-background");
+  expect(opener().getAttribute("data-color")).toBe("index");
+  expect(opener().getAttribute("data-state")).toBe("index");
   expect(opener().closest('[data-section="suffix"]')).not.toBeNull();
 });
 
@@ -927,12 +986,25 @@ test("the chosen day keeps the others' variant and is active over their state; p
   expect(document.activeElement).toBe(field());
 });
 
-test("its style: the hand cursor on chosen buttons, one pixel between days and months, glass, text sizes", () => {
+test("its style: the hand cursor on chosen buttons, 4px between days, months, years and times, glass, text sizes", () => {
   const css = sheet();
   expect(css).toMatch(/\.choice\[data-state=["']?active["']?\][^{]*\{[^}]*cursor: pointer/);
-  expect(css).toMatch(/\.grid \{[^}]*border-spacing: 1px/);
+  expect(css).toMatch(/\.grid \{[^}]*border-spacing: var\(--scale-4\);[^}]*margin: calc\(-1 \* var\(--scale-4\)\)/);
   expect(css).toMatch(/\.cell \{[^}]*padding: 0/);
-  expect(css).toMatch(/\.selector:not\(\[data-gap\]\)[^{]*\{[^}]*gap: 1px/);
+  expect(css).toMatch(/\.selector:not\(\[data-gap\]\)[^{]*\{[^}]*gap: var\(--scale-4\)/);
+  expect(css).toMatch(/\.row\) \{[^}]*gap: var\(--scale-4\)/);
+  expect(css).toMatch(/\.column\) \{[^}]*gap: var\(--scale-4\)/);
+  expect(css).not.toMatch(/\b1px/);
+  // As wide as a week of days and their six gaps; six rows of years and seven of times, with the gaps between them.
+  expect(css).toMatch(
+    /\.calendar\) \{[^}]*min-inline-size: calc\(7 \* var\(--current-minimum-size\) \+ 6 \* var\(--scale-4\)\)/,
+  );
+  expect(css).toMatch(
+    /\.years\) \{[^}]*max-block-size: calc\(6 \* var\(--current-minimum-size\) \+ 5 \* var\(--scale-4\)/,
+  );
+  expect(css).toMatch(
+    /\.column\) \{[^}]*max-block-size: calc\(7 \* var\(--current-minimum-size\) \+ 6 \* var\(--scale-4\)/,
+  );
   expect(css).toMatch(
     /\.panel \{[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
   );
