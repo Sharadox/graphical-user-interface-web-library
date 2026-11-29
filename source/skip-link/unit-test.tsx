@@ -12,7 +12,7 @@ test("a link to the main content, first in the tab order, named by its label", (
   const link = screen.getByRole("link", { name: "Skip to the Content" });
   expect(link.getAttribute("href")).toBe("#main");
   expect(link.getAttribute("data-skip-link")).toBe("");
-  expect(link.getAttribute("data-variant")).toBe("filled");
+  expect(link.getAttribute("data-variant")).toBe("outlined");
   expect(link.tabIndex).toBe(0);
 });
 
@@ -36,4 +36,11 @@ test("it builds on Box through its button: every base property reaches it and wi
     (container) => container.querySelector("[data-skip-link]")!,
     { without: ["as"] },
   );
+});
+
+test("out of sight it takes one pixel, whatever its variant: no border either", () => {
+  const sheet = compile(join(process.cwd(), "source/skip-link/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.skipLink:not\(:focus-visible\) \{[^}]*border-width: 0;/);
 });

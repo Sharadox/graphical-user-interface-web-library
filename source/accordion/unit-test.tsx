@@ -67,6 +67,24 @@ test("each title is a button that opens its region, one at a time by default", (
   expect(change).toHaveBeenLastCalledWith([]);
 });
 
+test("by default each item is outlined, index and medium; its summary fills it, with no variant of its own", () => {
+  const { container } = render(<Accordion items={ITEMS} />);
+  const item = container.firstElementChild!.firstElementChild!;
+  // The summary fills its item to the item's edge (a 32 pixel item, not a 32 pixel summary inside it).
+  expect(container.querySelector("[aria-expanded]")!.hasAttribute("data-variant")).toBe(false);
+  for (const box of [item]) {
+    expect(box.getAttribute("data-variant")).toBe("outlined");
+    expect(box.getAttribute("data-color")).toBe("index");
+    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.hasAttribute("data-style-corner")).toBe(false);
+    expect(box.hasAttribute("data-style-line")).toBe(false);
+  }
+  expect(container.querySelector("[aria-expanded]")!.getAttribute("data-state")).toBe("index");
+  // Its heading and content box are layout: no look of their own.
+  expect(container.querySelector(".heading")!.hasAttribute("data-variant")).toBe(false);
+  expect(container.querySelector('[id$="-0-region"] > * > *')!.hasAttribute("data-variant")).toBe(false);
+});
+
 test("several open at once when allowed, starting open when told; headings at a chosen level", () => {
   render(
     <Accordion
@@ -84,7 +102,9 @@ test("several open at once when allowed, starting open when told; headings at a 
   expect(one!.getAttribute("aria-expanded")).toBe("true");
   expect(two!.getAttribute("aria-expanded")).toBe("true");
   expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(2);
-  expect(one!.closest("[data-variant]")!.getAttribute("data-variant")).toBe("filled");
+  // The item around the heading takes the variant; its summary fills it, with none of its own.
+  expect(screen.getAllByRole("heading", { level: 4 })[0]!.parentElement!.getAttribute("data-variant")).toBe("filled");
+  expect(one!.hasAttribute("data-variant")).toBe(false);
 });
 
 test("controlled: shows what it is given", () => {
@@ -148,7 +168,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
 });
 
-test("the whole, each item and each summary follow the pointer by default; only the summary has the hand cursor", () => {
+test("the whole, each item, heading and content box are enabled by default; each summary follows the pointer with the hand cursor", () => {
   followsThePointer(
     (base) => <Accordion items={ITEMS} {...(base as Partial<AccordionProperties>)} />,
     (container) => container.firstElementChild!,

@@ -6,21 +6,21 @@ import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
-test("a filled index label in running text, any look", () => {
+test("an outlined index medium label in running text, any look", () => {
   const { container, rerender } = render(<Badge>New</Badge>);
   const badge = container.firstElementChild!;
   expect(badge.tagName).toBe("SPAN");
   expect(badge.textContent).toBe("New");
-  expect(badge.getAttribute("data-variant")).toBe("filled");
+  expect(badge.getAttribute("data-variant")).toBe("outlined");
   expect(badge.getAttribute("data-color")).toBe("index");
   expect(badge.getAttribute("data-size")).toBe("medium");
   expect(badge.getAttribute("data-badge")).toBe("");
   rerender(
-    <Badge variant="outlined" color="success" size="medium" prefix="●">
+    <Badge variant="filled" color="success" size="medium" prefix="●">
       Online
     </Badge>,
   );
-  expect(badge.getAttribute("data-variant")).toBe("outlined");
+  expect(badge.getAttribute("data-variant")).toBe("filled");
   expect(badge.getAttribute("data-color")).toBe("success");
   expect(badge.firstElementChild!.getAttribute("data-section")).toBe("prefix");
 });
@@ -37,7 +37,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.querySelector("[data-badge]")!.getAttribute("data-color")).toBe("index");
 });
 
-test("it follows the pointer by default (hover and pressed looks), without the hand cursor; a set state stays", () => {
+test("it is enabled by default (nothing presses it), without the hand cursor; a set state stays", () => {
   followsThePointer(
     (base) => <Badge {...base}>New</Badge>,
     (container) => container.querySelector("[data-badge]")!,

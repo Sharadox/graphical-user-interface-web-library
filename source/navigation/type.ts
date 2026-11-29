@@ -5,7 +5,7 @@ import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-in
 export interface NavigationLink {
   href: string;
   label: ReactNode;
-  /** The page being shown: marked for assistive technology and drawn in foreground. */
+  /** The page being shown: marked for assistive technology and chosen (active). */
   current?: boolean;
 }
 
@@ -34,7 +34,7 @@ export interface NavigationProperties extends BaseProperties {
   list?: PartProperties;
   /** The box holding the actions in the bar. */
   actionsBox?: PartProperties;
-  /** The phone menu's button (square and transparent, in foreground, by default). */
+  /** The phone menu's button (square, outlined, index, by default). */
   menuButton?: PartProperties;
   /** The phone menu (a `nav` under the bar). */
   menu?: PartProperties;
@@ -42,6 +42,6 @@ export interface NavigationProperties extends BaseProperties {
   menuList?: PartProperties;
   /** The box holding the actions in the phone menu. */
   menuActionsBox?: PartProperties;
-  /** Every link, in the bar and in the phone menu (a transparent button-looking link by default). */
+  /** Every link, in the bar and in the phone menu (an outlined index button-looking link by default). */
   link?: PartProperties;
 }

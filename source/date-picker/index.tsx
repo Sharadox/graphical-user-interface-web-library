@@ -213,7 +213,8 @@ export function DatePicker(properties: DatePickerProperties) {
             field
             variant="outlined"
             color={error === undefined ? "index" : "error"}
-            state={disabled ? "disabled" : "index"}
+            size="medium"
+            state={disabled ? "disabled" : undefined}
             suffix={<Icon name="calendar" />}
             {...defined(base)}
             className={classNames(styles.field, className)}
@@ -237,12 +238,12 @@ export function DatePicker(properties: DatePickerProperties) {
           {calendar.present && (
             <Box
               variant="outlined"
-              color="foreground"
+              color="index"
+              size="medium"
               direction="top-to-bottom"
               align="stretch"
               gap={8}
               padding={12}
-              state="index"
               {...ownProperties(panel, {
                 role: "dialog",
                 "aria-labelledby": `${control.id}-label`,
@@ -258,8 +259,9 @@ export function DatePicker(properties: DatePickerProperties) {
               <Box justify="space-between" gap={8} {...navigation}>
                 <Button
                   square
-                  variant="transparent"
+                  variant="outlined"
                   color="index"
+                  size="medium"
                   icon="chevron-left"
                   {...(ownProperties(partProperties(panel, previousMonthButton as PartProperties), {
                     "aria-label": previousLabel,
@@ -272,8 +274,9 @@ export function DatePicker(properties: DatePickerProperties) {
                 </span>
                 <Button
                   square
-                  variant="transparent"
+                  variant="outlined"
                   color="index"
+                  size="medium"
                   icon="chevron-right"
                   {...(ownProperties(partProperties(panel, nextMonthButton as PartProperties), {
                     "aria-label": nextLabel,
@@ -305,10 +308,9 @@ export function DatePicker(properties: DatePickerProperties) {
                         >
                           <Button
                             square
-                            variant="transparent"
-                            color={
-                              day === chosen ? "brand" : parseDay(day)!.month === view.month ? "foreground" : "index"
-                            }
+                            variant="outlined"
+                            color="index"
+                            size="medium"
                             // Disabled but still focusable, so the arrow keys can pass over it.
                             state={allowed(day) ? undefined : "disabled"}
                             {...(ownProperties(dayButton, {

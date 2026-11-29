@@ -6,13 +6,13 @@ import type { ButtonLinkProperties } from "@sharadox/graphical-user-interface-we
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
-test("without href it is a button: filled, index, medium, left to the pointer (state index)", () => {
+test("without href it is a button: outlined, index, medium, left to the pointer (state index)", () => {
   const click = vi.fn();
   render(<Button onClick={click}>Save</Button>);
   const button = screen.getByRole("button", { name: "Save" });
   expect(button.tagName).toBe("BUTTON");
   expect(button.getAttribute("type")).toBe("button");
-  expect(button.getAttribute("data-variant")).toBe("filled");
+  expect(button.getAttribute("data-variant")).toBe("outlined");
   expect(button.getAttribute("data-color")).toBe("index");
   expect(button.getAttribute("data-state")).toBe("index");
   expect(button.getAttribute("data-interactive")).toBe("");
@@ -22,7 +22,7 @@ test("without href it is a button: filled, index, medium, left to the pointer (s
 
 test("with href it is a next/link link with the same look", () => {
   render(
-    <Button href="/en/contact" variant="outlined" color="middleground">
+    <Button href="/en/contact" variant="filled" color="middleground">
       Contact
     </Button>,
   );
@@ -30,7 +30,7 @@ test("with href it is a next/link link with the same look", () => {
   expect(link.tagName).toBe("A");
   expect(link.getAttribute("href")).toBe("/en/contact");
   expect(link.getAttribute("type")).toBeNull();
-  expect(link.getAttribute("data-variant")).toBe("outlined");
+  expect(link.getAttribute("data-variant")).toBe("filled");
   expect(link.getAttribute("data-color")).toBe("middleground");
 });
 
@@ -196,5 +196,5 @@ test("it builds on Box: every base property reaches it and wins over its default
 
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Button variant={undefined}>Save</Button>);
-  expect(container.querySelector("button")!.getAttribute("data-variant")).toBe("filled");
+  expect(container.querySelector("button")!.getAttribute("data-variant")).toBe("outlined");
 });

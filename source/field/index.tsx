@@ -64,7 +64,7 @@ export function Field({
   };
   const parts = fieldParts(base, { labelBox, hintBox, errorBox });
   return (
-    <Box direction="top-to-bottom" align="stretch" textAlign="start" gap={8} state="index" {...defined(base)}>
+    <Box direction="top-to-bottom" align="stretch" textAlign="start" gap={8} {...defined(base)}>
       <Box
         justify="start"
         textAlign="start"
@@ -81,7 +81,6 @@ export function Field({
       {hint !== undefined && (
         <Box
           as="p"
-          color="middleground"
           justify="start"
           textAlign="start"
           {...parts.hintBox}

@@ -123,8 +123,8 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/wrapper`                 | `Wrapper(box)`                                                                                                                | The page's width: up to 1280 with its 16 a side inside, centered                                                      |
 | `…/card`                    | `Card({ title?, headingLevel?, description?, action?, children })`                                                            | One thing: content on one side, its actions centered on the other                                                     |
 | `…/separator`               | `Separator({ orientation?, color?, line? })`                                                                                  | A horizontal (or vertical) line in the line style; a gradient color's is its gradient on whole lines                  |
-| `…/badge`                   | `Badge(box)`                                                                                                                  | A short label in running text: small, filled, brand                                                                   |
-| `…/avatar`                  | `Avatar({ name?, picture?, label?, …base })`, `initial(name)`                                                                 | A picture as its background, else the name's first character, else the user icon; round                               |
+| `…/badge`                   | `Badge(box)`                                                                                                                  | A short label in running text                                                                                         |
+| `…/avatar`                  | `Avatar({ name?, picture?, label?, …base })`, `initial(name)`                                                                 | A picture as its background, else the name's first character, else the user icon                                      |
 | `…/listbox`                 | `Listbox({ id, labelledBy, options, chosen, active, onActive, onChoose, empty? })`                                            | The list a select or combobox opens: a glass panel, the chosen one checked                                            |
 | `…/select`                  | `Select({ label, options, value?, defaultValue?, onChange?, name?, placeholder? })`                                           | A select drawn by the interface, with a native select's keyboard                                                      |
 | `…/combobox`                | `Combobox({ label, options, … , empty? })`, `matches(label, typed)`                                                           | A text field that filters its options as you type                                                                     |
@@ -251,9 +251,12 @@ switch that is on only moves its knob. An error stays in the error color. Button
 stay `<label>`s: their keyboard and click behavior depends on it. A piece's own event handlers join the caller's
 (`ownProperties`): the caller's runs first, then the piece's, unless the caller prevented the event's default.
 
-- **States everywhere.** Every box, so every piece and every part of one, follows the pointer by default
-  (`state="index"`: outlined, transparent and inline turn on hover and while pressed; a filled box never changes, only
-  its cursor); only a `state` you set stays. The hand cursor shows only where a click does something (a
+- **Neutral defaults.** Every piece starts the same: outlined, index, medium, the interface's corner and line, glass
+  on, no glow; only defaults the owner set differ (code boxes large; full-width lines square). Every combination of
+  every look exists with its natural behavior, even ones that won't be used.
+- **States everywhere.** A pressable box (a button, link, label, control, field, something with `onClick` or a
+  pressable role) follows the pointer by default (`state="index"`: outlined, transparent and inline turn on hover and
+  while pressed; a filled box never changes, only its cursor); anything else starts `enabled`. A `state` you set stays. The hand cursor shows only where a click does something (a
   button, a link, a label, a control, something with `onClick` or a pressable role: `data-pressable`). Text and
   icons are always the size's text size (12, 14 or 16 pixels), avatars included.
 - **The whole surface works.** A sectioned box's padding lives in its sections, so sections reach its edge; a control
@@ -284,7 +287,7 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
 ```
 
 Without `href` it is a `<button type="button">`. With one, it is next/link's `Link`, or the site's own `link`. It is
-filled in index by default. A disabled link loses its address.
+outlined in index by default. A disabled link loses its address.
 
 ```tsx
 <SkipLink label="Skip to the Content" /> // first in the body; <main id="main">

@@ -39,6 +39,28 @@ test("options with ids for the field, the chosen one selected, the active one li
   expect(choose).toHaveBeenLastCalledWith(1);
 });
 
+test("by default the list and its options are outlined, index and medium, in the interface's corner and line", () => {
+  render(
+    <Listbox
+      open
+      id="list"
+      labelledBy="label"
+      options={OPTIONS}
+      chosen="b"
+      active={0}
+      onActive={() => {}}
+      onChoose={() => {}}
+    />,
+  );
+  for (const box of [screen.getByRole("listbox"), ...screen.getAllByRole("option")]) {
+    expect(box.getAttribute("data-variant")).toBe("outlined");
+    expect(box.getAttribute("data-color")).toBe("index");
+    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.hasAttribute("data-style-corner")).toBe(false);
+    expect(box.hasAttribute("data-style-line")).toBe(false);
+  }
+});
+
 test("the chosen option keeps the others' variant, checked and active over their state; still chosen by a click", () => {
   const choose = vi.fn();
   const { rerender } = render(
@@ -216,7 +238,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("the list and each option follow the pointer by default; only an option has the hand cursor", () => {
+test("the list is enabled by default and each option follows the pointer with the hand cursor", () => {
   followsThePointer(
     (base) => <Listbox {...LIST} {...base} />,
     (container) => container.querySelector('[role="listbox"]')!,

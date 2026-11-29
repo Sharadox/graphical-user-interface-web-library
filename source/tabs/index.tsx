@@ -53,7 +53,7 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
   };
   const tabProperties = partProperties(base, tab);
   return (
-    <Box direction="top-to-bottom" align="stretch" gap={16} state="index" {...defined(base)}>
+    <Box direction="top-to-bottom" align="stretch" gap={16} {...defined(base)}>
       <Box
         gap={4}
         justify="start"
@@ -71,8 +71,9 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
         {tabs.map((each, at) => (
           <Button
             key={each.value}
-            variant="transparent"
+            variant="outlined"
             color="index"
+            size="medium"
             {...ownProperties(tabProperties, {
               // The chosen tab keeps the others' variant and shows the active state, still taking clicks.
               chosen: at === index,
@@ -94,7 +95,6 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
         direction="top-to-bottom"
         align="stretch"
         textAlign="start"
-        state="index"
         {...partProperties(base, panel)}
         key={index}
         id={`${id}-panel`}

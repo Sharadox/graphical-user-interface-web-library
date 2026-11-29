@@ -65,7 +65,6 @@ function NotificationItem({
       justify="start"
       textAlign="start"
       padding={8}
-      state="index"
       {...ownProperties(base, {
         ...(presence.leaving && { "data-leaving": "" }),
         onAnimationEnd: presence.onAnimationEnd,
@@ -79,8 +78,6 @@ function NotificationItem({
       <p className={styles.message}>{notification.message}</p>
       <Button
         square
-        variant="transparent"
-        color="index"
         icon="close"
         {...ownProperties(partProperties(base, closeButton), {
           "aria-label": dismissLabel,

@@ -35,8 +35,16 @@ test("a bar with the brand, the links (the current one marked) and the actions",
   const links = [...navigation.querySelectorAll("a")];
   expect(links.map((link) => link.textContent)).toEqual(["Tokens", "Button"]);
   expect(links[1]!.getAttribute("aria-current")).toBe("page");
-  expect(links[1]!.getAttribute("data-color")).toBe("foreground");
-  expect(links[0]!.getAttribute("data-color")).toBe("index");
+  // Every link is outlined index; the current one is chosen: the same variant, active, still taking clicks.
+  for (const link of links) {
+    expect(link.getAttribute("data-variant")).toBe("outlined");
+    expect(link.getAttribute("data-color")).toBe("index");
+  }
+  expect(links[1]!.getAttribute("data-state")).toBe("active");
+  expect(links[0]!.getAttribute("data-state")).toBe("index");
+  const toggle = bar.querySelector("[data-menu-toggle]")!;
+  expect(toggle.getAttribute("data-variant")).toBe("outlined");
+  expect(toggle.getAttribute("data-color")).toBe("index");
   expect(screen.getByRole("link", { name: "Brand" })).toBeDefined();
   expect(screen.getByRole("button", { name: "Action" })).toBeDefined();
 });
@@ -135,13 +143,13 @@ const opened = (parts: Partial<NavigationProperties>) => {
 };
 const menuOf = (container: HTMLElement) => container.querySelector("[data-lenis-prevent]")!;
 
-test("the bar's links, actions and menu button are medium, the phone menu's links large, unless a size is passed", () => {
+test("the bar's links, actions and menu button are medium, the phone menu's links too, unless a size is passed", () => {
   const { container, unmount } = render(opened({}));
   const navigation = container.querySelector("[data-wrapper] > nav")!;
   for (const link of navigation.querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("medium");
   expect(container.querySelector("[data-wrapper] > :nth-child(3)")!.getAttribute("data-size")).toBe("medium");
   expect(container.querySelector("[data-menu-toggle]")!.getAttribute("data-size")).toBe("medium");
-  for (const link of menuOf(container).querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("large");
+  for (const link of menuOf(container).querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("medium");
   unmount();
   const again = render(draw({ size: "small", actionsBox: { size: "large" } }));
   for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
@@ -205,10 +213,10 @@ test("its menu button and each link build on Box (a button, links), taking the b
     // A link it stays: it leads to its page.
     { without: ["as"] },
   );
-  render(draw({ corner: "circle", link: { variant: "outlined" } }));
+  render(draw({ corner: "circle", link: { variant: "filled" } }));
   const link = screen.getAllByRole("link", { name: "Tokens" })[0]!;
   expect(link.getAttribute("data-style-corner")).toBe("circle");
-  expect(link.getAttribute("data-variant")).toBe("outlined");
+  expect(link.getAttribute("data-variant")).toBe("filled");
 });
 
 test("the phone menu comes in with a fade and leaves the same way, backwards", () => {
@@ -268,7 +276,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("banner").tagName).toBe("HEADER");
 });
 
-test("the bar and the open menu follow the pointer by default, without the hand cursor; the layout parts too", () => {
+test("the bar and the open menu are enabled by default (nothing presses them), without the hand cursor; the layout parts too", () => {
   followsThePointer(
     (base) => draw(base),
     (container) => container.querySelector("[data-collapse]")!,

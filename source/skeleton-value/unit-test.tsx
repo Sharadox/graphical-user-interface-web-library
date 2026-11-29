@@ -62,7 +62,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
 });
 
-test("it follows the pointer by default, without the hand cursor; a set state stays", () => {
+test("it is enabled by default (nothing presses it), without the hand cursor; a set state stays", () => {
   followsThePointer(
     (base) => <SkeletonValue label="Loading" {...base} />,
     (container) => container.querySelector("[role=status]")!,

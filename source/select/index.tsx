@@ -125,7 +125,8 @@ export function Select(properties: SelectProperties) {
             field
             variant="outlined"
             color={error === undefined ? "index" : "error"}
-            state={disabled ? "disabled" : "index"}
+            size="medium"
+            state={disabled ? "disabled" : undefined}
             suffix={<Icon name="chevron-down" className={classNames(styles.chevron, open && styles.open)} />}
             {...defined(base)}
             className={classNames(styles.field, className)}

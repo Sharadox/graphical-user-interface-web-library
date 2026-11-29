@@ -7,18 +7,35 @@ import { afterEach, expect, test, vi } from "vitest";
 afterEach(cleanup);
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
 
-test("a box is a div with nothing set: it takes its looks from where it sits, and follows the pointer", () => {
+test("a box is a div with nothing set: it takes its looks from where it sits, enabled (nothing to press)", () => {
   const { container } = render(<Box>Content</Box>);
   const box = container.firstElementChild!;
   expect(box.tagName).toBe("DIV");
   expect(box.textContent).toBe("Content");
-  // Every box turns on hover and while pressed unless a state is set: no hand cursor, nothing to press.
+  // A box nothing presses is enabled unless a state is set: no hand cursor, no hover or pressed look.
   expect([...box.attributes].map((attribute) => attribute.name)).toEqual(["class", "data-interactive", "data-state"]);
-  expect(box.getAttribute("data-state")).toBe("index");
+  expect(box.getAttribute("data-state")).toBe("enabled");
   expect(box.hasAttribute("data-pressable")).toBe(false);
   cleanup();
-  const { container: set } = render(<Box state="enabled">Content</Box>);
-  expect(set.firstElementChild!.getAttribute("data-state")).toBe("enabled");
+  const { container: set } = render(<Box state="index">Content</Box>);
+  expect(set.firstElementChild!.getAttribute("data-state")).toBe("index");
+});
+
+test("a pressable box follows the pointer by default (state index); a state passed wins", () => {
+  const state = (element: ReactElement) => {
+    const { container, unmount } = render(element);
+    const value = container.firstElementChild!.getAttribute("data-state");
+    unmount();
+    return value;
+  };
+  expect(state(<Box as="button" />)).toBe("index");
+  expect(state(<Box as="a" href="/en" />)).toBe("index");
+  expect(state(<Box role="tab" />)).toBe("index");
+  expect(state(<Box onClick={() => {}} />)).toBe("index");
+  expect(state(<Box field />)).toBe("index");
+  expect(state(<Box as="a" />)).toBe("enabled");
+  expect(state(<Box interactive>Go</Box>)).toBe("enabled");
+  expect(state(<Box as="button" state="enabled" />)).toBe("enabled");
 });
 
 test("every look is an attribute, per breakpoint where given", () => {
@@ -52,7 +69,7 @@ test("every look is an attribute, per breakpoint where given", () => {
     Object.fromEntries([...box.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value])),
   ).toEqual({
     "data-interactive": "",
-    "data-state": "index",
+    "data-state": "enabled",
     "data-variant": "outlined",
     "data-variant-960": "filled",
     "data-color": "red",
@@ -90,11 +107,11 @@ test("a square box holds one icon or character, with no padding", () => {
   expect(box.firstElementChild!.getAttribute("data-section")).toBe("content");
 });
 
-test("an interactive box is left to the pointer by default (state index), and any state can be set", () => {
+test("an interactive box nothing presses is enabled by default, and any state can be set", () => {
   const { container, rerender } = render(<Box interactive>Go</Box>);
   const box = container.firstElementChild!;
   expect(box.getAttribute("data-interactive")).toBe("");
-  expect(box.getAttribute("data-state")).toBe("index");
+  expect(box.getAttribute("data-state")).toBe("enabled");
   expect(box.firstElementChild!.getAttribute("data-section")).toBe("content");
   rerender(
     <Box interactive state="hover">

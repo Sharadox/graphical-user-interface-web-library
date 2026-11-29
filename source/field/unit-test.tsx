@@ -21,6 +21,8 @@ test("a label for the control, and its hint and error describing it", () => {
     .map((id) => document.getElementById(id)!.textContent);
   expect(described).toEqual(["We never share it.", "Enter an email."]);
   expect(screen.getByText("Enter an email.").getAttribute("data-color")).toBe("error");
+  // The hint is layout: no color of its own (the error's color is what it says).
+  expect(screen.getByText("We never share it.").hasAttribute("data-color")).toBe(false);
 });
 
 test("without hint or error, nothing describes the control and it is valid", () => {
@@ -126,7 +128,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.firstElementChild!.getAttribute("data-gap")).toBe("8");
 });
 
-test("the column follows the pointer by default, without the hand cursor; its label, hint and error too", () => {
+test("the column, hint and error are enabled by default; the label follows the pointer with the hand cursor", () => {
   followsThePointer(
     (base) => (
       <Field label="Name" {...base}>

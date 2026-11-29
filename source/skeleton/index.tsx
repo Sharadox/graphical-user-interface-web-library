@@ -22,7 +22,6 @@ const Card = ({
     align="stretch"
     gap={12}
     padding={24}
-    state="index"
     {...defaults}
     {...part}
     className={classNames(styles.card, part.className)}
@@ -53,7 +52,6 @@ export function Skeleton(properties: SkeletonProperties) {
       direction="top-to-bottom"
       align="stretch"
       gap={12}
-      state="index"
       {...defined(base)}
       className={classNames(styles.skeleton, className)}
       role="status"

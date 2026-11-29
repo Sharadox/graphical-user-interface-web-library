@@ -16,11 +16,10 @@ test("a radio group: the chosen option checked, active in the others' variant an
   expect(screen.getByRole("radiogroup", { name: "Size" })).toBeDefined();
   const radios = screen.getAllByRole("radio");
   expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
-  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual([
-    "transparent",
-    "transparent",
-    "transparent",
-  ]);
+  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual(["outlined", "outlined", "outlined"]);
+  expect(radios.map((radio) => radio.getAttribute("data-size"))).toEqual(["medium", "medium", "medium"]);
+  expect(radios[0]!.hasAttribute("data-style-corner")).toBe(false);
+  expect(radios[0]!.hasAttribute("data-style-line")).toBe(false);
   expect(radios.map((radio) => radio.getAttribute("data-state"))).toEqual(["index", "active", "index"]);
   expect(radios[0]!.getAttribute("data-color")).toBe("index");
   expect(radios.map((radio) => radio.tabIndex)).toEqual([-1, 0, -1]);
@@ -162,7 +161,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("radiogroup").getAttribute("data-wrap")).toBe("wrap");
 });
 
-test("the group and each option follow the pointer by default; only an option has the hand cursor", () => {
+test("the group (a layout row) is enabled by default and each option follows the pointer with the hand cursor", () => {
   followsThePointer(
     (base) => <Choice label="Size" options={OPTIONS} value="small" onChange={() => {}} {...(base as object)} />,
     (container) => container.querySelector('[role="radiogroup"]')!,

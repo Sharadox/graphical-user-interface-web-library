@@ -47,18 +47,19 @@ test("a name without a picture shows its one initial, named by the name", () => 
   render(<Avatar name="ana Silva" />);
   const box = screen.getByRole("img", { name: "ana Silva" });
   expect(box.textContent).toBe("a");
-  expect(box.getAttribute("data-variant")).toBe("filled");
-  expect(box.getAttribute("data-style-corner")).toBe("circle");
+  // The neutral defaults: outlined, index, medium, the interface's corner.
+  expect(box.getAttribute("data-variant")).toBe("outlined");
+  expect(box.hasAttribute("data-style-corner")).toBe(false);
   expect(box.getAttribute("data-size")).toBe("medium");
   expect(box.getAttribute("data-color")).toBe("index");
 });
 
 test("a picture is the box's own background, over its fill and inside its border; failing, the initial", () => {
-  render(<Avatar name="Ana" picture="/ana.webp" variant="outlined" />);
+  render(<Avatar name="Ana" picture="/ana.webp" variant="filled" />);
   const box = screen.getByRole("img", { name: "Ana" });
   expect(box.querySelector("img")).toBeNull();
   expect(box.textContent).toBe("");
-  expect(box.getAttribute("data-variant")).toBe("outlined");
+  expect(box.getAttribute("data-variant")).toBe("filled");
   expect(box.getAttribute("data-picture")).toBe("");
   expect((box as HTMLElement).style.getPropertyValue("--avatar-picture")).toBe('url("/ana.webp")');
   expect(loads[0]!.address).toBe("/ana.webp");
@@ -89,11 +90,11 @@ test("any address works as a background: quotes and backslashes are escaped", ()
 });
 
 test("a property passed as undefined keeps its default", () => {
-  render(<Avatar name="Ana" corner={undefined} />);
-  expect(screen.getByRole("img").getAttribute("data-style-corner")).toBe("circle");
+  render(<Avatar name="Ana" variant={undefined} />);
+  expect(screen.getByRole("img").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("it follows the pointer by default (hover and pressed looks), without the hand cursor; a set state stays", () => {
+test("it is enabled by default (nothing presses it), without the hand cursor; a set state stays", () => {
   followsThePointer(
     (base) => <Avatar name="Ana" {...base} />,
     (container) => container.querySelector("[data-square]")!,

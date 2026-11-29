@@ -39,6 +39,6 @@ export interface NotificationProviderProperties extends BaseProperties {
   children: ReactNode;
   /** The region's box: the column of notifications, over the page. */
   region?: PartProperties;
-  /** Each notification's close button (a small, square, transparent button by default). */
+  /** Each notification's close button (a square, outlined index button by default). */
   closeButton?: PartProperties;
 }

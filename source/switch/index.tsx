@@ -8,7 +8,7 @@ import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-li
 import styles from "./index.module.scss";
 
 /**
- * An on/off switch beside its label: a round track (outlined, or the variant given, on or off) whose thumb
+ * An on/off switch beside its label: a track (outlined, or the variant given, on or off) whose thumb
  * glides to its end when on.
  * A change shows at once: while an asynchronous `onChange` runs the thumb holds a spinner and clicks are ignored, and
  * if it answers `false` the switch flips back.
@@ -76,7 +76,6 @@ export function Switch(properties: SwitchProperties) {
         interactive
         variant="outlined"
         color="index"
-        corner="circle"
         size="medium"
         state={disabled ? "disabled" : "index"}
         {...defined(base)}

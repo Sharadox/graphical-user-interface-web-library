@@ -18,6 +18,6 @@ export interface TipProperties extends BaseProperties {
   horizontal?: HorizontalPositionName;
   /** Where it sits down the button: `start` (above) by default, `center` beside it, `end` (below). */
   vertical?: VerticalPositionName;
-  /** The bubble's box (its button's variant in the pressed look, in foreground, medium, by default). */
+  /** The bubble's box (its button's variant in the pressed look, in index, medium, by default). */
   bubble?: PartProperties;
 }

@@ -169,7 +169,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("group").getAttribute("data-gap")).toBe("8");
 });
 
-test("the group and each digit follow the pointer by default; only a digit (a field) is pressable", () => {
+test("the group is enabled by default and each digit (a field, pressable) follows the pointer", () => {
   followsThePointer(
     (base) => <CodeBoxes label="Code" digitLabel="digit" ofLabel="of" {...base} />,
     (container) => container.querySelector("[role=group]")!,
@@ -196,11 +196,14 @@ test("each input fills its box to the edge: no padding of its own to beat the bo
   expect(sheet).not.toMatch(/\.box\) \{[^}]*padding/);
 });
 
-test("each digit box is exactly square, the size's 16, 32 or 48 pixels (medium by default), spread over the width", () => {
+test("each digit box is exactly square, the size's 16, 32 or 48 pixels (large by default), spread over the width", () => {
   render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" />);
   const box = boxes()[0]!.closest("[data-field]")!;
   expect(box.hasAttribute("data-square")).toBe(true);
-  expect(box.getAttribute("data-size")).toBe("medium");
+  expect(box.getAttribute("data-variant")).toBe("outlined");
+  expect(box.getAttribute("data-color")).toBe("index");
+  expect(box.getAttribute("data-size")).toBe("large");
+  expect(screen.getByRole("group").getAttribute("data-size")).toBe("large");
   expect(screen.getByRole("group").getAttribute("data-justify")).toBe("space-between");
   const sheet = compile(join(process.cwd(), "source/code-boxes/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],

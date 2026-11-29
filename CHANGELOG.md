@@ -2,6 +2,9 @@
 
 ## 0.2.0
 
+- Neutral defaults: every piece starts outlined, index and medium, in the interface's corner and line (Button, Badge
+  and Avatar were filled; the avatar round; tips, tabs, choices, days, navigation links transparent). Pressable boxes
+  start `index` (they follow the pointer), everything else `enabled`. Code boxes are large by default.
 - A state never changes a variant: filled stays still on hover and press (only the cursor shows it), a checked mark
   only shows its check, a switch that is on only moves its knob, and a chosen tab, option or day keeps the others'
   variant in the active state (`Button`'s `chosen`). A tip's bubble is its button's variant, pressed. Code boxes'

@@ -11,7 +11,7 @@ import type { CodeBoxesProperties } from "@sharadox/graphical-user-interface-web
  * code (or the phone filling it in from a message) fills every box at once. The whole code is in one hidden field for
  * forms; `onComplete` fires once every box has its digit. It builds on Box: every base property works on the group
  * (a row of its boxes spread over its width, `gap` 8) and wins over its defaults; its part `digit` (each digit's
- * box, exactly square at the size's 16, 32 or 48 pixels: a medium outlined index field box by default) takes the group's color, color style, corner, line, size and glass, then its own. An
+ * box, exactly square at the size's 16, 32 or 48 pixels: a large outlined index field box by default; the group is large too) takes the group's color, color style, corner, line, size and glass, then its own. An
  * invalid code's boxes are always in the error color.
  *
  * @example
@@ -32,7 +32,9 @@ export function CodeBoxes({
   className,
   ...base
 }: CodeBoxesProperties) {
-  const part = partProperties(base, digitBox);
+  // Large by default: the group and, through it, each digit.
+  const look = { size: "large", ...defined(base) };
+  const part = partProperties(look, digitBox);
   const [digits, setDigits] = useState<string[]>(() => Array.from({ length }, () => ""));
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const focus = (index: number) => boxes.current[Math.max(0, Math.min(length - 1, index))]?.focus();
@@ -81,8 +83,7 @@ export function CodeBoxes({
     <Box
       gap={8}
       justify="space-between"
-      state="index"
-      {...defined(base)}
+      {...look}
       role="group"
       aria-label={label}
       className={classNames(styles.boxes, className)}
@@ -94,8 +95,7 @@ export function CodeBoxes({
           square
           variant="outlined"
           color="index"
-          size="medium"
-          state={disabled ? "disabled" : "index"}
+          {...(disabled && { state: "disabled" as const })}
           {...part}
           field
           {...(invalid && { color: "error" })}

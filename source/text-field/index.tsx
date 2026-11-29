@@ -111,7 +111,8 @@ export function TextField(properties: TextFieldProperties) {
           field
           variant="outlined"
           color={error === undefined ? "index" : "error"}
-          state={control.disabled ? "disabled" : "index"}
+          size="medium"
+          state={control.disabled ? "disabled" : undefined}
           {...defined(base)}
           className={classNames(styles.field, multiline && styles.multiline, base.className)}
           {...(multiline && { "data-multiline": "" })}

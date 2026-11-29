@@ -23,11 +23,7 @@ test("one radio per choice in the style library's order, the current one checked
   expect(group.contains(radios[0]!)).toBe(true);
   expect(radios.map((radio) => radio.textContent)).toEqual(["White", "Inherit", "Black"]);
   expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
-  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual([
-    "transparent",
-    "transparent",
-    "transparent",
-  ]);
+  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual(["outlined", "outlined", "outlined"]);
   expect(radios.map((radio) => radio.getAttribute("data-state"))).toEqual(["index", "active", "index"]);
 });
 
