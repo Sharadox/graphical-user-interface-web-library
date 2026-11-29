@@ -3,7 +3,8 @@ import { compile } from "sass";
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { useEffect } from "react";
+import { StrictMode, useEffect } from "react";
+import { renderToString } from "react-dom/server";
 import { NotificationProvider, useNotification } from "@sharadox/graphical-user-interface-web-library/notification";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
@@ -69,14 +70,14 @@ test("errors are alerts that stay twice as long; hovering keeps one; the close b
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
-test("each tone keeps its own color and icon; a plain notification is index, with no icon; a color passed wins", () => {
+test("each role color keeps its own icon; a notification without a color is index, with no icon; a color passed wins", () => {
   function Tones() {
     const { notify } = useNotification();
     useEffect(() => {
       notify("Done.", "success");
       notify("Note.", "information");
       notify("Careful.", "warn");
-      notify("Just so you know.", "plain");
+      notify("Just so you know.");
     }, [notify]);
     return null;
   }
@@ -102,6 +103,148 @@ test("each tone keeps its own color and icon; a plain notification is index, wit
   ]);
 });
 
+test("takes any interface color: only the role colors have an icon; only an error is an alert", () => {
+  function Colors() {
+    const { notify } = useNotification();
+    useEffect(() => {
+      notify("Red.", "red");
+      notify("Brand.", "brand");
+      notify("Rainbow.", "rainbow");
+      notify("Index.", "index");
+    }, [notify]);
+    return null;
+  }
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss">
+      <Colors />
+    </NotificationProvider>,
+  );
+  const shown = screen.getAllByRole("status");
+  expect(shown.map((each) => each.getAttribute("data-color"))).toEqual(["red", "brand", "rainbow", "index"]);
+  // Only the close button's icon: a color without a role has none.
+  expect(shown.map((each) => each.querySelectorAll("svg").length)).toEqual([1, 1, 1, 1]);
+  expect(screen.queryByRole("alert")).toBeNull();
+  cleanup();
+  // A name only an object has (not a color with a role) has no icon either.
+  function Inherited() {
+    const { notify } = useNotification();
+    useEffect(() => notify("Odd.", "constructor"), [notify]);
+    return null;
+  }
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss">
+      <Inherited />
+    </NotificationProvider>,
+  );
+  expect(screen.getByRole("status").querySelectorAll("svg")).toHaveLength(1);
+});
+
+test("every provider's notifications at one position share one stack, one after another; each keeps its looks", () => {
+  function Notifies({ message, color }: { message: string; color?: string }) {
+    const { notify } = useNotification();
+    useEffect(() => notify(message, color), [notify, message, color]);
+    return null;
+  }
+  const { rerender, unmount } = render(
+    <>
+      <NotificationProvider label="First" dismissLabel="Dismiss">
+        <Notifies message="One." color="success" />
+      </NotificationProvider>
+      <NotificationProvider label="Second" dismissLabel="Dismiss" variant="filled">
+        <Notifies message="Two." color="red" />
+      </NotificationProvider>
+      <NotificationProvider label="Third" dismissLabel="Dismiss" horizontal="start" vertical="end">
+        <Notifies message="Three." />
+      </NotificationProvider>
+    </>,
+  );
+  const stacks = () => [...document.body.querySelectorAll(":scope > [data-notification-stack]")];
+  expect(stacks()).toHaveLength(2);
+  const first = screen.getByRole("region", { name: "First" });
+  const second = screen.getByRole("region", { name: "Second" });
+  const third = screen.getByRole("region", { name: "Third" });
+  // One stack at the top end holds both providers' regions, in order; the bottom start one holds the third.
+  expect(first.parentElement).toBe(second.parentElement);
+  expect([...first.parentElement!.children]).toEqual([first, second]);
+  expect(first.parentElement!.getAttribute("data-horizontal")).toBe("end");
+  expect(first.parentElement!.getAttribute("data-vertical")).toBe("start");
+  expect(third.parentElement).not.toBe(first.parentElement);
+  expect(third.parentElement!.getAttribute("data-horizontal")).toBe("start");
+  expect(third.parentElement!.getAttribute("data-vertical")).toBe("end");
+  expect(screen.getByText("Two.").closest("[role=status]")!.getAttribute("data-variant")).toBe("filled");
+  expect(screen.getByText("One.").closest("[role=status]")!.getAttribute("data-variant")).toBe("outlined");
+  // Moving a provider moves its region to that position's stack; an emptied stack goes.
+  rerender(
+    <>
+      <NotificationProvider label="First" dismissLabel="Dismiss">
+        <Notifies message="One." color="success" />
+      </NotificationProvider>
+      <NotificationProvider label="Second" dismissLabel="Dismiss" variant="filled" horizontal="start" vertical="end">
+        <Notifies message="Two." color="red" />
+      </NotificationProvider>
+      <NotificationProvider label="Third" dismissLabel="Dismiss" horizontal="start" vertical="end">
+        <Notifies message="Three." />
+      </NotificationProvider>
+    </>,
+  );
+  expect(stacks()).toHaveLength(2);
+  const moved = screen.getByRole("region", { name: "Second" });
+  expect(moved.parentElement).toBe(screen.getByRole("region", { name: "Third" }).parentElement);
+  rerender(
+    <NotificationProvider label="First" dismissLabel="Dismiss" horizontal="center" vertical="center">
+      <Notifies message="One." color="success" />
+    </NotificationProvider>,
+  );
+  expect(stacks()).toHaveLength(1);
+  expect(stacks()[0]!.getAttribute("data-horizontal")).toBe("center");
+  unmount();
+  expect(stacks()).toHaveLength(0);
+});
+
+test("on the server it draws only the page: its stack is joined on the page", () => {
+  const html = renderToString(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss">
+      <p>Page.</p>
+    </NotificationProvider>,
+  );
+  expect(html).toBe("<p>Page.</p>");
+});
+
+test("in strict mode too (joining twice), one stack holds the region, and goes with it", () => {
+  const { unmount } = render(
+    <StrictMode>
+      <NotificationProvider label="Notifications" dismissLabel="Dismiss">
+        <Notify />
+      </NotificationProvider>
+    </StrictMode>,
+  );
+  const stacks = document.body.querySelectorAll(":scope > [data-notification-stack]");
+  expect(stacks).toHaveLength(1);
+  // (Strict mode runs the notifying effect twice: two notifications, both in the one stack.)
+  expect(screen.getAllByRole("status").every((each) => stacks[0]!.contains(each))).toBe(true);
+  unmount();
+  expect(document.body.querySelectorAll(":scope > [data-notification-stack]")).toHaveLength(0);
+});
+
+test("the stack sits 16 from the page's edges and below the site's bar; notifications 8 apart, padded 8", () => {
+  const sheet = compile(join(process.cwd(), "source/notification/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(
+    /\.stack \{[^}]*position: fixed;[^}]*inset: calc\(var\(--bar-height, 64px\) \+ var\(--scale-16\)\) var\(--scale-16\) var\(--scale-16\)/,
+  );
+  expect(sheet).toMatch(/\.stack \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: var\(--scale-8\)/);
+  // An empty region takes no room, so the gap between two providers' notifications stays 8.
+  expect(sheet).toMatch(/\.region:empty \{\s*display: none/);
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss">
+      <Notify />
+    </NotificationProvider>,
+  );
+  expect(screen.getByRole("region").getAttribute("data-gap")).toBe("8");
+  expect(screen.getByRole("status").getAttribute("data-padding")).toBe("8");
+});
+
 test("keeps at most four, newest last; without a provider, notifying does nothing", () => {
   setUp();
   for (let index = 0; index < 5; index++) fireEvent.click(screen.getByText("info"));
@@ -110,37 +253,22 @@ test("keeps at most four, newest last; without a provider, notifying does nothin
   fireEvent.click(screen.getAllByText("save")[1]!);
 });
 
-test("its own background is glass", () => {
+test("its background is any outlined active piece's (its tint, under the glass blur): none of its own", () => {
   const sheet = compile(join(process.cwd(), "source/notification/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(
-    /\.notification \{[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
-  );
-  // Its nearly opaque background is a default: a passed variant shows its own.
-  expect(sheet).not.toMatch(/\.notification \{[^}]*background:/);
-  expect(sheet).toMatch(/\.frosted \{[^}]*background: rgb\(var\(--background-color-rgb\) ?\/ ?85%\)/);
-});
-
-test("a variant passed to the notifications shows, in place of the glass background", () => {
-  const { unmount } = setUp();
-  fireEvent.click(screen.getByText("save"));
-  expect(screen.getByRole("status").className).toMatch("frosted");
-  unmount();
-  render(
-    <NotificationProvider label="Notifications" dismissLabel="Dismiss" variant="filled">
-      <Trigger />
-    </NotificationProvider>,
-  );
+  expect(sheet).not.toMatch(/background(-color)?:/);
+  expect(sheet).not.toMatch(/backdrop-filter/);
+  setUp();
   fireEvent.click(screen.getByText("save"));
   expect(screen.getByRole("status").className).not.toMatch("frosted");
 });
 
 test("sits at the end of the top by default, or anywhere along each axis; every notification wears the looks given", () => {
   const { rerender } = setUp();
-  const region = screen.getByRole("region", { name: "Notifications" });
-  expect(region.getAttribute("data-horizontal")).toBe("end");
-  expect(region.getAttribute("data-vertical")).toBe("start");
+  const stack = () => screen.getByRole("region", { name: "Notifications" }).parentElement!;
+  expect(stack().getAttribute("data-horizontal")).toBe("end");
+  expect(stack().getAttribute("data-vertical")).toBe("start");
   rerender(
     <NotificationProvider
       label="Notifications"
@@ -155,8 +283,8 @@ test("sits at the end of the top by default, or anywhere along each axis; every 
       <Trigger />
     </NotificationProvider>,
   );
-  expect(region.getAttribute("data-horizontal")).toBe("center");
-  expect(region.getAttribute("data-vertical")).toBe("bottom");
+  expect(stack().getAttribute("data-horizontal")).toBe("center");
+  expect(stack().getAttribute("data-vertical")).toBe("bottom");
   fireEvent.click(screen.getByText("save"));
   const notification = screen.getByRole("status");
   expect(notification.getAttribute("data-variant")).toBe("filled");
@@ -165,7 +293,7 @@ test("sits at the end of the top by default, or anywhere along each axis; every 
   expect(notification.getAttribute("data-glass")).toBe("false");
 });
 
-test("every position along each axis places the column of notifications", () => {
+test("every position along each axis places the stack of notifications", () => {
   const sheet = compile(join(process.cwd(), "source/notification/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
@@ -177,6 +305,8 @@ test("every position along each axis places the column of notifications", () => 
     expect(sheet).toMatch(new RegExp(`\\[data-horizontal=${value}\\]\\)[^{]*\\{\\s*align-items: ${place}`));
   expect(sheet).toMatch(/\[data-vertical=bottom\]\)[^{]*\{\s*justify-content: end/);
   expect(sheet).toMatch(/\[data-vertical=center\]\)[^{]*\{\s*justify-content: center/);
+  // The stack's own rule places nothing, so its positions' (zero-weight) rules always apply.
+  expect(sheet).not.toMatch(/\.stack \{[^}]*(align-items|justify-content)/);
   // Left and right are fixed sides: they swap with the reading direction's start and end.
   expect(sheet).toMatch(/\[data-horizontal=left\]:dir\(rtl\)[^{]*\{\s*align-items: end/);
 });
@@ -195,7 +325,7 @@ test("it builds on Box: every base property reaches each notification and wins o
         <Notify />
       </NotificationProvider>
     ),
-    (container) => container.querySelector('[role="status"]')!,
+    () => document.querySelector('[role="status"]')!,
   );
 });
 
@@ -206,7 +336,7 @@ test("its region builds on Box", () => {
         <Notify />
       </NotificationProvider>
     ),
-    (container) => container.querySelector('[aria-label="Notifications"]')!,
+    () => document.querySelector('[aria-label="Notifications"]')!,
   );
 });
 
@@ -217,7 +347,7 @@ test("each close button builds on Box (always a button), taking its notification
         <Notify />
       </NotificationProvider>
     ),
-    (container) => container.querySelector('[aria-label="Dismiss"]')!,
+    () => document.querySelector('[aria-label="Dismiss"]')!,
     // A button it stays: it is what dismisses the notification.
     { without: ["as"] },
   );
@@ -231,14 +361,13 @@ test("each close button builds on Box (always a button), taking its notification
   expect(button.getAttribute("data-size")).toBe("large");
 });
 
-test("each close button wears its notification's color profile by default: outlined, inherited, active yet pressable", () => {
+test("each close button wears its notification's color profile by default: transparent, inherited, index", () => {
   setUp();
   fireEvent.click(screen.getByText("fail"));
   const button = screen.getByRole("button", { name: "Dismiss" });
-  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-variant")).toBe("transparent");
   expect(button.getAttribute("data-color")).toBe("inherit");
-  expect(button.getAttribute("data-state")).toBe("active");
-  // Chosen, not pressed for good: it still closes its notification.
+  expect(button.getAttribute("data-state")).toBe("index");
   fireEvent.click(button);
   expect(screen.getByRole("alert").hasAttribute("data-leaving")).toBe(true);
   cleanup();
@@ -344,12 +473,12 @@ test("a property passed as undefined keeps its default", () => {
 });
 
 test("each notification is active by default, without the hand cursor (a state passed wins); its region enabled", () => {
-  const { container } = render(
+  render(
     <NotificationProvider label="Notifications" dismissLabel="Dismiss">
       <Notify />
     </NotificationProvider>,
   );
-  const notification = container.querySelector('[role="status"]')!;
+  const notification = document.querySelector('[role="status"]')!;
   expect(notification.getAttribute("data-state")).toBe("active");
   expect(notification.getAttribute("data-interactive")).toBe("");
   expect(notification.hasAttribute("data-pressable")).toBe(false);
@@ -367,7 +496,7 @@ test("each notification is active by default, without the hand cursor (a state p
         <Notify />
       </NotificationProvider>
     ),
-    (container) => container.querySelector('[aria-label="Notifications"]')!,
+    () => document.querySelector('[aria-label="Notifications"]')!,
   );
 });
 

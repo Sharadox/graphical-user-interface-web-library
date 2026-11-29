@@ -7,28 +7,40 @@ import type {
 import type { ReactNode } from "react";
 
 /**
- * A notification after an action, in the interface's color of its tone (index for `plain`, which has no icon):
- * `success`, `information`, `warn` and `plain` are polite, `error` is an alert.
+ * A notification after an action, in any of the interface's colors (`red`, `brand`, `rainbow`, a brand's own…), or
+ * index when it has none. The role colors keep their icon (`success` a check, `information` a bell, `warn` and
+ * `error` a warning); any other color, and none, shows no icon. All are polite, but `error`, an alert.
  */
 export interface Notification {
   id: number;
   message: string;
-  tone: "success" | "information" | "warn" | "error" | "plain";
+  /** The interface color's name; none is index. */
+  color?: string;
 }
 
 export interface NotificationContextValue {
-  /** Shows a notification for a few seconds (`error`s stay twice as long); `plain` (index, no icon) by default. */
-  notify(message: string, tone?: Notification["tone"]): void;
+  /**
+   * Shows a notification for a few seconds (`error`s stay twice as long), in any of the interface's colors: index,
+   * with no icon, when none is given.
+   *
+   * @example
+   * notify("Saved.", "success");
+   * notify("Moved to the archive.", "brand");
+   */
+  notify(message: string, color?: string): void;
 }
 
 /**
  * Where the notifications sit, and how each looks: it builds on Box, so every base property reaches each notification
- * (its tone's color by default) and wins; its parts (`region`, `closeButton`) take their own.
+ * (its own color by default) and wins; its parts (`region`, `closeButton`) take their own.
  */
 export interface NotificationProviderProperties extends BaseProperties {
-  /** Where the column sits across the screen: `end` by default (the right, or the left in Arabic). */
+  /**
+   * Where they sit across the screen: `end` by default (the right, or the left in Arabic). Every provider's
+   * notifications at the same position share one stack, one after another.
+   */
   horizontal?: HorizontalPositionName;
-  /** Where it sits down the screen: `start` (the top, under the site's bar) by default. */
+  /** Where they sit down the screen: `start` (the top, under the site's bar) by default. */
   vertical?: VerticalPositionName;
   /** The region's name and the close buttons' ("Notifications", "Dismiss"). */
   label: string;
@@ -37,8 +49,8 @@ export interface NotificationProviderProperties extends BaseProperties {
   duration?: number;
   /** The page under the notifications. */
   children: ReactNode;
-  /** The region's box: the column of notifications, over the page. */
+  /** The region's box: this provider's column of notifications, in its position's stack over the page. */
   region?: PartProperties;
-  /** Each notification's close button (a square, outlined index button by default). */
+  /** Each notification's close button (a square, transparent index button in its notification's color by default). */
   closeButton?: PartProperties;
 }
