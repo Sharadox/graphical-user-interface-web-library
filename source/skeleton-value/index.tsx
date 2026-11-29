@@ -1,5 +1,5 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { SkeletonValueProperties } from "@sharadox/graphical-user-interface-web-library/skeleton-value/type";
 import styles from "./index.module.scss";
 
@@ -17,7 +17,7 @@ export function SkeletonValue({ label, width = "8ch", circle, className, style, 
     <Box
       as="span"
       color="index"
-      {...base}
+      {...defined(base)}
       className={classNames(styles.value, circle !== undefined && styles.circle, className)}
       style={{ ...size, ...style }}
       {...(label ? { role: "status", "aria-label": label } : { "aria-hidden": true })}

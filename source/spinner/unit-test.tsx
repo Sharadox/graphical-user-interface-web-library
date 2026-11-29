@@ -46,3 +46,8 @@ test("it builds on Box: every base property reaches it and wins over its default
     { without: ["prefix", "suffix", "icon"] },
   );
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Spinner as={undefined} />);
+  expect(container.querySelector("[data-spinner]")!.tagName).toBe("SPAN");
+});

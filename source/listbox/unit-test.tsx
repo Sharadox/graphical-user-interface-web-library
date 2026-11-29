@@ -165,3 +165,8 @@ test("the list's own animation end joins the caller's", () => {
   expect(ended).toHaveBeenCalledOnce();
   expect(screen.queryByRole("listbox")).toBeNull();
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<Listbox {...LIST} variant={undefined} />);
+  expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("outlined");
+});

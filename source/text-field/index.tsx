@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import type {
@@ -109,7 +109,7 @@ export function TextField(properties: TextFieldProperties) {
           variant="outlined"
           color={error === undefined ? "index" : "error"}
           state={control.disabled ? "disabled" : "index"}
-          {...base}
+          {...defined(base)}
           className={classNames(styles.field, multiline && styles.multiline, base.className)}
           {...(multiline && { "data-multiline": "" })}
         >

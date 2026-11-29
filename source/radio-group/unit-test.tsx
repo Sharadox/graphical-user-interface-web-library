@@ -112,3 +112,12 @@ test("an error describes the group, beside what the caller says describes it", (
   expect(note).toBe("note");
   expect(document.getElementById(error!)!.textContent).toBe("Choose one.");
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(
+    <RadioGroup label="Contact me by" name="contact" gap={undefined}>
+      <Checkbox value="email" label="Email" />
+    </RadioGroup>,
+  );
+  expect(screen.getByRole("radiogroup").getAttribute("data-gap")).toBe("8");
+});

@@ -141,3 +141,8 @@ test("a summary's own click joins the caller's; a prevented click opens nothing"
   fireEvent.click(screen.getByRole("button", { name: "What is it?" }));
   expect(screen.getByRole("button", { name: "What is it?" }).getAttribute("aria-expanded")).toBe("false");
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Accordion items={ITEMS} direction={undefined} />);
+  expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
+});

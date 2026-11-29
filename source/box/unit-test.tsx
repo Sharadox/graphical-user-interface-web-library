@@ -392,3 +392,36 @@ test("a piece's own handlers join the caller's: the caller's runs first, and the
   (prevented.onClick as (event: unknown) => void)(event);
   expect(calls).toEqual([]);
 });
+
+import { defined } from "@sharadox/graphical-user-interface-web-library/box";
+
+test("defined copies the properties without the ones set to undefined", () => {
+  const properties = { color: undefined, corner: "circle", size: 0, glass: false, title: null };
+  const copy = defined(properties);
+  expect(copy).toEqual({ corner: "circle", size: 0, glass: false, title: null });
+  expect("color" in copy).toBe(false);
+  expect(copy).not.toBe(properties);
+  expect("color" in properties).toBe(true);
+});
+
+test("an undefined property keeps a box's default where the caller's props are spread over it", () => {
+  const forwarded: { color?: string } = { color: undefined };
+  const { container } = render(<Box variant="filled" color="index" {...defined(forwarded)} />);
+  expect(container.firstElementChild!.getAttribute("data-color")).toBe("index");
+});
+
+test("an undefined part property doesn't wipe what the part inherits", () => {
+  expect(partProperties({ color: "blue", corner: "circle" }, { color: undefined, size: "large" })).toEqual({
+    color: "blue",
+    corner: "circle",
+    size: "large",
+  });
+  expect("color" in partProperties({}, { color: undefined })).toBe(false);
+});
+
+test("an undefined caller property is dropped by ownProperties; the piece's own undefined stays its choice", () => {
+  const merged = ownProperties({ color: undefined, corner: "square" }, { role: "tab", "aria-current": undefined });
+  expect("color" in merged).toBe(false);
+  expect(merged.corner).toBe("square");
+  expect("aria-current" in merged).toBe(true);
+});

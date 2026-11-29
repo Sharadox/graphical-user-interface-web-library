@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { AccordionProperties } from "@sharadox/graphical-user-interface-web-library/accordion/type";
 import styles from "./index.module.scss";
 
@@ -44,7 +44,7 @@ export function Accordion({
     onChange?.(next);
   };
   return (
-    <Box direction="top-to-bottom" align="stretch" gap={8} {...base}>
+    <Box direction="top-to-bottom" align="stretch" gap={8} {...defined(base)}>
       {items.map((item, index) => {
         const expanded = current.includes(item.value);
         return (

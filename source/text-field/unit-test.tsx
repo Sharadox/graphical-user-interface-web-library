@@ -144,3 +144,8 @@ test("the input's own attributes reach the input; the box's, the field box; its 
   expect(screen.getByText("Six digits.").getAttribute("data-color")).toBe("green");
   expect(screen.getByText("Code").getAttribute("data-color")).toBe("green");
 });
+
+test("a property passed as undefined keeps its default: an error keeps its color", () => {
+  const { container } = render(<TextField label="Email" error="Wrong." color={undefined} />);
+  expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
+});

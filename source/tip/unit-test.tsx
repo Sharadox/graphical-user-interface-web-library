@@ -143,3 +143,8 @@ test("its trigger's own handlers join the caller's; a prevented click opens noth
   fireEvent.click(screen.getByRole("button", { name: "Help" }));
   expect(second.container.querySelector('[role="tooltip"]')!.hasAttribute("data-open")).toBe(false);
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<Tip label="Help" text="A tip." variant={undefined} />);
+  expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("transparent");
+});

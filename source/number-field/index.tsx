@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
@@ -97,7 +97,7 @@ export function NumberField(properties: NumberFieldProperties) {
           variant="outlined"
           color={color}
           state={disabled ? "disabled" : "index"}
-          {...base}
+          {...defined(base)}
           prefix={button(-1)}
           suffix={button(1)}
         >

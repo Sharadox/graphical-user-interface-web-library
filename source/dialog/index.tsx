@@ -1,7 +1,13 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, lookAttributes, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import {
+  Box,
+  defined,
+  lookAttributes,
+  ownProperties,
+  partProperties,
+} from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { DialogProperties } from "@sharadox/graphical-user-interface-web-library/dialog/type";
 import styles from "./index.module.scss";
@@ -80,7 +86,7 @@ export function Dialog({
           textAlign="start"
           gap={16}
           padding={24}
-          {...base}
+          {...defined(base)}
           className={classNames(styles.panel, className)}
         >
           <Box justify="space-between" align="start" gap={16} {...partProperties(base, header)}>

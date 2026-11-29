@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
@@ -133,7 +133,7 @@ export function NotificationProvider({
         justify="start"
         align="stretch"
         gap={8}
-        {...region}
+        {...defined(region ?? {})}
         className={classNames(styles.region, region?.className)}
         aria-label={label}
         data-horizontal={horizontal}

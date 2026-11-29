@@ -179,3 +179,8 @@ test("a tab's own click and key handlers join the caller's; a prevented click ch
   expect(change).not.toHaveBeenCalled();
   expect(screen.getByRole("tabpanel").textContent).toBe("Profile panel");
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Tabs label="Account" tabs={TABS} direction={undefined} />);
+  expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
+});

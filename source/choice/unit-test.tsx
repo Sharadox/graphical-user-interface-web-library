@@ -146,3 +146,8 @@ test("an option's own click and key handlers join the caller's; a prevented clic
   fireEvent.click(screen.getByRole("radio", { name: "Large" }));
   expect(change).not.toHaveBeenCalled();
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<Choice label="Size" options={OPTIONS} value="small" onChange={() => {}} wrap={undefined} />);
+  expect(screen.getByRole("radiogroup").getAttribute("data-wrap")).toBe("wrap");
+});

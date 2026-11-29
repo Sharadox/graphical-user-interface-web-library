@@ -106,3 +106,8 @@ test("a prevented click copies nothing", async () => {
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy" })));
   expect(writeText).not.toHaveBeenCalled();
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<CopyButton value="x" label="Copy" copiedLabel="Copied." variant={undefined} />);
+  expect(screen.getByRole("button", { name: "Copy" }).getAttribute("data-variant")).toBe("outlined");
+});

@@ -235,3 +235,12 @@ test("a notification's and its close button's own handlers join the caller's; a 
   fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.getByRole("status").hasAttribute("data-leaving")).toBe(false);
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" variant={undefined}>
+      <Notify />
+    </NotificationProvider>,
+  );
+  expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
+});

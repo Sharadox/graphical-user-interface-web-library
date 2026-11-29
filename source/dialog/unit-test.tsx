@@ -269,3 +269,12 @@ test("its close button's own click joins the caller's; a prevented click closes 
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(close).not.toHaveBeenCalled();
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(
+    <Dialog open onClose={() => {}} title="Title" closeLabel="Close" padding={undefined}>
+      <p>Inside</p>
+    </Dialog>,
+  );
+  expect(screen.getByText("Inside").closest("[data-padding]")!.getAttribute("data-padding")).toBe("24");
+});

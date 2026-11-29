@@ -1,5 +1,5 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { CardProperties } from "@sharadox/graphical-user-interface-web-library/card/type";
 import styles from "./index.module.scss";
 
@@ -28,7 +28,7 @@ export function Card(properties: CardProperties) {
       justify="space-between"
       wrap="wrap"
       textAlign="start"
-      {...base}
+      {...defined(base)}
       className={classNames(styles.card, className)}
     >
       <Box

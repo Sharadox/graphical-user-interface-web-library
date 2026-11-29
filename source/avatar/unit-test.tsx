@@ -85,3 +85,8 @@ test("any address works as a background: quotes and backslashes are escaped", ()
     'url("/a\\22 b\\5c c.webp")',
   );
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<Avatar name="Ana" corner={undefined} />);
+  expect(screen.getByRole("img").getAttribute("data-style-corner")).toBe("circle");
+});

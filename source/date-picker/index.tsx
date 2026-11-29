@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
@@ -211,7 +211,7 @@ export function DatePicker(properties: DatePickerProperties) {
             color={error === undefined ? "index" : "error"}
             state={disabled ? "disabled" : "index"}
             suffix={<Icon name="calendar" />}
-            {...base}
+            {...defined(base)}
             className={classNames(styles.field, className)}
           >
             <button

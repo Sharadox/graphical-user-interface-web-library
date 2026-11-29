@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
 import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-library/switch/type";
 import styles from "./index.module.scss";
@@ -73,7 +73,7 @@ export function Switch(properties: SwitchProperties) {
         corner="circle"
         size="medium"
         state={disabled ? "disabled" : "index"}
-        {...base}
+        {...defined(base)}
         {...(current && { variant: "filled" })}
         className={classNames(styles.track, base.className)}
       >

@@ -302,3 +302,8 @@ test("its calendar's own animation end joins the caller's", () => {
   expect(ended).toHaveBeenCalledOnce();
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
+
+test("a property passed as undefined keeps its default: an error keeps its color", () => {
+  const { container } = render(<DatePicker {...PICKER} error="Wrong." color={undefined} />);
+  expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
+});

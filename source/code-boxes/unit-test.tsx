@@ -161,3 +161,8 @@ test("each digit box is a part: every base property reaches it, over its default
     (container) => container.querySelector("input")!.closest("[data-field]")!,
   );
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" gap={undefined} />);
+  expect(screen.getByRole("group").getAttribute("data-gap")).toBe("8");
+});

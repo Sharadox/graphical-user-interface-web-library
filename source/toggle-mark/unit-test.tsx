@@ -83,3 +83,10 @@ test("a click outside the mark's rounded corner misses it: the invisible input t
   }).css;
   expect(sheet).toMatch(/\.native\) \{[^}]*border-radius: var\(--corner-radius\);/);
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(
+    <ToggleMark type="checkbox" label="A" checked={false} onChange={() => {}} color={undefined} />,
+  );
+  expect(container.querySelector('[aria-hidden="true"][data-color]')!.getAttribute("data-color")).toBe("index");
+});

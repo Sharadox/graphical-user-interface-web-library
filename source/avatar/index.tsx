@@ -2,7 +2,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { AvatarProperties } from "@sharadox/graphical-user-interface-web-library/avatar/type";
 import styles from "./index.module.scss";
 
@@ -57,7 +57,7 @@ export function Avatar({ name, picture, label = "Signed Out", className, style, 
       size="medium"
       color="index"
       variant="filled"
-      {...base}
+      {...defined(base)}
       role="img"
       aria-label={name ?? label}
       {...(showing && { "data-picture": "" })}

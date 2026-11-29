@@ -166,3 +166,10 @@ test("each option builds on Box: the list's look first, then its own, which win"
   expect(option.getAttribute("data-style-corner")).toBe("circle");
   expect(option.getAttribute("data-style-line")).toBe("dotted");
 });
+
+test("a property passed as undefined keeps its default: an error keeps its color", () => {
+  const { container } = render(
+    <Combobox label="Size" options={[{ value: "a", label: "A" }]} error="Wrong." color={undefined} />,
+  );
+  expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
+});

@@ -245,3 +245,8 @@ test("its buttons' own clicks join the caller's; a prevented click changes nothi
   fireEvent.click(screen.getByRole("button", { name: "More" }));
   expect(change).not.toHaveBeenCalled();
 });
+
+test("a property passed as undefined keeps its default: an error keeps its color", () => {
+  const { container } = render(<Guests error="Wrong." color={undefined} />);
+  expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
+});

@@ -152,3 +152,8 @@ test("a prevented click on its container flips nothing", () => {
   expect(change).not.toHaveBeenCalled();
   expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("false");
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<Switch label="A" color={undefined} />);
+  expect(track(screen.getByRole("switch")).getAttribute("data-color")).toBe("index");
+});

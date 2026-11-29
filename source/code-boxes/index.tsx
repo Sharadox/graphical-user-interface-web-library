@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import styles from "./index.module.scss";
 import type { CodeBoxesProperties } from "@sharadox/graphical-user-interface-web-library/code-boxes/type";
 
@@ -81,7 +81,7 @@ export function CodeBoxes({
     <Box
       gap={8}
       align="stretch"
-      {...base}
+      {...defined(base)}
       role="group"
       aria-label={label}
       className={classNames(styles.boxes, className)}

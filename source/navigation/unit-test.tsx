@@ -224,3 +224,8 @@ test("a prevented click on its menu button opens nothing", () => {
   fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(draw({ as: undefined }));
+  expect(screen.getByRole("banner").tagName).toBe("HEADER");
+});

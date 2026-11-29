@@ -75,3 +75,8 @@ test("its container and label are parts, each with every base property", () => {
     (container) => container.querySelector("label")!.children[1]!,
   );
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Checkbox label="Remember me" color={undefined} />);
+  expect(container.querySelector('[aria-hidden="true"][data-color]')!.getAttribute("data-color")).toBe("index");
+});
