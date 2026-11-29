@@ -2,6 +2,18 @@
 
 ## 0.2.0
 
+- Lists, the date picker's panel and tips open in the browser's top layer (Popover API): nothing that scrolls or clips
+  cuts them. CSS anchor positioning places them, flipping where there's no room; a script where it's unsupported.
+  `…/top-layer` (`useTopLayer`, the `panel` mixin) and `…/top-layer-position`. A list is at least its field's width.
+- `DatePicker` is composable: `date` (on), `time`, `timeZone` and `seconds` (off), time alone too. Its value is parts
+  (`{ year, month, day, hour, minute, second, utcTimeZone }`, 24-hour, an IANA zone); the month and year in its header
+  open selectors to jump; time columns with a 24h/12h switch (24h by default); a zone list searchable by place. Its
+  panel (`panel`, was `calendar`) takes its field's look; the field is active while it is open. Days and the month
+  buttons are transparent, 1px apart, the chosen one active. `…/date-time` turns parts into ISO strings, instants and
+  any display style (`parseDay`, `formatDay`, `monthDays` moved there, months now 1–12).
+- Select and combobox lists take their field's look (variant included), the field active while open.
+- A checkbox's (and radio's, and switch's) mark follows the pointer over it and its words; Space unchecks the chosen
+  radio. A tip's bubble is at rest (`enabled`) by default.
 - Neutral defaults: every piece starts outlined, index and medium, in the interface's corner and line (Button, Badge
   and Avatar were filled; the avatar round; tips, tabs, choices, days, navigation links transparent). Pressable boxes
   start `index` (they follow the pointer), everything else `enabled`. Code boxes are large by default.

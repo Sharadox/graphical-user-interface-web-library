@@ -33,7 +33,9 @@ export function matches(label: string, typed: string): boolean {
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its input, an
  * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
  * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
- * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first.
+ * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first: the list its
+ * field's variant too (a filled red combobox opens a filled red list), following the pointer (`index`). The field box
+ * looks pressed (`active`) while its list is open.
  *
  * @example
  * <Combobox label="City" name="city" options={cities} empty="No city found." option={{ corner: "square" }} />
@@ -133,7 +135,8 @@ export function Combobox(properties: ComboboxProperties) {
             variant="outlined"
             color={error === undefined ? "index" : "error"}
             size="medium"
-            state={disabled ? "disabled" : undefined}
+            // Pressed while its list is open.
+            state={disabled ? "disabled" : open ? "active" : undefined}
             suffix={<Icon name="chevron-down" />}
             {...defined(base)}
             className={className}
@@ -162,6 +165,9 @@ export function Combobox(properties: ComboboxProperties) {
             {children}
           </Box>
           <Listbox
+            // Its field's look (variant, color, corner, line, size, glass), following the pointer; its own win.
+            state="index"
+            variant={base.variant}
             {...partProperties(base, listbox)}
             option={{ ...listbox?.option, ...option }}
             open={open}

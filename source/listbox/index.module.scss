@@ -1,13 +1,13 @@
 @use "presence";
+@use "top-layer";
 
-// Under its field, above everything after it, glass.
+// Under its field (above it without room below), in the top layer, at least as wide as it, glass.
 .list {
-  position: absolute;
-  z-index: 20;
-  inset-block-start: calc(100% + var(--scale-4));
-  inset-inline: 0;
+  @include top-layer.panel;
+
+  min-inline-size: anchor-size(width, 0px);
   max-block-size: 280px;
-  margin: 0;
+  margin-block: var(--scale-4);
   overflow-y: auto;
   list-style: none;
   -webkit-backdrop-filter: blur(var(--glass-blur));

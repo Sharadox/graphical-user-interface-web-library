@@ -1,19 +1,22 @@
 "use client";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
+import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import type { TipProperties } from "@sharadox/graphical-user-interface-web-library/tip/type";
 import styles from "./index.module.scss";
 
 /**
  * A question mark beside a label that shows a tip on hover, on keyboard focus, or on a tap (phones). Escape
  * hides it. The button is described by the tip, so screen readers hear it too. The tip sits above it, centered, by
- * default, or anywhere along each axis.
+ * default, or anywhere along each axis, in the browser's top layer (from the moment it opens until it has faded
+ * out), so no ancestor that scrolls or clips can cut it, flipping to the other side when there is no room.
  *
  * It builds on Box: every base property reaches its trigger (a medium, outlined index, square button with the question
- * icon by default; always a button) and wins. Its part, `bubble`, takes the trigger's variant in the pressed look
- * (`state="active"`) and its color, color style, corner, line, size and glass, then its own.
+ * icon by default; always a button) and wins. Its part, `bubble`, takes the trigger's variant, enabled (a state of
+ * its own still applies), and its color, color style, corner, line, size and glass, then its own.
  *
  * @example
  * <label>Identifier <Tip label="What's this?" text="Like a username…" /></label>
@@ -21,6 +24,10 @@ import styles from "./index.module.scss";
 export function Tip({ text, label, horizontal = "center", vertical = "start", bubble, ...base }: TipProperties) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const bubbleElement = useRef<HTMLSpanElement>(null);
+  // It stays in the top layer while it fades out (the presence's longest leaving), then leaves it.
+  const { present } = usePresence(open);
+  useTopLayer(bubbleElement, present, { placement: { horizontal, vertical } });
   return (
     <span
       className={styles.tip}
@@ -49,16 +56,18 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
       />
       <Box
         as="span"
-        // Its button's variant in the pressed look: outlined and transparent take their tint (as glass), filled stays.
+        // Its button's variant, at rest.
         variant={base.variant ?? "outlined"}
         color="index"
         size="medium"
         padding={8}
         textAlign="start"
-        state="active"
+        state="enabled"
         {...partProperties(base, bubble)}
+        ref={bubbleElement}
         id={id}
         role="tooltip"
+        popover="manual"
         {...(open && { "data-open": "" })}
         className={classNames(styles.bubble, bubble?.className)}
       >

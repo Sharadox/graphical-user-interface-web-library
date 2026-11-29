@@ -19,8 +19,10 @@ test("a switch named by its label: outlined off and on: only its knob moves", ()
   expect(track(control).hasAttribute("data-style-line")).toBe(false);
   expect(track(control).getAttribute("data-color")).toBe("index");
   expect(track(control).getAttribute("data-size")).toBe("medium");
-  // A drawn control: it follows the pointer.
+  // A drawn control: it follows the pointer, over its whole button (its label's words too).
   expect(track(control).getAttribute("data-state")).toBe("index");
+  expect(track(control).hasAttribute("data-follow-pressable")).toBe(true);
+  expect(control.hasAttribute("data-pressable")).toBe(true);
   // Its thumb is its indicator, like a checkbox's check: no variant, so it fits inside the track.
   const thumb = track(control).querySelector(":scope > [data-section] > *")!;
   expect(thumb.hasAttribute("data-variant")).toBe(false);

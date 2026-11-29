@@ -3,16 +3,20 @@ import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
+import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import type { ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
 import styles from "./index.module.scss";
 
 /**
- * The list a select or a combobox opens, under its field (coming in with a fade and leaving the same way): an
+ * The list a select or a combobox opens, under its field (its parent element), in the browser's top layer so no
+ * ancestor that scrolls or clips can cut it (above the field when there is no room below; at least as wide as it;
+ * coming in with a fade and leaving the same way): an
  * outlined glass panel of options, the chosen one active (in the others' variant, over their state) with a check, the keyboard's one lit (`aria-activedescendant` points
  * at it, and it scrolls into view). The pointer moves the light; a click chooses. Focus stays on the field.
  *
  * It builds on Box: every base property reaches the list (a `ul` by default) and wins over its defaults. Its part:
- * `option`, every option's own properties (an `li` box by default), taking the list's look first.
+ * `option`, every option's own properties (an `li` box by default), taking the list's look first (on a filled list,
+ * the text on its fill: `color="inherit"`).
  *
  * @example
  * <Listbox open={open} id={listId} labelledBy={labelId} options={options} chosen={value} active={active} onActive={setActive} onChoose={choose} option={{ corner: "square" }} />
@@ -34,11 +38,14 @@ export function Listbox({
 }: ListboxProperties) {
   const list = useRef<HTMLUListElement>(null);
   const { present, leaving, onAnimationEnd } = usePresence(open);
+  // In the top layer while it is on the page (leaving too), by its field, at least as wide.
+  useTopLayer(list, present, { matchWidth: true });
   useEffect(() => {
     list.current?.querySelector("[data-active]")?.scrollIntoView?.({ block: "nearest" });
   }, [active, present]);
   if (!present) return null;
-  const option = partProperties(base, optionPart);
+  // On a filled list, its options take the text on its fill (outlined in the list's own color, they wouldn't show).
+  const option = partProperties(base.variant === "filled" ? { ...base, color: "inherit" } : base, optionPart);
   return (
     <Box
       as="ul"
@@ -51,6 +58,7 @@ export function Listbox({
       {...ownProperties(base, {
         id,
         role: "listbox",
+        popover: "manual",
         "aria-labelledby": labelledBy,
         tabIndex: -1,
         ...(leaving && { "data-leaving": "" }),

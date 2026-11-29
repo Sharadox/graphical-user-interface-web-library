@@ -1,99 +1,213 @@
 "use client";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
+import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { Combobox } from "@sharadox/graphical-user-interface-web-library/combobox";
+import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
 import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
+import { Switch } from "@sharadox/graphical-user-interface-web-library/switch";
+import {
+  addDays,
+  addMonths,
+  daysInMonth,
+  deviceTimeZone,
+  formatParts,
+  monthDays,
+  parseIsoDate,
+  timeZoneLabel as timeZoneWords,
+  timeZonePlace,
+  timeZones,
+  toInstant,
+  toIsoDate,
+  toIsoInstant,
+  toIsoTime,
+  toZonedDateTime,
+  utcOffset,
+  utcOffsetAt,
+} from "@sharadox/graphical-user-interface-web-library/date-time";
+import type { DateTimeParts } from "@sharadox/graphical-user-interface-web-library/date-time/type";
 import type {
   DatePickerButtonProperties,
   DatePickerProperties,
-  Day,
 } from "@sharadox/graphical-user-interface-web-library/date-picker/type";
 import styles from "./index.module.scss";
 
-const pad = (number: number, length = 2) => String(number).padStart(length, "0");
-
-/**
- * A day written as `yyyy-mm-dd`.
- *
- * @example
- * formatDay({ year: 2026, month: 1, day: 28 }); // "2026-02-28"
- */
-export function formatDay({ year, month, day }: Day): string {
-  return `${pad(year, 4)}-${pad(month + 1)}-${pad(day)}`;
-}
-
-/**
- * A `yyyy-mm-dd` day, or `undefined` when it isn't one (a 13th month, a 30th of February).
- *
- * @example
- * parseDay("2026-02-28"); // { year: 2026, month: 1, day: 28 }
- */
-export function parseDay(text: string | undefined): Day | undefined {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? "");
-  if (!match) return undefined;
-  const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
-  const date = new Date(Date.UTC(year, month, day));
-  return date.getUTCMonth() === month && date.getUTCDate() === day ? { year, month, day } : undefined;
-}
-
-/** The day `days` after a day (before, when negative). */
-const addDays = (text: string, days: number) => {
-  const { year, month, day } = parseDay(text)!;
-  const date = new Date(Date.UTC(year, month, day + days));
-  return formatDay({ year: date.getUTCFullYear(), month: date.getUTCMonth(), day: date.getUTCDate() });
-};
-
-/** The same day `months` later (the month's last day when it has fewer). */
-const addMonths = (text: string, months: number) => {
-  const { year, month, day } = parseDay(text)!;
-  const last = new Date(Date.UTC(year, month + months + 1, 0)).getUTCDate();
-  const date = new Date(Date.UTC(year, month + months, Math.min(day, last)));
-  return formatDay({ year: date.getUTCFullYear(), month: date.getUTCMonth(), day: date.getUTCDate() });
-};
-
-/**
- * A month's calendar: whole weeks (starting on `weekStart`, 1 for Monday or 0 for Sunday) as `yyyy-mm-dd` days,
- * with the days of the months before and after that fill them.
- *
- * @example
- * monthDays(2026, 1, 1)[0]; // ["2026-01-26", …, "2026-02-01"]
- */
-export function monthDays(year: number, month: number, weekStart: 0 | 1): string[][] {
-  const first = formatDay({ year, month, day: 1 });
-  const lead = (new Date(Date.UTC(year, month, 1)).getUTCDay() - weekStart + 7) % 7;
-  const length = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const weeks = Math.ceil((lead + length) / 7);
-  return Array.from({ length: weeks }, (_, week) =>
-    Array.from({ length: 7 }, (_, weekday) => addDays(first, week * 7 + weekday - lead)),
-  );
-}
+const pad = (number: number) => String(number).padStart(2, "0");
 
 /** Today on this device, as `yyyy-mm-dd`. */
 const deviceToday = () => {
   const now = new Date();
-  return formatDay({ year: now.getFullYear(), month: now.getMonth(), day: now.getDate() });
+  return toIsoDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() })!;
 };
 
+/** Whether a variant (one, or one per breakpoint) is filled at its base. */
+const isFilled = (variant: unknown) =>
+  variant === "filled" || (typeof variant === "object" && (variant as { base?: unknown }).base === "filled");
+
+/** A part's properties as a button's. */
+const buttonPart = (piece: PartProperties, part: DatePickerButtonProperties | undefined) =>
+  partProperties(piece, part as PartProperties) as DatePickerButtonProperties;
+
+/** The morning's and the afternoon's words in a language ("AM", "PM"). */
+const periodWords = (locale: string) =>
+  [0, 12].map(
+    (hour) =>
+      new Intl.DateTimeFormat(locale, { hour: "numeric", hourCycle: "h12", timeZone: "UTC" })
+        .formatToParts(new Date(Date.UTC(2000, 0, 1, hour)))
+        .find((part) => part.type === "dayPeriod")!.value,
+  );
+
 /**
- * A date picker: a field box showing the chosen day in the page's language, with a calendar section, opening a
- * calendar under it. The calendar's grid follows the ARIA date picker pattern: the arrows move by day and week,
- * Home and End to the week's start and end, Page Up and Page Down by month, Enter chooses, Escape closes; the month
- * buttons change month; days outside `min` and `max` can't be chosen; a press outside closes. Days are `yyyy-mm-dd`,
- * free of time zones, and with a `name` the day goes in a hidden field for forms.
+ * Scrolls a box that scrolls on its own (and is positioned, so it is its items' offset parent) to have an item in its
+ * middle, without scrolling the page as `scrollIntoView` would.
+ */
+const centerIn = (box: HTMLElement, item: HTMLElement | null) => {
+  if (item) box.scrollTop = item.offsetTop - (box.clientHeight - item.offsetHeight) / 2;
+};
+
+/** What was typed in each column lately. */
+const TYPED = new WeakMap<Element, { text: string; at: number }>();
+
+/**
+ * Finds an option of a column by what was typed: the keys pressed within a second of each other, else the last one
+ * alone. A number is found with or without its leading zeros ("8" finds "08").
+ */
+const typeAhead = (column: Element, key: string, labels: readonly string[]): number => {
+  const typed = TYPED.get(column) ?? { text: "", at: 0 };
+  const now = Date.now();
+  const letter = key.toLowerCase();
+  const text = (now - typed.at < 1000 ? typed.text : "") + letter;
+  Object.assign(typed, { text, at: now });
+  TYPED.set(column, typed);
+  const find = (start: string) =>
+    labels.findIndex((label) =>
+      [label, label.replace(/^0+(?=\d)/, "")].some((each) => each.toLowerCase().startsWith(start)),
+    );
+  const found = find(text);
+  if (found !== -1 || text === letter) return found;
+  typed.text = letter;
+  return find(letter);
+};
+
+interface TimeColumnProperties {
+  label: string | undefined;
+  options: ReadonlyArray<{ value: number; label: string }>;
+  chosen: number | undefined;
+  onChoose: (value: number) => void;
+  column: PartProperties;
+  option: DatePickerButtonProperties;
+}
+
+/**
+ * One column of the time (hours, minutes, seconds, morning or afternoon): a list of options, one tab stop, the
+ * chosen one active. The arrows, Home, End, Page Up and Page Down choose as they move, and typed digits or letters
+ * jump to the option starting with them.
+ */
+function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeColumnProperties) {
+  const list = useRef<HTMLDivElement>(null);
+  const index = Math.max(
+    0,
+    options.findIndex((each) => each.value === chosen),
+  );
+  // It opens scrolled to the chosen option, in the middle; then the focus keeps the options moved to in view.
+  useEffect(() => {
+    centerIn(list.current!, list.current!.querySelector('[aria-selected="true"]'));
+  }, []);
+  const keyDown = (event: KeyboardEvent<HTMLElement>, at: number) => {
+    const columnElement = event.currentTarget.closest('[role="listbox"]')!;
+    const go = (to: number) => {
+      const next = options[Math.max(0, Math.min(options.length - 1, to))]!;
+      onChoose(next.value);
+      columnElement.querySelector<HTMLElement>(`[data-value="${next.value}"]`)!.focus();
+    };
+    const moves: Record<string, number> = {
+      ArrowDown: at + 1,
+      ArrowUp: at - 1,
+      Home: 0,
+      End: options.length - 1,
+      PageDown: at + 5,
+      PageUp: at - 5,
+    };
+    if (event.key in moves) {
+      event.preventDefault();
+      go(moves[event.key]!);
+    } else if (event.key.length === 1) {
+      const found = typeAhead(
+        columnElement,
+        event.key,
+        options.map((each) => each.label),
+      );
+      if (found !== -1) go(found);
+    }
+  };
+  return (
+    <Box
+      direction="top-to-bottom"
+      align="stretch"
+      justify="start"
+      {...ownProperties(column, {
+        role: "listbox",
+        "aria-label": label,
+        className: classNames(styles.column, column.className),
+      })}
+      ref={list}
+    >
+      {options.map((each, at) => (
+        <Button
+          key={each.value}
+          variant="transparent"
+          color="index"
+          size="medium"
+          {...(ownProperties(option, {
+            role: "option",
+            "aria-selected": each.value === chosen,
+            chosen: each.value === chosen,
+            "data-value": each.value,
+            tabIndex: at === index ? 0 : -1,
+            onClick: () => onChoose(each.value),
+            onKeyDown: (event: KeyboardEvent<HTMLElement>) => keyDown(event, at),
+            className: classNames(styles.choice, option.className),
+          }) as DatePickerButtonProperties)}
+        >
+          {each.label}
+        </Button>
+      ))}
+    </Box>
+  );
+}
+
+/**
+ * A date, time and time zone picker: a field box showing the value in the page's language, opening a panel under it
+ * (above it without room below), in the browser's top layer so no ancestor that scrolls or clips can cut it, with
+ * the parts it is given, each on or off: the date (on by default) in a calendar, the time (`time`) in columns of
+ * hours, minutes and (with `seconds`) seconds with a switch between the 24-hour clock (the default) and the 12-hour
+ * one, and the time zone (`timeZone`) in a searchable list of every zone the browser knows, by place (the device's
+ * first, and chosen until another is). The value is its parts (`{ year, month, day, hour, minute, second,
+ * utcTimeZone }`, the hour always 24-hour), and with a `name` it goes in hidden fields as ISO strings.
+ *
+ * The calendar follows the ARIA date picker pattern: the arrows move by day and week, Home and End to the week's
+ * start and end, Page Up and Page Down by month (with Shift, by year), Enter chooses; the month and the year in its
+ * header open a grid of the months and a scrolling grid of the years to jump to one; days outside `min` and `max`
+ * can't be chosen. Escape goes back to the days, then closes; a press outside closes; focus goes back to the field.
  *
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its button, an
- * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
- * its defaults (outlined, index or the error color, the calendar suffix). Its parts, each taking the look of the box
- * it sits in first: `calendar`, the calendar panel; `navigation`, the row with the month and its buttons;
- * `previousMonthButton` and `nextMonthButton`; and `day`, every day's button (the buttons stay buttons; the chosen day keeps their variant and is active).
+ * `aria-describedby` joining the hint's and the error's) and wins over its defaults (outlined, index or the error
+ * color, the calendar or clock suffix); the field box is active while the panel is open. The panel follows the field
+ * box's look (its variant, color, color style, corner, line, size and glass) and is in the index state; inside a
+ * filled one everything takes the fill's text color. Its parts, each taking the look of the box it sits in first:
+ * `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
+ * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
+ * active); `timeBox`; `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a `Switch`); and
+ * `timeZoneCombobox` (a `Combobox`).
  *
  * @example
- * <DatePicker label="Visit" name="visit" locale="pt-PT" min={today} previousLabel="Mês anterior" nextLabel="Mês seguinte" calendar={{ corner: "square" }} />
+ * <DatePicker label="Visit" name="visit" time timeZone locale="pt-PT" min={today} previousLabel="Mês Anterior" nextLabel="Mês Seguinte" chooseMonthLabel="Escolher o Mês" chooseYearLabel="Escolher o Ano" timeLabel="Hora" hourLabel="Hora" minuteLabel="Minuto" periodLabel="Manhã ou Tarde" twelveHourLabel="Relógio de 12 Horas" timeZoneLabel="Fuso Horário" />
  */
 export function DatePicker(properties: DatePickerProperties) {
   const {
@@ -105,53 +219,122 @@ export function DatePicker(properties: DatePickerProperties) {
     defaultValue,
     onChange,
     name,
+    date: dateShown = true,
+    time: timeShown = false,
+    timeZone: timeZoneShown = false,
+    seconds = false,
+    minuteStep = 1,
+    secondStep = 1,
+    hourCycle,
+    defaultHourCycle = 24,
+    onHourCycleChange,
     min,
     max,
     locale = "en",
     weekStart = 1,
     today = deviceToday(),
+    display,
     placeholder,
     previousLabel,
     nextLabel,
+    chooseMonthLabel,
+    chooseYearLabel,
+    timeLabel,
+    hourLabel,
+    minuteLabel,
+    secondLabel,
+    periodLabel,
+    twelveHourLabel,
+    timeZoneLabel,
+    timeZoneEmpty,
     disabled,
     id,
     className,
+    panel: panelPart,
     calendar: calendarPart,
     navigation: navigationPart,
     previousMonthButton,
     nextMonthButton,
+    monthButton,
+    yearButton,
+    monthSelector,
+    month: monthPart,
+    yearSelector,
+    year: yearPart,
     day: dayPart,
+    timeBox,
+    timeColumn,
+    timeOption,
+    hourCycleSwitch,
+    timeZoneCombobox,
     children,
     ...given
   } = properties;
   // Aria attributes go to the button, which a screen reader reads; everything else to the field box.
   const { aria, rest: base } = splitAria(given);
-  // The calendar takes the field's look; everything in it, the calendar's.
-  const panel = partProperties(base, calendarPart);
-  const navigation = partProperties(panel, navigationPart);
-  const dayButton = partProperties(panel, dayPart as PartProperties);
-  const [own, setOwn] = useState(defaultValue ?? "");
+  // The panel follows the field box's look, its variant too; inside a fill, everything takes the fill's text color.
+  const panel = partProperties(base, { variant: base.variant, ...defined(panelPart ?? {}) });
+  const filled = isFilled(panel.variant);
+  const inside: PartProperties = filled ? { ...panel, color: "inherit" } : panel;
+  const calendar = partProperties(inside, calendarPart);
+  const navigation = partProperties(calendar, navigationPart);
+  const time = partProperties(inside, timeBox);
+  const column = partProperties(time, timeColumn);
+
+  const [own, setOwn] = useState<DateTimeParts>(defaultValue ?? {});
   const chosen = value ?? own;
+  const [device] = useState(deviceTimeZone);
+  const zone = timeZoneShown ? (chosen.utcTimeZone ?? device) : undefined;
+  const current: DateTimeParts = zone ? { ...chosen, utcTimeZone: zone } : chosen;
+  const [ownCycle, setOwnCycle] = useState(defaultHourCycle);
+  const cycle = hourCycle ?? ownCycle;
   const [open, setOpen] = useState(false);
-  const calendar = usePresence(open);
-  const [focused, setFocused] = useState(chosen || today);
+  const presence = usePresence(open);
+  const [view, setView] = useState<"days" | "months" | "years">("days");
+  const chosenDay = toIsoDate(chosen);
+  const [focused, setFocused] = useState(chosenDay ?? today);
+  // The year the years selector was opened on: its range, a hundred years each way, stays put while it is open.
+  const [yearsAround, setYearsAround] = useState(0);
+  // The day the months or years were opened on, gone back to when they are left without a choice.
+  const [openedOn, setOpenedOn] = useState(focused);
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLButtonElement>(null);
-  const write = (text: string, options: Intl.DateTimeFormatOptions) => {
-    const { year, month, day } = parseDay(text)!;
-    return new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(
-      new Date(Date.UTC(year, month, day)),
-    );
-  };
-  const allowed = (day: string) => (min === undefined || day >= min) && (max === undefined || day <= max);
-  const view = parseDay(focused)!;
-  const monthStart = formatDay({ ...view, day: 1 });
-  const weeks = monthDays(view.year, view.month, weekStart);
+  const panelElement = useRef<HTMLDivElement>(null);
+  // In the top layer while it is on the page (leaving too), by its field; shown before the focus moves in.
+  useTopLayer(panelElement, presence.present);
+  const shown = parseIsoDate(focused) as Required<Pick<DateTimeParts, "year" | "month" | "day">>;
 
+  const write = (day: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(toInstant(parseIsoDate(day)!));
+  const allowed = (day: string) => (min === undefined || day >= min) && (max === undefined || day <= max);
+  const monthStart = toIsoDate({ ...shown, day: 1 })!;
+  const weeks = monthDays(shown.year, shown.month, weekStart);
+  const todayYear = parseIsoDate(today)!.year!;
+  const firstYear = min ? parseIsoDate(min)!.year! : Math.min(todayYear, yearsAround) - 100;
+  const lastYear = max ? parseIsoDate(max)!.year! : Math.max(todayYear, yearsAround) + 100;
+
+  // The focus follows the calendar: the day, month or year it is on.
   useEffect(() => {
     if (!open) return;
-    root.current?.querySelector<HTMLElement>(`[data-day="${focused}"]`)?.focus();
-  }, [open, focused]);
+    const panelElement = root.current!.querySelector<HTMLElement>('[role="dialog"]')!;
+    if (!dateShown) {
+      panelElement.querySelector<HTMLElement>('[role="listbox"] [tabindex="0"], [role="combobox"]')!.focus();
+      return;
+    }
+    const at = parseIsoDate(focused)!;
+    const target = {
+      days: `[data-day="${focused}"]`,
+      months: `[data-month="${at.month}"]`,
+      years: `[data-year="${at.year}"]`,
+    };
+    panelElement.querySelector<HTMLElement>(target[view])!.focus();
+  }, [open, view, focused, dateShown]);
+  // The years open scrolled to the year shown, in the middle.
+  useEffect(() => {
+    if (view !== "years") return;
+    const years = root.current!.querySelector<HTMLElement>("[data-selector]")!;
+    centerIn(years, years.querySelector('[data-year][tabindex="0"]'));
+  }, [view]);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
@@ -161,19 +344,38 @@ export function DatePicker(properties: DatePickerProperties) {
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
+  const update = (changes: DateTimeParts) => {
+    const next = { ...current, ...changes };
+    if (value === undefined) setOwn(next);
+    onChange?.(next);
+  };
+  // A part of the time chosen fills the others with zero.
+  const setTime = (changes: DateTimeParts) =>
+    update({
+      hour: current.hour ?? 0,
+      minute: current.minute ?? 0,
+      ...(seconds && { second: current.second ?? 0 }),
+      ...changes,
+    });
   const show = () => {
-    setFocused(chosen || today);
+    setFocused(chosenDay ?? today);
+    setView("days");
     setOpen(true);
   };
-  const choose = (day: string) => {
-    if (!allowed(day)) return;
-    if (value === undefined) setOwn(day);
-    onChange?.(day);
+  const close = () => {
     setOpen(false);
     field.current?.focus();
   };
-  const keyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const weekday = (new Date(Date.UTC(view.year, view.month, view.day)).getUTCDay() - weekStart + 7) % 7;
+  const chooseDay = (day: string) => {
+    if (!allowed(day)) return;
+    setFocused(day);
+    update(parseIsoDate(day)!);
+    // A date alone is done once chosen; with a time or a zone, the panel stays for them.
+    if (!timeShown && !timeZoneShown) close();
+  };
+  const dayKey = (event: KeyboardEvent<HTMLElement>) => {
+    const weekday = (new Date(toInstant(shown)!).getUTCDay() - weekStart + 7) % 7;
+    const months = event.shiftKey ? 12 : 1;
     const moves: Record<string, () => string> = {
       ArrowRight: () => addDays(focused, 1),
       ArrowLeft: () => addDays(focused, -1),
@@ -181,21 +383,57 @@ export function DatePicker(properties: DatePickerProperties) {
       ArrowUp: () => addDays(focused, -7),
       Home: () => addDays(focused, -weekday),
       End: () => addDays(focused, 6 - weekday),
-      PageDown: () => addMonths(focused, 1),
-      PageUp: () => addMonths(focused, -1),
+      PageDown: () => addMonths(focused, months),
+      PageUp: () => addMonths(focused, -months),
     };
     if (event.key in moves) {
       event.preventDefault();
       setFocused(moves[event.key]!());
     } else if (event.key === "Enter") {
       event.preventDefault();
-      choose(focused);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      setOpen(false);
-      field.current?.focus();
+      chooseDay(focused);
     }
   };
+  /** Moves within a grid of `count` items from `first`, `columns` a row: the arrows stay at its edges. */
+  const gridMove = (event: KeyboardEvent<HTMLElement>, at: number, first: number, count: number, columns: number) => {
+    const last = first + count - 1;
+    const page = columns * 5;
+    const moves: Record<string, number> = {
+      ArrowRight: at + 1,
+      ArrowLeft: at - 1,
+      ArrowDown: at + columns,
+      ArrowUp: at - columns,
+      Home: first,
+      End: last,
+      PageDown: Math.min(last, at + page),
+      PageUp: Math.max(first, at - page),
+    };
+    if (!(event.key in moves)) return undefined;
+    event.preventDefault();
+    const to = moves[event.key]!;
+    return to < first || to > last ? undefined : to;
+  };
+  const toMonth = (month: number) => addMonths(focused, month - shown.month);
+  const toYear = (year: number) => addMonths(focused, 12 * (year - shown.year));
+  const panelKey = (event: KeyboardEvent<HTMLElement>) => {
+    // A control inside that used Escape (an open list) keeps it.
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    if (view === "days") close();
+    else back();
+  };
+  /** Opens the months or the years, or (pressed again) goes back to the days. */
+  const toggle = (selector: "months" | "years") => {
+    if (view === selector) return back();
+    if (view === "days") setOpenedOn(focused);
+    setView(selector);
+  };
+  /** Back to the days without a choice: on the day the selector was opened on. */
+  const back = () => {
+    setFocused(openedOn);
+    setView("days");
+  };
+
   const previousMonth = addMonths(monthStart, -1);
   const nextMonth = addMonths(monthStart, 1);
   const lastOfMonth = (start: string) => addDays(addMonths(start, 1), -1);
@@ -203,20 +441,79 @@ export function DatePicker(properties: DatePickerProperties) {
     short: write(day, { weekday: "short" }).replace(/\.$/, "").slice(0, 2),
     long: write(day, { weekday: "long" }),
   }));
+  const monthName = write(monthStart, { month: "long" });
+  const yearName = write(monthStart, { year: "numeric" });
+
+  // Every zone's offset is shown at the value's wall time (read in UTC, so it doesn't move with the zone chosen).
+  const zoneMoment = toIsoInstant({ ...current, utcTimeZone: "UTC" });
+  const zoneOptions = useMemo(() => {
+    if (!zone) return [];
+    const at = zoneMoment ? new Date(zoneMoment) : new Date();
+    const known = timeZones();
+    // The device's zone first, and the chosen one when the browser lists it under another name.
+    const first = [...new Set([zone, device])].filter((each) => each === device || !known.includes(each));
+    return [...first, ...known.filter((each) => !first.includes(each))].map((each) => ({
+      value: each,
+      label: timeZoneWords(each, at),
+    }));
+  }, [zone, device, zoneMoment]);
+
+  const words = display
+    ? formatParts(current, { locale, hourCycle: cycle, seconds, date: dateShown, time: timeShown, ...display })
+    : [
+        formatParts(current, { locale, hourCycle: cycle, seconds, date: dateShown, time: timeShown }),
+        zone && `${timeZonePlace(zone)} (UTC${utcOffsetAt(current) ?? utcOffset(zone)})`,
+      ]
+        .filter(Boolean)
+        .join(", ");
+  // The form's fields: the whole as ISO once every part shown is whole, and each part shown on its own.
+  const isoDate = dateShown ? toIsoDate(current) : undefined;
+  const isoTime = timeShown ? toIsoTime(current) : undefined;
+  const whole =
+    (dateShown && !isoDate) || (timeShown && !isoTime) || (!dateShown && !timeShown)
+      ? ""
+      : !zone
+        ? [isoDate, isoTime].filter(Boolean).join("T")
+        : isoDate
+          ? toZonedDateTime(timeShown ? current : { ...parseIsoDate(isoDate), utcTimeZone: zone })!
+          : `${isoTime}[${zone}]`;
+
+  const hours =
+    cycle === 24
+      ? Array.from({ length: 24 }, (_, hour) => ({ value: hour, label: pad(hour) }))
+      : [12, ...Array.from({ length: 11 }, (_, hour) => hour + 1)].map((hour) => ({ value: hour, label: pad(hour) }));
+  const afternoon = (current.hour ?? 0) >= 12;
+  const steps = (step: number) =>
+    Array.from({ length: Math.ceil(60 / step) }, (_, index) => ({ value: index * step, label: pad(index * step) }));
+  const timeOptionPart = buttonPart(column, timeOption);
+
+  const months = Array.from({ length: 12 }, (_, index) => index + 1);
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index);
+  const rows = <Item,>(items: Item[], columns: number) =>
+    Array.from({ length: Math.ceil(items.length / columns) }, (_, row) =>
+      items.slice(row * columns, (row + 1) * columns),
+    );
+  const monthOptions = buttonPart(partProperties(calendar, monthSelector), monthPart);
+  const yearOptions = buttonPart(partProperties(calendar, yearSelector), yearPart);
+  const dayButton = buttonPart(calendar, dayPart);
 
   return (
     <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
       {(control) => (
         <div ref={root} className={styles.anchor}>
-          {name && <input type="hidden" name={name} value={chosen} />}
+          {name && <input type="hidden" name={name} value={whole} />}
+          {name && dateShown && <input type="hidden" name={`${name}-date`} value={isoDate ?? ""} />}
+          {name && timeShown && <input type="hidden" name={`${name}-time`} value={isoTime ?? ""} />}
+          {name && zone && <input type="hidden" name={`${name}-time-zone`} value={zone} />}
           <Box
             field
             variant="outlined"
             color={error === undefined ? "index" : "error"}
             size="medium"
-            state={disabled ? "disabled" : undefined}
-            suffix={<Icon name="calendar" />}
+            suffix={<Icon name={dateShown ? "calendar" : "clock"} />}
             {...defined(base)}
+            // Active while its panel is open; a state passed otherwise, else disabled when it is.
+            state={open ? "active" : (base.state ?? (disabled ? "disabled" : undefined))}
             className={classNames(styles.field, className)}
           >
             <button
@@ -229,111 +526,363 @@ export function DatePicker(properties: DatePickerProperties) {
               onClick={() => (open ? setOpen(false) : show())}
               className={styles.button}
             >
-              <span className={classNames(!chosen && styles.placeholder)}>
-                {chosen ? write(chosen, { dateStyle: "long" }) : placeholder}
-              </span>
+              <span className={classNames(!words && styles.placeholder)}>{words || placeholder}</span>
             </button>
             {children}
           </Box>
-          {calendar.present && (
+          {presence.present && (
             <Box
               variant="outlined"
               color="index"
               size="medium"
+              state="index"
               direction="top-to-bottom"
               align="stretch"
-              gap={8}
+              gap={12}
               padding={12}
+              ref={panelElement}
               {...ownProperties(panel, {
                 role: "dialog",
+                popover: "manual",
                 "aria-labelledby": `${control.id}-label`,
-                ...(calendar.leaving && { "data-leaving": "" }),
-                onAnimationEnd: calendar.onAnimationEnd,
-                className: classNames(
-                  styles.calendar,
-                  calendarPart?.variant === undefined && styles.frosted,
-                  panel.className,
-                ),
+                ...(presence.leaving && { "data-leaving": "" }),
+                onAnimationEnd: presence.onAnimationEnd,
+                onKeyDown: panelKey,
+                className: classNames(styles.panel, !filled && styles.frosted, panel.className),
               })}
             >
-              <Box justify="space-between" gap={8} {...navigation}>
-                <Button
-                  square
-                  variant="outlined"
-                  color="index"
-                  size="medium"
-                  icon="chevron-left"
-                  {...(ownProperties(partProperties(panel, previousMonthButton as PartProperties), {
-                    "aria-label": previousLabel,
-                    disabled: min !== undefined && lastOfMonth(previousMonth) < min,
-                    onClick: () => setFocused(addMonths(focused, -1)),
-                  }) as DatePickerButtonProperties)}
-                />
-                <span aria-live="polite" className={styles.month}>
-                  {write(monthStart, { month: "long", year: "numeric" })}
-                </span>
-                <Button
-                  square
-                  variant="outlined"
-                  color="index"
-                  size="medium"
-                  icon="chevron-right"
-                  {...(ownProperties(partProperties(panel, nextMonthButton as PartProperties), {
-                    "aria-label": nextLabel,
-                    disabled: max !== undefined && nextMonth > max,
-                    onClick: () => setFocused(addMonths(focused, 1)),
-                  }) as DatePickerButtonProperties)}
-                />
-              </Box>
-              <table role="grid" className={styles.grid}>
-                <thead>
-                  <tr>
-                    {weekdays.map((weekday) => (
-                      <th key={weekday.long} role="columnheader" abbr={weekday.long} className={styles.weekday}>
-                        {weekday.short}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {weeks.map((week) => (
-                    <tr key={week[0]}>
-                      {week.map((day) => (
-                        <td
-                          key={day}
-                          role="gridcell"
-                          aria-selected={day === chosen}
-                          {...(parseDay(day)!.month !== view.month && { "data-outside": "" })}
-                          className={styles.cell}
-                        >
+              {(dateShown || timeShown) && (
+                <Box justify="start" align="start" gap={12} wrap="wrap" className={styles.sections}>
+                  {dateShown && (
+                    <Box
+                      direction="top-to-bottom"
+                      align="stretch"
+                      justify="start"
+                      gap={8}
+                      {...ownProperties(calendar, {
+                        "data-calendar": "",
+                        className: classNames(styles.calendar, calendar.className),
+                      })}
+                    >
+                      <Box
+                        justify={view === "days" ? "space-between" : "center"}
+                        gap={8}
+                        {...ownProperties(navigation, { "data-navigation": "" })}
+                      >
+                        {view === "days" && (
                           <Button
                             square
-                            variant="outlined"
+                            variant="transparent"
                             color="index"
                             size="medium"
-                            // Disabled but still focusable, so the arrow keys can pass over it.
-                            state={allowed(day) ? undefined : "disabled"}
-                            {...(ownProperties(dayButton, {
-                              // The chosen day keeps the others' variant and shows the active state, still
-                              // taking clicks (pressed again, it is chosen and the calendar closes).
-                              chosen: day === chosen && allowed(day),
-                              "data-day": day,
-                              tabIndex: day === focused ? 0 : -1,
-                              "aria-label": write(day, { dateStyle: "full" }),
-                              "aria-current": day === today ? ("date" as const) : undefined,
-                              onClick: () => choose(day),
-                              onKeyDown: keyDown,
-                              className: classNames(styles.day, dayButton.className),
+                            icon="chevron-left"
+                            {...(ownProperties(buttonPart(calendar, previousMonthButton), {
+                              "aria-label": previousLabel,
+                              disabled: min !== undefined && lastOfMonth(previousMonth) < min,
+                              onClick: () => setFocused(addMonths(focused, -1)),
+                            }) as DatePickerButtonProperties)}
+                          />
+                        )}
+                        {/* A plain span groups the month and the year, so a change of either is read out. */}
+                        <span aria-live="polite" className={styles.title}>
+                          <Button
+                            variant="inline"
+                            color="index"
+                            size="medium"
+                            {...(ownProperties(buttonPart(calendar, monthButton), {
+                              "data-view-button": "months",
+                              "aria-expanded": view === "months",
+                              "aria-label": `${monthName}, ${chooseMonthLabel}`,
+                              onClick: () => toggle("months"),
+                              className: classNames(styles.heading, monthButton?.className),
                             }) as DatePickerButtonProperties)}
                           >
-                            {parseDay(day)!.day}
+                            {monthName}
                           </Button>
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                          <Button
+                            variant="inline"
+                            color="index"
+                            size="medium"
+                            {...(ownProperties(buttonPart(calendar, yearButton), {
+                              "data-view-button": "years",
+                              "aria-expanded": view === "years",
+                              "aria-label": `${yearName}, ${chooseYearLabel}`,
+                              onClick: () => {
+                                setYearsAround(shown.year);
+                                toggle("years");
+                              },
+                              className: classNames(styles.heading, yearButton?.className),
+                            }) as DatePickerButtonProperties)}
+                          >
+                            {yearName}
+                          </Button>
+                        </span>
+                        {view === "days" && (
+                          <Button
+                            square
+                            variant="transparent"
+                            color="index"
+                            size="medium"
+                            icon="chevron-right"
+                            {...(ownProperties(buttonPart(calendar, nextMonthButton), {
+                              "aria-label": nextLabel,
+                              disabled: max !== undefined && nextMonth > max,
+                              onClick: () => setFocused(addMonths(focused, 1)),
+                            }) as DatePickerButtonProperties)}
+                          />
+                        )}
+                      </Box>
+                      {view === "days" && (
+                        <table role="grid" aria-label={`${monthName} ${yearName}`} className={styles.grid}>
+                          <thead>
+                            <tr>
+                              {weekdays.map((weekday) => (
+                                <th
+                                  key={weekday.long}
+                                  role="columnheader"
+                                  abbr={weekday.long}
+                                  className={styles.weekday}
+                                >
+                                  {weekday.short}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {weeks.map((week) => (
+                              <tr key={week[0]}>
+                                {week.map((day) => (
+                                  <td
+                                    key={day}
+                                    role="gridcell"
+                                    aria-selected={day === chosenDay}
+                                    {...(parseIsoDate(day)!.month !== shown.month && { "data-outside": "" })}
+                                    className={styles.cell}
+                                  >
+                                    <Button
+                                      square
+                                      variant="transparent"
+                                      color="index"
+                                      size="medium"
+                                      // Disabled but still focusable, so the arrow keys can pass over it.
+                                      state={allowed(day) ? undefined : "disabled"}
+                                      {...(ownProperties(dayButton, {
+                                        // The chosen day keeps the others' variant and shows the active state,
+                                        // still taking clicks (pressed again, it is chosen again).
+                                        chosen: day === chosenDay && allowed(day),
+                                        "data-day": day,
+                                        tabIndex: day === focused ? 0 : -1,
+                                        "aria-label": write(day, { dateStyle: "full" }),
+                                        "aria-current": day === today ? ("date" as const) : undefined,
+                                        onClick: () => chooseDay(day),
+                                        onKeyDown: dayKey,
+                                        className: classNames(styles.day, styles.choice, dayButton.className),
+                                      }) as DatePickerButtonProperties)}
+                                    >
+                                      {parseIsoDate(day)!.day}
+                                    </Button>
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                      {view === "months" && (
+                        <Box
+                          direction="top-to-bottom"
+                          align="stretch"
+                          {...ownProperties(partProperties(calendar, monthSelector), {
+                            role: "grid",
+                            "aria-label": chooseMonthLabel,
+                            "data-selector": "",
+                            className: classNames(styles.selector, monthSelector?.className),
+                          })}
+                        >
+                          {rows(months, 3).map((row) => (
+                            <div key={row[0]} role="row" className={styles.row}>
+                              {row.map((month) => {
+                                const first = toIsoDate({ year: shown.year, month, day: 1 })!;
+                                const last = toIsoDate({
+                                  year: shown.year,
+                                  month,
+                                  day: daysInMonth(shown.year, month),
+                                })!;
+                                const possible =
+                                  (min === undefined || last >= min) && (max === undefined || first <= max);
+                                return (
+                                  <div
+                                    key={month}
+                                    role="gridcell"
+                                    aria-selected={month === shown.month}
+                                    className={styles.item}
+                                  >
+                                    <Button
+                                      variant="transparent"
+                                      color="index"
+                                      size="medium"
+                                      state={possible ? undefined : "disabled"}
+                                      {...(ownProperties(monthOptions, {
+                                        chosen: month === shown.month && possible,
+                                        "data-month": month,
+                                        tabIndex: month === shown.month ? 0 : -1,
+                                        "aria-label": write(first, { month: "long" }),
+                                        onClick: () => {
+                                          setFocused(toMonth(month));
+                                          setView("days");
+                                        },
+                                        onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+                                          const to = gridMove(event, month, 1, 12, 3);
+                                          if (to !== undefined) setFocused(toMonth(to));
+                                        },
+                                        className: classNames(styles.choice, monthOptions.className),
+                                      }) as DatePickerButtonProperties)}
+                                    >
+                                      {write(first, { month: "short" })}
+                                    </Button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </Box>
+                      )}
+                      {view === "years" && (
+                        <Box
+                          direction="top-to-bottom"
+                          align="stretch"
+                          justify="start"
+                          {...ownProperties(partProperties(calendar, yearSelector), {
+                            role: "grid",
+                            "aria-label": chooseYearLabel,
+                            "data-selector": "",
+                            className: classNames(styles.selector, styles.years, yearSelector?.className),
+                          })}
+                        >
+                          {rows(years, 4).map((row) => (
+                            <div key={row[0]} role="row" className={styles.row}>
+                              {row.map((year) => (
+                                <div
+                                  key={year}
+                                  role="gridcell"
+                                  aria-selected={year === shown.year}
+                                  className={styles.item}
+                                >
+                                  <Button
+                                    variant="transparent"
+                                    color="index"
+                                    size="medium"
+                                    {...(ownProperties(yearOptions, {
+                                      chosen: year === shown.year,
+                                      "data-year": year,
+                                      tabIndex: year === shown.year ? 0 : -1,
+                                      onClick: () => {
+                                        setFocused(toYear(year));
+                                        setView("days");
+                                      },
+                                      onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+                                        const to = gridMove(event, year, firstYear, years.length, 4);
+                                        if (to !== undefined) setFocused(toYear(to));
+                                      },
+                                      className: classNames(styles.choice, yearOptions.className),
+                                    }) as DatePickerButtonProperties)}
+                                  >
+                                    {year}
+                                  </Button>
+                                </div>
+                              ))}
+                            </div>
+                          ))}
+                        </Box>
+                      )}
+                    </Box>
+                  )}
+                  {timeShown && (
+                    <Box
+                      direction="top-to-bottom"
+                      align="stretch"
+                      justify="start"
+                      gap={8}
+                      {...ownProperties(time, { role: "group", "aria-label": timeLabel })}
+                    >
+                      <Box justify="start" align="stretch" gap={4} className={styles.columns}>
+                        <TimeColumn
+                          label={hourLabel}
+                          options={hours}
+                          chosen={
+                            current.hour === undefined
+                              ? undefined
+                              : cycle === 24
+                                ? current.hour
+                                : current.hour % 12 || 12
+                          }
+                          onChoose={(hour) =>
+                            setTime({ hour: cycle === 24 ? hour : (hour % 12) + (afternoon ? 12 : 0) })
+                          }
+                          column={column}
+                          option={timeOptionPart}
+                        />
+                        <TimeColumn
+                          label={minuteLabel}
+                          options={steps(minuteStep)}
+                          chosen={current.minute}
+                          onChoose={(minute) => setTime({ minute })}
+                          column={column}
+                          option={timeOptionPart}
+                        />
+                        {seconds && (
+                          <TimeColumn
+                            label={secondLabel}
+                            options={steps(secondStep)}
+                            chosen={current.second}
+                            onChoose={(second) => setTime({ second })}
+                            column={column}
+                            option={timeOptionPart}
+                          />
+                        )}
+                        {cycle === 12 && (
+                          <TimeColumn
+                            label={periodLabel}
+                            options={periodWords(locale).map((words, period) => ({ value: period, label: words }))}
+                            chosen={current.hour === undefined ? undefined : Number(afternoon)}
+                            onChoose={(period) => setTime({ hour: ((current.hour ?? 0) % 12) + period * 12 })}
+                            column={column}
+                            option={timeOptionPart}
+                          />
+                        )}
+                      </Box>
+                      <Switch
+                        label={twelveHourLabel}
+                        {...ownProperties(partProperties(time, hourCycleSwitch as PartProperties), {
+                          checked: cycle === 12,
+                          onChange: (twelve: boolean) => {
+                            const next = twelve ? 12 : 24;
+                            if (hourCycle === undefined) setOwnCycle(next);
+                            onHourCycleChange?.(next);
+                          },
+                        })}
+                      />
+                    </Box>
+                  )}
+                </Box>
+              )}
+              {zone && (
+                <Combobox
+                  key={zoneMoment}
+                  label={timeZoneLabel}
+                  options={zoneOptions}
+                  empty={timeZoneEmpty}
+                  {...(ownProperties(partProperties(inside, timeZoneCombobox as PartProperties), {
+                    value: zone,
+                    onChange: (utcTimeZone: string) => update({ utcTimeZone }),
+                    // In a filled panel, the list is filled like it.
+                    listbox: {
+                      ...(filled && defined({ variant: panel.variant, color: panel.color })),
+                      ...timeZoneCombobox?.listbox,
+                    },
+                  }) as Partial<ComboboxProperties>)}
+                />
+              )}
             </Box>
           )}
         </div>

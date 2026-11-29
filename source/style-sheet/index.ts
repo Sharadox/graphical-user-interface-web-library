@@ -219,6 +219,14 @@ const declare = (declarations: AxisDeclarations): Declarations =>
   Object.entries(declarations).map(([name, value]) => `--${name}:${value}`);
 
 /**
+ * Hovered or pressed: the box itself, or a box that follows the pressable box around it (`data-follow-pressable`: a
+ * checkbox's mark in its label, a switch's track in its button), so the whole label turns it. At the weight of the
+ * pseudo-class alone (`:where`), so pressed still beats hovered.
+ */
+const pointer = (pseudoClass: "hover" | "active") =>
+  `:is(:${pseudoClass},[data-follow-pressable]:where([data-pressable]:${pseudoClass} *))`;
+
+/**
  * One axis's rules: each value at rest, then hovered and pressed on interactive boxes. Only a box left to the pointer
  * (`data-state="index"`) turns when hovered or pressed; a set state stays: `hover` looks hovered, `active` and
  * `loading` pressed, `enabled` and `disabled` at rest. Hover and pressed repeat the rest values under theirs, so a
@@ -236,8 +244,10 @@ function axisRules(axis: Axis, breakpoint?: number): string[] {
     const active = declare({ ...value.rest, ...value.hover, ...value.active });
     if (!stateful) continue;
     rules.push(block(`[data-interactive][data-state="hover"]${selector}`, hover));
-    rules.push(media("(hover:hover)", [block(`[data-interactive][data-state="index"]:hover${selector}`, hover)]));
-    const pressed = ['[data-state="active"]', '[data-state="loading"]', '[data-state="index"]:active'];
+    rules.push(
+      media("(hover:hover)", [block(`[data-interactive][data-state="index"]${pointer("hover")}${selector}`, hover)]),
+    );
+    const pressed = ['[data-state="active"]', '[data-state="loading"]', `[data-state="index"]${pointer("active")}`];
     rules.push(block(pressed.map((state) => `[data-interactive]${state}${selector}`).join(","), active));
   }
   return rules;
