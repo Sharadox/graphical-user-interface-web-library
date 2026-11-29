@@ -403,6 +403,29 @@ test("a field's typed text is never clipped from a gradient (the browser draws i
   );
 });
 
+test("where a background clips to a border's dots and dashes, a gradient color's border and section lines are its gradient in every line style", () => {
+  const sheet = css().replace(/\s+/g, " ");
+  const supported = sheet.split("@supports (background-clip: border-area)").slice(1).join(" ");
+  // Elsewhere only a whole line shows the gradient; dotted and dashed ones keep the flat color.
+  expect(sheet).toMatch(/transparent calc\(var\(--box-border-gradient-weight\) \* var\(--line-solid\)\)/);
+  // The box's flat border hides whole for a gradient color (a flat color's weight is 0%: its native border stays).
+  expect(supported).toMatch(
+    /:where\(\.box\) \{ border-color: color-mix\(in srgb, transparent var\(--box-border-gradient-weight\), var\(--box-border-color\)\); \}/,
+  );
+  // Its ring is drawn in the line style, its gradient clipped to the dots and dashes the browser draws along the
+  // corners, instead of masked to a whole ring.
+  expect(supported).toMatch(
+    /:where\(\.box\)::after \{ border-color: color-mix\(in srgb, transparent 100%, transparent\); background: var\(--ring-paint\) border-box; background-clip: border-area; border-style: var\(--line-style\); mask: none; opacity: 1; \}/,
+  );
+  // The lines between sections take the box's gradient the same way, where it's drawn.
+  expect(sheet).toMatch(/--section-border-paint: var\(--box-border-paint\);/);
+  expect(sheet).toMatch(/--section-border-gradient-weight: var\(--box-border-gradient-weight\);/);
+  for (const section of ["prefix", "suffix"])
+    expect(supported).toContain(
+      `:where(.box) > :where([data-section=${section}]) { border-color: color-mix(in srgb, transparent var(--section-border-gradient-weight), var(--section-border-color)); background: var(--section-border-paint) border-box; background-clip: border-area; }`,
+    );
+});
+
 test("a box without glass never blurs, even where a component glasses its own background", () => {
   expect(css()).toMatch(/\n\.box\[data-glass=false\] \{\s*-webkit-backdrop-filter: none;\s*backdrop-filter: none/);
 });

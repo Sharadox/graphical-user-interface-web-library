@@ -1,3 +1,5 @@
+@use "gradient-line";
+
 // The box's structure. Its looks are values (`--box-*`) the interface's style sheet sets from the box's attributes;
 // they don't pass to boxes inside (registered with `inherits: false` there), so a box with nothing set is plain.
 :where(.box) {
@@ -14,7 +16,8 @@
   // The edge is the line's thickness on every variant but inline: a border on outlined boxes, padding on the others,
   // so every variant is the same size.
   padding: calc(var(--box-padding) + var(--box-edge-thickness) - var(--box-border-thickness));
-  // A gradient color's flat border hides on whole lines, where its gradient ring is drawn instead.
+  // A gradient color's flat border hides where its gradient ring is drawn instead: on whole lines, or on every line
+  // where the browser clips a background to a border's dots and dashes.
   border: var(--box-border-thickness) var(--line-style)
     color-mix(in srgb, transparent calc(var(--box-border-gradient-weight) * var(--line-solid)), var(--box-border-color));
   border-radius: var(--corner-radius);
@@ -36,6 +39,8 @@
   // Sections are parted like the box's edge: by a border on outlined boxes, by as much space on the others.
   --section-border-thickness: var(--box-border-thickness);
   --section-border-color: var(--box-border-color);
+  --section-border-paint: var(--box-border-paint);
+  --section-border-gradient-weight: var(--box-border-gradient-weight);
   --section-edge: calc(var(--box-edge-thickness) - var(--box-border-thickness));
   // The side the box's direction leads from (1 there, 0 elsewhere), so the lines part sections on the right side.
   --section-leading-inline-start: var(--box-leading-inline-start);
@@ -58,8 +63,11 @@
     color var(--quick-duration) var(--easing),
     border-color var(--quick-duration) var(--easing),
     opacity var(--quick-duration) var(--easing);
+  @include gradient-line.flat-color(var(--box-border-color), var(--box-border-gradient-weight));
 
-  // A gradient color's border: a ring of its transparent gradient over the border, drawn only where one is needed.
+  // A gradient color's border: a ring of its transparent gradient over the border, drawn only where one is needed: a
+  // whole ring masked out of the gradient, or the line style's own dots and dashes where the gradient can be clipped
+  // to them.
   &::after {
     content: "";
     display: var(--ring-display);
@@ -73,6 +81,11 @@
       linear-gradient(#000 0 0);
     opacity: var(--line-solid);
     pointer-events: none;
+    @include gradient-line.painted(transparent, var(--ring-paint), 100%) {
+      border-style: var(--line-style);
+      mask: none;
+      opacity: 1;
+    }
   }
 }
 
@@ -227,7 +240,8 @@
 }
 
 // The line between a section and the content: on the prefix's side away from where the direction leads (its inline
-// end left to right, its block end top to bottom…), on the suffix's side toward it.
+// end left to right, its block end top to bottom…), on the suffix's side toward it. A gradient color's line is its
+// gradient (across the section) where the browser can clip it to the line's dots and dashes, else the flat color.
 :where(.box) > :where([data-section="prefix"]) {
   border-style: var(--line-style);
   border-color: var(--section-border-color);
@@ -235,6 +249,11 @@
     calc(var(--section-border-thickness) * var(--section-leading-block-start));
   border-inline-width: calc(var(--section-border-thickness) * var(--section-leading-inline-end))
     calc(var(--section-border-thickness) * var(--section-leading-inline-start));
+  @include gradient-line.painted(
+    var(--section-border-color),
+    var(--section-border-paint),
+    var(--section-border-gradient-weight)
+  );
 }
 
 :where(.box) > :where([data-section="suffix"]) {
@@ -244,6 +263,11 @@
     calc(var(--section-border-thickness) * var(--section-leading-block-end));
   border-inline-width: calc(var(--section-border-thickness) * var(--section-leading-inline-start))
     calc(var(--section-border-thickness) * var(--section-leading-inline-end));
+  @include gradient-line.painted(
+    var(--section-border-color),
+    var(--section-border-paint),
+    var(--section-border-gradient-weight)
+  );
 }
 
 // A prefix or a suffix pads by the edge on every side, the one parting it from the content included.

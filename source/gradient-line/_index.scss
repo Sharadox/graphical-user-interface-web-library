@@ -1,0 +1,24 @@
+// A gradient color's lines (a box's border, the lines between its sections, a separator) are its transparent
+// gradient. Where the browser clips a background to the area its border paints (`background-clip: border-area`), the
+// gradient is the line's background clipped to its own border: the browser's dots and dashes in the line style, at
+// the line's thickness, following the corners' curve. Elsewhere a gradient can only paint a whole line (each piece
+// draws that itself, on `--line-solid`), and dotted and dashed lines keep the flat color. A flat color's weight is
+// 0% and its paint none, so it always keeps its native line.
+
+// The line's flat color, hidden (by `$weight`, 100% for a gradient color) where its gradient is drawn.
+@mixin flat-color($color, $weight) {
+  @supports (background-clip: border-area) {
+    border-color: color-mix(in srgb, transparent $weight, $color);
+  }
+}
+
+// The line painted with `$paint` (a gradient color's gradient) on its border, in every line style; the content
+// passed is what else changes there.
+@mixin painted($color, $paint, $weight) {
+  @supports (background-clip: border-area) {
+    border-color: color-mix(in srgb, transparent $weight, $color);
+    background: $paint border-box;
+    background-clip: border-area;
+    @content;
+  }
+}
