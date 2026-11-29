@@ -30,9 +30,12 @@ test("one box per digit, each moving on to the next, the whole code in one hidde
   expect(complete).toHaveBeenCalledWith("123456");
 });
 
-test("pasting or autofilling the whole code fills every box, ignoring what isn't a digit", () => {
+test("numbers only: pasting or autofilling the whole code fills every box, ignoring what isn't a digit", () => {
   const complete = vi.fn();
-  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" onComplete={complete} />);
+  render(
+    <CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" onComplete={complete} characters="numbers" />,
+  );
+  expect(boxes().map((box) => box.inputMode)).toEqual(Array.from({ length: 6 }, () => "numeric"));
   fireEvent.paste(boxes()[0]!, { clipboardData: { getData: () => "Code: 123 456" } });
   expect(boxes().map(({ value }) => value)).toEqual(["1", "2", "3", "4", "5", "6"]);
   expect(complete).toHaveBeenCalledWith("123456");
@@ -41,8 +44,8 @@ test("pasting or autofilling the whole code fills every box, ignoring what isn't
   expect(hidden().value).toBe("987654");
 });
 
-test("letters are ignored, and backspace and arrows move between boxes", () => {
-  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" />);
+test("numbers only: letters are ignored, and backspace and arrows move between boxes", () => {
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" characters="numbers" />);
   fireEvent.change(boxes()[0]!, { target: { value: "a" } });
   expect(boxes()[0]!.value).toBe("");
   fireEvent.change(boxes()[0]!, { target: { value: "4" } });
@@ -215,4 +218,23 @@ test("each digit box is exactly square, the size's 16, 32 or 48 pixels (large by
   expect(cell).not.toMatch(/min-inline-size/);
   // The input fills the square; nothing of its own makes it taller.
   expect(sheet).not.toMatch(/\.box\) \{[^}]*min-block-size/);
+});
+
+test("by default any character goes in a box, one per box; pasting fills them all, leaving out only spaces", () => {
+  const complete = vi.fn();
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" onComplete={complete} />);
+  expect(boxes().map((box) => box.inputMode)).toEqual(Array.from({ length: 6 }, () => "text"));
+  for (const [index, character] of ["a", "Z", "#", "é", "😀", "7"].entries())
+    fireEvent.change(boxes()[index]!, { target: { value: character } });
+  expect(boxes().map(({ value }) => value)).toEqual(["a", "Z", "#", "é", "😀", "7"]);
+  expect(complete).toHaveBeenLastCalledWith("aZ#é😀7");
+  // A character typed over another keeps the new one, a symbol of two code units too.
+  fireEvent.change(boxes()[4]!, { target: { value: "😀😎" } });
+  expect(boxes()[4]!.value).toBe("😎");
+  fireEvent.change(boxes()[0]!, { target: { value: " " } });
+  expect(boxes()[0]!.value).toBe("a");
+  fireEvent.paste(boxes()[0]!, { clipboardData: { getData: () => "AB-1 2\n3$" } });
+  expect(boxes().map(({ value }) => value)).toEqual(["A", "B", "-", "1", "2", "3"]);
+  expect(hidden().value).toBe("AB-123");
+  expect(complete).toHaveBeenLastCalledWith("AB-123");
 });

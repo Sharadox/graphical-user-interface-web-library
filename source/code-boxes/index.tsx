@@ -3,13 +3,24 @@ import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import styles from "./index.module.scss";
-import type { CodeBoxesProperties } from "@sharadox/graphical-user-interface-web-library/code-boxes/type";
+import type {
+  CodeBoxesProperties,
+  CodeCharacters,
+} from "@sharadox/graphical-user-interface-web-library/code-boxes/type";
+
+/** What a code keeps of what was typed or pasted, one character (a code point, so an emoji too) per box. */
+const KEPT: Record<CodeCharacters, (typed: string) => string[]> = {
+  // Anything but spaces and line breaks, which a code never has (a pasted "123 456" is six characters).
+  any: (typed) => Array.from(typed.replace(/\s/g, "")),
+  numbers: (typed) => Array.from(typed.replace(/\D/g, "")),
+};
 
 /**
- * A one-time code typed into one box per digit: each digit moves on to the next box, Backspace or Delete clears the
+ * A one-time code typed into one box per character (any character by default: letters, digits, symbols; with
+ * `characters="numbers"` digits only, and the phone's number keyboard): each character moves on to the next box, Backspace or Delete clears the
  * box it is on (on an empty box, Backspace clears the one before), the arrows move back and forth, and pasting the
  * code (or the phone filling it in from a message) fills every box at once. The whole code is in one hidden field for
- * forms; `onComplete` fires once every box has its digit. It builds on Box: every base property works on the group
+ * forms; `onComplete` fires once every box has its character. It builds on Box: every base property works on the group
  * (a row of its boxes spread over its width, `gap` 8) and wins over its defaults; its part `digit` (each digit's
  * box, exactly square at the size's 16, 32 or 48 pixels: a large outlined index field box by default; the group is large too) takes the group's color, color style, corner, line, size and glass, then its own. An
  * invalid code's boxes are always in the error color.
@@ -23,6 +34,7 @@ export function CodeBoxes({
   ofLabel,
   name,
   length = 6,
+  characters = "any",
   onComplete,
   invalid,
   disabled,
@@ -39,21 +51,21 @@ export function CodeBoxes({
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const focus = (index: number) => boxes.current[Math.max(0, Math.min(length - 1, index))]?.focus();
 
-  /** Puts `typed` digits from box `from` on, then moves to the next empty box. */
-  const fill = (from: number, typed: string) => {
+  /** Puts the characters kept of `typed` from box `from` on, then moves to the next empty box. */
+  const fill = (from: number, typed: string[]) => {
     const next = [...digits];
     let at = from;
-    for (const digit of typed.replace(/\D/g, "").slice(0, length - from)) next[at++] = digit;
+    for (const digit of typed.slice(0, length - from)) next[at++] = digit;
     setDigits(next);
     focus(at);
-    const code = next.join("");
-    if (code.length === length) onComplete?.(code);
+    // Complete once every box has its character (counted by box: an emoji is two code units).
+    if (next.every((each) => each !== "")) onComplete?.(next.join(""));
   };
 
   const change = (index: number, value: string) => {
-    const typed = value.replace(/\D/g, "");
-    if (!typed) return;
-    // One new digit typed over an old one: keep the new one (the last typed).
+    const typed = KEPT[characters](value);
+    if (typed.length === 0) return;
+    // One new character typed over an old one: keep the new one (the last typed).
     fill(index, typed.length === 2 && digits[index] ? typed.slice(-1) : typed);
   };
 
@@ -76,7 +88,7 @@ export function CodeBoxes({
 
   const paste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
-    fill(index, event.clipboardData.getData("text"));
+    fill(index, KEPT[characters](event.clipboardData.getData("text")));
   };
 
   return (
@@ -111,7 +123,10 @@ export function CodeBoxes({
             onKeyDown={(event) => keyDown(index, event)}
             onPaste={(event) => paste(index, event)}
             onFocus={(event) => event.target.select()}
-            inputMode="numeric"
+            inputMode={characters === "numbers" ? "numeric" : "text"}
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             autoComplete={index === 0 ? "one-time-code" : "off"}
             aria-label={`${label}, ${digitLabel} ${index + 1} ${ofLabel} ${length}`}
             aria-invalid={invalid || undefined}

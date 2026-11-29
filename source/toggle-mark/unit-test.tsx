@@ -105,3 +105,20 @@ test("a checked radio pressed again (a click, or Space, which presses it) asks t
   fireEvent.click(screen.getByRole("checkbox"));
   expect(box).toHaveBeenCalledExactlyOnceWith(false);
 });
+
+test("checked, its mark is active by default (its variant kept); unchecked it follows the pointer; a state passed wins", () => {
+  const mark = (checked: boolean, state?: "hover") => {
+    const { container } = render(
+      <ToggleMark type="checkbox" label="Terms" checked={checked} onChange={() => {}} variant="filled" state={state} />,
+    );
+    const found = container.querySelector("[data-square]")!;
+    const shown = [found.getAttribute("data-state"), found.getAttribute("data-variant")];
+    cleanup();
+    return shown;
+  };
+  expect(mark(true)).toEqual(["active", "filled"]);
+  expect(mark(false)).toEqual(["index", "filled"]);
+  expect(mark(true, "hover")).toEqual(["hover", "filled"]);
+  const { container } = render(<ToggleMark type="radio" label="One" checked disabled onChange={() => {}} />);
+  expect(container.querySelector("[data-square]")!.getAttribute("data-state")).toBe("disabled");
+});

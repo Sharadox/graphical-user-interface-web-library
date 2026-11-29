@@ -39,7 +39,7 @@ test("a number input between a minus and a plus button, each its own section", (
   expect(input.value).toBe("3");
 });
 
-test("by default the field box and its buttons are outlined, index and medium, in the interface's corner and line", () => {
+test("by default the field box and its buttons are outlined and medium, in the interface's corner and line; the field index, the buttons foreground", () => {
   render(<NumberField label="Guests" decreaseLabel="Fewer" increaseLabel="More" />);
   const field = screen.getByRole("spinbutton", { name: "Guests" }).closest("[data-field]")!;
   for (const box of [
@@ -48,7 +48,7 @@ test("by default the field box and its buttons are outlined, index and medium, i
     screen.getByRole("button", { name: "More" }),
   ]) {
     expect(box.getAttribute("data-variant")).toBe("outlined");
-    expect(box.getAttribute("data-color")).toBe("index");
+    expect(box.getAttribute("data-color")).toBe(box === field ? "index" : "foreground");
     expect(box.getAttribute("data-size")).toBe("medium");
     expect(box.getAttribute("data-state")).toBe("index");
     expect(box.hasAttribute("data-style-corner")).toBe(false);

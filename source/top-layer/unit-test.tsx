@@ -99,11 +99,11 @@ test("without anchor positioning, it is placed by its anchor's box, following sc
   const panel = screen.getByTestId("panel");
   expect(anchor.style.getPropertyValue("anchor-name")).toBe("");
   // Below, its start edge on the field's; its margins (4 above and below) are the space between them.
-  expect([panel.style.top, panel.style.left, panel.style.minInlineSize]).toEqual(["140px", "100px", "200px"]);
+  expect([panel.style.top, panel.style.left, panel.style.inlineSize]).toEqual(["140px", "100px", "200px"]);
   // Scrolled (anything, caught on its way down) near the bottom: above.
   anchorBox = rectangle(700, 100, 250, 40);
   fireEvent.scroll(screen.getByRole("button"));
-  expect([panel.style.top, panel.style.minInlineSize]).toEqual(["500px", "250px"]);
+  expect([panel.style.top, panel.style.inlineSize]).toEqual(["500px", "250px"]);
   anchorBox = rectangle(300, 50, 200, 40);
   fireEvent(window, new Event("resize"));
   expect([panel.style.top, panel.style.left]).toEqual(["340px", "50px"]);
@@ -115,7 +115,7 @@ test("without anchor positioning, it is placed by its anchor's box, following sc
   expect(panel.style.top).toBe("340px");
 });
 
-test("without anchor positioning, any placement, in the text's direction, as wide as it is unless told", () => {
+test("without anchor positioning, any placement, in the text's direction, its own width unless told", () => {
   stubPopover();
   vi.spyOn(Object.getPrototypeOf(CSS) as typeof CSS, "supports").mockReturnValue(false);
   vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
@@ -125,7 +125,7 @@ test("without anchor positioning, any placement, in the text's direction, as wid
   });
   const { rerender } = render(<Panel shown placement={{ horizontal: "end", vertical: "center" }} />);
   const panel = screen.getByTestId("panel");
-  expect([panel.style.top, panel.style.left, panel.style.minInlineSize]).toEqual(["320px", "600px", ""]);
+  expect([panel.style.top, panel.style.left, panel.style.inlineSize]).toEqual(["320px", "600px", ""]);
   rerender(<Panel shown={false} />);
   screen.getByTestId("anchor").style.direction = "rtl";
   rerender(<Panel shown placement={{ horizontal: "end", vertical: "center" }} />);

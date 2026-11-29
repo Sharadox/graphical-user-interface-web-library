@@ -30,6 +30,7 @@ test("its bubble builds on Box, taking the trigger's look first", () => {
 });
 
 test("shows its tip on hover, focus and tap, and hides it on Escape", () => {
+  vi.useFakeTimers();
   render(<Tip label="What's this?" text="Like a username." />);
   const button = screen.getByRole("button", { name: "What's this?" });
   const tip = screen.getByRole("tooltip", { hidden: true });
@@ -38,7 +39,9 @@ test("shows its tip on hover, focus and tap, and hides it on Escape", () => {
   fireEvent.mouseEnter(button.parentElement!);
   expect(tip.hasAttribute("data-open")).toBe(true);
   fireEvent.mouseLeave(button.parentElement!);
+  act(() => void vi.advanceTimersByTime(200));
   expect(tip.hasAttribute("data-open")).toBe(false);
+  vi.useRealTimers();
   fireEvent.focus(button);
   expect(tip.hasAttribute("data-open")).toBe(true);
   fireEvent.keyDown(button, { key: "Escape" });
@@ -217,16 +220,16 @@ test("its button follows the pointer by default, with the hand cursor", () => {
   );
 });
 
-test("its bubble is its button's variant, enabled, unless the bubble sets its own", () => {
+test("its bubble is its button's variant, active, unless the bubble sets its own", () => {
   const { rerender } = render(<Tip label="Help" text="A tip." />);
   const bubble = () => screen.getByRole("tooltip", { hidden: true });
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   expect(bubble().getAttribute("data-color")).toBe("index");
-  expect(bubble().getAttribute("data-state")).toBe("enabled");
+  expect(bubble().getAttribute("data-state")).toBe("active");
   expect(bubble().hasAttribute("data-pressable")).toBe(false);
   rerender(<Tip label="Help" text="A tip." variant="transparent" />);
   expect(bubble().getAttribute("data-variant")).toBe("transparent");
-  expect(bubble().getAttribute("data-state")).toBe("enabled");
+  expect(bubble().getAttribute("data-state")).toBe("active");
   rerender(<Tip label="Help" text="A tip." variant="filled" bubble={{ variant: "outlined", state: "hover" }} />);
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   expect(bubble().getAttribute("data-state")).toBe("hover");
@@ -239,4 +242,53 @@ test("outlined, index and medium by default, like every piece: its button and it
   expect(button.getAttribute("data-color")).toBe("index");
   expect(button.getAttribute("data-size")).toBe("medium");
   expect(document.querySelector("[role=tooltip]")!.getAttribute("data-size")).toBe("medium");
+});
+
+test("the pointer can go from its button to its bubble: leaving waits a moment, coming back (to either) keeps it", () => {
+  vi.useFakeTimers();
+  try {
+    const { unmount } = render(<Tip label="Help" text="A tip." />);
+    const button = screen.getByRole("button", { name: "Help" });
+    const tip = screen.getByRole("tooltip", { hidden: true });
+    const around = button.parentElement!;
+    fireEvent.mouseEnter(around);
+    // Out of the button, across the gap…
+    fireEvent.mouseLeave(around);
+    act(() => void vi.advanceTimersByTime(150));
+    expect(tip.hasAttribute("data-open")).toBe(true);
+    // …onto the bubble (inside the tip's element): it stays, however long.
+    fireEvent.mouseEnter(around);
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(tip.hasAttribute("data-open")).toBe(true);
+    // Leaving both hides it, after the moment.
+    fireEvent.mouseLeave(around);
+    act(() => void vi.advanceTimersByTime(199));
+    expect(tip.hasAttribute("data-open")).toBe(true);
+    act(() => void vi.advanceTimersByTime(1));
+    expect(tip.hasAttribute("data-open")).toBe(false);
+    // Escape and leaving the keyboard hide it at once, a waiting hide included.
+    fireEvent.mouseEnter(around);
+    fireEvent.mouseLeave(around);
+    fireEvent.keyDown(button, { key: "Escape" });
+    expect(tip.hasAttribute("data-open")).toBe(false);
+    fireEvent.focus(button);
+    fireEvent.mouseLeave(around);
+    fireEvent.blur(button);
+    expect(tip.hasAttribute("data-open")).toBe(false);
+    // Gone from the page, it waits for nothing.
+    fireEvent.mouseEnter(around);
+    fireEvent.mouseLeave(around);
+    unmount();
+    act(() => void vi.advanceTimersByTime(1000));
+  } finally {
+    vi.useRealTimers();
+  }
+  const sheet = compile(join(process.cwd(), "source/tip/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  // Open, the bubble takes the pointer, and a bridge as wide as the space around it reaches back to the button.
+  expect(sheet).toMatch(/\.bubble\[data-open\] \{[^}]*pointer-events: auto/);
+  expect(sheet).toMatch(
+    /\.bubble::before \{[^}]*content: "";[^}]*position: absolute;[^}]*inset: calc\(-1 \* var\(--scale-8\)\)/,
+  );
 });

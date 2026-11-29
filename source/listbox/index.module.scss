@@ -1,11 +1,11 @@
 @use "presence";
 @use "top-layer";
 
-// Under its field (above it without room below), in the top layer, at least as wide as it, glass.
+// Under its field (above it without room below), in the top layer, exactly as wide as it (long options wrap), glass.
 .list {
   @include top-layer.panel;
 
-  min-inline-size: anchor-size(width, 0px);
+  inline-size: anchor-size(width, 0px);
   max-block-size: 280px;
   margin-block: var(--scale-4);
   overflow-y: auto;
@@ -20,6 +20,11 @@
   @include presence.presence;
 }
 
+// Its options 1px apart, unless given a gap of its own.
+.list:where(:not([data-gap])) {
+  gap: 1px;
+}
+
 // By default (no variant passed) a nearly opaque background behind the glass, so options read.
 .frosted {
   background: rgb(var(--background-color-rgb) / 85%);
@@ -32,6 +37,8 @@
   border-radius: var(--corner-radius);
   cursor: pointer;
   text-align: start;
+  // A long option wraps, even within a word, so the list stays its field's width.
+  overflow-wrap: anywhere;
   transition: background-color var(--quick-duration) var(--easing);
 }
 

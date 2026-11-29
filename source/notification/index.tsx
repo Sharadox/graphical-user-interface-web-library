@@ -60,7 +60,8 @@ function NotificationItem({
   return (
     <Box
       variant="outlined"
-      color={notification.tone}
+      color="index"
+      state="active"
       gap={8}
       justify="start"
       textAlign="start"
@@ -79,6 +80,8 @@ function NotificationItem({
       <Button
         square
         icon="close"
+        color="inherit"
+        chosen={closeButton?.state === undefined}
         {...ownProperties(partProperties(base, closeButton), {
           "aria-label": dismissLabel,
           onClick: () => setLeaving(true),
@@ -90,12 +93,14 @@ function NotificationItem({
 
 /**
  * Shows a notification after every action, at the end of the top (the right, below the site's bar) or anywhere along
- * each axis (`horizontal`, `vertical`): it goes after a few seconds, or when closed. Each is an outlined card in its
- * tone's color (success, information, warn, error). At most four at once, newest last.
+ * each axis (`horizontal`, `vertical`): it goes after a few seconds, or when closed. Each is an outlined card in index,
+ * in the active state, its icon telling its tone (success, information, warn, error). At most four at once, newest
+ * last.
  *
- * It builds on Box: every base property reaches each notification and wins (a color given replaces the tones'). Its
- * parts: `region`, the column that holds them, and `closeButton`, each notification's, which takes its
- * notification's color, color style, corner, line, size and glass, then its own.
+ * It builds on Box: every base property reaches each notification and wins. Its parts: `region`, the column that
+ * holds them, and `closeButton`, each notification's, which wears its notification's color profile (color `inherit`,
+ * the active look while still taking clicks), takes its notification's color, color style, corner, line, size and
+ * glass, then its own (a `state` passed replaces the active look).
  *
  * @example
  * <NotificationProvider label="Notifications" dismissLabel="Dismiss" vertical="end">{children}</NotificationProvider>
