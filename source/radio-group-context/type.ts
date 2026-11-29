@@ -1,4 +1,4 @@
-import type { InteractiveLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
 
 /** What a radio group tells the checkboxes inside it: their shared name, the choice, and the group's looks. */
 export interface RadioGroupContextValue {
@@ -7,6 +7,6 @@ export interface RadioGroupContextValue {
   chosen: string | undefined;
   choose: (value: string) => void;
   disabled?: boolean;
-  /** Looks for every checkbox inside, each of which can change them for itself. */
-  look: InteractiveLook;
+  /** Properties for every checkbox inside (the group's look, then its `checkbox` part); each can change them. */
+  look: Partial<CheckboxProperties>;
 }

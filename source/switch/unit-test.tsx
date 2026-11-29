@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Switch } from "@sharadox/graphical-user-interface-web-library/switch";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 const track = (control: HTMLElement) => control.querySelector("[data-variant]")!;
@@ -100,4 +101,40 @@ test("takes every look: its variant until on (then filled), its line, color styl
   expect(track(control).getAttribute("data-variant")).toBe("transparent");
   fireEvent.click(control);
   expect(track(control).getAttribute("data-variant")).toBe("filled");
+});
+
+test("it builds on Box: every base property reaches its track and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Switch label="A" {...(base as object)} />,
+    (container) => container.querySelector('[role="switch"]')!.firstElementChild!,
+  );
+});
+
+test("its container, thumb and label are parts, each with every base property", () => {
+  buildsOnBox(
+    (base) => <Switch label="A" container={base} />,
+    (container) => container.querySelector('[role="switch"]')!,
+    // It stays a <button>: pressed with the keyboard, it switches.
+    { without: ["as"] },
+  );
+  buildsOnBox(
+    (base) => <Switch label="A" thumb={base} />,
+    (container) => container.querySelector("[data-interactive] > [data-section] > *")!,
+  );
+  buildsOnBox(
+    (base) => <Switch label="A" labelBox={base} />,
+    (container) => container.querySelector('[role="switch"]')!.children[1]!,
+  );
+});
+
+test("its parts take the track's color, and a click the container listens to still switches", () => {
+  const click = vi.fn();
+  render(<Switch label="A" color="red" container={{ onClick: click }} thumb={{ color: "blue" }} />);
+  const control = screen.getByRole("switch");
+  expect(control.getAttribute("data-color")).toBe("red");
+  expect(screen.getByText("A").getAttribute("data-color")).toBe("red");
+  expect(control.querySelector("[data-interactive] > [data-section] > *")!.getAttribute("data-color")).toBe("blue");
+  fireEvent.click(control);
+  expect(click).toHaveBeenCalledOnce();
+  expect(control.getAttribute("aria-checked")).toBe("true");
 });

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { TextField } from "@sharadox/graphical-user-interface-web-library/text-field";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 const box = (control: HTMLElement) => control.closest("[data-field]")!;
@@ -80,4 +81,66 @@ test("takes glass, glow and an icon, and a prefix of its own", () => {
   expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
   expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
   expect(field.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});
+
+test("it builds on Box: every base property reaches its field box and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <TextField label="Name" {...base} />,
+    (container) => container.querySelector("[data-field]")!,
+  );
+  buildsOnBox(
+    (base) => <TextField label="Message" multiline {...base} />,
+    (container) => container.querySelector("[data-field]")!,
+  );
+});
+
+test("its container, label, hint and error are parts, each with every base property", () => {
+  buildsOnBox(
+    (base) => <TextField label="Name" container={base} />,
+    (container) => container.firstElementChild!,
+  );
+  buildsOnBox(
+    (base) => <TextField label="Name" labelBox={base} />,
+    (container) => container.querySelector('[id$="-label"]')!,
+    // It stays a <label>: clicking it focuses the input.
+    { without: ["as"] },
+  );
+  buildsOnBox(
+    (base) => <TextField label="Name" hint="Help." hintBox={base} />,
+    (container) => container.querySelector('[id$="-hint"]')!,
+  );
+  buildsOnBox(
+    (base) => <TextField label="Name" error="Wrong." errorBox={base} />,
+    (container) => container.querySelector('[id$="-error"]')!,
+  );
+});
+
+test("the input's own attributes reach the input; the box's, the field box; its parts take the field's color", () => {
+  const focus = vi.fn();
+  render(
+    <TextField
+      label="Code"
+      hint="Six digits."
+      required
+      maxLength={6}
+      tabIndex={2}
+      autoComplete="one-time-code"
+      onFocus={focus}
+      title="The code"
+      data-kind="code"
+      color="green"
+    />,
+  );
+  const input = screen.getByRole("textbox", { name: "Code" });
+  expect(input.hasAttribute("required")).toBe(true);
+  expect(input.getAttribute("maxlength")).toBe("6");
+  expect(input.getAttribute("tabindex")).toBe("2");
+  expect(input.getAttribute("autocomplete")).toBe("one-time-code");
+  fireEvent.focus(input);
+  expect(focus).toHaveBeenCalledOnce();
+  const field = box(input);
+  expect(field.getAttribute("title")).toBe("The code");
+  expect(field.getAttribute("data-kind")).toBe("code");
+  expect(screen.getByText("Six digits.").getAttribute("data-color")).toBe("green");
+  expect(screen.getByText("Code").getAttribute("data-color")).toBe("green");
 });

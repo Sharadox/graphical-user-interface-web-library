@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Choice } from "@sharadox/graphical-user-interface-web-library/choice";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 const OPTIONS = [
@@ -59,7 +60,7 @@ test("with no option chosen the first takes the tab; size, color and a class pas
 const looks = (element: Element) =>
   Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
 
-test("takes every look for its options (its variant until chosen, then filled), and an icon per option", () => {
+test("its options take its looks, and their own (their variant until chosen, then filled), and an icon each", () => {
   render(
     <Choice
       label="Size"
@@ -69,8 +70,7 @@ test("takes every look for its options (its variant until chosen, then filled), 
       ]}
       value="small"
       onChange={() => {}}
-      variant="outlined"
-      state="hover"
+      option={{ variant: "outlined", state: "hover" }}
       color="red"
       colorStyle="black"
       corner="circle"
@@ -95,4 +95,20 @@ test("takes every look for its options (its variant until chosen, then filled), 
   expect(large!.getAttribute("data-state")).toBe("hover");
   expect(small!.getAttribute("data-variant")).toBe("filled");
   expect(small!.querySelector("svg")).not.toBeNull();
+});
+
+test("it builds on Box: every base property reaches the group's box and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Choice label="Size" options={OPTIONS} value="small" onChange={() => {}} {...(base as object)} />,
+    (container) => container.querySelector('[role="radiogroup"]')!,
+  );
+});
+
+test("its options are a part, each with every base property", () => {
+  buildsOnBox(
+    (base) => <Choice label="Size" options={OPTIONS} value="small" onChange={() => {}} option={base} />,
+    (container) => container.querySelectorAll('[role="radio"]')[1]!,
+    // Each option is a Button, which stays a <button> to be pressed with the keyboard.
+    { without: ["as"] },
+  );
 });

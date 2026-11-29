@@ -1,5 +1,6 @@
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
-import type { InteractiveLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 
 export interface ChoiceOption {
   value: string;
@@ -8,12 +9,16 @@ export interface ChoiceOption {
   icon?: IconName;
 }
 
-/** One choice among a few, side by side: every look for its options (their variant until chosen, then filled). */
-export interface ChoiceProperties extends InteractiveLook {
+/**
+ * One choice among a few, side by side. It builds on Box: every base property goes to the group's box and wins over
+ * its defaults; its options take its look, then their `option` part's (their variant until chosen, then filled).
+ */
+export interface ChoiceProperties extends Omit<BaseProperties, "children" | "onChange"> {
   /** The group's name for screen readers. */
   label: string;
   options: readonly ChoiceOption[];
   value: string;
   onChange: (value: string) => void;
-  className?: string;
+  /** Every option's button: every property of a `Button` (transparent until chosen by default). */
+  option?: Partial<ButtonProperties>;
 }

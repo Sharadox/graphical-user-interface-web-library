@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -41,4 +42,75 @@ test("a label can be visually hidden and still name the control", () => {
   );
   expect(screen.getByRole("textbox", { name: "Search" })).toBeDefined();
   expect(screen.getByText("Search").getAttribute("data-hidden")).toBe("");
+});
+
+test("it builds on Box: every base property reaches the box around the label, control and messages, and wins", () => {
+  buildsOnBox(
+    (base) => (
+      <Field label="Name" {...base}>
+        {(control) => <input {...control} />}
+      </Field>
+    ),
+    (container) => container.firstElementChild!,
+  );
+});
+
+test("its label, hint and error are parts, each with every base property", () => {
+  buildsOnBox(
+    (base) => (
+      <Field label="Name" labelBox={base}>
+        {(control) => <input {...control} />}
+      </Field>
+    ),
+    (container) => container.querySelector('[id$="-label"]')!,
+    // It stays a <label>: clicking it focuses the control.
+    { without: ["as"] },
+  );
+  buildsOnBox(
+    (base) => (
+      <Field label="Name" hint="Help." hintBox={base}>
+        {(control) => <input {...control} />}
+      </Field>
+    ),
+    (container) => container.querySelector('[id$="-hint"]')!,
+  );
+  buildsOnBox(
+    (base) => (
+      <Field label="Name" error="Wrong." errorBox={base}>
+        {(control) => <input {...control} />}
+      </Field>
+    ),
+    (container) => container.querySelector('[id$="-error"]')!,
+  );
+});
+
+test("its parts take the field's color, corner and size, then their own, which win", () => {
+  render(
+    <Field label="Name" hint="Help." color="red" corner="circle" size="large" hintBox={{ color: "blue" }}>
+      {(control) => <input {...control} />}
+    </Field>,
+  );
+  const label = screen.getByText("Name").closest("label")!;
+  expect(label.getAttribute("data-color")).toBe("red");
+  expect(label.getAttribute("data-style-corner")).toBe("circle");
+  expect(label.getAttribute("data-size")).toBe("large");
+  const hint = screen.getByText("Help.").closest('[id$="-hint"]')!;
+  expect(hint.getAttribute("data-color")).toBe("blue");
+  expect(hint.getAttribute("data-size")).toBe("large");
+});
+
+test("its error keeps the error color, unless its own part sets another", () => {
+  render(
+    <Field label="Name" error="Wrong." color="red" errorBox={{ corner: "circle" }}>
+      {(control) => <input {...control} />}
+    </Field>,
+  );
+  expect(screen.getByText("Wrong.").getAttribute("data-color")).toBe("error");
+  cleanup();
+  render(
+    <Field label="Name" error="Wrong." errorBox={{ color: "blue" }}>
+      {(control) => <input {...control} />}
+    </Field>,
+  );
+  expect(screen.getByText("Wrong.").getAttribute("data-color")).toBe("blue");
 });
