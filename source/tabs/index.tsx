@@ -1,6 +1,7 @@
 "use client";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { TabsProperties } from "@sharadox/graphical-user-interface-web-library/tabs/type";
 import styles from "./index.module.scss";
@@ -12,32 +13,26 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 }
  * row is one stop in the tab order; the arrow keys choose the next or previous tab (wrapping around) and Home and End
  * the first and last; the panel is named by its tab and can be reached with Tab.
  *
+ * It builds on Box: every base property reaches the whole tabs box (a column) and wins. Its parts take its color,
+ * color style, corner, line, size and glass, then their own: `list` (the tab list), `tab` (every tab: its variant
+ * until chosen, its state…) and `panel`.
+ *
  * @example
  * <Tabs label="Account" tabs={[{ value: "profile", label: "Profile", content: <Profile /> }, …]} />
  */
-export function Tabs({
-  label,
-  tabs,
-  value,
-  defaultValue,
-  onChange,
-  variant = "transparent",
-  color = "index",
-  className,
-  ...look
-}: TabsProperties) {
+export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, panel, ...base }: TabsProperties) {
   const id = useId();
-  const list = useRef<HTMLDivElement>(null);
+  const listElement = useRef<HTMLElement>(null);
   const [own, setOwn] = useState(defaultValue ?? tabs[0]!.value);
   const chosen = value ?? own;
   const index = Math.max(
     0,
-    tabs.findIndex((tab) => tab.value === chosen),
+    tabs.findIndex((each) => each.value === chosen),
   );
   const choose = (next: number) => {
-    const tab = tabs[next]!;
-    if (value === undefined) setOwn(tab.value);
-    onChange?.(tab.value);
+    const picked = tabs[next]!;
+    if (value === undefined) setOwn(picked.value);
+    onChange?.(picked.value);
   };
   const move = (event: KeyboardEvent) => {
     const step = STEPS[event.key];
@@ -52,40 +47,56 @@ export function Tabs({
     if (next === undefined) return;
     event.preventDefault();
     choose(next);
-    list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+    listElement.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   };
+  const tabProperties = partProperties(base, tab);
   return (
-    <Box direction="top-to-bottom" align="stretch" gap={16} className={className}>
-      <Box ref={list} role="tablist" aria-label={label} gap={4} justify="start" wrap="wrap" className={styles.list}>
-        {tabs.map((tab, at) => (
+    <Box direction="top-to-bottom" align="stretch" gap={16} {...base}>
+      <Box
+        gap={4}
+        justify="start"
+        wrap="wrap"
+        {...partProperties(base, list)}
+        ref={listElement}
+        role="tablist"
+        aria-label={label}
+        className={classNames(styles.list, list?.className)}
+      >
+        {tabs.map((each, at) => (
           <Button
-            key={tab.value}
+            key={each.value}
+            variant="transparent"
+            color="index"
+            {...tabProperties}
+            // The chosen tab shows it is chosen: filled, whatever the others' variant.
+            {...(at === index && { variant: "filled" })}
+            icon={each.icon ?? tab?.icon}
             id={`${id}-tab-${at}`}
             role="tab"
             aria-selected={at === index}
             aria-controls={`${id}-panel`}
             tabIndex={at === index ? 0 : -1}
-            {...look}
-            variant={at === index ? "filled" : variant}
-            color={color}
-            icon={tab.icon}
             onClick={() => choose(at)}
             onKeyDown={move}
           >
-            {tab.label}
+            {each.label}
           </Button>
         ))}
       </Box>
-      <div
+      <Box
+        direction="top-to-bottom"
+        align="stretch"
+        textAlign="start"
+        {...partProperties(base, panel)}
         key={index}
         id={`${id}-panel`}
         role="tabpanel"
         aria-labelledby={`${id}-tab-${index}`}
         tabIndex={0}
-        className={styles.panel}
+        className={classNames(styles.panel, panel?.className)}
       >
         {tabs[index]!.content}
-      </div>
+      </Box>
     </Box>
   );
 }

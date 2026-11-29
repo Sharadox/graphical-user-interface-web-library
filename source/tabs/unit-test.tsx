@@ -3,6 +3,8 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Tabs } from "@sharadox/graphical-user-interface-web-library/tabs";
+import type { TabsProperties } from "@sharadox/graphical-user-interface-web-library/tabs/type";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 const TABS = [
@@ -76,8 +78,7 @@ test("takes every look for its tabs (their variant until chosen, then filled), a
         { value: "one", label: "One", content: "First", icon: "plus" },
         { value: "two", label: "Two", content: "Second" },
       ]}
-      variant="outlined"
-      state="hover"
+      tab={{ variant: "outlined", state: "hover" }}
       color="red"
       colorStyle="black"
       corner="circle"
@@ -102,6 +103,47 @@ test("takes every look for its tabs (their variant until chosen, then filled), a
   expect(two!.getAttribute("data-state")).toBe("hover");
   expect(one!.getAttribute("data-variant")).toBe("filled");
   expect(one!.querySelector("svg")).not.toBeNull();
+});
+
+test("it builds on Box: every base property reaches the whole tabs box and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Tabs label="Account" tabs={TABS} {...(base as Partial<TabsProperties>)} />,
+    (container) => container.firstElementChild!,
+  );
+});
+
+test("its list and panel build on Box, taking the whole box's look first", () => {
+  buildsOnBox(
+    (list) => <Tabs label="Account" tabs={TABS} list={list} />,
+    (container) => container.querySelector('[aria-label="Account"]')!,
+  );
+  buildsOnBox(
+    (panel) => <Tabs label="Account" tabs={TABS} panel={panel} />,
+    (container) => container.querySelector('[id$="-panel"]')!,
+  );
+  render(<Tabs label="Account" tabs={TABS} color="red" panel={{ padding: 16 }} />);
+  const panel = screen.getByRole("tabpanel");
+  expect(panel.getAttribute("data-color")).toBe("red");
+  expect(panel.getAttribute("data-padding")).toBe("16");
+});
+
+test("each tab builds on Box (a button; the chosen one stays filled), its own icon before the one given to all", () => {
+  buildsOnBox(
+    (tab) => <Tabs label="Account" tabs={TABS} tab={tab} />,
+    (container) => container.querySelectorAll('[role="tab"]')[1]!,
+    // A button it stays: it is what chooses its panel.
+    { without: ["as"] },
+  );
+  render(
+    <Tabs
+      label="Account"
+      tabs={[{ value: "one", label: "One", content: "First", icon: "plus" }, ...TABS]}
+      tab={{ icon: "check" }}
+    />,
+  );
+  const [one, profile] = screen.getAllByRole("tab");
+  expect(one!.querySelectorAll("svg")).toHaveLength(1);
+  expect(profile!.querySelectorAll("svg")).toHaveLength(1);
 });
 
 test("a chosen tab's panel fades in", () => {

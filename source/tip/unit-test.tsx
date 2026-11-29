@@ -4,8 +4,29 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Tip } from "@sharadox/graphical-user-interface-web-library/tip";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
+
+test("it builds on Box: every base property reaches its trigger and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Tip label="Help" text="A tip." {...base} />,
+    (container) => container.querySelector('[aria-label="Help"]')!,
+    // A button it stays (it is what shows the tip from the keyboard and on a tap), described by its own bubble.
+    { without: ["as", "aria-describedby"] },
+  );
+});
+
+test("its bubble builds on Box, taking the trigger's look first", () => {
+  buildsOnBox(
+    (bubble) => <Tip label="Help" text="A tip." bubble={bubble} />,
+    (container) => container.querySelector('[role="tooltip"]')!,
+  );
+  render(<Tip label="Help" text="A tip." color="red" bubble={{ variant: "outlined" }} />);
+  const bubble = screen.getByRole("tooltip", { hidden: true });
+  expect(bubble.getAttribute("data-color")).toBe("red");
+  expect(bubble.getAttribute("data-variant")).toBe("outlined");
+});
 
 test("shows its tip on hover, focus and tap, and hides it on Escape", () => {
   render(<Tip label="What's this?" text="Like a username." />);

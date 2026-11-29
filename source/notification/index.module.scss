@@ -1,14 +1,11 @@
 @use "presence";
 
 // Over the page, below the site's bar (`--bar-height`, 64 by default): a column of notifications placed along each
-// axis by its horizontal and vertical positions.
+// axis by its horizontal and vertical positions (a box: its direction, gap and defaults are its own properties).
 :where(.region) {
   position: fixed;
   z-index: 40;
   inset: calc(var(--bar-height, 64px) + var(--scale-8)) var(--scale-16) var(--scale-16);
-  display: flex;
-  flex-direction: column;
-  gap: var(--scale-8);
   pointer-events: none;
 }
 

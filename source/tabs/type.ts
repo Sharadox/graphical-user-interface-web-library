@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
-import type { InteractiveLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 
 export interface Tab {
   value: string;
@@ -10,7 +10,11 @@ export interface Tab {
   icon?: IconName;
 }
 
-export interface TabsProperties extends InteractiveLook {
+/**
+ * Tabs: they build on Box, so every base property reaches the whole tabs box (a column of the list over the panel)
+ * and wins; its parts (`list`, `tab`, `panel`) take their own, after its look.
+ */
+export interface TabsProperties extends Omit<BaseProperties, "defaultValue" | "onChange"> {
   /** The tab list's name for assistive technology. */
   label: string;
   tabs: readonly Tab[];
@@ -19,5 +23,10 @@ export interface TabsProperties extends InteractiveLook {
   /** Uncontrolled: the tab chosen at first (the first one otherwise). */
   defaultValue?: string;
   onChange?: (value: string) => void;
-  className?: string;
+  /** The tab list's box (a row whose line runs straight under it). */
+  list?: PartProperties;
+  /** Every tab (a transparent index button by default; the chosen one is filled). A tab's own `icon` comes first. */
+  tab?: PartProperties;
+  /** The panel's box, showing the chosen tab's content. */
+  panel?: PartProperties;
 }

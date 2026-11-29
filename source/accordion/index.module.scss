@@ -3,21 +3,15 @@
   font-size: inherit;
 }
 
+// The summary: a box (its layout, alignment, border and fill are its own properties), as wide as its item.
 :where(.button) {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--scale-16);
   inline-size: 100%;
   min-block-size: var(--large-minimum-size);
   padding: var(--scale-12) var(--scale-16);
-  border: 0;
-  background: none;
   // A title, in its color's active color.
   color: var(--title-color, var(--current-active-color));
   font: inherit;
   font-weight: var(--interactive-font-weight);
-  text-align: start;
   cursor: pointer;
 
   &:focus-visible {
@@ -51,7 +45,7 @@
   overflow: hidden;
 }
 
+// A box: its layout and text alignment are its own properties.
 :where(.content) {
   padding: 0 var(--scale-16) var(--scale-16);
-  text-align: start;
 }
