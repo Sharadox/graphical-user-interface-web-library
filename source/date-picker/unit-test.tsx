@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { DatePicker, monthDays, parseDay, formatDay } from "@sharadox/graphical-user-interface-web-library/date-picker";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -173,6 +174,67 @@ test("takes glass, glow and an icon, and a prefix of its own", () => {
   expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
   expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
   expect(field.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});
+
+test("it builds on Box: every base property reaches its field box and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <DatePicker label="Visit" {...WORDS} {...(base as object)} />,
+    (container) => container.querySelector("[data-field]")!,
+  );
+});
+
+// Opens the calendar, then picks one of its parts out.
+const opened = (selector: string) => (container: HTMLElement) => {
+  fireEvent.click(container.querySelector('[aria-haspopup="dialog"]')!);
+  return container.querySelector(selector)!;
+};
+const DAY = '[data-day="2026-02-10"]';
+const PICKER = { label: "Visit", defaultValue: "2026-02-10", today: "2026-02-20", ...WORDS };
+
+test("its calendar builds on Box: the field's look first, then its own, which win", () => {
+  buildsOnBox((base) => <DatePicker {...PICKER} calendar={base} />, opened('[role="dialog"]'));
+  const { container } = render(<DatePicker {...PICKER} color="blue" corner="circle" calendar={{ corner: "square" }} />);
+  const calendar = opened('[role="dialog"]')(container);
+  expect(calendar.getAttribute("data-color")).toBe("blue");
+  expect(calendar.getAttribute("data-style-corner")).toBe("square");
+  expect(calendar.getAttribute("role")).toBe("dialog");
+});
+
+test("its month navigation builds on Box", () => {
+  buildsOnBox(
+    (base) => <DatePicker {...PICKER} navigation={base} />,
+    // The box around the month buttons (with sections, they sit in its content).
+    (container) => opened('[aria-label="Previous month"]')(container).parentElement!.closest("[data-justify]")!,
+  );
+});
+
+test("its month buttons build on Box; they stay buttons", () => {
+  for (const [part, name] of [
+    ["previousMonthButton", "Previous month"],
+    ["nextMonthButton", "Next month"],
+  ] as const)
+    buildsOnBox(
+      (base) => <DatePicker {...PICKER} {...{ [part]: base }} />,
+      opened(`[aria-label="${name}"]`),
+      // A month button changes the month when pressed and takes the focus: it stays a button.
+      { without: ["as"] },
+    );
+});
+
+test("each day builds on Box; it stays a button", () => {
+  buildsOnBox(
+    (base) => <DatePicker {...PICKER} day={base} />,
+    opened(DAY),
+    // A day is pressed and moved to with the arrow keys: it stays a button.
+    { without: ["as"] },
+  );
+  const { container } = render(
+    <DatePicker {...PICKER} color="blue" calendar={{ corner: "square" }} day={{ line: "dotted" }} />,
+  );
+  const day = opened(DAY)(container);
+  expect(day.getAttribute("data-color")).toBe("blue");
+  expect(day.getAttribute("data-style-corner")).toBe("square");
+  expect(day.getAttribute("data-style-line")).toBe("dotted");
 });
 
 test("its calendar comes in with a fade and leaves the same way, backwards", () => {
