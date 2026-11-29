@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { SkipLink } from "@sharadox/graphical-user-interface-web-library/skip-link";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -26,4 +27,13 @@ test("hidden until the keyboard reaches it: a mouse never sees it", () => {
   }).css;
   expect(css).toMatch(/\.skipLink[^{]*\{[^}]*position: fixed/);
   expect(css).toMatch(/\.skipLink:not\(:focus-visible\)[^{]*\{[^}]*clip-path: inset\(50%\)/);
+});
+
+test("it builds on Box through its button: every base property reaches it and wins over its defaults", () => {
+  // A skip link is always a link: its button's tag can't change.
+  buildsOnBox(
+    (base) => <SkipLink label="Skip" {...base} />,
+    (container) => container.querySelector("[data-skip-link]")!,
+    { without: ["as"] },
+  );
 });

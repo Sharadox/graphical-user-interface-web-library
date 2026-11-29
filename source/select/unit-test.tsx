@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Select } from "@sharadox/graphical-user-interface-web-library/select";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -129,4 +130,48 @@ test("takes glass, glow and an icon, and a prefix of its own", () => {
   expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
   expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
   expect(field.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});
+
+test("it builds on Box: every base property reaches its field box and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Select label="Month" options={MONTHS} {...(base as object)} />,
+    (container) => container.querySelector("[data-field]")!,
+  );
+});
+
+test("its list builds on Box: the field's look first, then its own, which win", () => {
+  const open = (container: HTMLElement) => {
+    fireEvent.click(container.querySelector('[role="combobox"]')!);
+    return container.querySelector('[role="listbox"]')!;
+  };
+  buildsOnBox((base) => <Select label="Month" options={MONTHS} listbox={base} />, open);
+  const { container } = render(
+    <Select label="Month" options={MONTHS} color="blue" corner="circle" listbox={{ corner: "square" }} />,
+  );
+  const list = open(container);
+  expect(list.getAttribute("data-color")).toBe("blue");
+  expect(list.getAttribute("data-style-corner")).toBe("square");
+  expect(list.getAttribute("role")).toBe("listbox");
+});
+
+test("each option builds on Box: the list's look first, then its own, which win", () => {
+  const open = (container: HTMLElement) => {
+    fireEvent.click(container.querySelector('[role="combobox"]')!);
+    return container.querySelector('[role="option"]')!;
+  };
+  buildsOnBox((base) => <Select label="Month" options={MONTHS} option={base} />, open);
+  const { container } = render(
+    <Select label="Month" options={MONTHS} color="blue" listbox={{ corner: "circle", option: { line: "dotted" } }} />,
+  );
+  const option = open(container);
+  expect(option.getAttribute("data-color")).toBe("blue");
+  expect(option.getAttribute("data-style-corner")).toBe("circle");
+  expect(option.getAttribute("data-style-line")).toBe("dotted");
+});
+
+test("a property passed as undefined keeps its default: an error keeps its color", () => {
+  const { container } = render(
+    <Select label="Size" options={[{ value: "a", label: "A" }]} error="Wrong." color={undefined} />,
+  );
+  expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
 });

@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Card } from "@sharadox/graphical-user-interface-web-library/card";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -55,4 +56,43 @@ test("titles are in their color's active color (foreground on index), or its tex
   expect(compiled("accordion")).toMatch(
     /\.button\)? ?\{[^}]*color: var\(--title-color, var\(--current-active-color\)\)/,
   );
+});
+
+test("it builds on Box: every base property reaches the card and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => (
+      <Card title="T" action="A" {...base}>
+        C
+      </Card>
+    ),
+    (container) => container.firstElementChild!,
+  );
+});
+
+test("its body is a part: every base property reaches it, over its defaults", () => {
+  buildsOnBox(
+    (base) => <Card title="T" action="A" body={base} />,
+    (container) => container.firstElementChild!.firstElementChild!,
+  );
+});
+
+test("its action box is a part: every base property reaches it, over its defaults", () => {
+  buildsOnBox(
+    (base) => <Card title="T" action="A" actionBox={base} />,
+    (container) => container.firstElementChild!.lastElementChild!,
+  );
+});
+
+test("its parts take the card's color, color style, corner, line, size and glass; their own win", () => {
+  render(<Card title="T" action="A" color="red" corner="circle" glass={false} body={{ color: "blue" }} />);
+  const [body, action] = [...screen.getByRole("article").children];
+  expect(body!.getAttribute("data-color")).toBe("blue");
+  expect(body!.getAttribute("data-style-corner")).toBe("circle");
+  expect(action!.getAttribute("data-color")).toBe("red");
+  expect(action!.getAttribute("data-glass")).toBe("false");
+});
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Card title="Title" variant={undefined} />);
+  expect(container.querySelector("article")!.getAttribute("data-variant")).toBe("outlined");
 });

@@ -4,6 +4,7 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { Dialog } from "@sharadox/graphical-user-interface-web-library/dialog";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -185,4 +186,95 @@ test("it leaves through keyframes of its own (a finished animation run backwards
   expect(sheet).toMatch(/@keyframes rise-out \{\s*to \{\s*opacity: 0;/);
   expect(sheet).toMatch(/@keyframes fade-out \{\s*to \{\s*opacity: 0;/);
   expect(sheet).not.toMatch(/reverse/);
+});
+
+test("it builds on Box: every base property reaches its panel and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => (
+      <Dialog open onClose={() => {}} title="T" closeLabel="Close" {...base}>
+        Body
+      </Dialog>
+    ),
+    (container) => container.querySelector("dialog > *")!,
+  );
+});
+
+test("its header builds on Box, taking the panel's look first", () => {
+  buildsOnBox(
+    (header) => (
+      <Dialog open onClose={() => {}} title="T" closeLabel="Close" header={header}>
+        Body
+      </Dialog>
+    ),
+    (container) => container.querySelector("dialog > * > *")!,
+  );
+  render(
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close" color="red" header={{ size: "large" }}>
+      Body
+    </Dialog>,
+  );
+  const header = screen.getByRole("heading").parentElement!;
+  expect(header.getAttribute("data-color")).toBe("red");
+  expect(header.getAttribute("data-size")).toBe("large");
+});
+
+test("its close button builds on Box (always a button), taking the panel's look first", () => {
+  buildsOnBox(
+    (closeButton) => (
+      <Dialog open onClose={() => {}} title="T" closeLabel="Close" closeButton={closeButton}>
+        Body
+      </Dialog>
+    ),
+    (container) => container.querySelector('[aria-label="Close"]')!,
+    // A button it stays: it is what closes the dialog.
+    { without: ["as"] },
+  );
+  const close = vi.fn();
+  render(
+    <Dialog open onClose={close} title="T" closeLabel="Close" corner="circle" closeButton={{ variant: "outlined" }}>
+      Body
+    </Dialog>,
+  );
+  const button = screen.getByRole("button", { name: "Close" });
+  expect(button.getAttribute("data-style-corner")).toBe("circle");
+  expect(button.getAttribute("data-variant")).toBe("outlined");
+  fireEvent.click(button);
+  expect(close).toHaveBeenCalledOnce();
+});
+
+test("its close button's own click joins the caller's; a prevented click closes nothing", () => {
+  const click = vi.fn();
+  const close = vi.fn();
+  const { unmount } = render(
+    <Dialog open onClose={close} title="Title" closeLabel="Close" closeButton={{ onClick: click }}>
+      <p>Inside</p>
+    </Dialog>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(close).toHaveBeenCalledOnce();
+  unmount();
+  close.mockClear();
+  render(
+    <Dialog
+      open
+      onClose={close}
+      title="Title"
+      closeLabel="Close"
+      closeButton={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    >
+      <p>Inside</p>
+    </Dialog>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(close).not.toHaveBeenCalled();
+});
+
+test("a property passed as undefined keeps its default", () => {
+  render(
+    <Dialog open onClose={() => {}} title="Title" closeLabel="Close" padding={undefined}>
+      <p>Inside</p>
+    </Dialog>,
+  );
+  expect(screen.getByText("Inside").closest("[data-padding]")!.getAttribute("data-padding")).toBe("24");
 });

@@ -1,17 +1,21 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import type { ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
 import styles from "./index.module.scss";
 
 /**
- * The list a select or a combobox opens, under its field (coming in with a fade and leaving the same way): an outlined glass panel of options, the chosen one with a
- * check, the keyboard's one lit (`aria-activedescendant` points at it, and it scrolls into view). The pointer moves
- * the light; a click chooses. Focus stays on the field.
+ * The list a select or a combobox opens, under its field (coming in with a fade and leaving the same way): an
+ * outlined glass panel of options, the chosen one with a check, the keyboard's one lit (`aria-activedescendant` points
+ * at it, and it scrolls into view). The pointer moves the light; a click chooses. Focus stays on the field.
+ *
+ * It builds on Box: every base property reaches the list (a `ul` by default) and wins over its defaults. Its part:
+ * `option`, every option's own properties (an `li` box by default), taking the list's look first.
  *
  * @example
- * <Listbox open={open} id={listId} labelledBy={labelId} options={options} chosen={value} active={active} onActive={setActive} onChoose={choose} />
+ * <Listbox open={open} id={listId} labelledBy={labelId} options={options} chosen={value} active={active} onActive={setActive} onChoose={choose} option={{ corner: "square" }} />
  */
 export function Listbox({
   open,
@@ -23,6 +27,10 @@ export function Listbox({
   onActive,
   onChoose,
   empty,
+  option: optionPart,
+  className,
+  children,
+  ...base
 }: ListboxProperties) {
   const list = useRef<HTMLUListElement>(null);
   const { present, leaving, onAnimationEnd } = usePresence(open);
@@ -30,40 +38,50 @@ export function Listbox({
     list.current?.querySelector("[data-active]")?.scrollIntoView?.({ block: "nearest" });
   }, [active, present]);
   if (!present) return null;
+  const option = partProperties(base, optionPart);
   return (
     <Box
       as="ul"
-      ref={list}
-      id={id}
-      role="listbox"
-      aria-labelledby={labelledBy}
-      tabIndex={-1}
-      {...(leaving && { "data-leaving": "" })}
-      onAnimationEnd={onAnimationEnd}
       variant="outlined"
       color="foreground"
       direction="top-to-bottom"
       align="stretch"
       padding={4}
-      className={styles.list}
+      {...ownProperties(base, {
+        id,
+        role: "listbox",
+        "aria-labelledby": labelledBy,
+        tabIndex: -1,
+        ...(leaving && { "data-leaving": "" }),
+        onAnimationEnd,
+        className: classNames(styles.list, className),
+      })}
+      ref={list}
     >
       {options.length === 0 && empty !== undefined && <li className={styles.empty}>{empty}</li>}
-      {options.map((option, index) => (
-        <li
-          key={option.value}
-          id={`${id}-${index}`}
-          role="option"
-          aria-selected={option.value === chosen}
-          {...(index === active && { "data-active": "" })}
-          className={styles.option}
-          onPointerMove={() => onActive(index)}
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={() => onChoose(index)}
+      {options.map((each, index) => (
+        <Box
+          key={each.value}
+          as="li"
+          justify="space-between"
+          gap={8}
+          {...ownProperties(option, {
+            id: `${id}-${index}`,
+            role: "option",
+            "aria-selected": each.value === chosen,
+            ...(index === active && { "data-active": "" }),
+            onPointerMove: () => onActive(index),
+            // Pressing an option keeps the focus on the field.
+            onPointerDown: (event: PointerEvent) => event.preventDefault(),
+            onClick: () => onChoose(index),
+            className: classNames(styles.option, option.className),
+          })}
         >
-          {option.label}
-          {option.value === chosen && <Icon name="check" />}
-        </li>
+          {each.label}
+          {each.value === chosen && <Icon name="check" />}
+        </Box>
       ))}
+      {children}
     </Box>
   );
 }

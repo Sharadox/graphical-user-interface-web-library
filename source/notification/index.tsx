@@ -1,9 +1,10 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import type { PieceLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import type {
   Notification,
@@ -35,9 +36,11 @@ function NotificationItem({
   duration,
   dismissLabel,
   onDismiss,
-  look,
+  base,
+  closeButton,
 }: {
-  look: Omit<PieceLook, "color">;
+  base: Omit<BaseProperties, "children">;
+  closeButton: PartProperties | undefined;
   notification: Notification;
   duration: number;
   dismissLabel: string;
@@ -56,19 +59,20 @@ function NotificationItem({
   }, [paused, notification, duration]);
   return (
     <Box
-      {...(presence.leaving && { "data-leaving": "" })}
-      onAnimationEnd={presence.onAnimationEnd}
-      role={notification.tone === "error" ? "alert" : "status"}
       variant="outlined"
-      {...look}
       color={notification.tone}
       gap={8}
       justify="start"
       textAlign="start"
       padding={8}
-      className={styles.notification}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      {...ownProperties(base, {
+        ...(presence.leaving && { "data-leaving": "" }),
+        onAnimationEnd: presence.onAnimationEnd,
+        role: notification.tone === "error" ? "alert" : "status",
+        className: classNames(styles.notification, base.className),
+        onMouseEnter: () => setPaused(true),
+        onMouseLeave: () => setPaused(false),
+      })}
     >
       <Icon name={ICONS[notification.tone]} />
       <p className={styles.message}>{notification.message}</p>
@@ -78,8 +82,10 @@ function NotificationItem({
         color="index"
         size="small"
         icon="close"
-        aria-label={dismissLabel}
-        onClick={() => setLeaving(true)}
+        {...ownProperties(partProperties(base, closeButton), {
+          "aria-label": dismissLabel,
+          onClick: () => setLeaving(true),
+        })}
       />
     </Box>
   );
@@ -88,7 +94,11 @@ function NotificationItem({
 /**
  * Shows a notification after every action, at the end of the top (the right, below the site's bar) or anywhere along
  * each axis (`horizontal`, `vertical`): it goes after a few seconds, or when closed. Each is an outlined card in its
- * tone's color (success, information, warn, error), with any other look given. At most four at once, newest last.
+ * tone's color (success, information, warn, error). At most four at once, newest last.
+ *
+ * It builds on Box: every base property reaches each notification and wins (a color given replaces the tones'). Its
+ * parts: `region`, the column that holds them, and `closeButton`, each notification's, which takes its
+ * notification's color, color style, corner, line, size and glass, then its own.
  *
  * @example
  * <NotificationProvider label="Notifications" dismissLabel="Dismiss" vertical="end">{children}</NotificationProvider>
@@ -99,8 +109,10 @@ export function NotificationProvider({
   duration = 5000,
   horizontal = "end",
   vertical = "start",
+  region,
+  closeButton,
   children,
-  ...look
+  ...base
 }: NotificationProviderProperties) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const next = useRef(0);
@@ -115,7 +127,18 @@ export function NotificationProvider({
   return (
     <NotificationContext.Provider value={value}>
       {children}
-      <section className={styles.region} aria-label={label} data-horizontal={horizontal} data-vertical={vertical}>
+      <Box
+        as="section"
+        direction="top-to-bottom"
+        justify="start"
+        align="stretch"
+        gap={8}
+        {...defined(region ?? {})}
+        className={classNames(styles.region, region?.className)}
+        aria-label={label}
+        data-horizontal={horizontal}
+        data-vertical={vertical}
+      >
         {notifications.map((item) => (
           <NotificationItem
             key={item.id}
@@ -123,10 +146,11 @@ export function NotificationProvider({
             duration={duration}
             dismissLabel={dismissLabel}
             onDismiss={dismiss}
-            look={look}
+            base={base}
+            closeButton={closeButton}
           />
         ))}
-      </section>
+      </Box>
     </NotificationContext.Provider>
   );
 }

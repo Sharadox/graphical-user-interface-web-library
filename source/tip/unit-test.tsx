@@ -2,10 +2,31 @@ import { join } from "node:path";
 import { compile } from "sass";
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { Tip } from "@sharadox/graphical-user-interface-web-library/tip";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
+
+test("it builds on Box: every base property reaches its trigger and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Tip label="Help" text="A tip." {...base} />,
+    (container) => container.querySelector('[aria-label="Help"]')!,
+    // A button it stays (it is what shows the tip from the keyboard and on a tap), described by its own bubble.
+    { without: ["as", "aria-describedby"] },
+  );
+});
+
+test("its bubble builds on Box, taking the trigger's look first", () => {
+  buildsOnBox(
+    (bubble) => <Tip label="Help" text="A tip." bubble={bubble} />,
+    (container) => container.querySelector('[role="tooltip"]')!,
+  );
+  render(<Tip label="Help" text="A tip." color="red" bubble={{ variant: "outlined" }} />);
+  const bubble = screen.getByRole("tooltip", { hidden: true });
+  expect(bubble.getAttribute("data-color")).toBe("red");
+  expect(bubble.getAttribute("data-variant")).toBe("outlined");
+});
 
 test("shows its tip on hover, focus and tap, and hides it on Escape", () => {
   render(<Tip label="What's this?" text="Like a username." />);
@@ -94,4 +115,36 @@ test("its tip fades in and out the same way", () => {
   }).css;
   expect(sheet).toMatch(/\.bubble \{[^}]*opacity: 0;[^}]*visibility: hidden;[^}]*transition:/);
   expect(sheet).toMatch(/\.bubble\[data-open\] \{[^}]*opacity: 1;[^}]*visibility: visible/);
+});
+
+test("its trigger's own handlers join the caller's; a prevented click opens nothing", () => {
+  const click = vi.fn();
+  const focus = vi.fn();
+  const blur = vi.fn();
+  const key = vi.fn();
+  const { container, unmount } = render(
+    <Tip label="Help" text="A tip." onClick={click} onFocus={focus} onBlur={blur} onKeyDown={key} />,
+  );
+  const trigger = screen.getByRole("button", { name: "Help" });
+  const bubble = () => container.querySelector('[role="tooltip"]')!;
+  fireEvent.focus(trigger);
+  expect(bubble().hasAttribute("data-open")).toBe(true);
+  fireEvent.keyDown(trigger, { key: "Escape" });
+  expect(bubble().hasAttribute("data-open")).toBe(false);
+  fireEvent.click(trigger);
+  expect(bubble().hasAttribute("data-open")).toBe(true);
+  fireEvent.blur(trigger);
+  expect(bubble().hasAttribute("data-open")).toBe(false);
+  expect([click, focus, blur, key].map((handler) => handler.mock.calls.length)).toEqual([1, 1, 1, 1]);
+  unmount();
+  const second = render(
+    <Tip label="Help" text="A tip." onClick={(event: { preventDefault: () => void }) => event.preventDefault()} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Help" }));
+  expect(second.container.querySelector('[role="tooltip"]')!.hasAttribute("data-open")).toBe(false);
+});
+
+test("a property passed as undefined keeps its default", () => {
+  render(<Tip label="Help" text="A tip." variant={undefined} />);
+  expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("transparent");
 });

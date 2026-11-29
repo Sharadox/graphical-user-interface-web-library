@@ -2,6 +2,24 @@
 
 ## 0.2.0
 
+- Every piece builds on Box: each takes all of Box's properties (every look, every layout value, `as`, any attribute)
+  plus its own, and what is passed wins over the piece's defaults. A piece made of several boxes takes them on its main
+  box, and each part through a property of its own (`listbox`, `panel`, `closeButton`…), starting from the piece's
+  look (`partProperties`). `BaseProperties` is the typed base every piece's properties extend.
+- Moved to parts: a variant or state for tabs goes in `tab`, for a choice's options in `option`, for a radio
+  group's radios in `checkbox`, for code boxes' digits in `digit`, for accordion items in `item` (on the piece itself
+  they style its main box). A field's `className` reaches its field box (the column is `container`).
+- `ownProperties(caller, own)`: a piece's own handlers join the caller's instead of replacing them (the caller's
+  first; `preventDefault()` stops the piece's). `defined(properties)`: a property passed as `undefined` keeps the
+  piece's default, as before.
+- A box holding nothing renders no children, so `as` can be a void element; `Separator` is an `hr` again, and a void
+  element's glow is always outside it.
+- `Button` has one properties interface (a link with `href`), so other pieces can extend it. `PieceLook` and
+  `InteractiveLook` are gone: `BaseProperties` is the one base.
+- A click just outside a rounded corner misses the piece: a box's content and sections leave the pointer to the box.
+- `Avatar` draws only the data it gets: without a `name`, the user icon (named by `label`, "Signed Out"); with one, its
+  first character exactly as written (`initial`, which replaces `initials`); with a `picture` (was `src`), the
+  picture as the box's own background, inside its border and over its fill.
 - Everything comes in with a fade and goes out the same way, backwards: `usePresence` keeps a piece while it leaves
   and the `presence` style mixin runs its coming animation backwards (`--presence-translate`, `--presence-scale` for
   a move). Lists, the calendar, the phone menu, notifications, tips, spinners and tab panels use it. The dialog stays

@@ -1,11 +1,11 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BadgeProperties } from "@sharadox/graphical-user-interface-web-library/badge/type";
 import styles from "./index.module.scss";
 
 /**
- * A badge: a short label (a status, a count, "New") sitting in running text. A filled index box by default,
- * with every box look, a prefix and a suffix.
+ * A badge: a short label (a status, a count, "New") sitting in running text. It builds on Box: every base property
+ * works and wins over its defaults (a medium, filled index `span`).
  *
  * @example
  * <Badge color="success" variant="outlined">Online</Badge>
@@ -17,7 +17,7 @@ export function Badge({ className, ...box }: BadgeProperties) {
       variant="filled"
       color="index"
       size="medium"
-      {...box}
+      {...defined(box)}
       data-badge=""
       className={classNames(styles.badge, className)}
     />

@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { Field } from "@sharadox/graphical-user-interface-web-library/field";
+import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
 import styles from "./index.module.scss";
 
@@ -12,6 +13,11 @@ const decimals = (step: number) => (String(step).split(".")[1] ?? "").length;
 /**
  * A number field: a number input between a minus and a plus button, each its own section. The buttons add or take
  * away `step` and stop at `min` and `max`; typing sets any number, brought within the limits on leaving the field.
+ *
+ * It builds on Box: every base property goes to its outlined field box and wins over its defaults, but `prefix` and
+ * `suffix` (its sections hold the buttons). Its parts, each with every base property after the field box's color,
+ * color style, corner, line, size and glass: `container` (the column around everything), `labelBox` (always a
+ * `<label>`), `hintBox`, `errorBox`, and `decreaseButton` and `increaseButton` (each every property of a `Button`).
  *
  * @example
  * <NumberField label="Guests" name="guests" defaultValue={2} min={1} max={12} decreaseLabel="Fewer" increaseLabel="More" />
@@ -32,16 +38,19 @@ export function NumberField(properties: NumberFieldProperties) {
     disabled,
     decreaseLabel,
     increaseLabel,
-    state,
     id,
-    className,
-    color,
-    variant = "outlined",
-    ...look
+    container,
+    labelBox,
+    hintBox,
+    errorBox,
+    decreaseButton,
+    increaseButton,
+    ...base
   } = properties;
   const [own, setOwn] = useState(defaultValue === undefined ? "" : String(defaultValue));
   const text = value === undefined ? own : String(value);
   const number = text === "" ? undefined : Number(text);
+  const color = error === undefined ? "index" : "error";
   const within = (candidate: number) =>
     Number(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, candidate)).toFixed(decimals(step)));
   const set = (next: number) => {
@@ -51,33 +60,46 @@ export function NumberField(properties: NumberFieldProperties) {
   // From empty, plus starts one step above the minimum (or zero) and minus at it.
   const by = (direction: 1 | -1) =>
     set(within(number === undefined ? (min ?? 0) + Math.max(0, direction) * step : number + direction * step));
-  const button = (direction: 1 | -1) => (
-    <Button
-      // On a filled field the buttons are filled too, so their icons take the color's text color.
-      variant={variant === "filled" ? "filled" : "transparent"}
-      color={color ?? (error === undefined ? "index" : "error")}
-      square
-      icon={direction === 1 ? "plus" : "minus"}
-      aria-label={direction === 1 ? increaseLabel : decreaseLabel}
-      disabled={
-        disabled ||
-        (number !== undefined && (direction === 1 ? number >= (max ?? Infinity) : number <= (min ?? -Infinity)))
-      }
-      onClick={() => by(direction)}
-      className={styles.button}
-    />
-  );
+  const button = (direction: 1 | -1) => {
+    const part = direction === 1 ? increaseButton : decreaseButton;
+    const limited =
+      disabled ||
+      (number !== undefined && (direction === 1 ? number >= (max ?? Infinity) : number <= (min ?? -Infinity)));
+    return (
+      <Button
+        // On a filled field the buttons are filled too, so their icons take the color's text color.
+        variant={base.variant === "filled" ? "filled" : "transparent"}
+        color={color}
+        square
+        icon={direction === 1 ? "plus" : "minus"}
+        {...(ownProperties(partProperties(base, part as Record<string, unknown>), {
+          "aria-label": direction === 1 ? increaseLabel : decreaseLabel,
+          disabled: limited || Boolean(part?.disabled),
+          onClick: () => by(direction),
+          className: classNames(styles.button, part?.className),
+        }) as object)}
+      />
+    );
+  };
   return (
-    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id} className={className}>
+    <Field
+      {...container}
+      label={label}
+      hideLabel={hideLabel}
+      hint={hint}
+      error={error}
+      id={id}
+      {...fieldParts(base, { labelBox, hintBox, errorBox })}
+    >
       {(control) => (
         <Box
           field
-          variant={variant}
-          color={color ?? (error === undefined ? "index" : "error")}
-          state={state ?? (disabled ? "disabled" : "index")}
+          variant="outlined"
+          color={color}
+          state={disabled ? "disabled" : "index"}
+          {...defined(base)}
           prefix={button(-1)}
           suffix={button(1)}
-          {...look}
         >
           <input
             {...control}

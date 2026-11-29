@@ -5,7 +5,7 @@ import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-lib
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
 import { GlowLayer } from "@sharadox/graphical-user-interface-web-library/glow-layer";
-import type { BoxLook, BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxLook, BoxProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import styles from "./index.module.scss";
 
 /** Each look and the attribute that carries it to the interface's style sheet. */
@@ -24,6 +24,22 @@ const LOOK_ATTRIBUTES: ReadonlyArray<[keyof BoxLook, string]> = [
   ["gap", "data-gap"],
   ["padding", "data-padding"],
 ];
+
+/** The elements that hold nothing. */
+const VOID_ELEMENTS = new Set([
+  "area",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
 
 /** What takes a click of its own inside a field: its control, a section's button, an option of an open list. */
 const CONTROL = "input, textarea, select, button, a[href], label, [role], [tabindex]";
@@ -50,6 +66,58 @@ export function lookAttributes(look: BoxLook): Record<string, string> {
       responsiveAttributes(name, look[key] as Responsive<string | number> | undefined),
     ),
   );
+}
+
+/** What a piece's parts take from it: the looks that make them one piece. */
+const INHERITED = ["color", "colorStyle", "corner", "line", "size", "glass"] as const;
+
+/**
+ * A shallow copy of a piece's properties without the ones set to `undefined`, so spreading the caller's properties
+ * over a piece's defaults never wipes a default with a value that was only forwarded, never chosen.
+ *
+ * @example
+ * <Box variant="filled" color="index" {...defined(base)} />
+ */
+export function defined<Properties extends object>(properties: Properties): Properties {
+  return Object.fromEntries(Object.entries(properties).filter(([, value]) => value !== undefined)) as Properties;
+}
+
+/**
+ * A part's properties (a select's options panel, a dialog's close button): its piece's color, color style, corner,
+ * line, size and glass, then the part's own, which win (one set to `undefined` keeps the inherited one). Variant,
+ * state, glow and layout stay each box's own.
+ *
+ * @example
+ * <Listbox {...partProperties(properties, properties.listbox)} />
+ */
+export function partProperties(piece: PartProperties, part: PartProperties | undefined): PartProperties {
+  const inherited = Object.fromEntries(
+    INHERITED.filter((key) => piece[key] !== undefined).map((key) => [key, piece[key]]),
+  );
+  return { ...inherited, ...defined(part ?? {}) };
+}
+
+type Handler = (event: { defaultPrevented?: boolean } | undefined, ...rest: unknown[]) => unknown;
+
+/**
+ * A piece's own properties over the caller's: its own win (roles, ids, what makes it work), except its event
+ * handlers, which join the caller's instead of replacing them: the caller's runs first, then the piece's, unless the
+ * caller prevented the event's default. The caller's properties set to `undefined` are left out.
+ *
+ * @example
+ * <Box {...ownProperties(base, { role: "tab", onClick: choose })} />
+ */
+export function ownProperties<Caller extends object, Own extends object>(caller: Caller, own: Own): Caller & Own {
+  const merged = { ...defined(caller), ...own } as Record<string, unknown>;
+  for (const [key, handler] of Object.entries(own)) {
+    const theirs = (caller as Record<string, unknown>)[key];
+    if (!/^on[A-Z]/.test(key) || typeof handler !== "function" || typeof theirs !== "function") continue;
+    merged[key] = (event: Parameters<Handler>[0], ...rest: unknown[]) => {
+      (theirs as Handler)(event, ...rest);
+      if (!event?.defaultPrevented) return (handler as Handler)(event, ...rest);
+    };
+  }
+  return merged as Caller & Own;
 }
 
 /**
@@ -89,7 +157,8 @@ export function Box(properties: BoxProperties) {
   const sectioned = prefix !== undefined || suffix !== undefined || square || interactive || icon !== undefined;
   const currentState = interactive ? (state ?? "index") : undefined;
   const options = glowing === true ? {} : glowing || {};
-  const glowBoundary = options.boundary ?? "outside";
+  // A void element (an hr, an img) holds nothing, not even its glow: it glows outside.
+  const glowBoundary = VOID_ELEMENTS.has(Element as string) ? "outside" : (options.boundary ?? "outside");
   const glow = glowing && (
     <GlowLayer
       attributes={{
@@ -103,25 +172,8 @@ export function Box(properties: BoxProperties) {
   );
   const inside = glowBoundary === "inside" && glow;
   const onClick = element.onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined;
-  const box = (
-    <Element
-      {...element}
-      {...(field && {
-        onClick: (event: MouseEvent<HTMLElement>) => {
-          onClick?.(event);
-          pressControl(event);
-        },
-      })}
-      className={classNames(styles.box, className)}
-      {...lookAttributes(look)}
-      {...(square && { "data-square": "" })}
-      {...(field && { "data-field": "" })}
-      {...(!glass && { "data-glass": "false" })}
-      {...(glowing && { "data-glow-boundary": glowBoundary })}
-      {...(interactive && { "data-interactive": "", "data-state": currentState })}
-      {...(currentState === "disabled" && { "aria-disabled": "true" })}
-      {...(currentState === "loading" && { "aria-busy": "true" })}
-    >
+  const held = (
+    <>
       {inside}
       {sectioned ? (
         <>
@@ -144,7 +196,29 @@ export function Box(properties: BoxProperties) {
       ) : (
         children
       )}
-    </Element>
+    </>
+  );
+  const box = (
+    <Element
+      {...element}
+      {...(field && {
+        onClick: (event: MouseEvent<HTMLElement>) => {
+          onClick?.(event);
+          pressControl(event);
+        },
+      })}
+      className={classNames(styles.box, className)}
+      {...lookAttributes(look)}
+      {...(square && { "data-square": "" })}
+      {...(field && { "data-field": "" })}
+      {...(!glass && { "data-glass": "false" })}
+      {...(glowing && { "data-glow-boundary": glowBoundary })}
+      {...(interactive && { "data-interactive": "", "data-state": currentState })}
+      {...(currentState === "disabled" && { "aria-disabled": "true" })}
+      {...(currentState === "loading" && { "aria-busy": "true" })}
+      // Holding nothing, it passes no children at all, so it can be a void element (an hr, an img).
+      {...((inside || sectioned || children !== undefined) && { children: held })}
+    />
   );
   if (!glow || inside) return box;
   return (

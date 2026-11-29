@@ -1,9 +1,7 @@
 @use "shimmer";
 
+// A column of shapes (the box's direction, alignment and gap), as wide as its container.
 :where(.skeleton) {
-  display: flex;
-  flex-direction: column;
-  gap: var(--scale-12);
   inline-size: 100%;
 }
 
@@ -28,11 +26,6 @@
 
 .card {
   inline-size: 100%;
-}
-
-:where(.profile) {
-  flex-direction: row;
-  align-items: center;
 }
 
 :where(.circle) {

@@ -3,7 +3,9 @@ import { compile } from "sass";
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { useEffect } from "react";
 import { NotificationProvider, useNotification } from "@sharadox/graphical-user-interface-web-library/notification";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -125,6 +127,56 @@ test("every position along each axis places the column of notifications", () => 
   expect(sheet).toMatch(/\[data-horizontal=left\]:dir\(rtl\)[^{]*\{\s*align-items: end/);
 });
 
+/** Notifies once, as soon as it is drawn. */
+function Notify() {
+  const { notify } = useNotification();
+  useEffect(() => notify("Saved."), [notify]);
+  return null;
+}
+
+test("it builds on Box: every base property reaches each notification and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => (
+      <NotificationProvider label="Notifications" dismissLabel="Dismiss" {...base}>
+        <Notify />
+      </NotificationProvider>
+    ),
+    (container) => container.querySelector('[role="status"]')!,
+  );
+});
+
+test("its region builds on Box", () => {
+  buildsOnBox(
+    (region) => (
+      <NotificationProvider label="Notifications" dismissLabel="Dismiss" region={region}>
+        <Notify />
+      </NotificationProvider>
+    ),
+    (container) => container.querySelector('[aria-label="Notifications"]')!,
+  );
+});
+
+test("each close button builds on Box (always a button), taking its notification's look first", () => {
+  buildsOnBox(
+    (closeButton) => (
+      <NotificationProvider label="Notifications" dismissLabel="Dismiss" closeButton={closeButton}>
+        <Notify />
+      </NotificationProvider>
+    ),
+    (container) => container.querySelector('[aria-label="Dismiss"]')!,
+    // A button it stays: it is what dismisses the notification.
+    { without: ["as"] },
+  );
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" corner="circle" closeButton={{ size: "large" }}>
+      <Notify />
+    </NotificationProvider>,
+  );
+  const button = screen.getByRole("button", { name: "Dismiss" });
+  expect(button.getAttribute("data-style-corner")).toBe("circle");
+  expect(button.getAttribute("data-size")).toBe("large");
+});
+
 test("a notification comes in with a fade and leaves the same way, backwards, before it goes", () => {
   setUp();
   fireEvent.click(screen.getByText("save"));
@@ -138,4 +190,57 @@ test("a notification comes in with a fade and leaves the same way, backwards, be
       loadPaths: [join(process.cwd(), "source")],
     }).css,
   ).toMatch(/presence-in/);
+});
+
+test("a notification's and its close button's own handlers join the caller's; a prevented close keeps it", () => {
+  const enter = vi.fn();
+  const leave = vi.fn();
+  const ended = vi.fn();
+  const click = vi.fn();
+  const { unmount } = render(
+    <NotificationProvider
+      label="Notifications"
+      dismissLabel="Dismiss"
+      duration={1000}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      onAnimationEnd={ended}
+      closeButton={{ onClick: click }}
+    >
+      <Notify />
+    </NotificationProvider>,
+  );
+  const notification = screen.getByRole("status");
+  fireEvent.mouseEnter(notification);
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(notification.hasAttribute("data-leaving")).toBe(false);
+  fireEvent.mouseLeave(notification);
+  expect([enter, leave].map((handler) => handler.mock.calls.length)).toEqual([1, 1]);
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(notification.hasAttribute("data-leaving")).toBe(true);
+  fireEvent.animationEnd(notification);
+  expect(ended).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("status")).toBeNull();
+  unmount();
+  render(
+    <NotificationProvider
+      label="Notifications"
+      dismissLabel="Dismiss"
+      closeButton={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    >
+      <Notify />
+    </NotificationProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(screen.getByRole("status").hasAttribute("data-leaving")).toBe(false);
+});
+
+test("a property passed as undefined keeps its default", () => {
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" variant={undefined}>
+      <Notify />
+    </NotificationProvider>,
+  );
+  expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
 });

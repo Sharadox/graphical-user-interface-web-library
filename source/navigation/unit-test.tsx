@@ -1,8 +1,11 @@
 import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import { useEffect } from "react";
 import { Navigation } from "@sharadox/graphical-user-interface-web-library/navigation";
+import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -88,6 +91,88 @@ test("the bar's line runs across the screen, so it has no corners", () => {
   expect(sheet).toMatch(/\.bar \{[^}]*border-radius: 0/);
 });
 
+const draw = (parts: Partial<NavigationProperties>) => (
+  <Navigation
+    brand={<a href="/en">Brand</a>}
+    label="Main"
+    links={LINKS}
+    actions={<button type="button">Action</button>}
+    menuLabel="Open the menu"
+    closeLabel="Close the menu"
+    {...parts}
+  />
+);
+/** Draws it with its phone menu open. */
+const opened = (parts: Partial<NavigationProperties>) => {
+  function Opened() {
+    useEffect(() => document.querySelector<HTMLElement>("[data-menu-toggle]")!.click(), []);
+    return draw(parts);
+  }
+  return <Opened />;
+};
+const menuOf = (container: HTMLElement) => container.querySelector("[data-lenis-prevent]")!;
+
+test("it builds on Box: every base property reaches its bar and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => draw(base),
+    (container) => container.querySelector("[data-collapse]")!,
+  );
+});
+
+test("each of its parts builds on Box, taking the bar's look first", () => {
+  buildsOnBox(
+    (wrapper) => draw({ wrapper }),
+    (container) => container.querySelector("[data-wrapper]")!,
+  );
+  buildsOnBox(
+    (brandBox) => draw({ brandBox }),
+    (container) => container.querySelector("[data-wrapper] > *")!,
+  );
+  buildsOnBox(
+    (list) => draw({ list }),
+    (container) => container.querySelector("[data-wrapper] > :nth-child(2)")!,
+  );
+  buildsOnBox(
+    (actionsBox) => draw({ actionsBox }),
+    (container) => container.querySelector("[data-wrapper] > :nth-child(3)")!,
+  );
+  buildsOnBox(
+    (menu) => opened({ menu }),
+    (container) => menuOf(container),
+  );
+  buildsOnBox(
+    (menuList) => opened({ menuList }),
+    (container) => menuOf(container).firstElementChild!,
+  );
+  buildsOnBox(
+    (menuActionsBox) => opened({ menuActionsBox }),
+    (container) => container.querySelector("[data-menu-actions]")!,
+  );
+  render(draw({ color: "red", list: { size: "large" } }));
+  const list = screen.getByRole("navigation", { name: "Main" });
+  expect(list.getAttribute("data-color")).toBe("red");
+  expect(list.getAttribute("data-size")).toBe("large");
+});
+
+test("its menu button and each link build on Box (a button, links), taking the bar's look first", () => {
+  buildsOnBox(
+    (menuButton) => draw({ menuButton }),
+    (container) => container.querySelector("[data-menu-toggle]")!,
+    // A button it stays: it is what opens the menu.
+    { without: ["as"] },
+  );
+  buildsOnBox(
+    (link) => draw({ link }),
+    (container) => container.querySelector('nav a[href="/en/token"]')!,
+    // A link it stays: it leads to its page.
+    { without: ["as"] },
+  );
+  render(draw({ corner: "circle", link: { variant: "outlined" } }));
+  const link = screen.getAllByRole("link", { name: "Tokens" })[0]!;
+  expect(link.getAttribute("data-style-corner")).toBe("circle");
+  expect(link.getAttribute("data-variant")).toBe("outlined");
+});
+
 test("the phone menu comes in with a fade and leaves the same way, backwards", () => {
   setUp();
   fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
@@ -101,4 +186,46 @@ test("the phone menu comes in with a fade and leaves the same way, backwards", (
     compile(join(process.cwd(), "source/navigation/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] })
       .css,
   ).toMatch(/presence-in/);
+});
+
+test("its bar's, menu button's and menu's own handlers join the caller's", () => {
+  const capture = vi.fn();
+  const toggled = vi.fn();
+  const menuCapture = vi.fn();
+  const ended = vi.fn();
+  render(
+    draw({
+      onClickCapture: capture,
+      menuButton: { onClick: toggled },
+      menu: { onClickCapture: menuCapture, onAnimationEnd: ended },
+    }),
+  );
+  const toggle = screen.getByRole("button", { name: "Open the menu" });
+  fireEvent.click(toggle);
+  expect(toggled).toHaveBeenCalledOnce();
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  // A link tapped in the bar: the caller hears it, and the menu still closes.
+  fireEvent.click(screen.getByRole("banner").querySelector("a[href='/en/token']")!);
+  expect(capture).toHaveBeenCalled();
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(toggle);
+  const menu = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  fireEvent.click(menu.querySelector("a")!);
+  expect(menuCapture).toHaveBeenCalledOnce();
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.animationEnd(menu);
+  expect(ended).toHaveBeenCalledOnce();
+  expect(menu.isConnected).toBe(false);
+});
+
+test("a prevented click on its menu button opens nothing", () => {
+  render(draw({ menuButton: { onClick: (event: { preventDefault: () => void }) => event.preventDefault() } }));
+  const toggle = screen.getByRole("button", { name: "Open the menu" });
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+});
+
+test("a property passed as undefined keeps its default", () => {
+  render(draw({ as: undefined }));
+  expect(screen.getByRole("banner").tagName).toBe("HEADER");
 });

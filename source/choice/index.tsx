@@ -1,6 +1,6 @@
 "use client";
-import { useRef, type KeyboardEvent } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import type { KeyboardEvent } from "react";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { ChoiceProperties } from "@sharadox/graphical-user-interface-web-library/choice/type";
 
@@ -11,20 +11,14 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, A
  * (the chosen option); the arrow keys move and choose, wrapping around, and Home and End jump to the ends, as a radio
  * group does.
  *
+ * It builds on Box: every base property goes to the group's box (a wrapping row) and wins over its defaults. Its
+ * part: `option`, every option's `Button` (transparent in index by default), after the group's color, color style,
+ * corner, line, size and glass; a chosen option is always filled, and an option's own icon wins.
+ *
  * @example
  * <Choice label="Size" options={[{ value: "small", label: "Small" }, …]} value={size} onChange={setSize} />
  */
-export function Choice({
-  label,
-  options,
-  value,
-  onChange,
-  variant = "transparent",
-  color = "index",
-  className,
-  ...look
-}: ChoiceProperties) {
-  const group = useRef<HTMLDivElement>(null);
+export function Choice({ label, options, value, onChange, option: part, ...base }: ChoiceProperties) {
   const chosen = Math.max(
     0,
     options.findIndex((option) => option.value === value),
@@ -42,22 +36,28 @@ export function Choice({
     if (next === undefined) return;
     event.preventDefault();
     onChange(options[next]!.value);
-    group.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+    (event.currentTarget as HTMLElement)
+      .closest('[role="radiogroup"]')!
+      .querySelectorAll<HTMLElement>('[role="radio"]')
+      [next]!.focus();
   };
+  const button: object = partProperties(base, part as Record<string, unknown>);
   return (
-    <Box role="radiogroup" aria-label={label} gap={4} wrap="wrap" className={className} ref={group}>
+    <Box gap={4} wrap="wrap" {...defined(base)} role="radiogroup" aria-label={label}>
       {options.map((option, index) => (
         <Button
           key={option.value}
-          role="radio"
-          aria-checked={option.value === value}
-          tabIndex={index === chosen ? 0 : -1}
-          {...look}
-          variant={option.value === value ? "filled" : variant}
-          color={color}
-          icon={option.icon}
-          onClick={() => onChange(option.value)}
-          onKeyDown={move}
+          variant="transparent"
+          color="index"
+          {...ownProperties(button, {
+            ...(option.value === value && { variant: "filled" as const }),
+            ...(option.icon && { icon: option.icon }),
+            role: "radio",
+            "aria-checked": option.value === value,
+            tabIndex: index === chosen ? 0 : -1,
+            onClick: () => onChange(option.value),
+            onKeyDown: move,
+          })}
         >
           {option.label}
         </Button>

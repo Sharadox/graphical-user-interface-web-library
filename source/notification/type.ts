@@ -1,6 +1,7 @@
 import type {
+  BaseProperties,
   HorizontalPositionName,
-  PieceLook,
+  PartProperties,
   VerticalPositionName,
 } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ReactNode } from "react";
@@ -20,8 +21,11 @@ export interface NotificationContextValue {
   notify(message: string, tone?: Notification["tone"]): void;
 }
 
-/** How every notification looks (its color is its tone's) and where they sit. */
-export interface NotificationProviderProperties extends Omit<PieceLook, "color"> {
+/**
+ * Where the notifications sit, and how each looks: it builds on Box, so every base property reaches each notification
+ * (its tone's color by default) and wins; its parts (`region`, `closeButton`) take their own.
+ */
+export interface NotificationProviderProperties extends BaseProperties {
   /** Where the column sits across the screen: `end` by default (the right, or the left in Arabic). */
   horizontal?: HorizontalPositionName;
   /** Where it sits down the screen: `start` (the top, under the site's bar) by default. */
@@ -31,5 +35,10 @@ export interface NotificationProviderProperties extends Omit<PieceLook, "color">
   dismissLabel: string;
   /** How long a notification stays, in milliseconds (5 seconds by default). */
   duration?: number;
+  /** The page under the notifications. */
   children: ReactNode;
+  /** The region's box: the column of notifications, over the page. */
+  region?: PartProperties;
+  /** Each notification's close button (a small, square, transparent button by default). */
+  closeButton?: PartProperties;
 }

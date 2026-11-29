@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { InteractiveLook, Sections } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 
 /** A calendar day, without time or time zone; `month` counts from 0. */
 export interface Day {
@@ -8,7 +9,14 @@ export interface Day {
   day: number;
 }
 
-export interface DatePickerProperties extends InteractiveLook, Sections {
+/** A button of the calendar (a month button, a day): a `Button`'s properties. */
+export type DatePickerButtonProperties = Partial<ButtonProperties>;
+
+/**
+ * A date picker. It builds on Box: every base property reaches its field box and wins over its defaults; its parts
+ * (the calendar, its month navigation and buttons, each day) take properties of their own.
+ */
+export interface DatePickerProperties extends Omit<BaseProperties, "id" | "defaultValue" | "onChange"> {
   label: ReactNode;
   hideLabel?: boolean;
   hint?: ReactNode;
@@ -35,6 +43,16 @@ export interface DatePickerProperties extends InteractiveLook, Sections {
   previousLabel: string;
   nextLabel: string;
   disabled?: boolean;
+  /** The field's id (the label names it); one is made otherwise. */
   id?: string;
-  className?: string;
+  /** The calendar panel's own properties: the field box's look first, then these. */
+  calendar?: PartProperties;
+  /** The row with the month and its buttons: the calendar's look first, then these. */
+  navigation?: PartProperties;
+  /** The previous month's button (a `Button`): the calendar's look first, then these. */
+  previousMonthButton?: DatePickerButtonProperties;
+  /** The next month's button (a `Button`): the calendar's look first, then these. */
+  nextMonthButton?: DatePickerButtonProperties;
+  /** Every day's button (a `Button`): the calendar's look first, then these. */
+  day?: DatePickerButtonProperties;
 }

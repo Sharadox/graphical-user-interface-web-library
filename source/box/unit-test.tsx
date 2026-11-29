@@ -317,3 +317,123 @@ test("a field is pressable on its whole surface: anywhere outside its control fo
 test("loading fades the content out (the spinner fades in), and back the same way", () => {
   expect(css()).toMatch(/\.content\)[^{]*\{[^}]*transition: opacity var\(--quick-duration\) var\(--easing\)/);
 });
+
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+
+test("the box is the base every piece builds on: every base property reaches it", () => {
+  buildsOnBox(
+    (base) => <Box {...base}>Content</Box>,
+    (container) => container.querySelector("[data-section='content']")?.parentElement ?? container.firstElementChild!,
+  );
+});
+
+test("a part takes its piece's look (color, color style, corner, line, size, glass), then its own properties win", () => {
+  expect(
+    partProperties(
+      {
+        variant: "filled",
+        color: "red",
+        colorStyle: "black",
+        corner: "circle",
+        line: "dashed",
+        size: "large",
+        glass: false,
+        gap: 8,
+      },
+      { color: "blue", padding: 4 },
+    ),
+  ).toEqual({
+    color: "blue",
+    colorStyle: "black",
+    corner: "circle",
+    line: "dashed",
+    size: "large",
+    glass: false,
+    padding: 4,
+  });
+  expect(partProperties({}, undefined)).toEqual({});
+});
+
+test("a click outside a rounded corner misses the box: its content and sections leave the pointer to it, only controls inside take it", () => {
+  const sheet = compile(join(process.cwd(), "source/box/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  // The box's own hit area follows its corners; its rectangular children would take clicks beyond the curve.
+  expect(sheet).toMatch(/\.box\[data-interactive\]\) > :where\(\.content, \.section\) \{\s*pointer-events: none;/);
+  expect(sheet).toMatch(
+    /\.box\[data-interactive\]\) > :where\(\.content, \.section\) :where\(input, textarea, select, button, a\[href\], label, \[role\], \[tabindex\]\) \{\s*pointer-events: auto;/,
+  );
+});
+
+import { ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
+
+test("a piece's own handlers join the caller's: the caller's runs first, and the piece's unless it was prevented", () => {
+  const calls: string[] = [];
+  const merged = ownProperties(
+    { onClick: () => calls.push("caller"), onFocus: () => calls.push("caller focus"), title: "passed" },
+    { onClick: () => calls.push("own"), onKeyDown: () => calls.push("own key"), role: "tab" },
+  );
+  expect(merged.title).toBe("passed");
+  expect(merged.role).toBe("tab");
+  (merged.onClick as (event: { defaultPrevented: boolean }) => void)({ defaultPrevented: false });
+  (merged.onFocus as () => void)();
+  (merged.onKeyDown as () => void)();
+  expect(calls).toEqual(["caller", "own", "caller focus", "own key"]);
+  calls.length = 0;
+  const prevented = ownProperties(
+    { onClick: (event: { preventDefault: () => void }) => event.preventDefault() },
+    { onClick: () => calls.push("own") },
+  );
+  const event: { defaultPrevented: boolean; preventDefault: () => void } = {
+    defaultPrevented: false,
+    preventDefault: () => (event.defaultPrevented = true),
+  };
+  (prevented.onClick as (event: unknown) => void)(event);
+  expect(calls).toEqual([]);
+});
+
+test("a box holding nothing passes no children, so it can be a void element (an hr, an img)", () => {
+  const { container } = render(<Box as="hr" color="red" />);
+  expect(container.firstElementChild!.tagName).toBe("HR");
+  expect(container.firstElementChild!.getAttribute("data-color")).toBe("red");
+});
+
+test("a void element can't hold its glow: it glows outside, behind it", () => {
+  const { container } = render(<Box as="hr" glow={{ boundary: "inside" }} />);
+  expect(container.querySelector("hr")!.getAttribute("data-glow-boundary")).toBe("outside");
+  expect(container.querySelector("hr + [data-glow]")).not.toBeNull();
+});
+
+import { defined } from "@sharadox/graphical-user-interface-web-library/box";
+
+test("defined copies the properties without the ones set to undefined", () => {
+  const properties = { color: undefined, corner: "circle", size: 0, glass: false, title: null };
+  const copy = defined(properties);
+  expect(copy).toEqual({ corner: "circle", size: 0, glass: false, title: null });
+  expect("color" in copy).toBe(false);
+  expect(copy).not.toBe(properties);
+  expect("color" in properties).toBe(true);
+});
+
+test("an undefined property keeps a box's default where the caller's props are spread over it", () => {
+  const forwarded: { color?: string } = { color: undefined };
+  const { container } = render(<Box variant="filled" color="index" {...defined(forwarded)} />);
+  expect(container.firstElementChild!.getAttribute("data-color")).toBe("index");
+});
+
+test("an undefined part property doesn't wipe what the part inherits", () => {
+  expect(partProperties({ color: "blue", corner: "circle" }, { color: undefined, size: "large" })).toEqual({
+    color: "blue",
+    corner: "circle",
+    size: "large",
+  });
+  expect("color" in partProperties({}, { color: undefined })).toBe(false);
+});
+
+test("an undefined caller property is dropped by ownProperties; the piece's own undefined stays its choice", () => {
+  const merged = ownProperties({ color: undefined, corner: "square" }, { role: "tab", "aria-current": undefined });
+  expect("color" in merged).toBe(false);
+  expect(merged.corner).toBe("square");
+  expect("aria-current" in merged).toBe(true);
+});

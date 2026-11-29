@@ -1,8 +1,43 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Accordion } from "@sharadox/graphical-user-interface-web-library/accordion";
+import type { AccordionProperties } from "@sharadox/graphical-user-interface-web-library/accordion/type";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
+
+test("it builds on Box: every base property reaches the whole accordion and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Accordion items={ITEMS} {...(base as Partial<AccordionProperties>)} />,
+    (container) => container.firstElementChild!,
+  );
+});
+
+test("each of its parts builds on Box, taking the whole accordion's look first", () => {
+  const item = (container: HTMLElement) => container.firstElementChild!.firstElementChild!;
+  buildsOnBox(
+    (item) => <Accordion items={ITEMS} item={item} />,
+    (container) => item(container),
+  );
+  buildsOnBox(
+    (heading) => <Accordion items={ITEMS} heading={heading} />,
+    (container) => container.querySelector(".heading")!,
+  );
+  buildsOnBox(
+    (summary) => <Accordion items={ITEMS} summary={summary} />,
+    (container) => container.querySelector("[aria-expanded]")!,
+    // A button it stays: it is what opens and closes its region.
+    { without: ["as"] },
+  );
+  buildsOnBox(
+    (contentBox) => <Accordion items={ITEMS} contentBox={contentBox} />,
+    (container) => container.querySelector('[id$="-0-region"] > * > *')!,
+  );
+  render(<Accordion items={ITEMS} color="red" summary={{ size: "large" }} />);
+  const summary = screen.getAllByRole("button")[0]!;
+  expect(summary.getAttribute("data-color")).toBe("red");
+  expect(summary.getAttribute("data-size")).toBe("large");
+});
 const ITEMS = [
   { value: "one", title: "What is it?", content: <p>An answer.</p> },
   { value: "two", title: "How long?", content: <p>A week.</p> },
@@ -32,7 +67,16 @@ test("each title is a button that opens its region, one at a time by default", (
 });
 
 test("several open at once when allowed, starting open when told; headings at a chosen level", () => {
-  render(<Accordion items={ITEMS} multiple defaultOpen={["two"]} headingLevel={4} variant="filled" color="blue" />);
+  render(
+    <Accordion
+      items={ITEMS}
+      multiple
+      defaultOpen={["two"]}
+      headingLevel={4}
+      item={{ variant: "filled" }}
+      color="blue"
+    />,
+  );
   const [one, two] = screen.getAllByRole("button");
   expect(two!.getAttribute("aria-expanded")).toBe("true");
   fireEvent.click(one!);
@@ -64,7 +108,7 @@ test("takes every look for its items: size, color style, glass and glow too", ()
       line="dashed"
       size="large"
       glass={false}
-      glow
+      item={{ glow: true }}
     />,
   );
   const item = container.firstElementChild!.firstElementChild!;
@@ -79,4 +123,26 @@ test("takes every look for its items: size, color style, glass and glow too", ()
     }),
   );
   expect(item.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
+});
+
+test("a summary's own click joins the caller's; a prevented click opens nothing", () => {
+  const click = vi.fn();
+  const { unmount } = render(<Accordion items={ITEMS} summary={{ onClick: click }} />);
+  fireEvent.click(screen.getByRole("button", { name: "What is it?" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(screen.getByRole("button", { name: "What is it?" }).getAttribute("aria-expanded")).toBe("true");
+  unmount();
+  render(
+    <Accordion
+      items={ITEMS}
+      summary={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "What is it?" }));
+  expect(screen.getByRole("button", { name: "What is it?" }).getAttribute("aria-expanded")).toBe("false");
+});
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Accordion items={ITEMS} direction={undefined} />);
+  expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
 });

@@ -1,14 +1,87 @@
-import type { TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
-import { Field } from "@sharadox/graphical-user-interface-web-library/field";
-import type { TextFieldProperties } from "@sharadox/graphical-user-interface-web-library/text-field/type";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
+import type { BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
+import type {
+  SharedControlAttribute,
+  TextFieldProperties,
+} from "@sharadox/graphical-user-interface-web-library/text-field/type";
 import styles from "./index.module.scss";
+
+type ControlAttribute =
+  | keyof InputHTMLAttributes<HTMLInputElement>
+  | keyof TextareaHTMLAttributes<HTMLTextAreaElement>
+  | SharedControlAttribute;
+
+/** What goes to the input or text area; everything else goes to the field box. */
+const CONTROL_ATTRIBUTES: ReadonlySet<string> = new Set([
+  "accept",
+  "alt",
+  "autoComplete",
+  "capture",
+  "checked",
+  "disabled",
+  "form",
+  "formAction",
+  "formEncType",
+  "formMethod",
+  "formNoValidate",
+  "formTarget",
+  "height",
+  "list",
+  "max",
+  "maxLength",
+  "min",
+  "minLength",
+  "multiple",
+  "name",
+  "pattern",
+  "placeholder",
+  "readOnly",
+  "required",
+  "src",
+  "step",
+  "type",
+  "value",
+  "width",
+  "cols",
+  "dirName",
+  "rows",
+  "defaultValue",
+  "autoFocus",
+  "autoCapitalize",
+  "autoCorrect",
+  "enterKeyHint",
+  "inputMode",
+  "spellCheck",
+  "tabIndex",
+  "onChange",
+  "onInput",
+  "onBeforeInput",
+  "onInvalid",
+  "onSelect",
+  "onFocus",
+  "onBlur",
+  "onKeyDown",
+  "onKeyUp",
+  "onPaste",
+  "onCopy",
+  "onCut",
+  "onCompositionStart",
+  "onCompositionUpdate",
+  "onCompositionEnd",
+] satisfies ControlAttribute[]);
 
 /**
  * A text field: its label, an outlined field box (index by default, the error color with an error) with
  * optional prefix and suffix sections, and its hint and error under it. One line by default; `multiline` makes it a
- * text area. Every look of a box applies, per breakpoint too.
+ * text area.
+ *
+ * It builds on Box: every base property goes to the field box and wins over its defaults, while the input's own
+ * attributes (`name`, `type`, `value`, `placeholder`, `onChange`, `onFocus`…) go to the input. Its parts, each with
+ * every base property after the field box's color, color style, corner, line, size and glass: `container` (the
+ * column around everything), `labelBox` (always a `<label>`), `hintBox` and `errorBox`.
  *
  * @example
  * <TextField label="Email" type="email" name="email" error={error} />
@@ -16,47 +89,28 @@ import styles from "./index.module.scss";
  * <TextField label="Message" multiline rows={6} />
  */
 export function TextField(properties: TextFieldProperties) {
-  const {
-    label,
-    hideLabel,
-    hint,
-    error,
-    prefix,
-    suffix,
-    state,
-    variant = "outlined",
-    color,
-    colorStyle,
-    corner,
-    line,
-    size,
-    glass,
-    glow,
-    icon,
-    className,
-    multiline,
-    id,
-    ...control
-  } = properties;
-  const disabled = Boolean(control.disabled);
+  const { label, hideLabel, hint, error, id, multiline, container, labelBox, hintBox, errorBox, ...rest } = properties;
+  const control: Record<string, unknown> = {};
+  const base: BoxProperties = {};
+  for (const [key, value] of Object.entries(rest)) (CONTROL_ATTRIBUTES.has(key) ? control : base)[key] = value;
   return (
-    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
+    <Field
+      {...container}
+      label={label}
+      hideLabel={hideLabel}
+      hint={hint}
+      error={error}
+      id={id}
+      {...fieldParts(base, { labelBox, hintBox, errorBox })}
+    >
       {(attributes) => (
         <Box
           field
-          variant={variant}
-          color={color ?? (error === undefined ? "index" : "error")}
-          colorStyle={colorStyle}
-          corner={corner}
-          line={line}
-          size={size}
-          state={state ?? (disabled ? "disabled" : "index")}
-          prefix={prefix}
-          suffix={suffix}
-          glass={glass}
-          glow={glow}
-          icon={icon}
-          className={classNames(styles.field, multiline && styles.multiline, className)}
+          variant="outlined"
+          color={error === undefined ? "index" : "error"}
+          state={control.disabled ? "disabled" : "index"}
+          {...defined(base)}
+          className={classNames(styles.field, multiline && styles.multiline, base.className)}
           {...(multiline && { "data-multiline": "" })}
         >
           {multiline ? (
@@ -67,7 +121,12 @@ export function TextField(properties: TextFieldProperties) {
               className={styles.control}
             />
           ) : (
-            <input type="text" {...(control as object)} {...attributes} className={styles.control} />
+            <input
+              type="text"
+              {...(control as InputHTMLAttributes<HTMLInputElement>)}
+              {...attributes}
+              className={styles.control}
+            />
           )}
         </Box>
       )}

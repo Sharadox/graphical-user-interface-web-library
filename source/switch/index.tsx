@@ -1,15 +1,19 @@
 "use client";
 import { useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
 import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-library/switch/type";
 import styles from "./index.module.scss";
 
 /**
- * An on/off switch beside its label: a round track, outlined when off and filled when on, whose knob glides across.
- * A change shows at once: while an asynchronous `onChange` runs the knob holds a spinner and clicks are ignored, and
+ * An on/off switch beside its label: a round track, outlined when off and filled when on, whose thumb glides across.
+ * A change shows at once: while an asynchronous `onChange` runs the thumb holds a spinner and clicks are ignored, and
  * if it answers `false` the switch flips back.
+ *
+ * It builds on Box: every base property goes to the track and wins over its defaults (but its variant, filled while
+ * on). Its parts, each with every base property after the track's color, color style, corner, line, size and glass:
+ * `container` (the `<button>` around it all, which stays one, with the switch role), `thumb` and `labelBox`.
  *
  * @example
  * <Switch label="Email me" checked={on} onChange={async (next) => (await save(next)).ok} />
@@ -21,13 +25,10 @@ export function Switch(properties: SwitchProperties) {
     defaultChecked = false,
     onChange,
     disabled,
-    state,
-    className,
-    corner = "circle",
-    size = "medium",
-    color = "index",
-    variant = "outlined",
-    ...look
+    container,
+    thumb,
+    labelBox,
+    ...base
   } = properties;
   const [own, setOwn] = useState(defaultChecked);
   const [shown, setShown] = useState<boolean | undefined>(undefined);
@@ -50,30 +51,39 @@ export function Switch(properties: SwitchProperties) {
     }
   };
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={current}
-      {...(pending && { "aria-busy": true })}
-      disabled={disabled}
-      onClick={toggle}
-      className={classNames(styles.switch, className)}
-      data-checked={current || undefined}
+    <Box
+      gap={8}
+      {...ownProperties(partProperties(base, container), {
+        as: "button",
+        type: "button",
+        role: "switch",
+        "aria-checked": current,
+        ...(pending && { "aria-busy": true }),
+        disabled,
+        onClick: () => void toggle(),
+        className: classNames(styles.switch, container?.className),
+        "data-checked": current || undefined,
+      })}
     >
       <Box
         as="span"
         interactive
-        variant={current ? "filled" : variant}
-        color={color}
-        corner={corner}
-        size={size}
-        state={state ?? (disabled ? "disabled" : "index")}
-        {...look}
-        className={styles.track}
+        variant="outlined"
+        color="index"
+        corner="circle"
+        size="medium"
+        state={disabled ? "disabled" : "index"}
+        {...defined(base)}
+        {...(current && { variant: "filled" })}
+        className={classNames(styles.track, base.className)}
       >
-        <span className={styles.knob}>{pending && <Spinner />}</span>
+        <Box as="span" {...partProperties(base, thumb)} className={classNames(styles.knob, thumb?.className)}>
+          {pending && <Spinner />}
+        </Box>
       </Box>
-      <span className={styles.label}>{label}</span>
-    </button>
+      <Box as="span" {...partProperties(base, labelBox)} className={classNames(styles.label, labelBox?.className)}>
+        {label}
+      </Box>
+    </Box>
   );
 }

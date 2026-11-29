@@ -3,7 +3,7 @@ import { useId } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
@@ -17,74 +17,123 @@ import styles from "./index.module.scss";
  * tapped in it, and when the screen widens (`@sharadox/menu-web-library`). Links are transparent buttons; the current
  * page's is foreground and marked `aria-current`.
  *
+ * It builds on Box: every base property reaches the bar (a `header`) and wins. Its parts take the bar's color, color
+ * style, corner, line, size and glass, then their own: `wrapper`, `brandBox`, `list` (the bar's links), `actionsBox`,
+ * `menuButton`, `menu` (the phone menu), `menuList`, `menuActionsBox` and `link` (every link).
+ *
  * @example
  * <Navigation brand={<Button href="/en" variant="inline">Name</Button>} label="Main" links={links} actions={<StyleSwitch … />} menuLabel="Open the menu" closeLabel="Close the menu" />
  */
-export function Navigation(properties: NavigationProperties) {
-  const { brand, label, links, actions, menuLabel, closeLabel, collapse = 960, className } = properties;
+export function Navigation({
+  brand,
+  label,
+  links,
+  actions,
+  menuLabel,
+  closeLabel,
+  collapse = 960,
+  wrapper,
+  brandBox,
+  list,
+  actionsBox,
+  menuButton,
+  menu: menuBox,
+  menuList,
+  menuActionsBox,
+  link: linkBox,
+  className,
+  ...base
+}: NavigationProperties) {
   const id = useId();
   const menu = useMenu({ wide: `(min-width: ${collapse}px)`, id });
   const shown = usePresence(menu.open);
-  const list = (direction: "left-to-right" | "top-to-bottom") =>
+  const part = (own: typeof list) => partProperties(base, own);
+  const linkProperties = part(linkBox);
+  const drawLinks = (direction: "left-to-right" | "top-to-bottom") =>
     links.map((link) => (
       <Button
         key={link.href}
-        href={link.href}
         variant="transparent"
         color={link.current ? "foreground" : "index"}
         size={direction === "top-to-bottom" ? "large" : undefined}
+        {...linkProperties}
+        href={link.href}
         aria-current={link.current ? "page" : undefined}
-        className={direction === "top-to-bottom" ? styles.menuLink : undefined}
+        className={classNames(direction === "top-to-bottom" && styles.menuLink, linkBox?.className)}
       >
         {link.label}
       </Button>
     ));
   return (
     <>
-      <Box as="header" data-collapse={collapse} className={classNames(styles.bar, className)} {...menu.closer}>
-        <Wrapper justify="space-between" gap={16}>
-          <Box justify="start" className={styles.brand}>
+      <Box
+        as="header"
+        {...ownProperties(base, {
+          "data-collapse": collapse,
+          className: classNames(styles.bar, className),
+          ...menu.closer,
+        })}
+      >
+        <Wrapper justify="space-between" gap={16} {...part(wrapper)}>
+          <Box justify="start" {...part(brandBox)} className={classNames(styles.brand, brandBox?.className)}>
             {brand}
           </Box>
-          <Box as="nav" aria-label={label} gap={4} wrap="wrap" className={styles.wide}>
-            {list("left-to-right")}
+          <Box
+            as="nav"
+            gap={4}
+            wrap="wrap"
+            {...part(list)}
+            aria-label={label}
+            className={classNames(styles.wide, list?.className)}
+          >
+            {drawLinks("left-to-right")}
           </Box>
           {actions !== undefined && (
-            <Box gap={8} wrap="wrap" justify="end" className={styles.wide}>
+            <Box
+              gap={8}
+              wrap="wrap"
+              justify="end"
+              {...part(actionsBox)}
+              className={classNames(styles.wide, actionsBox?.className)}
+            >
               {actions}
             </Box>
           )}
           <Button
-            {...menu.toggle}
             square
             variant="transparent"
             color="foreground"
             icon={menu.open ? "close" : "menu"}
-            aria-label={menu.open ? closeLabel : menuLabel}
-            className={styles.toggle}
+            {...ownProperties(part(menuButton), {
+              ...menu.toggle,
+              "aria-label": menu.open ? closeLabel : menuLabel,
+              className: classNames(styles.toggle, menuButton?.className),
+            })}
           />
         </Wrapper>
       </Box>
       {shown.present && (
         <Box
           as="nav"
-          id={id}
-          {...(shown.leaving && { "data-leaving": "" })}
-          onAnimationEnd={shown.onAnimationEnd}
-          aria-label={label}
-          data-lenis-prevent=""
           direction="top-to-bottom"
           align="stretch"
           justify="start"
           gap={24}
-          className={styles.menu}
-          {...menu.closer}
+          {...ownProperties(part(menuBox), {
+            id,
+            ...(shown.leaving && { "data-leaving": "" }),
+            onAnimationEnd: shown.onAnimationEnd,
+            "aria-label": label,
+            "data-lenis-prevent": "",
+            className: classNames(styles.menu, menuBox?.className),
+            ...menu.closer,
+          })}
         >
-          <Box direction="top-to-bottom" align="stretch" gap={4}>
-            {list("top-to-bottom")}
+          <Box direction="top-to-bottom" align="stretch" gap={4} {...part(menuList)}>
+            {drawLinks("top-to-bottom")}
           </Box>
           {actions !== undefined && (
-            <Box data-menu-actions="" direction="top-to-bottom" align="start" gap={12}>
+            <Box direction="top-to-bottom" align="start" gap={12} {...part(menuActionsBox)} data-menu-actions="">
               {actions}
             </Box>
           )}

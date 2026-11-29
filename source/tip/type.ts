@@ -1,12 +1,15 @@
 import type {
+  BaseProperties,
   HorizontalPositionName,
-  InteractiveLook,
-  Sections,
+  PartProperties,
   VerticalPositionName,
 } from "@sharadox/graphical-user-interface-web-library/box/type";
 
-/** A tip: its button takes every look, state and section of a button; its bubble sits anywhere around it. */
-export interface TipProperties extends InteractiveLook, Sections {
+/**
+ * A tip: it builds on Box, so every base property reaches its trigger (a button) and wins; its `bubble` takes its
+ * own, after the trigger's look, and sits anywhere around it.
+ */
+export interface TipProperties extends BaseProperties {
   /** What the tip says. */
   text: string;
   /** The button's name for screen readers. */
@@ -15,4 +18,6 @@ export interface TipProperties extends InteractiveLook, Sections {
   horizontal?: HorizontalPositionName;
   /** Where it sits down the button: `start` (above) by default, `center` beside it, `end` (below). */
   vertical?: VerticalPositionName;
+  /** The bubble's box (filled in foreground, small, by default). */
+  bubble?: PartProperties;
 }

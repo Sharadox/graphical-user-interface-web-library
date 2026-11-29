@@ -188,6 +188,17 @@
   line-height: min(calc(var(--line-height) * 1em), var(--section-line-limit));
 }
 
+// A click outside a rounded corner misses the box: the box's own hit area follows its corners, but its rectangular
+// content and sections reach past the curve, so they leave the pointer to the box. Only the controls inside them (a
+// field's input, a section's button, an open list's options) take it themselves, inset from the corners.
+:where(.box[data-interactive]) > :where(.content, .section) {
+  pointer-events: none;
+
+  :where(input, textarea, select, button, a[href], label, [role], [tabindex]) {
+    pointer-events: auto;
+  }
+}
+
 :where(.box[data-square]) {
   aspect-ratio: 1;
 

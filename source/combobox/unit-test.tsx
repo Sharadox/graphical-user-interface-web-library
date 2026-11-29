@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Combobox, matches } from "@sharadox/graphical-user-interface-web-library/combobox";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -124,4 +125,51 @@ test("takes glass, glow and an icon, and a prefix of its own", () => {
   expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
   expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
   expect(field.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});
+
+test("it builds on Box: every base property reaches its field box and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Combobox label="City" options={CITIES} {...(base as object)} />,
+    (container) => container.querySelector("[data-field]")!,
+  );
+});
+
+// Focusing the input opens the list.
+const open = (container: HTMLElement, part: string) => {
+  fireEvent.focus(container.querySelector('[role="combobox"]')!);
+  return container.querySelector(`[role="${part}"]`)!;
+};
+
+test("its list builds on Box: the field's look first, then its own, which win", () => {
+  buildsOnBox(
+    (base) => <Combobox label="City" options={CITIES} listbox={base} />,
+    (container) => open(container, "listbox"),
+  );
+  const { container } = render(
+    <Combobox label="City" options={CITIES} color="blue" corner="circle" listbox={{ corner: "square" }} />,
+  );
+  const list = open(container, "listbox");
+  expect(list.getAttribute("data-color")).toBe("blue");
+  expect(list.getAttribute("data-style-corner")).toBe("square");
+});
+
+test("each option builds on Box: the list's look first, then its own, which win", () => {
+  buildsOnBox(
+    (base) => <Combobox label="City" options={CITIES} option={base} />,
+    (container) => open(container, "option"),
+  );
+  const { container } = render(
+    <Combobox label="City" options={CITIES} color="blue" listbox={{ corner: "circle", option: { line: "dotted" } }} />,
+  );
+  const option = open(container, "option");
+  expect(option.getAttribute("data-color")).toBe("blue");
+  expect(option.getAttribute("data-style-corner")).toBe("circle");
+  expect(option.getAttribute("data-style-line")).toBe("dotted");
+});
+
+test("a property passed as undefined keeps its default: an error keeps its color", () => {
+  const { container } = render(
+    <Combobox label="Size" options={[{ value: "a", label: "A" }]} error="Wrong." color={undefined} />,
+  );
+  expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
 });

@@ -1,6 +1,7 @@
 @use "shimmer";
 
-:where(.value) {
+// Plain classes, so its display and shimmering background beat the box's own (zero-weight) ones.
+.value {
   display: inline-block;
   block-size: 1em;
   vertical-align: middle;
@@ -8,6 +9,6 @@
   @include shimmer.shimmer;
 }
 
-:where(.circle) {
+.circle {
   border-radius: 10000px;
 }

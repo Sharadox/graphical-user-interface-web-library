@@ -1,6 +1,8 @@
 "use client";
 import { useId, useState } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
 import { RadioGroupContext } from "@sharadox/graphical-user-interface-web-library/radio-group-context";
 import type { RadioGroupProperties } from "@sharadox/graphical-user-interface-web-library/radio-group/type";
 import styles from "./index.module.scss";
@@ -8,7 +10,12 @@ import styles from "./index.module.scss";
 /**
  * A group of checkboxes that become radios: one choice among them, under its label. Each `Checkbox` inside looks just
  * as it does alone, but is a native radio sharing the group's name (arrow keys move between them), wearing the
- * group's looks unless it sets its own. Controlled (`value`) or not (`defaultValue`).
+ * group's color, color style, corner, line, size and glass, then its `checkbox` part's, unless it sets its own.
+ * Controlled (`value`) or not (`defaultValue`).
+ *
+ * It builds on Box: every base property goes to the group's box (a column) and wins over its defaults. Its parts,
+ * each with every base property after the group's look: `labelBox`, `errorBox`, and `checkbox` (every checkbox's
+ * properties).
  *
  * @example
  * <RadioGroup label="Contact me by" name="contact" defaultValue="email">
@@ -17,7 +24,20 @@ import styles from "./index.module.scss";
  * </RadioGroup>
  */
 export function RadioGroup(properties: RadioGroupProperties) {
-  const { label, children, name, value, defaultValue, onChange, disabled, error, className, ...look } = properties;
+  const {
+    label,
+    children,
+    name,
+    value,
+    defaultValue,
+    onChange,
+    disabled,
+    error,
+    labelBox,
+    errorBox,
+    checkbox,
+    ...base
+  } = properties;
   const id = useId();
   const [own, setOwn] = useState(defaultValue);
   const errorId = `${id}-error`;
@@ -25,25 +45,40 @@ export function RadioGroup(properties: RadioGroupProperties) {
     if (value === undefined) setOwn(chosen);
     onChange?.(chosen);
   };
+  const look = partProperties(base, checkbox as Record<string, unknown>) as Partial<CheckboxProperties>;
+  const describedBy = [base["aria-describedby"], error !== undefined && errorId].filter(Boolean).join(" ");
   return (
     <Box
-      role="radiogroup"
-      aria-labelledby={`${id}-label`}
-      {...(error !== undefined && { "aria-invalid": true, "aria-describedby": errorId })}
       direction="top-to-bottom"
       align="start"
       textAlign="start"
       gap={8}
-      className={className}
+      {...defined(base)}
+      role="radiogroup"
+      aria-labelledby={`${id}-label`}
+      {...(describedBy && { "aria-describedby": describedBy })}
+      {...(error !== undefined && { "aria-invalid": true })}
     >
-      <span id={`${id}-label`} className={styles.label}>
+      <Box
+        as="span"
+        {...partProperties(base, labelBox)}
+        id={`${id}-label`}
+        className={classNames(styles.label, labelBox?.className)}
+      >
         {label}
-      </span>
+      </Box>
       <RadioGroupContext.Provider value={{ name: name ?? id, chosen: value ?? own, choose, disabled, look }}>
         {children}
       </RadioGroupContext.Provider>
       {error !== undefined && (
-        <Box as="p" id={errorId} color="error" textAlign="start" className={styles.error}>
+        <Box
+          as="p"
+          color="error"
+          textAlign="start"
+          {...partProperties({ ...base, color: undefined }, errorBox)}
+          id={errorId}
+          className={classNames(styles.error, errorBox?.className)}
+        >
           {error}
         </Box>
       )}

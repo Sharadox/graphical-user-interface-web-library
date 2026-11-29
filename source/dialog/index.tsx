@@ -1,6 +1,13 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { Box, lookAttributes } from "@sharadox/graphical-user-interface-web-library/box";
+import { classNames } from "@sharadox/web-library/class-name";
+import {
+  Box,
+  defined,
+  lookAttributes,
+  ownProperties,
+  partProperties,
+} from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { DialogProperties } from "@sharadox/graphical-user-interface-web-library/dialog/type";
 import styles from "./index.module.scss";
@@ -13,6 +20,10 @@ const LEAVING_MILLISECONDS = 300;
  * inert), named by its title, closed by Escape, its close button or a click on the backdrop. It leaves the way it
  * came: the panel and its backdrop fade away backwards, still on top of the page, before it closes.
  *
+ * It builds on Box: every base property reaches its panel (outlined, index, a column by default) and wins. Its parts,
+ * `header` (the row holding the title and the close button) and `closeButton`, take the panel's color, color style,
+ * corner, line, size and glass, then their own.
+ *
  * @example
  * <Dialog open={asking} onClose={() => setAsking(false)} title="Check Your Email" closeLabel="Close">…</Dialog>
  */
@@ -22,11 +33,10 @@ export function Dialog({
   title,
   closeLabel,
   children,
-  colorStyle,
-  corner,
-  variant = "outlined",
-  color = "index",
-  ...look
+  header,
+  closeButton,
+  className,
+  ...base
 }: DialogProperties) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -53,7 +63,7 @@ export function Dialog({
     <dialog
       ref={dialog}
       className={styles.dialog}
-      {...lookAttributes({ colorStyle, corner })}
+      {...lookAttributes({ colorStyle: base.colorStyle, corner: base.corner })}
       aria-labelledby={titleId}
       data-closing={leaving ? "" : undefined}
       onAnimationEnd={(event) => {
@@ -69,22 +79,26 @@ export function Dialog({
     >
       {(open || leaving) && (
         <Box
-          variant={variant}
-          color={color}
-          corner={corner}
-          {...look}
+          variant="outlined"
+          color="index"
           direction="top-to-bottom"
           align="stretch"
           textAlign="start"
           gap={16}
           padding={24}
-          className={styles.panel}
+          {...defined(base)}
+          className={classNames(styles.panel, className)}
         >
-          <Box justify="space-between" align="start" gap={16}>
+          <Box justify="space-between" align="start" gap={16} {...partProperties(base, header)}>
             <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
-            <Button square variant="transparent" icon="close" aria-label={closeLabel} onClick={onClose} />
+            <Button
+              square
+              variant="transparent"
+              icon="close"
+              {...ownProperties(partProperties(base, closeButton), { "aria-label": closeLabel, onClick: onClose })}
+            />
           </Box>
           {children}
         </Box>

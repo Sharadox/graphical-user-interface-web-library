@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
-import type { BoxState, PieceLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 
-export interface SwitchProperties extends PieceLook {
+/**
+ * An on/off switch. It builds on Box: every base property goes to its track and wins over its defaults.
+ */
+export interface SwitchProperties extends Omit<BaseProperties, "children" | "defaultChecked" | "onChange"> {
   /** What it turns on, beside it. */
   label: ReactNode;
   /** Controlled: whether it is on. */
@@ -14,7 +17,10 @@ export interface SwitchProperties extends PieceLook {
    */
   onChange?: (checked: boolean) => void | Promise<boolean | void>;
   disabled?: boolean;
-  /** Forces a state (for the design system). */
-  state?: BoxState;
-  className?: string;
+  /** The button around the track and the words (always a `<button>` with the switch role, so the keyboard works). */
+  container?: PartProperties;
+  /** The thumb that glides across the track. */
+  thumb?: PartProperties;
+  /** The box of the words beside the track. */
+  labelBox?: PartProperties;
 }

@@ -4,6 +4,7 @@ import { compile } from "sass";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { SkeletonValue } from "@sharadox/graphical-user-interface-web-library/skeleton-value";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -44,4 +45,18 @@ test("takes a color, color style and corner", () => {
   expect(looks(container.firstElementChild!)).toEqual(
     expect.objectContaining({ "data-color": "red", "data-style-color": "black", "data-style-corner": "square" }),
   );
+});
+
+test("it builds on Box: every base property reaches it and wins over its defaults", () => {
+  // A shape standing for a value holds no content: no prefix, suffix or icon.
+  buildsOnBox(
+    (base) => <SkeletonValue label="Loading" {...base} />,
+    (container) => container.querySelector("[role=status]")!,
+    { without: ["prefix", "suffix", "icon"] },
+  );
+});
+
+test("a property passed as undefined keeps its default", () => {
+  render(<SkeletonValue label="Loading" color={undefined} />);
+  expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
 });

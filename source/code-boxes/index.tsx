@@ -1,16 +1,21 @@
 "use client";
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import styles from "./index.module.scss";
 import type { CodeBoxesProperties } from "@sharadox/graphical-user-interface-web-library/code-boxes/type";
 
 /**
  * A one-time code typed into one box per digit: each digit moves on to the next box, Backspace or Delete clears the
- * box it is on (on an empty box, Backspace clears the one before), the arrows move back and forth, and pasting the code (or the phone filling it in from a message) fills every box at once. The whole
- * code is in one hidden field for forms. Each box is a large outlined field box (the error color when invalid); `onComplete` fires once every box has its digit.
+ * box it is on (on an empty box, Backspace clears the one before), the arrows move back and forth, and pasting the
+ * code (or the phone filling it in from a message) fills every box at once. The whole code is in one hidden field for
+ * forms; `onComplete` fires once every box has its digit. It builds on Box: every base property works on the group
+ * (a row of its boxes, `gap` 8) and wins over its defaults; its part `digit` (each digit's box, a large outlined
+ * index field box by default) takes the group's color, color style, corner, line, size and glass, then its own. An
+ * invalid code's boxes are always in the error color.
  *
  * @example
- * <CodeBoxes label="Code" digitLabel="digit" ofLabel="of" onComplete={submit} autoFocus />
+ * <CodeBoxes label="Code" digitLabel="digit" ofLabel="of" onComplete={submit} autoFocus digit={{ variant: "filled" }} />
  */
 export function CodeBoxes({
   label,
@@ -23,12 +28,11 @@ export function CodeBoxes({
   disabled,
   describedBy,
   autoFocus,
-  variant = "outlined",
-  color = "index",
-  size = "large",
-  state,
-  ...look
+  digit: digitBox,
+  className,
+  ...base
 }: CodeBoxesProperties) {
+  const part = partProperties(base, digitBox);
   const [digits, setDigits] = useState<string[]>(() => Array.from({ length }, () => ""));
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const focus = (index: number) => boxes.current[Math.max(0, Math.min(length - 1, index))]?.focus();
@@ -74,18 +78,26 @@ export function CodeBoxes({
   };
 
   return (
-    <div role="group" aria-label={label} className={styles.boxes}>
+    <Box
+      gap={8}
+      align="stretch"
+      {...defined(base)}
+      role="group"
+      aria-label={label}
+      className={classNames(styles.boxes, className)}
+    >
       {name && <input type="hidden" name={name} value={digits.join("")} />}
       {digits.map((digit, index) => (
         <Box
           key={index}
+          variant="outlined"
+          color="index"
+          size="large"
+          state={disabled ? "disabled" : "index"}
+          {...part}
           field
-          {...look}
-          variant={variant}
-          color={invalid ? "error" : color}
-          size={size}
-          state={state ?? (disabled ? "disabled" : "index")}
-          className={styles.cell}
+          {...(invalid && { color: "error" })}
+          className={classNames(styles.cell, part.className)}
         >
           <input
             ref={(element) => {
@@ -107,6 +119,6 @@ export function CodeBoxes({
           />
         </Box>
       ))}
-    </div>
+    </Box>
   );
 }

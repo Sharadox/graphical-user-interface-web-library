@@ -2,11 +2,16 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
-import type { DatePickerProperties, Day } from "@sharadox/graphical-user-interface-web-library/date-picker/type";
+import type {
+  DatePickerButtonProperties,
+  DatePickerProperties,
+  Day,
+} from "@sharadox/graphical-user-interface-web-library/date-picker/type";
 import styles from "./index.module.scss";
 
 const pad = (number: number, length = 2) => String(number).padStart(length, "0");
@@ -80,8 +85,13 @@ const deviceToday = () => {
  * buttons change month; days outside `min` and `max` can't be chosen; a press outside closes. Days are `yyyy-mm-dd`,
  * free of time zones, and with a `name` the day goes in a hidden field for forms.
  *
+ * It builds on Box: every base property reaches its field box (a `div` by default; `className` too) and wins over
+ * its defaults (outlined, index or the error color, the calendar suffix). Its parts, each taking the look of the box
+ * it sits in first: `calendar`, the calendar panel; `navigation`, the row with the month and its buttons;
+ * `previousMonthButton` and `nextMonthButton`; and `day`, every day's button (the buttons stay buttons).
+ *
  * @example
- * <DatePicker label="Visit" name="visit" locale="pt-PT" min={today} previousLabel="Mês anterior" nextLabel="Mês seguinte" />
+ * <DatePicker label="Visit" name="visit" locale="pt-PT" min={today} previousLabel="Mês anterior" nextLabel="Mês seguinte" calendar={{ corner: "square" }} />
  */
 export function DatePicker(properties: DatePickerProperties) {
   const {
@@ -102,13 +112,20 @@ export function DatePicker(properties: DatePickerProperties) {
     previousLabel,
     nextLabel,
     disabled,
-    state,
     id,
     className,
-    color,
-    variant = "outlined",
-    ...look
+    calendar: calendarPart,
+    navigation: navigationPart,
+    previousMonthButton,
+    nextMonthButton,
+    day: dayPart,
+    children,
+    ...base
   } = properties;
+  // The calendar takes the field's look; everything in it, the calendar's.
+  const panel = partProperties(base, calendarPart);
+  const navigation = partProperties(panel, navigationPart);
+  const dayButton = partProperties(panel, dayPart as PartProperties);
   const [own, setOwn] = useState(defaultValue ?? "");
   const chosen = value ?? own;
   const [open, setOpen] = useState(false);
@@ -184,18 +201,18 @@ export function DatePicker(properties: DatePickerProperties) {
   }));
 
   return (
-    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id} className={className}>
+    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
       {(control) => (
         <div ref={root} className={styles.anchor}>
           {name && <input type="hidden" name={name} value={chosen} />}
           <Box
             field
-            variant={variant}
-            color={color ?? (error === undefined ? "index" : "error")}
-            state={state ?? (disabled ? "disabled" : "index")}
+            variant="outlined"
+            color={error === undefined ? "index" : "error"}
+            state={disabled ? "disabled" : "index"}
             suffix={<Icon name="calendar" />}
-            {...look}
-            className={styles.field}
+            {...defined(base)}
+            className={classNames(styles.field, className)}
           >
             <button
               {...control}
@@ -211,30 +228,35 @@ export function DatePicker(properties: DatePickerProperties) {
                 {chosen ? write(chosen, { dateStyle: "long" }) : placeholder}
               </span>
             </button>
+            {children}
           </Box>
           {calendar.present && (
             <Box
-              role="dialog"
-              aria-labelledby={`${control.id}-label`}
-              {...(calendar.leaving && { "data-leaving": "" })}
-              onAnimationEnd={calendar.onAnimationEnd}
               variant="outlined"
               color="foreground"
               direction="top-to-bottom"
               align="stretch"
               gap={8}
               padding={12}
-              className={styles.calendar}
+              {...ownProperties(panel, {
+                role: "dialog",
+                "aria-labelledby": `${control.id}-label`,
+                ...(calendar.leaving && { "data-leaving": "" }),
+                onAnimationEnd: calendar.onAnimationEnd,
+                className: classNames(styles.calendar, panel.className),
+              })}
             >
-              <Box justify="space-between" gap={8}>
+              <Box justify="space-between" gap={8} {...navigation}>
                 <Button
                   square
                   variant="transparent"
                   color="index"
                   icon="chevron-left"
-                  aria-label={previousLabel}
-                  disabled={min !== undefined && lastOfMonth(previousMonth) < min}
-                  onClick={() => setFocused(addMonths(focused, -1))}
+                  {...(ownProperties(partProperties(panel, previousMonthButton as PartProperties), {
+                    "aria-label": previousLabel,
+                    disabled: min !== undefined && lastOfMonth(previousMonth) < min,
+                    onClick: () => setFocused(addMonths(focused, -1)),
+                  }) as DatePickerButtonProperties)}
                 />
                 <span aria-live="polite" className={styles.month}>
                   {write(monthStart, { month: "long", year: "numeric" })}
@@ -244,9 +266,11 @@ export function DatePicker(properties: DatePickerProperties) {
                   variant="transparent"
                   color="index"
                   icon="chevron-right"
-                  aria-label={nextLabel}
-                  disabled={max !== undefined && nextMonth > max}
-                  onClick={() => setFocused(addMonths(focused, 1))}
+                  {...(ownProperties(partProperties(panel, nextMonthButton as PartProperties), {
+                    "aria-label": nextLabel,
+                    disabled: max !== undefined && nextMonth > max,
+                    onClick: () => setFocused(addMonths(focused, 1)),
+                  }) as DatePickerButtonProperties)}
                 />
               </Box>
               <table role="grid" className={styles.grid}>
@@ -271,20 +295,22 @@ export function DatePicker(properties: DatePickerProperties) {
                           className={styles.cell}
                         >
                           <Button
-                            data-day={day}
                             square
                             variant={day === chosen ? "filled" : "transparent"}
                             color={
                               day === chosen ? "brand" : parseDay(day)!.month === view.month ? "foreground" : "index"
                             }
-                            tabIndex={day === focused ? 0 : -1}
-                            aria-label={write(day, { dateStyle: "full" })}
-                            aria-current={day === today ? "date" : undefined}
                             // Disabled but still focusable, so the arrow keys can pass over it.
                             state={allowed(day) ? undefined : "disabled"}
-                            onClick={() => choose(day)}
-                            onKeyDown={keyDown}
-                            className={styles.day}
+                            {...(ownProperties(dayButton, {
+                              "data-day": day,
+                              tabIndex: day === focused ? 0 : -1,
+                              "aria-label": write(day, { dateStyle: "full" }),
+                              "aria-current": day === today ? ("date" as const) : undefined,
+                              onClick: () => choose(day),
+                              onKeyDown: keyDown,
+                              className: classNames(styles.day, dayButton.className),
+                            }) as DatePickerButtonProperties)}
                           >
                             {parseDay(day)!.day}
                           </Button>

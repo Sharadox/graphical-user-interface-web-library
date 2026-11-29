@@ -7,9 +7,8 @@
   border-radius: 0;
 }
 
+// A box: its text alignment and layout are its own properties.
 :where(.panel) {
-  text-align: start;
-
   @include presence.presence;
 
   &:focus-visible {
