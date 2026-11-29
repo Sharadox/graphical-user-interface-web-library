@@ -72,15 +72,36 @@ function pressable(element: unknown, attributes: Record<string, unknown>): boole
 /** What takes a click of its own inside a field: its control, a section's button, an option of an open list. */
 const CONTROL = "input, textarea, select, button, a[href], label, [role], [tabindex]";
 
+/** What a prefix or a suffix can be pressed or focused through (not a labelled icon, which has a role). */
+const SECTION_CONTROL = "input, textarea, select, button, a[href], [tabindex]";
+
+/** How far a point is from a section's rectangle (0 inside it). */
+function distance(section: Element, x: number, y: number) {
+  const { left, right, top, bottom } = section.getBoundingClientRect();
+  return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+}
+
 /**
- * A field is pressable on its whole surface: a click anywhere outside a control of its own (its edge, padding, a
- * prefix or suffix that is only an icon) focuses its control, or presses it when the control is a button.
+ * A field is pressable on its whole surface: a click anywhere outside a control of its own (its border, a section's
+ * padding, a prefix or suffix that is only an icon) goes to the section under the pointer (the nearest along any
+ * direction, the content on a tie) and focuses its control, or presses it when the control is a button; a section
+ * without one leaves it to the content's control.
  */
 function pressControl(event: MouseEvent<HTMLElement>) {
   const box = event.currentTarget;
-  const own = (event.target as Element).closest(CONTROL);
+  const target = event.target as Element;
+  const own = target.closest(CONTROL);
   if (own && own !== box && box.contains(own)) return;
-  const control = box.querySelector<HTMLElement>(`[data-section="content"] :is(${CONTROL})`);
+  const content = box.querySelector(':scope > [data-section="content"]')!;
+  const sections = [content, ...box.querySelectorAll(':scope > [data-section]:not([data-section="content"])')];
+  const section =
+    sections.find((each) => each.contains(target)) ??
+    sections.reduce((nearest, each) =>
+      distance(each, event.clientX, event.clientY) < distance(nearest, event.clientX, event.clientY) ? each : nearest,
+    );
+  const control =
+    (section === content ? null : section.querySelector<HTMLElement>(SECTION_CONTROL)) ??
+    content.querySelector<HTMLElement>(CONTROL);
   if (!control) return;
   if (control instanceof HTMLButtonElement) control.click();
   else control.focus();

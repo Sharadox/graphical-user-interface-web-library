@@ -261,12 +261,82 @@ test("the edge is a border on outlined boxes and padding on the others, around t
   expect(box).toMatch(
     /padding: calc\(var\(--box-padding\) \+ var\(--box-edge-thickness\) - var\(--box-border-thickness\)\)/,
   );
-  expect(box).toMatch(/--section-minimum-size: calc\(var\(--box-minimum-size\) - 2 \* var\(--box-edge-thickness\)\)/);
+  // The sections hold the edge's padding (only an outlined box's border stays outside them), so they are as tall as
+  // the box less its border.
+  expect(box).toMatch(/--section-minimum-size: calc\(var\(--box-minimum-size\) - 2 \* var\(--box-border-thickness\)\)/);
   expect(box).toMatch(/--section-edge: calc\(var\(--box-edge-thickness\) - var\(--box-border-thickness\)\)/);
   expect(box).toMatch(
-    /\[data-section=prefix\]\)[^{]*\{[^}]*border-inline-end: var\(--section-border-thickness\) var\(--line-style\) var\(--section-border-color\);[^}]*padding-inline-end: calc\(var\(--section-box-padding\) \+ var\(--section-edge\)\)/,
+    /\[data-section=prefix\]\)[^{]*\{[^}]*border-style: var\(--line-style\);[^}]*border-color: var\(--section-border-color\)/,
   );
-  expect(box).toMatch(/\[data-section=suffix\]\)[^{]*\{[^}]*border-inline-start: var\(--section-border-thickness\)/);
+  // A prefix and a suffix pad by the edge on every side, the one parting them from the content included.
+  expect(box).toMatch(
+    /\.section\)[^{]*\{[^}]*--control-padding-block-start: calc\(var\(--section-box-padding\) \+ var\(--section-edge\)\);[^}]*--control-padding-inline-end: calc\(var\(--section-box-padding\) \+ var\(--section-edge\)\)/,
+  );
+});
+
+test("the line between a section and the content follows the box's direction, at every breakpoint", () => {
+  const box = css();
+  // The box passes down the side its direction leads from (set with the direction, per breakpoint, by the style
+  // sheet), which its own non-inheriting values don't do.
+  for (const side of ["inline-start", "inline-end", "block-start", "block-end"])
+    expect(box).toContain(`--section-leading-${side}: var(--box-leading-${side});`);
+  const line = (side: string) => `calc(var(--section-border-thickness) * var(--section-leading-${side}))`;
+  // A prefix parts on the side away from where the direction leads (inline end left to right, block end top to
+  // bottom…), a suffix on the side toward it.
+  expect(box).toContain(
+    `border-block-width: ${line("block-end")} ${line("block-start")};\n  border-inline-width: ${line("inline-end")} ${line("inline-start")};`,
+  );
+  expect(box).toContain(
+    `border-block-width: ${line("block-start")} ${line("block-end")};\n  border-inline-width: ${line("inline-start")} ${line("inline-end")};`,
+  );
+  // Logical sides only.
+  expect(box).not.toMatch(/left|right/);
+});
+
+test("the content pads by the edge on every side but those a section parts it on, whatever the direction", () => {
+  // Custom properties keep their source's line breaks.
+  const box = css().replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+  expect(box).toMatch(/\[data-section=prefix\] \+ \.content\)[^{]*\{\s*--content-after-prefix: 1;/);
+  expect(box).toMatch(/\.content:has\(\+ \[data-section=suffix\]\)\)[^{]*\{\s*--content-before-suffix: 1;/);
+  const edge = (side: string, prefixSide: string, suffixSide: string) =>
+    `--section-edge-${side}: calc(var(--section-edge) * (1 - var(--content-after-prefix) * var(--section-leading-${prefixSide}) - var(--content-before-suffix) * var(--section-leading-${suffixSide})));`;
+  expect(box).toContain(edge("block-start", "block-start", "block-end"));
+  expect(box).toContain(edge("block-end", "block-end", "block-start"));
+  expect(box).toContain(edge("inline-start", "inline-start", "inline-end"));
+  expect(box).toContain(edge("inline-end", "inline-end", "inline-start"));
+  expect(box).toContain(
+    "--control-padding-inline-start: calc(var(--section-padding) + var(--section-box-padding) + var(--section-edge-inline-start));",
+  );
+  expect(box).toContain(
+    "--control-padding-block-end: calc(var(--section-box-padding) + var(--section-edge-block-end));",
+  );
+  // A square box's content keeps only the edge across.
+  expect(box).toMatch(
+    /\.box\[data-square\]\) > :where\(\.content\) \{[^}]*--control-padding-inline-start: var\(--section-edge-inline-start\);[^}]*--control-padding-inline-end: var\(--section-edge-inline-end\)/,
+  );
+});
+
+test("a control alone in a section fills it to the box's edge, taking the section's padding, its corners rounded like the box's", () => {
+  const box = css();
+  const controls = ":is(input, textarea, select, button)";
+  expect(box).toContain(`:where(.box > :is(.content, .section):has(> ${controls}:only-child)) {\n  padding: 0;\n}`);
+  expect(box).toMatch(
+    new RegExp(
+      `:where\\(\\.box > :is\\(\\.content, \\.section\\) > ${controls.replace(/[()]/g, "\\$&")}:only-child\\) \\{[^}]*align-self: stretch;[^}]*flex: 1 1 auto;[^}]*min-block-size: 0;[^}]*min-inline-size: 0;[^}]*padding-block: var\\(--control-padding-block-start\\) var\\(--control-padding-block-end\\);[^}]*padding-inline: var\\(--control-padding-inline-start\\) var\\(--control-padding-inline-end\\);[^}]*border-radius: var\\(--control-radius\\)`,
+    ),
+  );
+  // The radius comes from the section (the box's corner inside its border): a control that is a box itself (a
+  // Button) would read its own values otherwise.
+  expect(box).toMatch(
+    /\.content, \.section\) \{\s*--control-radius: max\(0px, calc\(var\(--corner-radius\) - var\(--section-border-thickness\)\)\);/,
+  );
+  // A control beside others (an icon) takes none of the browser's padding.
+  expect(box).toMatch(
+    /:where\(\.box > :is\(\.content, \.section\) > :is\(input, textarea, select, button\):not\(\.box\)\) \{\s*padding: 0;/,
+  );
+  // Sections hold their padding inside their size.
+  expect(box).toMatch(/\.content\)[^{]*\{[^}]*box-sizing: border-box;/);
+  expect(box).toMatch(/\.section\)[^{]*\{[^}]*box-sizing: border-box;/);
 });
 
 test("the focus ring is drawn inside the box's edge, in the color its variant chose", () => {
@@ -305,16 +375,17 @@ test("a line of text fits inside the box's minimum size, so the box is exactly i
 
 test("a box with sections pads inside them, so the lines between them run from edge to edge", () => {
   const box = css();
-  expect(box).toMatch(
-    /\.box:has\(> \[data-section\]\)\)[^{]*\{[^}]*padding: calc\(var\(--box-edge-thickness\) - var\(--box-border-thickness\)\)/,
-  );
+  expect(box).toMatch(/\.box:has\(> \[data-section\]\)\)[^{]*\{\s*padding: 0;/);
   expect(box).toMatch(/--section-box-padding: var\(--box-padding\)/);
-  expect(box).toMatch(
-    /\.content\)[^{]*\{[^}]*align-self: stretch;[^}]*padding: var\(--section-box-padding\) calc\(var\(--section-padding\) \+ var\(--section-box-padding\)\)/,
-  );
+  const padding =
+    "padding-block: var(--control-padding-block-start) var(--control-padding-block-end);[^}]*padding-inline: var(--control-padding-inline-start) var(--control-padding-inline-end)".replace(
+      /[()]/g,
+      "\\$&",
+    );
+  expect(box).toMatch(new RegExp(`\\.content\\)[^{]*\\{[^}]*align-self: stretch;[^}]*${padding}`));
   // As tall as the box, a prefix or a suffix sits where the box aligns its content.
   expect(box).toMatch(
-    /\.section\)[^{]*\{[^}]*align-items: inherit;[^}]*align-self: stretch;[^}]*padding: var\(--section-box-padding\)/,
+    new RegExp(`\\.section\\)[^{]*\\{[^}]*align-items: inherit;[^}]*align-self: stretch;[^}]*${padding}`),
   );
 });
 
@@ -362,6 +433,65 @@ test("a field is pressable on its whole surface: anywhere outside its control fo
   );
   fireEvent.click(box);
   expect(clicked).toHaveBeenCalled();
+});
+
+/** Lays a section out at a rectangle (happy-dom has no layout). */
+const place = (element: Element, left: number, top: number, right: number, bottom: number) => {
+  element.getBoundingClientRect = () =>
+    ({ left, top, right, bottom, x: left, y: top, width: right - left, height: bottom - top }) as DOMRect;
+};
+
+test("a click on the box itself goes to the control of the section under the pointer, along any direction", () => {
+  const decrease = vi.fn();
+  const increase = vi.fn();
+  const { container } = render(
+    <Box
+      field
+      prefix={<button aria-label="Fewer" onClick={decrease} />}
+      suffix={<button aria-label="More" onClick={increase} />}
+    >
+      <input aria-label="Amount" />
+    </Box>,
+  );
+  const box = container.firstElementChild as HTMLElement;
+  const [prefix, content, suffix] = [...box.children];
+  // Left to right: 0–32, 32–100, 100–132, inside a one-pixel border.
+  place(prefix!, 1, 1, 32, 31);
+  place(content!, 32, 1, 100, 31);
+  place(suffix!, 100, 1, 131, 31);
+  // On the border beside the suffix, and above it.
+  fireEvent.click(box, { clientX: 131.5, clientY: 16 });
+  expect(increase).toHaveBeenCalledTimes(1);
+  fireEvent.click(box, { clientX: 110, clientY: 0.5 });
+  expect(increase).toHaveBeenCalledTimes(2);
+  fireEvent.click(box, { clientX: 0.5, clientY: 16 });
+  expect(decrease).toHaveBeenCalledTimes(1);
+  fireEvent.click(box, { clientX: 60, clientY: 31.5 });
+  expect(document.activeElement).toBe(screen.getByLabelText("Amount"));
+  // Top to bottom: the prefix above, the suffix below.
+  place(prefix!, 1, 1, 99, 32);
+  place(content!, 1, 32, 99, 64);
+  place(suffix!, 1, 64, 99, 95);
+  fireEvent.click(box, { clientX: 50, clientY: 95.5 });
+  expect(increase).toHaveBeenCalledTimes(3);
+  // A spot inside a section but outside its control (its padding) presses the section's control too.
+  fireEvent.click(prefix!);
+  expect(decrease).toHaveBeenCalledTimes(2);
+});
+
+test("a section without a control of its own (an icon, a sign) leaves the click to the content's control", () => {
+  const { container } = render(
+    <Box field prefix="€" suffix={<svg role="img" aria-label="Euro" />}>
+      <input aria-label="Price" />
+    </Box>,
+  );
+  const box = container.firstElementChild as HTMLElement;
+  const [prefix, content, suffix] = [...box.children];
+  place(prefix!, 1, 1, 32, 31);
+  place(content!, 32, 1, 100, 31);
+  place(suffix!, 100, 1, 131, 31);
+  fireEvent.click(box, { clientX: 131.5, clientY: 16 });
+  expect(document.activeElement).toBe(screen.getByLabelText("Price"));
 });
 
 test("loading fades the content out (the spinner fades in), and back the same way", () => {

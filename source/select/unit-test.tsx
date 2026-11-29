@@ -175,3 +175,14 @@ test("a property passed as undefined keeps its default: an error keeps its color
   );
   expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
 });
+
+import { join } from "node:path";
+import { compile } from "sass";
+
+test("its button fills the field box to its edge: no padding of its own to beat the box's filling", () => {
+  const sheet = compile(join(process.cwd(), "source/select/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.button\) \{/);
+  expect(sheet).not.toMatch(/\.button\) \{[^}]*padding/);
+});

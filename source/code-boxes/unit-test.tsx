@@ -184,3 +184,14 @@ test("the group and each digit follow the pointer by default; only a digit (a fi
 test("each digit is its box's size's text size (16 pixels on large)", () => {
   expect(fontSizes(compiledStyle("code-boxes"), ".box")).toEqual(["var(--current-font-size)"]);
 });
+
+import { join } from "node:path";
+import { compile } from "sass";
+
+test("each input fills its box to the edge: no padding of its own to beat the box's filling", () => {
+  const sheet = compile(join(process.cwd(), "source/code-boxes/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.box\) \{/);
+  expect(sheet).not.toMatch(/\.box\) \{[^}]*padding/);
+});

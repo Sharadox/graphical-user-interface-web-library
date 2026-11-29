@@ -326,3 +326,11 @@ test("the field box and the calendar follow the pointer by default; only the fie
 test("the weekdays are the size's text size, like the days", () => {
   expect(fontSizes(compiledStyle("date-picker"), ".weekday")).toEqual(["var(--current-font-size)"]);
 });
+
+test("its button fills the field box to its edge: no padding of its own to beat the box's filling", () => {
+  const sheet = compile(join(process.cwd(), "source/date-picker/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.button\) \{/);
+  expect(sheet).not.toMatch(/\.button\) \{[^}]*padding/);
+});
