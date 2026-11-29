@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { TextField } from "@sharadox/graphical-user-interface-web-library/text-field";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { ICON_PATHS } from "@sharadox/icon-web-library/icon-path";
 
 afterEach(cleanup);
 const box = (control: HTMLElement) => control.closest("[data-field]")!;
@@ -187,4 +188,60 @@ test("its input fills the field box to its edge (the box gives it the content's 
   expect(sheet).toMatch(
     /textarea\.control\) \{[^}]*min-block-size: calc\(2 \* \(var\(--section-minimum-size\) - 2 \* var\(--section-edge\)\) \+ var\(--control-padding-block-start\) \+ var\(--control-padding-block-end\)\);[^}]*padding-block: calc\(var\(--control-padding-block-start\) \+ var\(--scale-8\)\) calc\(var\(--control-padding-block-end\) \+ var\(--scale-8\)\);/,
   );
+});
+
+test("a password field has a button in its suffix showing and hiding the password, named and pressed for screen readers", () => {
+  render(<TextField label="Password" type="password" name="password" showPasswordLabel="Mostrar a Palavra-Passe" />);
+  const input = screen.getByLabelText("Password") as HTMLInputElement;
+  const button = screen.getByRole("button", { name: "Mostrar a Palavra-Passe" });
+  expect(input.type).toBe("password");
+  expect(button.getAttribute("type")).toBe("button");
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+  expect(button.getAttribute("aria-controls")).toBe(input.id);
+  // In the field box's suffix: a square, outlined index button of the field's size.
+  expect(button.closest('[data-section="suffix"]')!.parentElement).toBe(box(input));
+  expect(button.hasAttribute("data-square")).toBe(true);
+  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-color")).toBe("index");
+  expect(button.getAttribute("data-size")).toBe("medium");
+  expect(button.querySelector("path")!.getAttribute("d")).toBe(ICON_PATHS.lock);
+  // A press keeps the focus in the input, where the typing goes on.
+  input.focus();
+  expect(fireEvent.mouseDown(button)).toBe(false);
+  fireEvent.click(button);
+  expect(input.type).toBe("text");
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  // Its name stays: pressed says the password shows.
+  expect(button.getAttribute("aria-label")).toBe("Mostrar a Palavra-Passe");
+  expect(button.querySelector("path")!.getAttribute("d")).toBe(ICON_PATHS.key);
+  expect(input.name).toBe("password");
+  fireEvent.click(button);
+  expect(input.type).toBe("password");
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+});
+
+test("the password's button is named in English by default, takes the field's look, then its own; a suffix stays before it", () => {
+  render(
+    <TextField
+      label="Password"
+      type="password"
+      color="green"
+      size="large"
+      suffix="!"
+      disabled
+      passwordButton={{ variant: "transparent" }}
+    />,
+  );
+  const button = screen.getByRole("button", { name: "Show Password" });
+  expect(button.getAttribute("data-color")).toBe("green");
+  expect(button.getAttribute("data-size")).toBe("large");
+  expect(button.getAttribute("data-variant")).toBe("transparent");
+  expect((button as HTMLButtonElement).disabled).toBe(true);
+  expect(button.closest('[data-section="suffix"]')!.textContent).toBe("!");
+  cleanup();
+  render(<TextField label="Password" type="password" error="Too short." />);
+  expect(screen.getByRole("button", { name: "Show Password" }).getAttribute("data-color")).toBe("error");
+  cleanup();
+  render(<TextField label="Name" type="text" />);
+  expect(screen.queryByRole("button")).toBeNull();
 });

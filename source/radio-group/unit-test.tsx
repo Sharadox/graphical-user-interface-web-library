@@ -37,6 +37,26 @@ test("checkboxes in a radio group become native radios sharing one name: one cho
   expect(mark(email!).getAttribute("data-variant")).toBe("outlined");
 });
 
+test("its radios follow the pointer like checkboxes and the chosen one is active, whatever the group's own state", () => {
+  const states = (group: Partial<Parameters<typeof RadioGroup>[0]>) => {
+    render(
+      <RadioGroup label="Contact" defaultValue="email" {...group}>
+        <Checkbox value="email" label="Email" />
+        <Checkbox value="phone" label="Phone" />
+      </RadioGroup>,
+    );
+    const shown = (screen.getAllByRole("radio") as HTMLInputElement[]).map((radio) =>
+      mark(radio).getAttribute("data-state"),
+    );
+    cleanup();
+    return shown;
+  };
+  expect(states({})).toEqual(["active", "index"]);
+  expect(states({ checkbox: { state: "index" } })).toEqual(["active", "index"]);
+  // The group's own state is its box's: it never reaches the radios.
+  expect(states({ state: "enabled" })).toEqual(["active", "index"]);
+});
+
 test("controlled, disabled, an error, its color and its checkboxes' looks, which each checkbox can change for itself", () => {
   const change = vi.fn();
   render(

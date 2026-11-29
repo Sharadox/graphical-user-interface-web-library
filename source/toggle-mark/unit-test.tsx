@@ -126,3 +126,19 @@ test("checked, its mark is active by default (its variant kept); unchecked it fo
   const { container } = render(<ToggleMark type="radio" label="One" checked disabled onChange={() => {}} />);
   expect(container.querySelector("[data-square]")!.getAttribute("data-state")).toBe("disabled");
 });
+
+test("given the index state (left to the pointer), it still follows the pointer unchecked and is active once checked", () => {
+  const mark = (type: "checkbox" | "radio", checked: boolean, disabled = false) => {
+    const { container } = render(
+      <ToggleMark type={type} label="One" checked={checked} disabled={disabled} onChange={() => {}} state="index" />,
+    );
+    const state = container.querySelector("[data-square]")!.getAttribute("data-state");
+    cleanup();
+    return state;
+  };
+  expect(mark("radio", true)).toBe("active");
+  expect(mark("radio", false)).toBe("index");
+  expect(mark("checkbox", true)).toBe("active");
+  expect(mark("checkbox", false)).toBe("index");
+  expect(mark("radio", true, true)).toBe("disabled");
+});

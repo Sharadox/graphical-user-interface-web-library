@@ -593,15 +593,16 @@ test("a time zone alone; a time and zone without a date", () => {
 test("a date typed in the page's language, or as ISO, is the value; the panel opens on it; left, it is rewritten", () => {
   const change = vi.fn();
   render(<DatePicker label="Visit" name="visit" locale="pt-PT" onChange={change} {...WORDS} today="2026-02-20" />);
+  field().focus();
   type("27/11/2026");
   expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 11, day: 27 });
   expect(hidden("visit")).toBe("2026-11-27");
   expect(field().getAttribute("aria-invalid")).toBeNull();
-  open();
+  // Typing opened the panel, on the day typed.
   expect(screen.getByRole("dialog").textContent).toContain("novembro");
   expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("27");
   key("Escape");
-  // Focus goes back to the field.
+  // Escape in the field closes it, the focus staying there.
   expect(document.activeElement).toBe(field());
   type("2026-03-05");
   expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 3, day: 5 });
@@ -616,7 +617,7 @@ test("a date typed in the page's language, or as ISO, is the value; the panel op
   fireEvent.blur(field());
   expect(field().value).toBe("01/05/2026");
   // A day picked in the panel is written in the field.
-  open();
+  // Still open since typing opened it.
   fireEvent.click(screen.getByRole("button", { name: /, 2 de maio de 2026/ }));
   expect(field().value).toBe("02/05/2026");
   expect(change).toHaveBeenCalledTimes(4);
@@ -635,7 +636,7 @@ test("in English the month comes first; a time is typed after the date on either
   fireEvent.blur(field());
   expect(field().value).toMatch(/^11\/27\/2026, 2:30\sPM$/);
   // Picked in the panel, the time is written too.
-  open();
+  // Typing opened the panel.
   fireEvent.click(within(screen.getByRole("listbox", { name: "Minute" })).getByRole("option", { name: "45" }));
   expect(field().value).toMatch(/^11\/27\/2026, 2:45\sPM$/);
 });
@@ -680,7 +681,7 @@ test("an invalid entry keeps its text, marks the field invalid once left, and do
   // A day picked in the panel replaces an invalid text.
   type("junk");
   fireEvent.blur(field());
-  open();
+  // Typing opened the panel.
   fireEvent.click(screen.getByRole("button", { name: /, 2 de dezembro de 2026/ }));
   expect(field().value).toBe("02/12/2026");
   expect(field().getAttribute("aria-invalid")).toBeNull();
@@ -742,6 +743,42 @@ test("Alt+ArrowDown opens the panel from the field; a press on the field box foc
   expect(opener().getAttribute("aria-expanded")).toBe("false");
   open();
   expect(opener().getAttribute("aria-expanded")).toBe("true");
+});
+
+test("typing in the field opens the panel, the focus staying in the field; Escape there closes it", () => {
+  const { unmount } = render(
+    <DatePicker label="Visit" locale="pt-PT" defaultValue={FEBRUARY_10} today="2026-11-20" {...WORDS} />,
+  );
+  field().focus();
+  type("1");
+  expect(screen.getByRole("dialog")).toBeDefined();
+  expect(opener().getAttribute("aria-expanded")).toBe("true");
+  expect(document.activeElement).toBe(field());
+  // Not a day yet: on the chosen day, in the days.
+  expect(screen.getByRole("dialog").textContent).toContain("fevereiro");
+  type("15/03/2026");
+  expect(document.activeElement).toBe(field());
+  expect(screen.getByRole("dialog").textContent).toContain("março");
+  expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("15");
+  fireEvent.keyDown(field(), { key: "Escape" });
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  expect(document.activeElement).toBe(field());
+  // Escape with the panel closed is left alone.
+  const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  field().dispatchEvent(escape);
+  expect(escape.defaultPrevented).toBe(false);
+  unmount();
+  // Nothing chosen: on today. A time alone opens its columns, the focus still in the field.
+  render(<DatePicker label="Visit" locale="pt-PT" today="2026-11-20" {...WORDS} />);
+  field().focus();
+  type("3");
+  expect(screen.getByRole("dialog").textContent).toContain("novembro");
+  cleanup();
+  render(<DatePicker label="Visit" date={false} locale="pt-PT" {...TIME} />);
+  field().focus();
+  type("1");
+  expect(screen.getByRole("listbox", { name: "Hour" })).toBeDefined();
+  expect(document.activeElement).toBe(field());
 });
 
 test("typed while the panel is open, the calendar follows and the focus stays in the field", () => {
