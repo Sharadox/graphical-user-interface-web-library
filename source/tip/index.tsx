@@ -7,11 +7,11 @@ import type { TipProperties } from "@sharadox/graphical-user-interface-web-libra
 import styles from "./index.module.scss";
 
 /**
- * A small question mark beside a label that shows a tip on hover, on keyboard focus, or on a tap (phones). Escape
+ * A question mark beside a label that shows a tip on hover, on keyboard focus, or on a tap (phones). Escape
  * hides it. The button is described by the tip, so screen readers hear it too. The tip sits above it, centered, by
  * default, or anywhere along each axis.
  *
- * It builds on Box: every base property reaches its trigger (a small, transparent, square button with the question
+ * It builds on Box: every base property reaches its trigger (a medium, transparent, square button with the question
  * icon by default; always a button) and wins. Its part, `bubble`, takes the trigger's color, color style, corner,
  * line, size and glass, then its own.
  *
@@ -33,7 +33,7 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
         square={base.prefix === undefined && base.suffix === undefined}
         variant="transparent"
         color="index"
-        size="small"
+        size="medium"
         icon="question"
         {...ownProperties(base, {
           "aria-label": label,
@@ -51,7 +51,7 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
         as="span"
         variant="filled"
         color="foreground"
-        size="small"
+        size="medium"
         padding={8}
         textAlign="start"
         state="index"
