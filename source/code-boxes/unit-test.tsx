@@ -195,3 +195,21 @@ test("each input fills its box to the edge: no padding of its own to beat the bo
   expect(sheet).toMatch(/\.box\) \{/);
   expect(sheet).not.toMatch(/\.box\) \{[^}]*padding/);
 });
+
+test("each digit box is exactly square, the size's 16, 32 or 48 pixels (medium by default), spread over the width", () => {
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" />);
+  const box = boxes()[0]!.closest("[data-field]")!;
+  expect(box.hasAttribute("data-square")).toBe(true);
+  expect(box.getAttribute("data-size")).toBe("medium");
+  expect(screen.getByRole("group").getAttribute("data-justify")).toBe("space-between");
+  const sheet = compile(join(process.cwd(), "source/code-boxes/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  const cell = /\.cell \{([^}]*)\}/.exec(sheet)![1]!;
+  expect(cell).toMatch(/flex: none/);
+  expect(cell).toMatch(/inline-size: var\(--current-minimum-size\)/);
+  expect(cell).toMatch(/block-size: var\(--current-minimum-size\)/);
+  expect(cell).not.toMatch(/min-inline-size/);
+  // The input fills the square; nothing of its own makes it taller.
+  expect(sheet).not.toMatch(/\.box\) \{[^}]*min-block-size/);
+});

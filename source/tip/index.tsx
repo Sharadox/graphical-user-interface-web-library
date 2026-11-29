@@ -12,8 +12,8 @@ import styles from "./index.module.scss";
  * default, or anywhere along each axis.
  *
  * It builds on Box: every base property reaches its trigger (a medium, transparent, square button with the question
- * icon by default; always a button) and wins. Its part, `bubble`, takes the trigger's color, color style, corner,
- * line, size and glass, then its own.
+ * icon by default; always a button) and wins. Its part, `bubble`, takes the trigger's variant in the pressed look
+ * (`state="active"`) and its color, color style, corner, line, size and glass, then its own.
  *
  * @example
  * <label>Identifier <Tip label="What's this?" text="Like a username…" /></label>
@@ -49,12 +49,13 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
       />
       <Box
         as="span"
-        variant="filled"
+        // Its button's variant in the pressed look: outlined and transparent take their tint (as glass), filled stays.
+        variant={base.variant ?? "transparent"}
         color="foreground"
         size="medium"
         padding={8}
         textAlign="start"
-        state="index"
+        state="active"
         {...partProperties(base, bubble)}
         id={id}
         role="tooltip"

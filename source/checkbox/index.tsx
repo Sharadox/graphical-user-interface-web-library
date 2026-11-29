@@ -6,13 +6,12 @@ import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-
 import { defined } from "@sharadox/graphical-user-interface-web-library/box";
 
 /**
- * A checkbox drawn like the buttons: outlined (or any variant), filled once checked, with a check growing in. A native
+ * A checkbox drawn like the buttons: outlined (or any variant), checked or not, with a check growing in once checked. A native
  * checkbox underneath, so it works with forms, keyboards and screen readers. Controlled (`checked`) or not
  * (`defaultChecked`). Inside a `RadioGroup` it looks the same but is one of the group's radios: one choice among them,
  * sharing the group's name, its looks the group's unless it sets its own.
  *
- * It builds on Box through `ToggleMark`: every base property goes to its mark and wins over its defaults (but its
- * variant, filled while checked); the input's own attributes go to the native input. Its parts: `container` (the
+ * It builds on Box through `ToggleMark`: every base property goes to its mark and wins over its defaults; the input's own attributes go to the native input. Its parts: `container` (the
  * `<label>` around it all) and `labelBox` (the words).
  *
  * @example

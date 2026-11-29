@@ -7,7 +7,7 @@ import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test
 afterEach(cleanup);
 const mark = (input: HTMLElement) => input.parentElement!.querySelector("[data-square]")!;
 
-test("a native checkbox named by its label, drawn outlined, then filled once checked", () => {
+test("a native checkbox named by its label, drawn outlined, checked or not: only its check shows", () => {
   const change = vi.fn();
   render(<Checkbox label="Remember me" name="remember" onChange={change} />);
   const input = screen.getByRole("checkbox", { name: "Remember me" }) as HTMLInputElement;
@@ -18,7 +18,7 @@ test("a native checkbox named by its label, drawn outlined, then filled once che
   fireEvent.click(input);
   expect(input.checked).toBe(true);
   expect(change).toHaveBeenLastCalledWith(true);
-  expect(mark(input).getAttribute("data-variant")).toBe("filled");
+  expect(mark(input).getAttribute("data-variant")).toBe("outlined");
 });
 
 test("controlled: shows what it is given and asks to change", () => {
@@ -28,7 +28,7 @@ test("controlled: shows what it is given and asks to change", () => {
   expect(input.checked).toBe(true);
   fireEvent.click(input);
   expect(change).toHaveBeenLastCalledWith(false);
-  expect(mark(input).getAttribute("data-variant")).toBe("filled");
+  expect(mark(input).getAttribute("data-variant")).toBe("outlined");
 });
 
 test("starts checked when told, and disabled or any forced state shows on the mark", () => {
@@ -44,7 +44,7 @@ test("starts checked when told, and disabled or any forced state shows on the ma
   expect(mark(screen.getByRole("checkbox")).getAttribute("data-state")).toBe("hover");
 });
 
-test("takes every look: its variant until checked (then filled), its line, color style, glass and glow", () => {
+test("takes every look: its variant, checked or not, its line, color style, glass and glow", () => {
   render(<Checkbox label="A" variant="transparent" line="dashed" colorStyle="black" glass={false} glow />);
   const input = screen.getByRole("checkbox", { name: "A" }) as HTMLInputElement;
   const box = mark(input);
@@ -54,7 +54,7 @@ test("takes every look: its variant until checked (then filled), its line, color
   expect(box.getAttribute("data-glass")).toBe("false");
   expect(box.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
   fireEvent.click(input);
-  expect(box.getAttribute("data-variant")).toBe("filled");
+  expect(box.getAttribute("data-variant")).toBe("transparent");
 });
 
 test("it builds on Box: every base property reaches its mark and wins over its defaults", () => {
