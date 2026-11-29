@@ -73,6 +73,11 @@
   text-align: center;
 }
 
+// The chosen day, active, still takes a press (it is chosen again and the calendar closes): the hand cursor.
+.day[data-state="active"] {
+  cursor: pointer;
+}
+
 // Today is underlined, so it is found at a glance.
 :where(.day[aria-current="date"]) {
   text-decoration: underline;

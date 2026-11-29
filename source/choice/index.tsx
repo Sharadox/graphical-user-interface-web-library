@@ -7,13 +7,14 @@ import type { ChoiceProperties } from "@sharadox/graphical-user-interface-web-li
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 /**
- * A segmented choice: one radio button per option in a row, the chosen one filled. It is one stop in the tab order
+ * A segmented choice: one radio button per option in a row, the chosen one active. It is one stop in the tab order
  * (the chosen option); the arrow keys move and choose, wrapping around, and Home and End jump to the ends, as a radio
  * group does.
  *
  * It builds on Box: every base property goes to the group's box (a wrapping row) and wins over its defaults. Its
  * part: `option`, every option's `Button` (transparent in index by default), after the group's color, color style,
- * corner, line, size and glass; a chosen option is always filled, and an option's own icon wins.
+ * corner, line, size and glass; a chosen option keeps the others' variant and is active
+ * (whatever state they have), and an option's own icon wins.
  *
  * @example
  * <Choice label="Size" options={[{ value: "small", label: "Small" }, …]} value={size} onChange={setSize} />
@@ -50,7 +51,8 @@ export function Choice({ label, options, value, onChange, option: part, ...base 
           variant="transparent"
           color="index"
           {...ownProperties(button, {
-            ...(option.value === value && { variant: "filled" as const }),
+            // The chosen option keeps the others' variant and shows the active state, still taking clicks.
+            chosen: option.value === value,
             ...(option.icon && { icon: option.icon }),
             role: "radio",
             "aria-checked": option.value === value,

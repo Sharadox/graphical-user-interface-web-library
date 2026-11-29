@@ -7,7 +7,7 @@ import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web
 afterEach(cleanup);
 const track = (control: HTMLElement) => control.querySelector("[data-variant]")!;
 
-test("a switch named by its label: off and outlined, then on and filled", () => {
+test("a switch named by its label: outlined off and on: only its knob moves", () => {
   const change = vi.fn();
   render(<Switch label="Notifications" onChange={change} />);
   const control = screen.getByRole("switch", { name: "Notifications" });
@@ -19,7 +19,7 @@ test("a switch named by its label: off and outlined, then on and filled", () => 
   expect(track(control).getAttribute("data-size")).toBe("medium");
   fireEvent.click(control);
   expect(control.getAttribute("aria-checked")).toBe("true");
-  expect(track(control).getAttribute("data-variant")).toBe("filled");
+  expect(track(control).getAttribute("data-variant")).toBe("outlined");
   expect(change).toHaveBeenLastCalledWith(true);
 });
 
@@ -74,7 +74,7 @@ test("controlled and answering later, it shows the new value until the owner pas
 const looks = (element: Element) =>
   Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
 
-test("takes every look: its variant until on (then filled), its line, color style, glass and glow", () => {
+test("takes every look: its variant, on or off, its line, color style, glass and glow", () => {
   render(
     <Switch
       label="Wi-Fi"
@@ -101,7 +101,7 @@ test("takes every look: its variant until on (then filled), its line, color styl
   );
   expect(track(control).getAttribute("data-variant")).toBe("transparent");
   fireEvent.click(control);
-  expect(track(control).getAttribute("data-variant")).toBe("filled");
+  expect(track(control).getAttribute("data-variant")).toBe("transparent");
 });
 
 test("it builds on Box: every base property reaches its track and wins over its defaults", () => {

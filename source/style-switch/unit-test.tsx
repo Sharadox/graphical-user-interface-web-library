@@ -16,14 +16,19 @@ afterEach(cleanup);
 const STYLES = interfaceStyles(defineInterface());
 const LABELS = { system: "Inherit", white: "White", black: "Black" };
 
-test("one radio per choice in the style library's order, the current one checked and filled", () => {
+test("one radio per choice in the style library's order, the current one checked and active", () => {
   render(<StyleSwitch configuration={STYLES} group="color" label="Color" labels={LABELS} />);
   const group = screen.getByRole("radiogroup", { name: "Color" });
   const radios = screen.getAllByRole("radio");
   expect(group.contains(radios[0]!)).toBe(true);
   expect(radios.map((radio) => radio.textContent)).toEqual(["White", "Inherit", "Black"]);
   expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
-  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual(["transparent", "filled", "transparent"]);
+  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual([
+    "transparent",
+    "transparent",
+    "transparent",
+  ]);
+  expect(radios.map((radio) => radio.getAttribute("data-state"))).toEqual(["index", "active", "index"]);
 });
 
 test("choosing applies the style to the page and remembers it", async () => {

@@ -14,15 +14,15 @@ const TABS = [
   { value: "billing", label: "Billing", content: <p>Billing panel</p> },
 ];
 
-test("a tab list named by its label; the chosen tab filled, its panel shown and labelled by it", () => {
+test("a tab list named by its label; the chosen tab active in the others' variant, its panel shown and labelled by it", () => {
   render(<Tabs label="Account" tabs={TABS} />);
   expect(screen.getByRole("tablist", { name: "Account" })).toBeDefined();
   const tabs = screen.getAllByRole("tab");
   expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
   expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
-  expect(tabs[0]!.getAttribute("data-variant")).toBe("filled");
+  expect(tabs.map((tab) => tab.getAttribute("data-variant"))).toEqual(["transparent", "transparent", "transparent"]);
+  expect(tabs.map((tab) => tab.getAttribute("data-state"))).toEqual(["active", "index", "index"]);
   expect(tabs[0]!.getAttribute("data-color")).toBe("index");
-  expect(tabs[1]!.getAttribute("data-variant")).toBe("transparent");
   const panel = screen.getByRole("tabpanel");
   expect(panel.textContent).toBe("Profile panel");
   expect(panel.getAttribute("aria-labelledby")).toBe(tabs[0]!.id);
@@ -80,7 +80,7 @@ test("the tab list's line runs straight, without corners: defaults its own passe
 const looks = (element: Element) =>
   Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
 
-test("takes every look for its tabs (their variant until chosen, then filled), and an icon per tab", () => {
+test("takes every look for its tabs (the chosen one keeps their variant, active over their state), and an icon per tab", () => {
   render(
     <Tabs
       label="Sections"
@@ -111,7 +111,8 @@ test("takes every look for its tabs (their variant until chosen, then filled), a
   );
   expect(two!.getAttribute("data-variant")).toBe("outlined");
   expect(two!.getAttribute("data-state")).toBe("hover");
-  expect(one!.getAttribute("data-variant")).toBe("filled");
+  expect(one!.getAttribute("data-variant")).toBe("outlined");
+  expect(one!.getAttribute("data-state")).toBe("active");
   expect(one!.querySelector("svg")).not.toBeNull();
 });
 
@@ -137,7 +138,7 @@ test("its list and panel build on Box, taking the whole box's look first", () =>
   expect(panel.getAttribute("data-padding")).toBe("16");
 });
 
-test("each tab builds on Box (a button; the chosen one stays filled), its own icon before the one given to all", () => {
+test("each tab builds on Box (a button; the chosen one stays active), its own icon before the one given to all", () => {
   buildsOnBox(
     (tab) => <Tabs label="Account" tabs={TABS} tab={tab} />,
     (container) => container.querySelectorAll('[role="tab"]')[1]!,
@@ -172,6 +173,9 @@ test("a tab's own click and key handlers join the caller's; a prevented click ch
   fireEvent.click(screen.getByRole("tab", { name: "Billing" }));
   expect(click).toHaveBeenCalledOnce();
   expect(change).toHaveBeenLastCalledWith("billing");
+  // The chosen tab, active, still takes its clicks.
+  fireEvent.click(screen.getByRole("tab", { name: "Billing" }));
+  expect(click).toHaveBeenCalledTimes(2);
   fireEvent.keyDown(screen.getByRole("tab", { name: "Billing" }), { key: "Home" });
   expect(key).toHaveBeenCalledOnce();
   expect(change).toHaveBeenLastCalledWith("profile");

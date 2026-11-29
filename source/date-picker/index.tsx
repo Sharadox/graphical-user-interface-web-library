@@ -90,7 +90,7 @@ const deviceToday = () => {
  * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
  * its defaults (outlined, index or the error color, the calendar suffix). Its parts, each taking the look of the box
  * it sits in first: `calendar`, the calendar panel; `navigation`, the row with the month and its buttons;
- * `previousMonthButton` and `nextMonthButton`; and `day`, every day's button (the buttons stay buttons).
+ * `previousMonthButton` and `nextMonthButton`; and `day`, every day's button (the buttons stay buttons; the chosen day keeps their variant and is active).
  *
  * @example
  * <DatePicker label="Visit" name="visit" locale="pt-PT" min={today} previousLabel="Mês anterior" nextLabel="Mês seguinte" calendar={{ corner: "square" }} />
@@ -305,13 +305,16 @@ export function DatePicker(properties: DatePickerProperties) {
                         >
                           <Button
                             square
-                            variant={day === chosen ? "filled" : "transparent"}
+                            variant="transparent"
                             color={
                               day === chosen ? "brand" : parseDay(day)!.month === view.month ? "foreground" : "index"
                             }
                             // Disabled but still focusable, so the arrow keys can pass over it.
                             state={allowed(day) ? undefined : "disabled"}
                             {...(ownProperties(dayButton, {
+                              // The chosen day keeps the others' variant and shows the active state, still
+                              // taking clicks (pressed again, it is chosen and the calendar closes).
+                              chosen: day === chosen && allowed(day),
                               "data-day": day,
                               tabIndex: day === focused ? 0 : -1,
                               "aria-label": write(day, { dateStyle: "full" }),

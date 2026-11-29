@@ -11,12 +11,17 @@ const OPTIONS = [
   { value: "large", label: "Large" },
 ];
 
-test("a radio group: the chosen option checked, filled and the only one in the tab order", () => {
+test("a radio group: the chosen option checked, active in the others' variant and the only one in the tab order", () => {
   render(<Choice label="Size" options={OPTIONS} value="medium" onChange={() => {}} />);
   expect(screen.getByRole("radiogroup", { name: "Size" })).toBeDefined();
   const radios = screen.getAllByRole("radio");
   expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
-  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual(["transparent", "filled", "transparent"]);
+  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual([
+    "transparent",
+    "transparent",
+    "transparent",
+  ]);
+  expect(radios.map((radio) => radio.getAttribute("data-state"))).toEqual(["index", "active", "index"]);
   expect(radios[0]!.getAttribute("data-color")).toBe("index");
   expect(radios.map((radio) => radio.tabIndex)).toEqual([-1, 0, -1]);
 });
@@ -61,7 +66,7 @@ test("with no option chosen the first takes the tab; size, color and a class pas
 const looks = (element: Element) =>
   Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
 
-test("its options take its looks, and their own (their variant until chosen, then filled), and an icon each", () => {
+test("its options take its looks, and their own (the chosen one keeps their variant, active over their state), and an icon each", () => {
   render(
     <Choice
       label="Size"
@@ -94,7 +99,8 @@ test("its options take its looks, and their own (their variant until chosen, the
   );
   expect(large!.getAttribute("data-variant")).toBe("outlined");
   expect(large!.getAttribute("data-state")).toBe("hover");
-  expect(small!.getAttribute("data-variant")).toBe("filled");
+  expect(small!.getAttribute("data-variant")).toBe("outlined");
+  expect(small!.getAttribute("data-state")).toBe("active");
   expect(small!.querySelector("svg")).not.toBeNull();
 });
 
@@ -133,6 +139,9 @@ test("an option's own click and key handlers join the caller's; a prevented clic
   fireEvent.keyDown(screen.getByRole("radio", { name: "Small" }), { key: "End" });
   expect(key).toHaveBeenCalledOnce();
   expect(change).toHaveBeenCalledTimes(2);
+  // The chosen option, active, still takes its clicks.
+  fireEvent.click(screen.getByRole("radio", { name: "Small" }));
+  expect(click).toHaveBeenCalledTimes(2);
   unmount();
   change.mockClear();
   render(

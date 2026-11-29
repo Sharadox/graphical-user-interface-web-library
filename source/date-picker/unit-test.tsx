@@ -132,6 +132,56 @@ test("the arrows change month; days outside the limits can't be chosen; a press 
   expect(field.textContent).toContain("Choose a day");
 });
 
+test("the chosen day keeps the others' variant and is active over their state; pressed again, it chooses and closes", () => {
+  const change = vi.fn();
+  render(
+    <DatePicker
+      label="Visit"
+      defaultValue="2026-02-10"
+      onChange={change}
+      {...WORDS}
+      today="2026-02-20"
+      day={{ variant: "outlined", state: "hover" }}
+    />,
+  );
+  const field = screen.getByRole("button", { name: /Visit/ });
+  fireEvent.click(field);
+  const chosen = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
+  const other = screen.getByRole("button", { name: /February 12, 2026/ });
+  expect(chosen.getAttribute("data-variant")).toBe("outlined");
+  expect(chosen.getAttribute("data-state")).toBe("active");
+  expect(other.getAttribute("data-variant")).toBe("outlined");
+  expect(other.getAttribute("data-state")).toBe("hover");
+  expect(document.activeElement).toBe(chosen);
+  fireEvent.click(chosen);
+  expect(change).toHaveBeenLastCalledWith("2026-02-10");
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  expect(document.activeElement).toBe(field);
+});
+
+test("by default every day is transparent, the chosen one active and brand", () => {
+  render(<DatePicker label="Visit" defaultValue="2026-02-10" {...WORDS} today="2026-02-20" />);
+  fireEvent.click(screen.getByRole("button", { name: /Visit/ }));
+  const chosen = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
+  expect(chosen.getAttribute("data-variant")).toBe("transparent");
+  expect(chosen.getAttribute("data-state")).toBe("active");
+  expect(chosen.getAttribute("data-color")).toBe("brand");
+});
+
+test("a chosen day outside the limits shows as disabled, not active", () => {
+  render(<DatePicker label="Visit" value="2026-02-10" min="2026-02-15" {...WORDS} today="2026-02-20" />);
+  fireEvent.click(screen.getByRole("button", { name: /Visit/ }));
+  const chosen = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
+  expect(chosen.getAttribute("data-state")).toBe("disabled");
+});
+
+test("the chosen day keeps the hand cursor: pressing it again chooses it and closes", () => {
+  const sheet = compile(join(process.cwd(), "source/date-picker/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.day\[data-state=["']?active["']?\][^{]*\{[^}]*cursor: pointer/);
+});
+
 test("disabled, an error and any look", () => {
   render(<DatePicker label="Visit" disabled error="Pick a day." color="blue" state="hover" {...WORDS} />);
   const field = screen.getByRole("button", { name: /Visit/ }) as HTMLButtonElement;

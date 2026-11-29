@@ -39,6 +39,50 @@ test("options with ids for the field, the chosen one selected, the active one li
   expect(choose).toHaveBeenLastCalledWith(1);
 });
 
+test("the chosen option keeps the others' variant, checked and active over their state; still chosen by a click", () => {
+  const choose = vi.fn();
+  const { rerender } = render(
+    <Listbox
+      open
+      id="list"
+      labelledBy="label"
+      options={OPTIONS}
+      chosen="b"
+      active={0}
+      onActive={() => {}}
+      onChoose={choose}
+    />,
+  );
+  let options = screen.getAllByRole("option");
+  expect(options.map((option) => option.getAttribute("data-state"))).toEqual(["index", "active"]);
+  expect(options.map((option) => option.querySelector("svg") !== null)).toEqual([false, true]);
+  rerender(
+    <Listbox
+      open
+      id="list"
+      labelledBy="label"
+      options={OPTIONS}
+      chosen="b"
+      active={0}
+      onActive={() => {}}
+      onChoose={choose}
+      option={{ variant: "outlined", state: "hover" }}
+    />,
+  );
+  options = screen.getAllByRole("option");
+  expect(options.map((option) => option.getAttribute("data-variant"))).toEqual(["outlined", "outlined"]);
+  expect(options.map((option) => option.getAttribute("data-state"))).toEqual(["hover", "active"]);
+  fireEvent.click(options[1]!);
+  expect(choose).toHaveBeenLastCalledWith(1);
+});
+
+test("the chosen option keeps the hand cursor: a press chooses it again and closes the list", () => {
+  const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.option\[data-state=["']?active["']?\][^{]*\{[^}]*cursor: pointer/);
+});
+
 test("an empty list says so when told what to say", () => {
   render(
     <Listbox
@@ -179,7 +223,8 @@ test("the list and each option follow the pointer by default; only an option has
   );
   followsThePointer(
     (option) => <Listbox {...LIST} option={option} />,
-    (container) => container.querySelector('[role="option"]')!,
+    // Not the chosen one, which is active.
+    (container) => container.querySelectorAll('[role="option"]')[1]!,
     { pressable: true },
   );
 });

@@ -25,13 +25,15 @@ test("checkboxes in a radio group become native radios sharing one name: one cho
   expect(phone!.name).toBe("contact");
   expect(email!.value).toBe("email");
   expect(email!.checked).toBe(true);
-  expect(mark(email!).getAttribute("data-variant")).toBe("filled");
+  // Checked or not, a radio keeps its variant: only its check shows.
+  expect(mark(email!).getAttribute("data-variant")).toBe("outlined");
   // The same mark as a checkbox's: its check, in the corner style.
   expect(mark(email!).hasAttribute("data-style-corner")).toBe(false);
   expect(mark(email!).querySelector("svg")).not.toBeNull();
   fireEvent.click(phone!);
   expect(change).toHaveBeenLastCalledWith("phone");
-  expect(mark(phone!).getAttribute("data-variant")).toBe("filled");
+  expect(phone!.checked).toBe(true);
+  expect(mark(phone!).getAttribute("data-variant")).toBe("outlined");
   expect(mark(email!).getAttribute("data-variant")).toBe("outlined");
 });
 

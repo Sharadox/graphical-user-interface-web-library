@@ -29,7 +29,7 @@ test("its container and label are parts, each with every base property", () => {
   );
 });
 
-test("the input's own attributes reach the input, its parts take the mark's color, and checked it is filled", () => {
+test("the input's own attributes reach the input, its parts take the mark's color, and checked it keeps its variant", () => {
   const focus = vi.fn();
   render(
     <ToggleMark
@@ -59,7 +59,7 @@ test("the input's own attributes reach the input, its parts take the mark's colo
   fireEvent.focus(input);
   expect(focus).toHaveBeenCalledOnce();
   const mark = input.parentElement!.querySelector("[data-square]")!;
-  expect(mark.getAttribute("data-variant")).toBe("filled");
+  expect(mark.getAttribute("data-variant")).toBe("transparent");
   expect(input.closest("label")!.getAttribute("data-color")).toBe("red");
   expect(screen.getByText("Terms").getAttribute("data-color")).toBe("blue");
 });

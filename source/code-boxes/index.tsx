@@ -10,8 +10,8 @@ import type { CodeBoxesProperties } from "@sharadox/graphical-user-interface-web
  * box it is on (on an empty box, Backspace clears the one before), the arrows move back and forth, and pasting the
  * code (or the phone filling it in from a message) fills every box at once. The whole code is in one hidden field for
  * forms; `onComplete` fires once every box has its digit. It builds on Box: every base property works on the group
- * (a row of its boxes, `gap` 8) and wins over its defaults; its part `digit` (each digit's box, a large outlined
- * index field box by default) takes the group's color, color style, corner, line, size and glass, then its own. An
+ * (a row of its boxes spread over its width, `gap` 8) and wins over its defaults; its part `digit` (each digit's
+ * box, exactly square at the size's 16, 32 or 48 pixels: a medium outlined index field box by default) takes the group's color, color style, corner, line, size and glass, then its own. An
  * invalid code's boxes are always in the error color.
  *
  * @example
@@ -80,7 +80,7 @@ export function CodeBoxes({
   return (
     <Box
       gap={8}
-      align="stretch"
+      justify="space-between"
       state="index"
       {...defined(base)}
       role="group"
@@ -91,9 +91,10 @@ export function CodeBoxes({
       {digits.map((digit, index) => (
         <Box
           key={index}
+          square
           variant="outlined"
           color="index"
-          size="large"
+          size="medium"
           state={disabled ? "disabled" : "index"}
           {...part}
           field

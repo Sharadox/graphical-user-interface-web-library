@@ -8,7 +8,7 @@ import styles from "./index.module.scss";
 
 /**
  * The list a select or a combobox opens, under its field (coming in with a fade and leaving the same way): an
- * outlined glass panel of options, the chosen one with a check, the keyboard's one lit (`aria-activedescendant` points
+ * outlined glass panel of options, the chosen one active (in the others' variant, over their state) with a check, the keyboard's one lit (`aria-activedescendant` points
  * at it, and it scrolls into view). The pointer moves the light; a click chooses. Focus stays on the field.
  *
  * It builds on Box: every base property reaches the list (a `ul` by default) and wins over its defaults. Its part:
@@ -71,6 +71,8 @@ export function Listbox({
             id: `${id}-${index}`,
             role: "option",
             "aria-selected": each.value === chosen,
+            // The chosen option keeps the others' variant and shows the active state (and its check).
+            ...(each.value === chosen && { state: "active" as const }),
             ...(index === active && { "data-active": "" }),
             onPointerMove: () => onActive(index),
             // Pressing an option keeps the focus on the field.
