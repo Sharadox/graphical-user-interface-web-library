@@ -1,19 +1,19 @@
-// The boxes share the width, each at least as tall as a large field, the digits centered in its text size.
-// The group is a box (a row, its gap); it takes its container's width.
+// The boxes are spread over the width, each exactly a square of its size (16, 32 or 48 pixels), the digits centered
+// in its text size. The group is a box (a row, its gap); it takes its container's width.
 :where(.boxes) {
   inline-size: 100%;
 }
 
 .cell {
-  flex: 1 1 0;
-  min-inline-size: 0;
+  flex: none;
+  inline-size: var(--current-minimum-size);
+  block-size: var(--current-minimum-size);
 }
 
 :where(.box) {
   box-sizing: border-box;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: var(--section-minimum-size);
   margin: 0;
   border: 0;
   outline: 0;

@@ -8,12 +8,12 @@ import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-li
 import styles from "./index.module.scss";
 
 /**
- * An on/off switch beside its label: a round track, outlined when off and filled when on, whose thumb glides across.
+ * An on/off switch beside its label: a round track (outlined, or the variant given, on or off) whose thumb
+ * glides to its end when on.
  * A change shows at once: while an asynchronous `onChange` runs the thumb holds a spinner and clicks are ignored, and
  * if it answers `false` the switch flips back.
  *
- * It builds on Box: every base property goes to the track and wins over its defaults (but its variant, filled while
- * on, and every `aria-*`, which goes to the button with the switch role; its own `aria-checked` stays). Its parts, each with every base property after the track's color, color style, corner, line, size and glass:
+ * It builds on Box: every base property goes to the track and wins over its defaults (but every `aria-*`, which goes to the button with the switch role; its own `aria-checked` stays). Its parts, each with every base property after the track's color, color style, corner, line, size and glass:
  * `container` (the `<button>` around it all, which stays one, with the switch role), `thumb` and `labelBox`.
  *
  * @example
@@ -80,7 +80,6 @@ export function Switch(properties: SwitchProperties) {
         size="medium"
         state={disabled ? "disabled" : "index"}
         {...defined(base)}
-        {...(current && { variant: "filled" })}
         className={classNames(styles.track, base.className)}
       >
         <Box as="span" {...partProperties(base, thumb)} className={classNames(styles.knob, thumb?.className)}>

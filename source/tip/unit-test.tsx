@@ -150,16 +150,26 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("transparent");
 });
 
-test("its button and its bubble follow the pointer by default; only the button has the hand cursor", () => {
+test("its button follows the pointer by default, with the hand cursor", () => {
   followsThePointer(
     (base) => <Tip label="Help" text="A tip." {...base} />,
     (container) => container.querySelector('[aria-label="Help"]')!,
     { pressable: true },
   );
-  followsThePointer(
-    (bubble) => <Tip label="Help" text="A tip." bubble={bubble} />,
-    (container) => container.querySelector('[role="tooltip"]')!,
-  );
+});
+
+test("its bubble is its button's variant in the pressed look, unless the bubble sets its own", () => {
+  const { rerender } = render(<Tip label="Help" text="A tip." />);
+  const bubble = () => screen.getByRole("tooltip", { hidden: true });
+  expect(bubble().getAttribute("data-variant")).toBe("transparent");
+  expect(bubble().getAttribute("data-state")).toBe("active");
+  expect(bubble().hasAttribute("data-pressable")).toBe(false);
+  rerender(<Tip label="Help" text="A tip." variant="outlined" />);
+  expect(bubble().getAttribute("data-variant")).toBe("outlined");
+  expect(bubble().getAttribute("data-state")).toBe("active");
+  rerender(<Tip label="Help" text="A tip." variant="filled" bubble={{ variant: "outlined", state: "enabled" }} />);
+  expect(bubble().getAttribute("data-variant")).toBe("outlined");
+  expect(bubble().getAttribute("data-state")).toBe("enabled");
 });
 
 test("medium by default, like every piece: its button and its bubble", () => {
