@@ -5,8 +5,9 @@ import styles from "./index.module.scss";
 
 /**
  * The page's width: a box as wide as its container up to `--wrapper-width` (1280, its padding included), centered,
- * with `--wrapper-padding` (16) inside on each side, so content never touches the screen's edges. It builds on Box:
- * every base property works (any element with `as`).
+ * with `--wrapper-padding` (16) inside on each side, so content never touches the screen's edges, and
+ * `--wrapper-block-padding` (32) above and below, while no padding is passed. It builds on Box: every base property
+ * works (any element with `as`).
  *
  * @example
  * <Wrapper as="main" direction="top-to-bottom" gap={64}>…</Wrapper>

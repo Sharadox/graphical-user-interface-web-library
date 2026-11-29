@@ -1,6 +1,7 @@
-import type { MouseEvent } from "react";
+import type { FocusEvent, MouseEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
+import { focusedByPointer } from "@sharadox/graphical-user-interface-web-library/focus-source";
 import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-library/responsive";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
@@ -105,6 +106,16 @@ function pressControl(event: MouseEvent<HTMLElement>) {
   if (!control) return;
   if (control instanceof HTMLButtonElement) control.click();
   else control.focus();
+}
+
+/** A field's focus moving in, from outside or between its own controls: marked when a pointer moved it. */
+function markFocus(event: FocusEvent<HTMLElement>) {
+  event.currentTarget.toggleAttribute("data-pointer-focus", focusedByPointer());
+}
+
+/** A field's focus leaving it altogether: the next focus decides again. */
+function unmarkFocus(event: FocusEvent<HTMLElement>) {
+  if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.removeAttribute("data-pointer-focus");
 }
 
 /** The attributes for a set of looks, each for every width or per breakpoint. */
@@ -226,6 +237,8 @@ export function Box(properties: BoxProperties) {
   );
   const inside = glowBoundary === "inside" && glow;
   const onClick = element.onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined;
+  const onFocus = element.onFocus as ((event: FocusEvent<HTMLElement>) => void) | undefined;
+  const onBlur = element.onBlur as ((event: FocusEvent<HTMLElement>) => void) | undefined;
   const held = (
     <>
       {inside}
@@ -259,6 +272,14 @@ export function Box(properties: BoxProperties) {
         onClick: (event: MouseEvent<HTMLElement>) => {
           onClick?.(event);
           pressControl(event);
+        },
+        onFocus: (event: FocusEvent<HTMLElement>) => {
+          onFocus?.(event);
+          markFocus(event);
+        },
+        onBlur: (event: FocusEvent<HTMLElement>) => {
+          onBlur?.(event);
+          unmarkFocus(event);
         },
       })}
       className={classNames(styles.box, className)}

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import type { MouseEvent } from "react";
+import { useContext, type MouseEvent } from "react";
 import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
+import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
 import type { BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 
@@ -9,7 +10,7 @@ import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-li
  * The button: a `<button>`, or with `href` a link (next/link's `Link`, or the site's own `link`) that looks the same,
  * so the two can never drift apart. It builds on Box: every base property works (any variant, color, color style,
  * corner, line and size, each per breakpoint too, a prefix and a suffix section, one square icon, glass, glow,
- * layout) and wins over its defaults (outlined, index). Its tag stays its own, for the keyboard. While `loading` it
+ * layout) and wins over its defaults (outlined, index, or a `ButtonDefault` around it). Its tag stays its own, for the keyboard. While `loading` it
  * shows the spinner, is marked busy and ignores clicks, so an action never runs twice; a set `active` state (the
  * current page, say) ignores them too, while a `chosen` one (a tab, an option, a day) shows the same active look and
  * still takes clicks and focus; disabled, a link loses its address. It is a client component (it handles
@@ -32,6 +33,8 @@ export function Button(properties: ButtonProperties) {
     type,
     ...base
   } = properties;
+  // The defaults of the piece it sits in (the bar's actions), over its own.
+  const inherited = useContext(ButtonDefault);
   // Its tag is its own: a real button for the keyboard, or the link component.
   delete (base as { as?: unknown }).as;
   // Chosen (a tab, an option, a day): active whatever state is set, unless disabled or busy; it still takes clicks.
@@ -49,6 +52,7 @@ export function Button(properties: ButtonProperties) {
   const box = {
     variant: "outlined" as const,
     color: "index",
+    ...defined(inherited),
     ...defined(base),
     interactive: true,
     state: currentState,
