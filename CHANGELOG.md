@@ -2,6 +2,12 @@
 
 ## 0.2.0
 
+- Every piece follows the pointer by default (hover and pressed looks) unless a `state` is set; the hand cursor only
+  where a click does something (`data-pressable`). Text and icons are always the size's text size (an avatar's
+  initial and icon, a card's description, hints, errors, weekdays, code digits).
+- The line between a box's sections follows its direction, at every breakpoint. A sectioned box pads inside its
+  sections, every control alone in a section fills it to the box's edge, and a click on the border presses the
+  section under it (the number field's plus, say).
 - Every piece builds on Box: each takes all of Box's properties (every look, every layout value, `as`, any attribute)
   plus its own, and what is passed wins over the piece's defaults. A piece made of several boxes takes them on its main
   box, and each part through a property of its own (`listbox`, `panel`, `closeButton`…), starting from the piece's

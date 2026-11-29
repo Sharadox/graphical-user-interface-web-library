@@ -161,7 +161,7 @@ everything below it: on the page, in one part of it, or on one piece.
   prefix={<Icon name="user" />} // a section, at least square
   suffix="→"
   square // one icon or character, no padding
-  interactive // hover and pressed looks, a pointer cursor, states
+  interactive // sections and states (hover and pressed looks); the hand cursor only where a click does something
   state="hover" // index (default: follows the pointer) | enabled | hover | active | loading | disabled, set for good
   icon="plus" // first in the content
   glass={false} // on by default
@@ -249,6 +249,16 @@ how they show it. An error stays in the error color. Buttons stay `<button>`s (o
 stay `<label>`s: their keyboard and click behavior depends on it. A piece's own event handlers join the caller's
 (`ownProperties`): the caller's runs first, then the piece's, unless the caller prevented the event's default.
 
+- **States everywhere.** Every piece's main box (and each visible part: a tab, an option, an item) follows the
+  pointer by default (`state="index"`: the hover look on hover, the pressed look while pressed); any other `state`
+  stays. A box given a `state` alone gets them too. The hand cursor shows only where a click does something (a
+  button, a link, a label, a control, something with `onClick` or a pressable role: `data-pressable`). Text and
+  icons are always the size's text size (12, 14 or 16 pixels), avatars included.
+- **The whole surface works.** A sectioned box's padding lives in its sections, so sections reach its edge; a control
+  alone in a section or the content (an input, a select's button, the number field's minus and plus) fills it to the
+  edge, keeping its text where it was (`--control-padding-*`, `--control-radius`). A click on the box's border goes
+  to the section under the pointer. The line between sections sits between them in every `direction`, at every
+  breakpoint (`--box-leading-*`).
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.
