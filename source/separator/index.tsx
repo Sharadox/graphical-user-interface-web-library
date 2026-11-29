@@ -6,7 +6,7 @@ import styles from "./index.module.scss";
 /**
  * A line between things: across a column by default, or vertical between items in a row. It is the color's border
  * color (index's by default), in the line style and thickness. It builds on Box: every base property works and wins
- * over its defaults. It is a `div` with the separator role, as a box always has content to hold (an `hr` holds none).
+ * over its defaults. It is an `hr` (a box holding nothing renders as a void element), named a separator either way.
  *
  * @example
  * <Separator />
@@ -15,6 +15,7 @@ import styles from "./index.module.scss";
 export function Separator({ orientation = "horizontal", className, ...base }: SeparatorProperties) {
   return (
     <Box
+      as="hr"
       color="index"
       {...base}
       role="separator"

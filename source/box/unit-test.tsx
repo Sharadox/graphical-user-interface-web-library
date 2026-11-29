@@ -392,3 +392,15 @@ test("a piece's own handlers join the caller's: the caller's runs first, and the
   (prevented.onClick as (event: unknown) => void)(event);
   expect(calls).toEqual([]);
 });
+
+test("a box holding nothing passes no children, so it can be a void element (an hr, an img)", () => {
+  const { container } = render(<Box as="hr" color="red" />);
+  expect(container.firstElementChild!.tagName).toBe("HR");
+  expect(container.firstElementChild!.getAttribute("data-color")).toBe("red");
+});
+
+test("a void element can't hold its glow: it glows outside, behind it", () => {
+  const { container } = render(<Box as="hr" glow={{ boundary: "inside" }} />);
+  expect(container.querySelector("hr")!.getAttribute("data-glow-boundary")).toBe("outside");
+  expect(container.querySelector("hr + [data-glow]")).not.toBeNull();
+});

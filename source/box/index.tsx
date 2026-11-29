@@ -25,6 +25,22 @@ const LOOK_ATTRIBUTES: ReadonlyArray<[keyof BoxLook, string]> = [
   ["padding", "data-padding"],
 ];
 
+/** The elements that hold nothing. */
+const VOID_ELEMENTS = new Set([
+  "area",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
+
 /** What takes a click of its own inside a field: its control, a section's button, an option of an open list. */
 const CONTROL = "input, textarea, select, button, a[href], label, [role], [tabindex]";
 
@@ -129,7 +145,8 @@ export function Box(properties: BoxProperties) {
   const sectioned = prefix !== undefined || suffix !== undefined || square || interactive || icon !== undefined;
   const currentState = interactive ? (state ?? "index") : undefined;
   const options = glowing === true ? {} : glowing || {};
-  const glowBoundary = options.boundary ?? "outside";
+  // A void element (an hr, an img) holds nothing, not even its glow: it glows outside.
+  const glowBoundary = VOID_ELEMENTS.has(Element as string) ? "outside" : (options.boundary ?? "outside");
   const glow = glowing && (
     <GlowLayer
       attributes={{
@@ -143,25 +160,8 @@ export function Box(properties: BoxProperties) {
   );
   const inside = glowBoundary === "inside" && glow;
   const onClick = element.onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined;
-  const box = (
-    <Element
-      {...element}
-      {...(field && {
-        onClick: (event: MouseEvent<HTMLElement>) => {
-          onClick?.(event);
-          pressControl(event);
-        },
-      })}
-      className={classNames(styles.box, className)}
-      {...lookAttributes(look)}
-      {...(square && { "data-square": "" })}
-      {...(field && { "data-field": "" })}
-      {...(!glass && { "data-glass": "false" })}
-      {...(glowing && { "data-glow-boundary": glowBoundary })}
-      {...(interactive && { "data-interactive": "", "data-state": currentState })}
-      {...(currentState === "disabled" && { "aria-disabled": "true" })}
-      {...(currentState === "loading" && { "aria-busy": "true" })}
-    >
+  const held = (
+    <>
       {inside}
       {sectioned ? (
         <>
@@ -184,7 +184,29 @@ export function Box(properties: BoxProperties) {
       ) : (
         children
       )}
-    </Element>
+    </>
+  );
+  const box = (
+    <Element
+      {...element}
+      {...(field && {
+        onClick: (event: MouseEvent<HTMLElement>) => {
+          onClick?.(event);
+          pressControl(event);
+        },
+      })}
+      className={classNames(styles.box, className)}
+      {...lookAttributes(look)}
+      {...(square && { "data-square": "" })}
+      {...(field && { "data-field": "" })}
+      {...(!glass && { "data-glass": "false" })}
+      {...(glowing && { "data-glow-boundary": glowBoundary })}
+      {...(interactive && { "data-interactive": "", "data-state": currentState })}
+      {...(currentState === "disabled" && { "aria-disabled": "true" })}
+      {...(currentState === "loading" && { "aria-busy": "true" })}
+      // Holding nothing, it passes no children at all, so it can be a void element (an hr, an img).
+      {...((inside || sectioned || children !== undefined) && { children: held })}
+    />
   );
   if (!glow || inside) return box;
   return (
