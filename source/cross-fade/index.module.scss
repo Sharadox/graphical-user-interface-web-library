@@ -1,0 +1,23 @@
+// Every content in one grid cell: the size is the largest one's. The old one fades out, then the new one in.
+:where(.crossFade) {
+  display: inline-grid;
+}
+
+:where(.item) {
+  display: inline-flex;
+  grid-area: 1/1;
+  justify-content: center;
+  align-items: center;
+  gap: inherit;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--quick-duration) var(--easing),
+    visibility var(--quick-duration) var(--easing);
+}
+
+:where(.item[data-shown]) {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: var(--quick-duration);
+}

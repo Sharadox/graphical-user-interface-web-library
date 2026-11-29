@@ -2,6 +2,7 @@
 import { useId } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
+import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
@@ -23,6 +24,7 @@ export function Navigation(properties: NavigationProperties) {
   const { brand, label, links, actions, menuLabel, closeLabel, collapse = 960, className } = properties;
   const id = useId();
   const menu = useMenu({ wide: `(min-width: ${collapse}px)`, id });
+  const shown = usePresence(menu.open);
   const list = (direction: "left-to-right" | "top-to-bottom") =>
     links.map((link) => (
       <Button
@@ -63,10 +65,12 @@ export function Navigation(properties: NavigationProperties) {
           />
         </Wrapper>
       </Box>
-      {menu.open && (
+      {shown.present && (
         <Box
           as="nav"
           id={id}
+          {...(shown.leaving && { "data-leaving": "" })}
+          onAnimationEnd={shown.onAnimationEnd}
           aria-label={label}
           data-lenis-prevent=""
           direction="top-to-bottom"

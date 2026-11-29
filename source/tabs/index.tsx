@@ -77,6 +77,7 @@ export function Tabs({
         ))}
       </Box>
       <div
+        key={index}
         id={`${id}-panel`}
         role="tabpanel"
         aria-labelledby={`${id}-tab-${index}`}

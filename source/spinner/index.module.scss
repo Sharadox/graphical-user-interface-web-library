@@ -1,3 +1,5 @@
+@use "presence";
+
 :where(.spinner) {
   position: relative;
   display: inline-block;
@@ -5,6 +7,8 @@
   inline-size: 1em;
   block-size: 1em;
   color: inherit;
+
+  @include presence.presence;
 }
 
 :where(.bar) {

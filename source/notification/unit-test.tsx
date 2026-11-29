@@ -41,6 +41,9 @@ test("shows each notification in the region, then lets it go after its time", ()
   fireEvent.click(screen.getByText("warn"));
   expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("warn");
   act(() => void vi.advanceTimersByTime(1000));
+  // Leaving the way it came, then gone.
+  expect(screen.getAllByRole("status")[0]!.hasAttribute("data-leaving")).toBe(true);
+  act(() => void vi.advanceTimersByTime(400));
   expect(region.textContent).toBe("");
 });
 
@@ -56,6 +59,7 @@ test("errors are alerts that stay twice as long; hovering keeps one; the close b
   expect(screen.queryByRole("alert")).not.toBeNull();
   fireEvent.mouseLeave(alert);
   fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  act(() => void vi.advanceTimersByTime(400));
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
@@ -119,4 +123,19 @@ test("every position along each axis places the column of notifications", () => 
   expect(sheet).toMatch(/\[data-vertical=center\]\)[^{]*\{\s*justify-content: center/);
   // Left and right are fixed sides: they swap with the reading direction's start and end.
   expect(sheet).toMatch(/\[data-horizontal=left\]:dir\(rtl\)[^{]*\{\s*align-items: end/);
+});
+
+test("a notification comes in with a fade and leaves the same way, backwards, before it goes", () => {
+  setUp();
+  fireEvent.click(screen.getByText("save"));
+  const notification = screen.getByRole("status");
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(notification.hasAttribute("data-leaving")).toBe(true);
+  fireEvent.animationEnd(notification);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(
+    compile(join(process.cwd(), "source/notification/index.module.scss"), {
+      loadPaths: [join(process.cwd(), "source")],
+    }).css,
+  ).toMatch(/presence-in/);
 });

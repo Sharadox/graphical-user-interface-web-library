@@ -3,6 +3,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Select } from "@sharadox/graphical-user-interface-web-library/select";
 
 afterEach(cleanup);
+// Closed: gone, or leaving the way it came (it goes when its animation ends).
+const gone = (element: Element | null) => element === null || element.hasAttribute("data-leaving");
 const MONTHS = [
   { value: "1", label: "January" },
   { value: "2", label: "February" },
@@ -34,12 +36,12 @@ test("opens on a click, chooses with a click, closes, and keeps the value for fo
   fireEvent.click(screen.getByRole("option", { name: "March" }));
   expect(change).toHaveBeenLastCalledWith("3");
   expect(select.textContent).toContain("March");
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(gone(screen.queryByRole("listbox"))).toBe(true);
   expect((document.querySelector('input[name="month"]') as HTMLInputElement).value).toBe("3");
   fireEvent.click(select);
   expect(screen.getByRole("option", { name: "March" }).getAttribute("aria-selected")).toBe("true");
   fireEvent.click(select);
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(gone(screen.queryByRole("listbox"))).toBe(true);
 });
 
 test("the keyboard works as a native select's", () => {
@@ -86,7 +88,7 @@ test("a click outside closes it; controlled, disabled, an error and any look", (
   expect(select.textContent).toContain("July");
   fireEvent.click(select);
   fireEvent.pointerDown(document.body);
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(gone(screen.queryByRole("listbox"))).toBe(true);
   rerender(<Select label="Month" options={MONTHS} value="7" disabled error="Pick one." color="blue" state="hover" />);
   expect((select as HTMLButtonElement).disabled).toBe(true);
   fireEvent.keyDown(select, { key: "ArrowDown" });

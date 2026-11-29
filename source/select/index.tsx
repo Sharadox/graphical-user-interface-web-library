@@ -139,17 +139,16 @@ export function Select(properties: SelectProperties) {
               </span>
             </button>
           </Box>
-          {open && (
-            <Listbox
-              id={`${control.id}-list`}
-              labelledBy={`${control.id}-label`}
-              options={options}
-              chosen={chosen}
-              active={active}
-              onActive={setActive}
-              onChoose={choose}
-            />
-          )}
+          <Listbox
+            open={open}
+            id={`${control.id}-list`}
+            labelledBy={`${control.id}-label`}
+            options={options}
+            chosen={chosen}
+            active={active}
+            onActive={setActive}
+            onChoose={choose}
+          />
         </div>
       )}
     </Field>

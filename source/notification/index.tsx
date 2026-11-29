@@ -4,6 +4,7 @@ import { Icon } from "@sharadox/icon-web-library/icon";
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { PieceLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import type {
   Notification,
   NotificationContextValue,
@@ -25,7 +26,10 @@ export function useNotification(): NotificationContextValue {
   return useContext(NotificationContext);
 }
 
-/** One notification: hides itself after `duration` (not while the pointer is on it), or with its close button. */
+/**
+ * One notification: hides itself after `duration` (not while the pointer is on it), or with its close button, leaving
+ * the way it came before it goes.
+ */
 function NotificationItem({
   notification,
   duration,
@@ -40,13 +44,20 @@ function NotificationItem({
   onDismiss: (id: number) => void;
 }) {
   const [paused, setPaused] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const presence = usePresence(!leaving);
+  useEffect(() => {
+    if (!presence.present) onDismiss(notification.id);
+  }, [presence.present, notification.id, onDismiss]);
   useEffect(() => {
     if (paused) return;
-    const timer = setTimeout(() => onDismiss(notification.id), notification.tone === "error" ? duration * 2 : duration);
+    const timer = setTimeout(() => setLeaving(true), notification.tone === "error" ? duration * 2 : duration);
     return () => clearTimeout(timer);
-  }, [paused, notification, duration, onDismiss]);
+  }, [paused, notification, duration]);
   return (
     <Box
+      {...(presence.leaving && { "data-leaving": "" })}
+      onAnimationEnd={presence.onAnimationEnd}
       role={notification.tone === "error" ? "alert" : "status"}
       variant="outlined"
       {...look}
@@ -68,7 +79,7 @@ function NotificationItem({
         size="small"
         icon="close"
         aria-label={dismissLabel}
-        onClick={() => onDismiss(notification.id)}
+        onClick={() => setLeaving(true)}
       />
     </Box>
   );

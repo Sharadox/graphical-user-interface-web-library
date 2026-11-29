@@ -160,6 +160,8 @@
   align-self: stretch;
   min-inline-size: 0;
   padding: var(--section-box-padding) calc(var(--section-padding) + var(--section-box-padding));
+  // Loading fades it out under the spinner, and back.
+  transition: opacity var(--quick-duration) var(--easing);
   line-height: min(calc(var(--line-height) * 1em), var(--section-line-limit));
 }
 
@@ -182,6 +184,7 @@
   min-block-size: var(--section-minimum-size);
   min-inline-size: var(--section-minimum-size);
   padding: var(--section-box-padding);
+  transition: opacity var(--quick-duration) var(--easing);
   line-height: min(calc(var(--line-height) * 1em), var(--section-line-limit));
 }
 

@@ -3,6 +3,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Combobox, matches } from "@sharadox/graphical-user-interface-web-library/combobox";
 
 afterEach(cleanup);
+// Closed: gone, or leaving the way it came (it goes when its animation ends).
+const gone = (element: Element | null) => element === null || element.hasAttribute("data-leaving");
 const CITIES = [
   { value: "faro", label: "Faro" },
   { value: "loule", label: "Loulé" },
@@ -29,7 +31,7 @@ test("typing filters the options, a click chooses and fills the input", () => {
   expect(change).toHaveBeenLastCalledWith("olhao");
   expect(input.value).toBe("Olhão");
   expect((document.querySelector('input[name="city"]') as HTMLInputElement).value).toBe("olhao");
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(gone(screen.queryByRole("listbox"))).toBe(true);
 });
 
 test("the keyboard moves, chooses and closes; nothing found says so", () => {
@@ -67,7 +69,7 @@ test("focus opens it, a click outside closes it; controlled, disabled and any lo
   fireEvent.focus(input);
   expect(screen.getAllByRole("option")).toHaveLength(4);
   fireEvent.pointerDown(document.body);
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(gone(screen.queryByRole("listbox"))).toBe(true);
   rerender(
     <Combobox
       label="City"
@@ -83,7 +85,7 @@ test("focus opens it, a click outside closes it; controlled, disabled and any lo
   expect(input.disabled).toBe(true);
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: "ArrowDown" });
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(gone(screen.queryByRole("listbox"))).toBe(true);
   const field = input.closest("[data-field]")!;
   expect(field.getAttribute("data-color")).toBe("red");
   expect(field.getAttribute("data-state")).toBe("active");

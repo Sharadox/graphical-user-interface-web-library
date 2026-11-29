@@ -5,6 +5,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { DatePicker, monthDays, parseDay, formatDay } from "@sharadox/graphical-user-interface-web-library/date-picker";
 
 afterEach(cleanup);
+// Closed: gone, or leaving the way it came (it goes when its animation ends).
+const gone = (element: Element | null) => element === null || element.hasAttribute("data-leaving");
 const WORDS = { previousLabel: "Previous month", nextLabel: "Next month" };
 
 test("days as yyyy-mm-dd, read and written without time zones", () => {
@@ -48,7 +50,7 @@ test("a field showing the day in the page's language; the calendar opens on it",
   fireEvent.click(screen.getByRole("button", { name: /February 12, 2026/ }));
   expect(change).toHaveBeenLastCalledWith("2026-02-12");
   expect(field.textContent).toContain("February 12, 2026");
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
 
 test("the keyboard moves by day, week and month; Enter chooses, Escape closes", () => {
@@ -79,7 +81,7 @@ test("the keyboard moves by day, week and month; Enter chooses, Escape closes", 
   expect(change).toHaveBeenLastCalledWith("2026-01-15");
   fireEvent.click(screen.getByRole("button", { name: /Visit/ }));
   key("Escape");
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
 
 test("the arrows change month; days outside the limits can't be chosen; a press outside closes", () => {
@@ -113,7 +115,7 @@ test("the arrows change month; days outside the limits can't be chosen; a press 
   expect((screen.getByRole("button", { name: "Previous month" }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.keyDown(document.activeElement!, { key: "Enter" });
   expect(change).toHaveBeenLastCalledWith("2026-02-20");
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
   fireEvent.click(field);
   // A day outside the limits isn't chosen, by key or by click.
   fireEvent.keyDown(document.activeElement!, { key: "PageUp" });
@@ -123,7 +125,7 @@ test("the arrows change month; days outside the limits can't be chosen; a press 
   fireEvent.pointerDown(screen.getByRole("dialog"));
   expect(screen.getByRole("dialog")).toBeDefined();
   fireEvent.pointerDown(document.body);
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
   expect(field.textContent).toContain("Choose a day");
 });
 
@@ -143,7 +145,7 @@ test("a second press on the field closes it; an error alone turns it to the erro
   expect(field.closest("[data-field]")!.getAttribute("data-color")).toBe("error");
   fireEvent.click(field);
   fireEvent.click(field);
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
 
 test("disabled alone shows as disabled", () => {
@@ -171,4 +173,18 @@ test("takes glass, glow and an icon, and a prefix of its own", () => {
   expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
   expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
   expect(field.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});
+
+test("its calendar comes in with a fade and leaves the same way, backwards", () => {
+  render(<DatePicker label="Day" previousLabel="Previous" nextLabel="Next" />);
+  fireEvent.click(screen.getByRole("button", { name: /Day/ }));
+  const calendar = screen.getByRole("dialog");
+  fireEvent.click(screen.getByRole("button", { name: /Day/ }));
+  expect(calendar.hasAttribute("data-leaving")).toBe(true);
+  fireEvent.animationEnd(calendar);
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  expect(
+    compile(join(process.cwd(), "source/date-picker/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] })
+      .css,
+  ).toMatch(/presence-in/);
 });

@@ -1,3 +1,5 @@
+@use "presence";
+
 // The bar: sticky, see-through over the page (glass), a line under it. Plain classes, to beat the box's own values.
 .bar {
   position: sticky;
@@ -26,7 +28,9 @@
   padding: var(--scale-16) var(--wrapper-padding) var(--scale-32);
   background: var(--background-color);
   overscroll-behavior: contain;
-  animation: open var(--duration) var(--easing);
+  --presence-translate: 0 calc(-1 * var(--scale-8));
+
+  @include presence.presence;
 }
 
 .menuLink {
@@ -49,18 +53,5 @@
         display: inline-flex;
       }
     }
-  }
-}
-
-@keyframes open {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--scale-8)));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu {
-    animation: none;
   }
 }

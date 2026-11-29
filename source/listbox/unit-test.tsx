@@ -15,6 +15,7 @@ test("options with ids for the field, the chosen one selected, the active one li
   const choose = vi.fn();
   render(
     <Listbox
+      open
       id="list"
       labelledBy="label"
       options={OPTIONS}
@@ -39,6 +40,7 @@ test("options with ids for the field, the chosen one selected, the active one li
 test("an empty list says so when told what to say", () => {
   render(
     <Listbox
+      open
       id="list"
       labelledBy="label"
       options={[]}
@@ -59,4 +61,26 @@ test("its own background is glass", () => {
   expect(sheet).toMatch(
     /\.list \{[^}]*background: [^;]+;[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
   );
+});
+
+test("comes in with a fade and leaves the same way, backwards, before it goes", () => {
+  const properties = {
+    id: "list",
+    labelledBy: "label",
+    options: OPTIONS,
+    chosen: "a",
+    active: 0,
+    onActive: () => {},
+    onChoose: () => {},
+  };
+  const { rerender } = render(<Listbox {...properties} open />);
+  rerender(<Listbox {...properties} open={false} />);
+  const list = screen.getByRole("listbox");
+  expect(list.hasAttribute("data-leaving")).toBe(true);
+  fireEvent.animationEnd(list);
+  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(
+    compile(join(process.cwd(), "source/listbox/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] })
+      .css,
+  ).toMatch(/presence-in/);
 });
