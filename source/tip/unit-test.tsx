@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { compile } from "sass";
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Tip } from "@sharadox/graphical-user-interface-web-library/tip";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -92,30 +92,89 @@ test("takes every look, an icon, and places its tip anywhere along each axis (ab
   expect(button.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
 });
 
-test("its tip sits on every side and corner, left and right swapping in right-to-left text", () => {
+test("its tip sits on every side and corner of its button, in the top layer, start and end following the text", () => {
   const sheet = compile(join(process.cwd(), "source/tip/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(
-    /\[data-vertical=end\][^{]*\.bubble[^{]*\{[^}]*inset-block-start: calc\(100% \+ var\(--scale-8\)\)/,
-  );
-  expect(sheet).toMatch(/\[data-horizontal=end\][^{]*\.bubble[^{]*\{[^}]*inset-inline-start: 100%/);
-  expect(sheet).toMatch(/\[data-horizontal=left\][^{]*\.bubble[^{]*\{[^}]*right: 100%/);
+  expect(sheet).toMatch(/\.bubble \{[^}]*position: fixed;[^}]*position-area: var\(--tip-y\) var\(--tip-x\);/);
+  expect(sheet).toMatch(/\.bubble \{[^}]*margin: var\(--scale-8\);/);
+  const area = (attribute: string, axis: string, value: string) =>
+    expect(sheet).toMatch(new RegExp(`\\[data-${attribute}\\][^{]*\\{[^}]*--tip-${axis}: ${value};`));
+  area("vertical=start", "y", "y-start");
+  area("vertical=top", "y", "y-start");
+  area("vertical=center", "y", "center");
+  area("vertical=end", "y", "y-end");
+  area("vertical=bottom", "y", "y-end");
+  area("horizontal=start", "x", "x-start");
+  area("horizontal=center", "x", "center");
+  area("horizontal=end", "x", "x-end");
+  area("horizontal=left", "x", "left");
+  area("horizontal=right", "x", "right");
+  expect(sheet).not.toMatch(/inset-block-start: calc\(100%/);
 });
 
-test("its tip fades in and out the same way", () => {
-  render(<Tip label="Help" text="A tip." />);
-  const button = screen.getByRole("button", { name: "Help" });
-  const tip = screen.getByRole("tooltip", { hidden: true });
-  fireEvent.focus(button);
-  expect(tip.hasAttribute("data-open")).toBe(true);
-  fireEvent.blur(button);
-  expect(tip.hasAttribute("data-open")).toBe(false);
+test("its tip fades in and out the same way, in the top layer from the moment it opens until it has faded", () => {
+  vi.useFakeTimers();
+  const show = vi.fn();
+  const hide = vi.fn();
+  HTMLElement.prototype.showPopover = show;
+  HTMLElement.prototype.hidePopover = hide;
+  try {
+    render(<Tip label="Help" text="A tip." />);
+    const button = screen.getByRole("button", { name: "Help" });
+    const tip = screen.getByRole("tooltip", { hidden: true });
+    expect(tip.getAttribute("popover")).toBe("manual");
+    expect(show).not.toHaveBeenCalled();
+    fireEvent.focus(button);
+    expect(tip.hasAttribute("data-open")).toBe(true);
+    expect(show.mock.contexts).toEqual([tip]);
+    const name = (button.parentElement as HTMLElement).style.getPropertyValue("anchor-name");
+    expect(tip.style.getPropertyValue("position-anchor")).toBe(name);
+    fireEvent.blur(button);
+    expect(tip.hasAttribute("data-open")).toBe(false);
+    expect(hide).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(400));
+    expect(hide.mock.contexts).toEqual([tip]);
+  } finally {
+    vi.useRealTimers();
+    delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
+    delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
+  }
   const sheet = compile(join(process.cwd(), "source/tip/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(/\.bubble \{[^}]*opacity: 0;[^}]*visibility: hidden;[^}]*transition:/);
   expect(sheet).toMatch(/\.bubble\[data-open\] \{[^}]*opacity: 1;[^}]*visibility: visible/);
+  // Coming into the top layer, it starts hidden, so it fades in.
+  expect(sheet).toMatch(/@starting-style \{[^@]*\.bubble\[data-open\] \{[^}]*opacity: 0;/);
+});
+
+test("without anchor positioning, its tip is placed where it is told around its button", () => {
+  const supports = vi.spyOn(Object.getPrototypeOf(CSS) as typeof CSS, "supports").mockReturnValue(false);
+  const width = vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+  const height = vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
+  const box = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return (
+      this.getAttribute("role") === "tooltip"
+        ? { width: 200, height: 60 }
+        : { top: 400, left: 400, width: 40, height: 40 }
+    ) as DOMRect;
+  });
+  try {
+    const { rerender } = render(<Tip label="Help" text="A tip." />);
+    const button = screen.getByRole("button", { name: "Help" });
+    const tip = screen.getByRole("tooltip", { hidden: true });
+    fireEvent.focus(button);
+    // Above, centered.
+    expect([tip.style.top, tip.style.left]).toEqual(["340px", "320px"]);
+    fireEvent.blur(button);
+    rerender(<Tip label="Help" text="A tip." horizontal="end" vertical="center" />);
+    fireEvent.focus(button);
+    // After it, centered down it.
+    expect([tip.style.top, tip.style.left]).toEqual(["390px", "440px"]);
+  } finally {
+    for (const mock of [supports, width, height, box]) mock.mockRestore();
+  }
 });
 
 test("its trigger's own handlers join the caller's; a prevented click opens nothing", () => {

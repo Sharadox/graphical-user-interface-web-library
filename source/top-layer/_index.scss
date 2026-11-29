@@ -1,0 +1,17 @@
+// A floating panel in the top layer (`useTopLayer`, `popover="manual"`): fixed, over the browser's popover defaults
+// (centered in the viewport, with a margin, a border and a scroll of its own), placed by its anchor. Its
+// `position-area` (below, its start edge on the anchor's, by default) flips to the other side when there's no room,
+// and spans the viewport, centered on the anchor, when neither side has any. Where the browser has no top layer, it
+// still sits above what follows.
+@mixin panel($area: y-end span-x-end) {
+  position: fixed;
+  z-index: 20;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  position-area: $area;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+}

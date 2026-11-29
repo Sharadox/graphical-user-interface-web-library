@@ -910,3 +910,42 @@ test("the field box follows the pointer with the hand cursor; its layout boxes a
   const { container } = render(<DatePicker {...PICKER} panel={{ state: "enabled" }} />);
   expect(opened('[role="dialog"]')(container).getAttribute("data-state")).toBe("enabled");
 });
+
+test("its panel opens in the top layer, by its field, before the focus moves into it; its zone list too", () => {
+  const focusedWhenShown: (Element | null)[] = [];
+  HTMLElement.prototype.showPopover = vi.fn(() => focusedWhenShown.push(document.activeElement));
+  HTMLElement.prototype.hidePopover = vi.fn();
+  try {
+    deviceZone("Europe/Lisbon");
+    const { container } = render(<DatePicker {...PICKER} {...ZONE} />);
+    open();
+    const panel = screen.getByRole("dialog");
+    expect(panel.getAttribute("popover")).toBe("manual");
+    expect(HTMLElement.prototype.showPopover).toHaveBeenCalledTimes(1);
+    // Shown first, then focused inside.
+    expect(panel.contains(focusedWhenShown[0]!)).toBe(false);
+    expect(panel.contains(document.activeElement)).toBe(true);
+    const anchor = container
+      .querySelector('[aria-haspopup="dialog"]')!
+      .closest(`div:has(> [role="dialog"])`) as HTMLElement;
+    expect(panel.parentElement).toBe(anchor);
+    expect(panel.style.getPropertyValue("position-anchor")).toBe(anchor.style.getPropertyValue("anchor-name"));
+    // The zone list opens in the top layer too, over the panel.
+    fireEvent.focus(within(panel).getByRole("combobox", { name: "Time Zone" }));
+    expect(within(panel).getByRole("listbox", { name: "Time Zone" }).getAttribute("popover")).toBe("manual");
+    expect(HTMLElement.prototype.showPopover).toHaveBeenCalledTimes(2);
+  } finally {
+    delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
+    delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
+  }
+});
+
+test("its panel's style: in the top layer, below its field (above without room), its own width", () => {
+  const css = sheet();
+  expect(css).toMatch(
+    /\.panel \{[^}]*position: fixed;[^}]*position-area: y-end span-x-end;[^}]*position-try-fallbacks:/,
+  );
+  expect(css).toMatch(/\.panel \{[^}]*margin-block: var\(--scale-4\);/);
+  expect(css).toMatch(/\.panel \{[^}]*inline-size: max-content;/);
+  expect(css).not.toMatch(/inset-block-start: calc\(100%/);
+});

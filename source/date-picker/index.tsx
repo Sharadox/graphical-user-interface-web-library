@@ -5,6 +5,7 @@ import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
+import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Combobox } from "@sharadox/graphical-user-interface-web-library/combobox";
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
@@ -183,7 +184,8 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
 
 /**
  * A date, time and time zone picker: a field box showing the value in the page's language, opening a panel under it
- * with the parts it is given, each on or off: the date (on by default) in a calendar, the time (`time`) in columns of
+ * (above it without room below), in the browser's top layer so no ancestor that scrolls or clips can cut it, with
+ * the parts it is given, each on or off: the date (on by default) in a calendar, the time (`time`) in columns of
  * hours, minutes and (with `seconds`) seconds with a switch between the 24-hour clock (the default) and the 12-hour
  * one, and the time zone (`timeZone`) in a searchable list of every zone the browser knows, by place (the device's
  * first, and chosen until another is). The value is its parts (`{ year, month, day, hour, minute, second,
@@ -297,6 +299,9 @@ export function DatePicker(properties: DatePickerProperties) {
   const [openedOn, setOpenedOn] = useState(focused);
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLButtonElement>(null);
+  const panelElement = useRef<HTMLDivElement>(null);
+  // In the top layer while it is on the page (leaving too), by its field; shown before the focus moves in.
+  useTopLayer(panelElement, presence.present);
   const shown = parseIsoDate(focused) as Required<Pick<DateTimeParts, "year" | "month" | "day">>;
 
   const write = (day: string, options: Intl.DateTimeFormatOptions) =>
@@ -535,8 +540,10 @@ export function DatePicker(properties: DatePickerProperties) {
               align="stretch"
               gap={12}
               padding={12}
+              ref={panelElement}
               {...ownProperties(panel, {
                 role: "dialog",
+                popover: "manual",
                 "aria-labelledby": `${control.id}-label`,
                 ...(presence.leaving && { "data-leaving": "" }),
                 onAnimationEnd: presence.onAnimationEnd,

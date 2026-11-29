@@ -289,3 +289,71 @@ test("on a filled list its options take the text on its fill (color inherit), so
   render(<Listbox {...LIST} variant="transparent" color="red" />);
   expect(screen.getAllByRole("option")[0]!.getAttribute("data-color")).toBe("red");
 });
+
+test("open, it shows in the top layer, by its field (its parent), out of reach of any ancestor's clipping", () => {
+  const show = vi.fn();
+  const hide = vi.fn();
+  HTMLElement.prototype.showPopover = show;
+  HTMLElement.prototype.hidePopover = hide;
+  try {
+    const { rerender } = render(
+      <div data-testid="field">
+        <Listbox {...LIST} />
+      </div>,
+    );
+    const list = screen.getByRole("listbox");
+    expect(list.getAttribute("popover")).toBe("manual");
+    expect(show.mock.contexts).toEqual([list]);
+    const name = screen.getByTestId("field").style.getPropertyValue("anchor-name");
+    expect(name).not.toBe("");
+    expect(list.style.getPropertyValue("position-anchor")).toBe(name);
+    // It stays in the top layer while it leaves.
+    rerender(
+      <div data-testid="field">
+        <Listbox {...LIST} open={false} />
+      </div>,
+    );
+    expect(hide).not.toHaveBeenCalled();
+    expect(list.isConnected).toBe(true);
+    // Then it goes from the page, which takes it out of the top layer.
+    fireEvent.animationEnd(list);
+    expect(list.isConnected).toBe(false);
+  } finally {
+    delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
+    delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
+  }
+});
+
+test("without anchor positioning, it is placed under its field and at least as wide", () => {
+  const supports = vi.spyOn(Object.getPrototypeOf(CSS) as typeof CSS, "supports").mockReturnValue(false);
+  const width = vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+  const height = vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
+  const box = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return (
+      this.dataset.testid === "field" ? { top: 10, left: 20, width: 240, height: 40 } : { width: 240, height: 100 }
+    ) as DOMRect;
+  });
+  try {
+    render(
+      <div data-testid="field">
+        <Listbox {...LIST} />
+      </div>,
+    );
+    const list = screen.getByRole("listbox");
+    expect([list.style.top, list.style.left, list.style.minInlineSize]).toEqual(["50px", "20px", "240px"]);
+  } finally {
+    for (const mock of [supports, width, height, box]) mock.mockRestore();
+  }
+});
+
+test("its style: in the top layer, below its field and at least as wide, flipping above without room", () => {
+  const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(
+    /\.list \{[^}]*position: fixed;[^}]*position-area: y-end span-x-end;[^}]*position-try-fallbacks:/,
+  );
+  expect(sheet).toMatch(/\.list \{[^}]*min-inline-size: anchor-size\(width, 0px\);/);
+  expect(sheet).toMatch(/\.list \{[^}]*margin-block: var\(--scale-4\);/);
+  expect(sheet).not.toMatch(/inset-block-start: calc\(100%/);
+});
