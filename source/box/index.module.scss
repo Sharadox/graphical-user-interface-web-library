@@ -8,7 +8,10 @@
   flex-wrap: var(--box-wrap);
   justify-content: var(--box-justify);
   align-items: var(--box-align);
-  gap: var(--box-gap);
+  // Its gap when given; otherwise none, but in running text its sections (and children) sit apart from its text.
+  gap: calc(
+    var(--box-gap-chosen) * var(--box-gap) + (1 - var(--box-gap-chosen)) * var(--box-inline) * var(--inline-element-gap)
+  );
   min-block-size: var(--box-minimum-size);
   min-inline-size: var(--box-minimum-size);
   // The edge is the line's thickness on every variant but inline: a border on outlined boxes, padding on the others,
@@ -32,6 +35,12 @@
   text-decoration: none;
   // The box's own values don't pass down (they are registered without inheritance); its sections take these.
   --section-padding: var(--box-section-padding);
+  // The space between the elements inside a section (an icon and its words): the box's gap when given, otherwise the
+  // element gap, or the closer inline one in running text.
+  --section-element-gap: calc(
+    var(--box-gap-chosen) * var(--box-gap) + (1 - var(--box-gap-chosen)) *
+      (var(--box-inline) * var(--inline-element-gap) + (1 - var(--box-inline)) * var(--element-gap))
+  );
   // Sections hold the edge's padding themselves (only an outlined box's border stays outside them).
   --section-minimum-size: calc(var(--box-minimum-size) - 2 * var(--box-border-thickness));
   // Sections are parted like the box's edge: by a border on outlined boxes, by as much space on the others.
@@ -169,7 +178,7 @@
   flex-direction: inherit;
   justify-content: inherit;
   align-items: inherit;
-  gap: inherit;
+  gap: var(--section-element-gap);
   align-self: stretch;
   min-inline-size: 0;
   // The edge on every side but those a prefix (on the side the direction leads from) or a suffix (on the other)
@@ -254,6 +263,7 @@
   flex: none;
   justify-content: center;
   align-items: inherit;
+  gap: var(--section-element-gap);
   align-self: stretch;
   min-block-size: var(--section-minimum-size);
   min-inline-size: var(--section-minimum-size);

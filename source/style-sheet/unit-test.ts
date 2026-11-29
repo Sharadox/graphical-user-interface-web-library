@@ -35,7 +35,10 @@ test("shared values, the scale, sizes, corners and lines sit once on the root", 
       "--line-solid:var(--line-line-solid)",
       "--transparent-hover-color-rgb-alpha:var(--transparent-color-rgb-alpha)",
       "--square-corner-radius:0px",
-      "--circle-corner-radius:10000px",
+      "--circle-corner-radius:24px",
+      // The space between the elements inside a section (an icon and its words), and in running text.
+      "--element-gap:var(--scale-8)",
+      "--inline-element-gap:var(--scale-4)",
       "--dashed-line-style:dashed",
       "--small-minimum-size:var(--scale-16)",
       "--large-minimum-size:48px",
@@ -334,8 +337,13 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-edge-thickness:0px",
       "--box-minimum-size:0px",
       "--box-line-limit:10000px",
+      // In running text: its sections sit at the inline gap from its text.
+      "--box-inline:1",
     ]),
   );
+  for (const variant of ["filled", "outlined", "transparent"])
+    expect(rule(sheet, `[data-variant="${variant}"]`)).toContain("--box-inline:0");
+  expect(sheet).toContain('@property --box-inline{syntax:"*";inherits:false;initial-value:0}');
   expect(inBreakpoint(960, '[data-interactive][data-state="hover"][data-variant-960="filled"]{')).toBe(true);
 });
 
@@ -370,7 +378,9 @@ test("direction, alignment, gap and padding are values of the box too", () => {
   expect(rule(sheet, '[data-text-align="start"]')).toEqual(["--box-text-align:start"]);
   expect(rule(sheet, '[data-wrap="wrap"]')).toEqual(["--box-wrap:wrap"]);
   expect(sheet).toContain('@property --box-wrap{syntax:"*";inherits:false;initial-value:nowrap}');
-  expect(rule(sheet, '[data-gap="24"]')).toEqual(["--box-gap:var(--scale-24)"]);
+  // A gap given is chosen: it wins over the space a box's sections keep between their elements.
+  expect(rule(sheet, '[data-gap="24"]')).toEqual(["--box-gap:var(--scale-24)", "--box-gap-chosen:1"]);
+  expect(sheet).toContain('@property --box-gap-chosen{syntax:"*";inherits:false;initial-value:0}');
   expect(rule(sheet, '[data-padding="128"]')).toEqual(["--box-padding:var(--scale-128)"]);
   // Each axis apart: a horizontal position sets the glow's x, a vertical one its y.
   expect(rule(sheet, '[data-glow-horizontal="left"]')).toEqual(["--glow-x:0"]);
@@ -387,7 +397,7 @@ test("direction, alignment, gap and padding are values of the box too", () => {
   const quarter = interfaceStyleSheet(defineInterface({ positions: { horizontal: { "a-quarter": { x: 0.25 } } } }));
   expect(rule(quarter, '[data-glow-horizontal="a-quarter"]')).toEqual(["--glow-x:0.25"]);
   expect(sheet).not.toContain("data-glow-position");
-  expect(inBreakpoint(640, '[data-gap-640="8"]{--box-gap:var(--scale-8)}')).toBe(true);
+  expect(inBreakpoint(640, '[data-gap-640="8"]{--box-gap:var(--scale-8);--box-gap-chosen:1}')).toBe(true);
 });
 
 test("a box's values stay on it: registered without inheritance, starting plain and centered", () => {
@@ -404,4 +414,60 @@ test("a box's values stay on it: registered without inheritance, starting plain 
   expect(sheet).toContain('@property --box-focus-color{syntax:"*";inherits:false;initial-value:currentcolor}');
   expect(sheet).not.toContain("--glow-angle");
   expect(sheet.indexOf("@property")).toBe(0);
+});
+
+const SOURCES = [
+  "color-rgb",
+  "on-color-rgb",
+  "hover-color-rgb",
+  "active-color-rgb",
+  "background-color-rgb",
+  "border-color-rgb",
+  "focus-color-rgb",
+  "color-gradient",
+  "transparent-color-gradient",
+  "transparent-hover-color-gradient",
+  "transparent-active-color-gradient",
+  "color-gradient-weight",
+  "color-gradient-display",
+  "text-fill",
+  "text-clip",
+];
+
+test("color inherit follows the parent: its current color, or the text on its fill when it is filled", () => {
+  // Every colored scope hands its current color down for an inheriting child, at no weight, so a filled box's wins.
+  const colored = [":root", "[data-color]", "[data-color-640]", "[data-color-960]", "[data-color-1280]"];
+  const handing = rule(sheet, `:where(${[...colored, ...SCOPE.slice(6).split(",")].join(",")})`);
+  expect(handing).toEqual(SOURCES.map((source) => `--inherited-${source}:var(--current-${source})`));
+  // A filled box hands down the text on its fill: flat, with its fill as the text on it and its focus ring.
+  expect(rule(sheet, ':where([data-variant="filled"])')).toEqual([
+    "--inherited-color-rgb:var(--current-on-color-rgb)",
+    "--inherited-on-color-rgb:var(--current-background-color-rgb)",
+    "--inherited-hover-color-rgb:var(--current-on-color-rgb)",
+    "--inherited-active-color-rgb:var(--current-on-color-rgb)",
+    "--inherited-background-color-rgb:var(--current-on-color-rgb)",
+    "--inherited-border-color-rgb:var(--current-on-color-rgb)",
+    "--inherited-focus-color-rgb:var(--current-background-color-rgb)",
+    "--inherited-color-gradient:initial",
+    "--inherited-transparent-color-gradient:initial",
+    "--inherited-transparent-hover-color-gradient:initial",
+    "--inherited-transparent-active-color-gradient:initial",
+    "--inherited-color-gradient-weight:0%",
+    "--inherited-color-gradient-display:none",
+    "--inherited-text-fill:currentcolor",
+    "--inherited-text-clip:border-box",
+  ]);
+  // The other variants hand down their color again, so one set at a breakpoint replaces a filled one.
+  expect(rule(sheet, ':where([data-variant="outlined"])')).toEqual(handing);
+  expect(
+    inBreakpoint(960, ':where([data-variant-960="filled"]){--inherited-color-rgb:var(--current-on-color-rgb);'),
+  ).toBe(true);
+  expect(sheet.indexOf(`:where(${colored.join(",")}`)).toBeLessThan(sheet.indexOf(':where([data-variant="filled"])'));
+  // An inheriting box wears what its parent handed down and passes it on as it is (never from itself, which would
+  // loop), at every breakpoint.
+  expect(rule(sheet, '[data-color="inherit"]')).toEqual([
+    ...SOURCES.map((source) => `--current-${source}:var(--inherited-${source})`),
+    ...SOURCES.map((source) => `--inherited-${source}:inherit`),
+  ]);
+  expect(inBreakpoint(640, '[data-color-640="inherit"]{--current-color-rgb:var(--inherited-color-rgb);')).toBe(true);
 });

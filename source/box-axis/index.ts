@@ -19,6 +19,10 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-text-align": "center",
   "box-wrap": "nowrap",
   "box-gap": "0px",
+  // Whether a gap was given (1), which then wins over the space a box's sections keep between their elements.
+  "box-gap-chosen": "0",
+  // Whether the box sits in running text (1, the inline variant): its elements and sections sit closer.
+  "box-inline": "0",
   "box-padding": "0px",
   "box-minimum-size": "0px",
   "box-section-padding": "0px",
@@ -48,6 +52,7 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
  */
 const SIZED: AxisDeclarations = {
   "box-display": "flex",
+  "box-inline": "0",
   "box-section-padding": "var(--current-section-padding)",
   "box-minimum-size": "var(--current-minimum-size)",
   "box-edge-thickness": "var(--line-thickness)",
@@ -151,6 +156,7 @@ export const VARIANT_AXIS: Axis = {
     inline: {
       rest: {
         "box-display": "inline-flex",
+        "box-inline": "1",
         "box-section-padding": "0px",
         "box-minimum-size": "0px",
         "box-border-thickness": "0px",
@@ -274,7 +280,13 @@ export function boxAxes(scale: readonly number[], positions: Positions = DEFAULT
     ALIGN_AXIS,
     TEXT_ALIGN_AXIS,
     WRAP_AXIS,
-    spaced("data-gap", "box-gap", scale),
+    // A gap given is chosen: it is also the space between the elements inside the box's sections.
+    {
+      attribute: "data-gap",
+      values: Object.fromEntries(
+        scale.map((step) => [String(step), { rest: { "box-gap": `var(--scale-${step})`, "box-gap-chosen": "1" } }]),
+      ),
+    },
     spaced("data-padding", "box-padding", scale),
     ...glowAxes(positions),
   ];
