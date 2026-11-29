@@ -2,6 +2,13 @@
 
 ## 0.2.0
 
+- Notifications: `notify(message, color?)` takes any color (success, information, warn and error keep their icons;
+  `tone` and `"plain"` are gone: leave the color out for index). Every provider's notifications at one position share
+  one stack (`data-notification-stack`), so they never overlap; padding 8, gap 8, 16 from the page's edges and the
+  bar (`--bar-height`). The close button is transparent. Outlined notifications and tips' bubbles take the ordinary
+  active tint and blur; an inline tip's bubble is outlined.
+- The date picker opens when its field takes focus. The controls in a field's sections (number fields' minus and plus,
+  the password's eye, the date picker's open button) are no-background and index. Every 1px gap is 4px.
 - The corner style `rounded-square` is now `rounded` (still 4px, the default).
 - A new variant, `no-background`: like transparent, never a background in any state.
 - The active state keeps the hand cursor, like hover.

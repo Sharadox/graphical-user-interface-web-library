@@ -258,10 +258,11 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
 
 - **Neutral defaults.** Every piece starts the same: outlined, index, medium, the interface's corner and line, glass
   on, no glow; only defaults the owner set differ: code boxes large (any character, `characters="numbers"` for digits
-  only); full-width lines square; switches and badges small; notifications active, in their tone's color (plain: index; their
-  close button in their color); tabs, list options and navigation buttons transparent; number fields' buttons foreground, no-background and square; tips'
+  only); full-width lines square; switches and badges small; notifications active, in the color they're given (any color; index without one), padded 8, 8 apart, 16 from the
+  page's edges and the bar, one stack per position whatever the provider, their close button transparent; tabs, list options and navigation buttons transparent; the controls in a field's sections (number fields' minus and plus, square; the password's eye; the date picker's
+  open button) no-background, index; tips'
   bubbles active; a checked mark, a chosen tab, option or day active (no check mark in lists); lists exactly their
-  field's width, options 1px apart, wrapping. Every combination of
+  field's width, options 4px apart, wrapping. Every combination of
   every look exists with its natural behavior, even ones that won't be used.
 - **States everywhere.** A pressable box (a button, link, label, control, field, something with `onClick` or a
   pressable role) follows the pointer by default (`state="index"`: outlined, transparent and inline turn on hover and
