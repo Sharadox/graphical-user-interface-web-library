@@ -56,6 +56,20 @@
   --presence-translate: 0 calc(-1 * var(--scale-4));
 
   @include presence.presence;
+
+  // On a phone it can't fit beside its field (a calendar, time columns and a zone list): a sheet at the bottom of the
+  // screen, across it but for a little room a side, scrolling inside when taller than the screen.
+  @media (max-width: 639.98px) {
+    position-area: none;
+    position-try-fallbacks: none;
+    // Over the coordinates a browser without anchor positioning gets inline from the script.
+    inset: auto var(--scale-8) var(--scale-8) !important;
+    margin: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 2 * var(--scale-8));
+    overflow-y: auto;
+  }
 }
 
 // Unless it is filled, a nearly opaque background behind the glass, so what is in it reads.

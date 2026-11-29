@@ -1170,3 +1170,12 @@ test("the years and the time columns scroll with room for the keyboard's ring in
       new RegExp(`\\.${part}\\) \\{[^}]*padding: calc\\(var\\(--focus-offset\\) \\+ var\\(--focus-thickness\\)\\);`),
     );
 });
+
+test("on a phone its panel is a sheet at the bottom of the screen, scrolling inside when taller than it", () => {
+  const sheet = compile(join(process.cwd(), "source/date-picker/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(
+    /@media \(max-width: 639\.98px\) \{[^@]*\.panel[^{]*\{[^}]*position-area: none;[^}]*inset: auto var\(--scale-8\) var\(--scale-8\) !important;[^}]*max-block-size: calc\(100dvh - 2 \* var\(--scale-8\)\);[^}]*overflow-y: auto;/,
+  );
+});
