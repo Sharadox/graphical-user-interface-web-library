@@ -317,3 +317,40 @@ test("a field is pressable on its whole surface: anywhere outside its control fo
 test("loading fades the content out (the spinner fades in), and back the same way", () => {
   expect(css()).toMatch(/\.content\)[^{]*\{[^}]*transition: opacity var\(--quick-duration\) var\(--easing\)/);
 });
+
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+
+test("the box is the base every piece builds on: every base property reaches it", () => {
+  buildsOnBox(
+    (base) => <Box {...base}>Content</Box>,
+    (container) => container.querySelector("[data-section='content']")?.parentElement ?? container.firstElementChild!,
+  );
+});
+
+test("a part takes its piece's look (color, color style, corner, line, size, glass), then its own properties win", () => {
+  expect(
+    partProperties(
+      {
+        variant: "filled",
+        color: "red",
+        colorStyle: "black",
+        corner: "circle",
+        line: "dashed",
+        size: "large",
+        glass: false,
+        gap: 8,
+      },
+      { color: "blue", padding: 4 },
+    ),
+  ).toEqual({
+    color: "blue",
+    colorStyle: "black",
+    corner: "circle",
+    line: "dashed",
+    size: "large",
+    glass: false,
+    padding: 4,
+  });
+  expect(partProperties({}, undefined)).toEqual({});
+});

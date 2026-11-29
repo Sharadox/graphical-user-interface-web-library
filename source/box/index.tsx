@@ -5,7 +5,7 @@ import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-lib
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
 import { GlowLayer } from "@sharadox/graphical-user-interface-web-library/glow-layer";
-import type { BoxLook, BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxLook, BoxProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import styles from "./index.module.scss";
 
 /** Each look and the attribute that carries it to the interface's style sheet. */
@@ -50,6 +50,23 @@ export function lookAttributes(look: BoxLook): Record<string, string> {
       responsiveAttributes(name, look[key] as Responsive<string | number> | undefined),
     ),
   );
+}
+
+/** What a piece's parts take from it: the looks that make them one piece. */
+const INHERITED = ["color", "colorStyle", "corner", "line", "size", "glass"] as const;
+
+/**
+ * A part's properties (a select's options panel, a dialog's close button): its piece's color, color style, corner,
+ * line, size and glass, then the part's own, which win. Variant, state, glow and layout stay each box's own.
+ *
+ * @example
+ * <Listbox {...partProperties(properties, properties.listbox)} />
+ */
+export function partProperties(piece: PartProperties, part: PartProperties | undefined): PartProperties {
+  const inherited = Object.fromEntries(
+    INHERITED.filter((key) => piece[key] !== undefined).map((key) => [key, piece[key]]),
+  );
+  return { ...inherited, ...part };
 }
 
 /**

@@ -92,7 +92,11 @@ export interface Sections {
   icon?: IconName;
 }
 
-export interface BoxProperties
+/**
+ * Every base property, typed: what each piece builds on (its own properties extend these, minus any it gives another
+ * meaning), so whatever a box can do, every piece can.
+ */
+export interface BaseProperties
   extends BoxLook, BoxModifications, Sections, Omit<HTMLAttributes<HTMLElement>, "color" | "prefix"> {
   /** The element (a tag or a component such as next/link's `Link`); `div` by default. */
   as?: ElementType;
@@ -107,6 +111,15 @@ export interface BoxProperties
   field?: boolean;
   /** An interactive box's state (`index` by default: it follows the pointer). */
   state?: BoxState;
+}
+
+export interface BoxProperties extends BaseProperties {
   /** Anything else the element takes (`href`, `type`, `disabled`…). */
   [attribute: string]: unknown;
 }
+
+/**
+ * A part of a piece (a select's options panel, a dialog's close button…): every base property of a box but its
+ * content. It takes its piece's look first (color, color style, corner, line, size and glass), then its own.
+ */
+export type PartProperties = Omit<BaseProperties, "children"> & { [attribute: string]: unknown };

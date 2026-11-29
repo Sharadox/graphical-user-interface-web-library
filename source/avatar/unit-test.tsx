@@ -1,67 +1,87 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
-import { Avatar, initials } from "@sharadox/graphical-user-interface-web-library/avatar";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { Avatar, initial } from "@sharadox/graphical-user-interface-web-library/avatar";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
-test("initials: the first letters of the first and last words", () => {
-  expect(initials("Ana Maria Silva")).toBe("AS");
-  expect(initials("  ana ")).toBe("A");
-  expect(initials("")).toBe("");
-  expect(initials("Élio d'Ávila")).toBe("ÉD");
+// The picture is loaded off screen first, to know whether it fails.
+const loads: Array<{ address: string; onerror: (() => void) | null }> = [];
+beforeEach(() => {
+  loads.length = 0;
+  vi.stubGlobal(
+    "Image",
+    class {
+      onerror: (() => void) | null = null;
+      address = "";
+      set src(value: string) {
+        this.address = value;
+        loads.push(this);
+      }
+    },
+  );
 });
 
-test("a picture named by the person, round and square", () => {
-  render(<Avatar name="Ana Silva" src="/ana.webp" />);
-  const picture = screen.getByRole("img", { name: "Ana Silva" });
-  expect(picture.tagName).toBe("IMG");
-  expect(picture.getAttribute("src")).toBe("/ana.webp");
-  const box = picture.closest("[data-square]")!;
+test("initial: the first character exactly as written, whatever it is", () => {
+  expect(initial("ana Silva")).toBe("a");
+  expect(initial("  Élio")).toBe("É");
+  expect(initial("42 Studio")).toBe("4");
+  expect(initial("@ana")).toBe("@");
+  expect(initial("👩‍💻 Ana")).toBe("👩‍💻");
+  expect(initial("")).toBe("");
+});
+
+test("without a name (nobody signed in) it shows the user icon, named by its label", () => {
+  render(<Avatar />);
+  const box = screen.getByRole("img", { name: "Signed Out" });
+  expect(box.querySelector("svg")).not.toBeNull();
+  expect(box.textContent).toBe("");
+  cleanup();
+  render(<Avatar label="Sem Sessão" />);
+  expect(screen.getByRole("img", { name: "Sem Sessão" })).toBeTruthy();
+});
+
+test("a name without a picture shows its one initial, named by the name", () => {
+  render(<Avatar name="ana Silva" />);
+  const box = screen.getByRole("img", { name: "ana Silva" });
+  expect(box.textContent).toBe("a");
+  expect(box.getAttribute("data-variant")).toBe("filled");
   expect(box.getAttribute("data-style-corner")).toBe("circle");
   expect(box.getAttribute("data-size")).toBe("medium");
   expect(box.getAttribute("data-color")).toBe("index");
 });
 
-test("without a picture, or when it fails, the initials in a filled box", () => {
-  render(<Avatar name="Ana Silva" color="blue" size="large" corner="rounded-square" />);
-  const box = screen.getByRole("img", { name: "Ana Silva" });
-  expect(box.textContent).toBe("AS");
-  expect(box.getAttribute("data-variant")).toBe("filled");
-  expect(box.getAttribute("data-color")).toBe("blue");
-  expect(box.getAttribute("data-style-corner")).toBe("rounded-square");
-  cleanup();
-  render(<Avatar name="Rui" src="/missing.webp" />);
-  fireEvent.error(screen.getByRole("img", { name: "Rui" }));
-  expect(screen.getByRole("img", { name: "Rui" }).textContent).toBe("R");
+test("a picture is the box's own background, over its fill and inside its border; failing, the initial", () => {
+  render(<Avatar name="Ana" picture="/ana.webp" variant="outlined" />);
+  const box = screen.getByRole("img", { name: "Ana" });
+  expect(box.querySelector("img")).toBeNull();
+  expect(box.textContent).toBe("");
+  expect(box.getAttribute("data-variant")).toBe("outlined");
+  expect(box.getAttribute("data-picture")).toBe("");
+  expect((box as HTMLElement).style.getPropertyValue("--avatar-picture")).toBe('url("/ana.webp")');
+  expect(loads[0]!.address).toBe("/ana.webp");
+  act(() => loads[0]!.onerror!());
+  expect(box.textContent).toBe("A");
+  expect(box.hasAttribute("data-picture")).toBe(false);
 });
 
-const looks = (element: Element) =>
-  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+test("a new picture is tried again after one failed", () => {
+  const { rerender } = render(<Avatar name="Ana" picture="/old.webp" />);
+  act(() => loads[0]!.onerror!());
+  rerender(<Avatar name="Ana" picture="/new.webp" />);
+  expect(screen.getByRole("img", { name: "Ana" }).getAttribute("data-picture")).toBe("");
+});
 
-test("takes every look: a variant, its line, glass and glow", () => {
-  const { container } = render(
-    <Avatar
-      name="Ana Silva"
-      variant="outlined"
-      color="red"
-      colorStyle="black"
-      corner="circle"
-      line="dashed"
-      size="large"
-      glass={false}
-      glow
-    />,
+test("it builds on Box: every base property reaches it and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Avatar name="Ana" {...base} />,
+    (container) => container.querySelector("[data-square]")!,
   );
-  expect(looks(container.firstElementChild!)).toEqual(
-    expect.objectContaining({
-      "data-color": "red",
-      "data-style-color": "black",
-      "data-style-corner": "circle",
-      "data-style-line": "dashed",
-      "data-size": "large",
-      "data-glass": "false",
-    }),
+});
+
+test("any address works as a background: quotes and backslashes are escaped", () => {
+  render(<Avatar name="Ana" picture={'/a"b\\c.webp'} />);
+  expect((screen.getByRole("img", { name: "Ana" }) as HTMLElement).style.getPropertyValue("--avatar-picture")).toBe(
+    'url("/a\\22 b\\5c c.webp")',
   );
-  expect(container.firstElementChild!.getAttribute("data-variant")).toBe("outlined");
-  expect(container.children[1]!.hasAttribute("data-glow")).toBe(true);
 });

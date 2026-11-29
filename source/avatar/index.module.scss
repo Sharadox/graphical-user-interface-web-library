@@ -1,16 +1,22 @@
 :where(.avatar) {
-  overflow: hidden;
   inline-size: var(--current-minimum-size);
   block-size: var(--current-minimum-size);
-  // Two letters always fit: the initials grow with the avatar.
-  font-size: calc(var(--current-minimum-size) * 0.4);
+  // One character always fits: it grows with the avatar.
+  font-size: calc(var(--current-minimum-size) * 0.5);
   font-weight: 600;
   line-height: 1;
 }
 
-:where(.picture) {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
+// The picture is the box's own background: a layer between the box's two (a gradient text's paint above, its fill
+// below), inside its border (which stays), over its fill (which shows while it loads, or through see-through parts).
+:where(.avatar[data-picture]) {
+  background-image: var(--box-text-paint), var(--avatar-picture), var(--box-background-image);
+  background-position:
+    0 0,
+    center,
+    0 0;
+  background-size: auto, cover, auto;
+  background-repeat: repeat, no-repeat, repeat;
+  -webkit-background-clip: var(--box-text-clip), padding-box, border-box;
+  background-clip: var(--box-text-clip), padding-box, border-box;
 }
