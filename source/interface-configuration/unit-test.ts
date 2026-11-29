@@ -71,21 +71,14 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
     "focus-offset": "calc(-2 * var(--focus-thickness))",
   });
   expect(DEFAULT_INTERFACE.values).not.toHaveProperty("glow-start-angle");
-  // Every position, physical and logical (start and end follow the reading direction), from 0 to 1 of each side.
-  expect(DEFAULT_INTERFACE.positions).toMatchObject({
-    center: { x: 0.5, y: 0.5 },
-    top: { x: 0.5, y: 0 },
-    "bottom-right": { x: 1, y: 1 },
-    left: { x: 0, y: 0.5 },
-    start: { inline: 0, y: 0.5 },
-    end: { inline: 1, y: 0.5 },
-    "start-start": { inline: 0, y: 0 },
-    "end-start": { inline: 0, y: 1 },
-    "top-end": { inline: 1, y: 0 },
-    "bottom-start": { inline: 0, y: 1 },
+  // Positions along each axis apart, so any horizontal one goes with any vertical one: logical (start and end follow
+  // the reading direction) and physical, from 0 to 1 of each side.
+  expect(DEFAULT_INTERFACE.positions).toEqual({
+    horizontal: { start: { inline: 0 }, center: { x: 0.5 }, end: { inline: 1 }, left: { x: 0 }, right: { x: 1 } },
+    vertical: { start: 0, center: 0.5, end: 1, top: 0, bottom: 1 },
   });
-  expect(Object.keys(DEFAULT_INTERFACE.positions)).toHaveLength(19);
-  expect(DEFAULT_INTERFACE.defaultGlowPosition).toBe("bottom");
+  // A glow rests in the middle of the end (the bottom), named logically.
+  expect(DEFAULT_INTERFACE.defaultGlowPosition).toEqual({ horizontal: "center", vertical: "end" });
 });
 
 test("tells references from constant colors", () => {
@@ -100,10 +93,12 @@ test("a brand overrides and adds to the defaults, one level deep, without changi
     inheritColorStyles: { light: "black" },
     values: { "transparent-color-rgb-alpha": "20%" },
     sizes: { small: { "minimum-size": "24px" } },
-    positions: { "a-quarter": { inline: 0.25, y: 0 } },
+    positions: { horizontal: { "a-quarter": { inline: 0.25 } }, vertical: { "a-third": 0.33 } },
   });
-  expect(brand.positions["a-quarter"]).toEqual({ inline: 0.25, y: 0 });
-  expect(brand.positions.top).toEqual({ x: 0.5, y: 0 });
+  expect(brand.positions.horizontal["a-quarter"]).toEqual({ inline: 0.25 });
+  expect(brand.positions.horizontal.end).toEqual({ inline: 1 });
+  expect(brand.positions.vertical["a-third"]).toBe(0.33);
+  expect(brand.positions.vertical.top).toBe(0);
   expect(brand.colors.gold).toEqual({ rgb: { white: "180 140 60", black: "212 175 90" } });
   expect(brand.colors.brand).toEqual({ of: "gold" });
   expect(brand.colors.red).toEqual(DEFAULT_INTERFACE.colors.red);
@@ -145,8 +140,12 @@ test("refuses a configuration that points nowhere", () => {
   expect(() => defineInterface({ colors: { gold: { of: "white", border: "silver" } } })).toThrow(
     'color "gold" refers to "silver"',
   );
-  expect(() => defineInterface({ positions: { cursor: { x: 0, y: 0 } } })).toThrow('"cursor" is not a position name');
-  expect(() => defineInterface({ defaultGlowPosition: "nowhere" })).toThrow('no position "nowhere"');
+  expect(() => defineInterface({ defaultGlowPosition: { horizontal: "nowhere", vertical: "end" } })).toThrow(
+    'no horizontal position "nowhere"',
+  );
+  expect(() => defineInterface({ defaultGlowPosition: { horizontal: "start", vertical: "nowhere" } })).toThrow(
+    'no vertical position "nowhere"',
+  );
   expect(() => defineInterface({ colors: { "Gold Leaf": { of: "white" } } })).toThrow(
     '"Gold Leaf" is not a kebab-case name',
   );

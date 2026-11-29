@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
-import type { BoxLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { IconName } from "@sharadox/icon-web-library/icon/type";
+import type { InteractiveLook } from "@sharadox/graphical-user-interface-web-library/box/type";
 
 export interface Tab {
   value: string;
   label: ReactNode;
   content: ReactNode;
+  /** An icon before its label. */
+  icon?: IconName;
 }
 
-export interface TabsProperties extends Pick<BoxLook, "color" | "size"> {
+export interface TabsProperties extends InteractiveLook {
   /** The tab list's name for assistive technology. */
   label: string;
   tabs: readonly Tab[];

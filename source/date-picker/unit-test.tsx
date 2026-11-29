@@ -161,3 +161,14 @@ test("its own background is glass", () => {
     /\.calendar \{[^}]*background: [^;]+;[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
   );
 });
+
+test("takes glass, glow and an icon, and a prefix of its own", () => {
+  render(
+    <DatePicker label="Day" previousLabel="Previous" nextLabel="Next" glass={false} glow icon="calendar" prefix="#" />,
+  );
+  const field = screen.getByRole("button", { name: /Day/ }).closest("[data-field]")!;
+  expect(field.getAttribute("data-glass")).toBe("false");
+  expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
+  expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
+  expect(field.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});

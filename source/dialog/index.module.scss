@@ -9,7 +9,7 @@
   margin: auto;
   padding: 0;
   overflow: auto;
-  border: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+  border: 0;
   border-radius: var(--corner-radius);
   background: var(--background-color);
   box-shadow: 0 var(--scale-24) var(--scale-64) rgb(0 0 0 / 25%);
@@ -36,6 +36,11 @@
   &[data-closing]::backdrop {
     animation: fade var(--duration) var(--easing) reverse forwards;
   }
+}
+
+// The panel draws the dialog's look (its variant, color and line) over the background.
+:where(.panel) {
+  min-block-size: 100%;
 }
 
 :where(.title) {

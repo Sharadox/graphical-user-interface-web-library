@@ -14,7 +14,16 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, A
  * @example
  * <Choice label="Size" options={[{ value: "small", label: "Small" }, …]} value={size} onChange={setSize} />
  */
-export function Choice({ label, options, value, onChange, size, color = "index", className }: ChoiceProperties) {
+export function Choice({
+  label,
+  options,
+  value,
+  onChange,
+  variant = "transparent",
+  color = "index",
+  className,
+  ...look
+}: ChoiceProperties) {
   const group = useRef<HTMLDivElement>(null);
   const chosen = Math.max(
     0,
@@ -43,9 +52,10 @@ export function Choice({ label, options, value, onChange, size, color = "index",
           role="radio"
           aria-checked={option.value === value}
           tabIndex={index === chosen ? 0 : -1}
-          variant={option.value === value ? "filled" : "transparent"}
+          {...look}
+          variant={option.value === value ? "filled" : variant}
           color={color}
-          size={size}
+          icon={option.icon}
           onClick={() => onChange(option.value)}
           onKeyDown={move}
         >

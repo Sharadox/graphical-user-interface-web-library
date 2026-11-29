@@ -75,3 +75,48 @@ test("its own background is glass", () => {
     /\.notification \{[^}]*background: [^;]+;[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
   );
 });
+
+test("sits at the end of the top by default, or anywhere along each axis; every notification wears the looks given", () => {
+  const { rerender } = setUp();
+  const region = screen.getByRole("region", { name: "Notifications" });
+  expect(region.getAttribute("data-horizontal")).toBe("end");
+  expect(region.getAttribute("data-vertical")).toBe("start");
+  rerender(
+    <NotificationProvider
+      label="Notifications"
+      dismissLabel="Dismiss"
+      horizontal="center"
+      vertical="bottom"
+      variant="filled"
+      corner="circle"
+      size="large"
+      glass={false}
+    >
+      <Trigger />
+    </NotificationProvider>,
+  );
+  expect(region.getAttribute("data-horizontal")).toBe("center");
+  expect(region.getAttribute("data-vertical")).toBe("bottom");
+  fireEvent.click(screen.getByText("save"));
+  const notification = screen.getByRole("status");
+  expect(notification.getAttribute("data-variant")).toBe("filled");
+  expect(notification.getAttribute("data-style-corner")).toBe("circle");
+  expect(notification.getAttribute("data-size")).toBe("large");
+  expect(notification.getAttribute("data-glass")).toBe("false");
+});
+
+test("every position along each axis places the column of notifications", () => {
+  const sheet = compile(join(process.cwd(), "source/notification/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  for (const [value, place] of [
+    ["start", "start"],
+    ["center", "center"],
+    ["end", "end"],
+  ])
+    expect(sheet).toMatch(new RegExp(`\\[data-horizontal=${value}\\]\\)[^{]*\\{\\s*align-items: ${place}`));
+  expect(sheet).toMatch(/\[data-vertical=bottom\]\)[^{]*\{\s*justify-content: end/);
+  expect(sheet).toMatch(/\[data-vertical=center\]\)[^{]*\{\s*justify-content: center/);
+  // Left and right are fixed sides: they swap with the reading direction's start and end.
+  expect(sheet).toMatch(/\[data-horizontal=left\]:dir\(rtl\)[^{]*\{\s*align-items: end/);
+});

@@ -133,3 +133,41 @@ test("while it leaves, it is no longer modal: the page behind works at once (a f
   fireEvent.animationEnd(dialog);
   expect(dialog.open).toBe(false);
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look: its panel's variant, color, line and size, its corners and color style, glass and glow", () => {
+  render(
+    <Dialog
+      open
+      onClose={() => {}}
+      title="Title"
+      closeLabel="Close"
+      variant="filled"
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    >
+      Body
+    </Dialog>,
+  );
+  const dialog = screen.getByRole("dialog");
+  expect(dialog.getAttribute("data-style-corner")).toBe("circle");
+  expect(dialog.getAttribute("data-style-color")).toBe("black");
+  const panel = dialog.firstElementChild!;
+  expect(looks(panel)).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(panel.getAttribute("data-variant")).toBe("filled");
+});

@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
-import type { BoxLook, BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { InteractiveLook, Sections } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ListboxOption } from "@sharadox/graphical-user-interface-web-library/listbox/type";
 
-export interface SelectProperties extends Pick<
-  BoxLook,
-  "variant" | "color" | "colorStyle" | "corner" | "line" | "size"
-> {
+export interface SelectProperties extends InteractiveLook, Sections {
   label: ReactNode;
   hideLabel?: boolean;
   hint?: ReactNode;
@@ -21,8 +18,6 @@ export interface SelectProperties extends Pick<
   /** Shown while nothing is chosen. */
   placeholder?: ReactNode;
   disabled?: boolean;
-  /** Forces a state (for the design system). */
-  state?: BoxState;
   id?: string;
   className?: string;
 }

@@ -127,21 +127,26 @@ test("a field box holds a form control: marked, interactive, and its sections ap
   expect([...box.children].map((section) => section.getAttribute("data-section"))).toEqual(["prefix", "content"]);
 });
 
-test("modifications are listed on the box: none set keeps the default (glass), an empty list takes it away", () => {
+test("glass is on by default; glass={false} takes it away", () => {
   const { container, rerender } = render(<Box variant="outlined">Glass</Box>);
-  expect(container.firstElementChild!.hasAttribute("data-modifications")).toBe(false);
+  expect(container.firstElementChild!.hasAttribute("data-glass")).toBe(false);
   rerender(
-    <Box variant="outlined" modifications={[]}>
+    <Box variant="outlined" glass={false}>
       Plain
     </Box>,
   );
-  expect(container.firstElementChild!.getAttribute("data-modifications")).toBe("");
-  rerender(
-    <Box variant="outlined" modifications={["glass", "glow"]}>
-      Both
+  expect(container.firstElementChild!.getAttribute("data-glass")).toBe("false");
+});
+
+test("an icon sits first in the content", () => {
+  const { container } = render(
+    <Box icon="plus" prefix="P">
+      Add
     </Box>,
   );
-  expect(container.firstElementChild!.getAttribute("data-modifications")).toBe("glass glow");
+  const content = container.querySelector('[data-section="content"]')!;
+  expect(content.firstElementChild!.tagName.toLowerCase()).toBe("svg");
+  expect(content.textContent).toBe("Add");
 });
 
 test("a glow is a layer right after the box (outside, by default), wearing the box's color, color style and position", () => {
@@ -150,14 +155,12 @@ test("a glow is a layer right after the box (outside, by default), wearing the b
       variant="filled"
       color="red"
       colorStyle="black"
-      glowPosition={{ base: "top", 960: "end-start" }}
-      modifications={["glow"]}
+      glow={{ horizontal: { base: "start", 960: "end" }, vertical: "start" }}
     >
       Glowing
     </Box>,
   );
   const [box, glow] = [...container.children];
-  expect(box!.getAttribute("data-glow-position")).toBe("top");
   expect(box!.getAttribute("data-glow-boundary")).toBe("outside");
   expect(glow!.getAttribute("aria-hidden")).toBe("true");
   expect(
@@ -167,14 +170,26 @@ test("a glow is a layer right after the box (outside, by default), wearing the b
     "data-glow-boundary": "outside",
     "data-color": "red",
     "data-style-color": "black",
-    "data-glow-position": "top",
-    "data-glow-position-960": "end-start",
+    "data-glow-horizontal": "start",
+    "data-glow-horizontal-960": "end",
+    "data-glow-vertical": "start",
   });
 });
 
-test("a glow inside the box is its first child, under its sections", () => {
+test("glow alone takes every default; glow={false} draws none", () => {
+  const { container, rerender } = render(<Box glow>Glowing</Box>);
+  expect(container.children).toHaveLength(2);
+  expect([...container.children[1]!.attributes].map((a) => a.name).filter((name) => name.startsWith("data-"))).toEqual([
+    "data-glow",
+    "data-glow-boundary",
+  ]);
+  rerender(<Box glow={false}>Plain</Box>);
+  expect(container.children).toHaveLength(1);
+});
+
+test("a glow inside the box is its first child, under its sections; at the cursor it waits hidden", () => {
   const { container } = render(
-    <Box interactive glowBoundary="inside" glowPosition="cursor" modifications={["glow"]} prefix="€">
+    <Box interactive glow={{ boundary: "inside", cursor: true }} prefix="€">
       Glowing
     </Box>,
   );
@@ -184,13 +199,8 @@ test("a glow inside the box is its first child, under its sections", () => {
   const [glow, ...sections] = [...box.children];
   expect(glow!.getAttribute("data-glow")).toBe("");
   expect(glow!.getAttribute("data-glow-boundary")).toBe("inside");
-  expect(glow!.getAttribute("data-glow-position")).toBe("cursor");
+  expect(glow!.getAttribute("data-glow-cursor")).toBe("");
   expect(sections.map((section) => section.getAttribute("data-section"))).toEqual(["prefix", "content"]);
-});
-
-test("without a glow there is no boundary", () => {
-  const { container } = render(<Box glowBoundary="inside">Plain</Box>);
-  expect(container.firstElementChild!.hasAttribute("data-glow-boundary")).toBe(false);
 });
 
 const css = () =>
@@ -264,10 +274,8 @@ test("a field's typed text is never clipped from a gradient (the browser draws i
   );
 });
 
-test("a box without glass in its modifications never blurs, even where a component glasses its own background", () => {
-  expect(css()).toMatch(
-    /\n\.box\[data-modifications\]:not\(\[data-modifications~=glass\]\) \{\s*-webkit-backdrop-filter: none;\s*backdrop-filter: none/,
-  );
+test("a box without glass never blurs, even where a component glasses its own background", () => {
+  expect(css()).toMatch(/\n\.box\[data-glass=false\] \{\s*-webkit-backdrop-filter: none;\s*backdrop-filter: none/);
 });
 
 test("a field is pressable on its whole surface: anywhere outside its control focuses or presses the control", () => {

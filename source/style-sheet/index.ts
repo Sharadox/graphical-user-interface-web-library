@@ -2,7 +2,12 @@ import {
   INHERIT_COLOR_STYLE,
   isReference,
 } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import { BOX_INITIAL_VALUES, boxAxes, glowPosition } from "@sharadox/graphical-user-interface-web-library/box-axis";
+import {
+  BOX_INITIAL_VALUES,
+  boxAxes,
+  glowHorizontal,
+  glowVertical,
+} from "@sharadox/graphical-user-interface-web-library/box-axis";
 import type { Axis, AxisDeclarations } from "@sharadox/graphical-user-interface-web-library/box-axis/type";
 import type {
   ColorDefinition,
@@ -310,11 +315,13 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
   rules.push(
     block(`:root,${styleScopes.map((selector) => `${selector}:not([data-color])`).join(",")}`, currentColor("index")),
   );
+  const { horizontal, vertical } = configuration.defaultGlowPosition;
   rules.push(
     block(
-      "[data-glow]:not([data-glow-position])",
-      declare(glowPosition(configuration.positions[configuration.defaultGlowPosition]!)),
+      "[data-glow]:not([data-glow-horizontal])",
+      declare(glowHorizontal(configuration.positions.horizontal[horizontal]!)),
     ),
+    block("[data-glow]:not([data-glow-vertical])", declare(glowVertical(configuration.positions.vertical[vertical]!))),
   );
   rules.push(block([":root", "[data-color]", ...styleScopes].join(","), CURRENT));
   for (const breakpoint of breakpoints)

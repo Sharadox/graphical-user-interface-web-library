@@ -23,6 +23,11 @@ export function CodeBoxes({
   disabled,
   describedBy,
   autoFocus,
+  variant = "outlined",
+  color = "index",
+  size = "large",
+  state,
+  ...look
 }: CodeBoxesProperties) {
   const [digits, setDigits] = useState<string[]>(() => Array.from({ length }, () => ""));
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
@@ -75,10 +80,11 @@ export function CodeBoxes({
         <Box
           key={index}
           field
-          variant="outlined"
-          color={invalid ? "error" : "index"}
-          size="large"
-          state={disabled ? "disabled" : "index"}
+          {...look}
+          variant={variant}
+          color={invalid ? "error" : color}
+          size={size}
+          state={state ?? (disabled ? "disabled" : "index")}
           className={styles.cell}
         >
           <input

@@ -70,9 +70,9 @@
   }
 }
 
-// Modifications: glass (the default) blurs what is behind a box with a see-through background; a glowing box sits over
-// its glow. Without glass, nothing blurs, not even a component that glasses a background of its own (hence the weight).
-.box[data-modifications]:not([data-modifications~="glass"]) {
+// Glass (on by default) blurs what is behind a box with a see-through background; a glowing box sits over its glow.
+// Without glass, nothing blurs, not even a component that glasses a background of its own (hence the weight).
+.box[data-glass="false"] {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

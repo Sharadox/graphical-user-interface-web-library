@@ -39,3 +39,17 @@ test("its light is one band across the screen that loops without a seam, so it n
   expect(sheet).toMatch(/from \{\s*background-position-x: 0\b/);
   expect(sheet).toMatch(/to \{\s*background-position-x: 100vw/);
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes a color, color style and corner: its shapes in that color's transparent color", () => {
+  const { container } = render(<Skeleton label="Loading" color="red" colorStyle="black" corner="circle" />);
+  expect(looks(container.firstElementChild!)).toEqual(
+    expect.objectContaining({ "data-color": "red", "data-style-color": "black", "data-style-corner": "circle" }),
+  );
+  const sheet = compile(join(process.cwd(), "source/shimmer/_index.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).not.toContain("foreground");
+});

@@ -50,3 +50,33 @@ test("controlled: shows what it is given", () => {
   expect(change).toHaveBeenLastCalledWith([]);
   expect(one!.getAttribute("aria-expanded")).toBe("true");
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look for its items: size, color style, glass and glow too", () => {
+  const { container } = render(
+    <Accordion
+      items={ITEMS}
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    />,
+  );
+  const item = container.firstElementChild!.firstElementChild!;
+  expect(looks(item)).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-color": "black",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(item.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
+});

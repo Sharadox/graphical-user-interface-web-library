@@ -21,3 +21,9 @@ test("eight bars in a circle, each starting its fade one eighth later, hidden fr
     "7",
   ]);
 });
+
+test("takes a color and a size", () => {
+  const { container } = render(<Spinner color="red" size="large" />);
+  expect(container.firstElementChild!.getAttribute("data-color")).toBe("red");
+  expect(container.firstElementChild!.getAttribute("data-size")).toBe("large");
+});

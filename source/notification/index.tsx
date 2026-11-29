@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import type { PieceLook } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type {
   Notification,
   NotificationContextValue,
@@ -30,7 +31,9 @@ function NotificationItem({
   duration,
   dismissLabel,
   onDismiss,
+  look,
 }: {
+  look: Omit<PieceLook, "color">;
   notification: Notification;
   duration: number;
   dismissLabel: string;
@@ -46,6 +49,7 @@ function NotificationItem({
     <Box
       role={notification.tone === "error" ? "alert" : "status"}
       variant="outlined"
+      {...look}
       color={notification.tone}
       gap={8}
       justify="start"
@@ -71,18 +75,21 @@ function NotificationItem({
 }
 
 /**
- * Shows a notification after every action, at the top right just below the site's bar: it goes after a few
- * seconds, or when closed. Each is an outlined glass card in its tone's color (success, information, warn, error).
- * At most four at once, newest last.
+ * Shows a notification after every action, at the end of the top (the right, below the site's bar) or anywhere along
+ * each axis (`horizontal`, `vertical`): it goes after a few seconds, or when closed. Each is an outlined card in its
+ * tone's color (success, information, warn, error), with any other look given. At most four at once, newest last.
  *
  * @example
- * <NotificationProvider label="Notifications" dismissLabel="Dismiss">{children}</NotificationProvider>
+ * <NotificationProvider label="Notifications" dismissLabel="Dismiss" vertical="end">{children}</NotificationProvider>
  */
 export function NotificationProvider({
   label,
   dismissLabel,
   duration = 5000,
+  horizontal = "end",
+  vertical = "start",
   children,
+  ...look
 }: NotificationProviderProperties) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const next = useRef(0);
@@ -97,7 +104,7 @@ export function NotificationProvider({
   return (
     <NotificationContext.Provider value={value}>
       {children}
-      <section className={styles.region} aria-label={label}>
+      <section className={styles.region} aria-label={label} data-horizontal={horizontal} data-vertical={vertical}>
         {notifications.map((item) => (
           <NotificationItem
             key={item.id}
@@ -105,6 +112,7 @@ export function NotificationProvider({
             duration={duration}
             dismissLabel={dismissLabel}
             onDismiss={dismiss}
+            look={look}
           />
         ))}
       </section>

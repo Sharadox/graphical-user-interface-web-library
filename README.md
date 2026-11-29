@@ -107,37 +107,37 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES` | The ways a box varies, and each value's look                                                         |
 | `…/box`                     | `Box(properties)`, `lookAttributes(look)`                                                                                 | The base of every piece                                                                              |
 | `…/glow-layer`              | `GlowLayer({ attributes, boundary? })`                                                                                    | The glow modification's layer, outside its box or inside it                                          |
-| `…/spinner`                 | `Spinner({ className? })`                                                                                                 | Eight bars lit one after another clockwise, leaving a trail                                          |
+| `…/spinner`                 | `Spinner({ color?, size?, className? })`                                                                                  | Eight bars lit one after another clockwise, leaving a trail                                          |
 | `…/button`                  | `Button(properties)`                                                                                                      | A button, or with `href` a link that looks the same (a client component)                             |
 | `…/button-axis`             | `BUTTON_AXES`                                                                                                             | Every value a button is shown in (readable on the server)                                            |
-| `…/choice`                  | `Choice({ label, options, value, onChange, size?, color? })`                                                              | A segmented choice: a radio group, one tab stop, arrow keys                                          |
+| `…/choice`                  | `Choice({ label, options (value, label, icon?), value, onChange, …look })`                                                | A segmented choice: a radio group, one tab stop, arrow keys                                          |
 | `…/interface-styles`        | `interfaceStyles(configuration)`                                                                                          | The color, corner and line styles as remembered `style-web-library` groups                           |
 | `…/style-switch`            | `StyleSwitch({ configuration, group, label, labels? })`                                                                   | A `Choice` that switches a style group for the whole page                                            |
 | `…/field`                   | `Field({ label, hideLabel?, hint?, error?, id?, children: (control) => … })`                                              | A control's label, hint and error, linked for assistive technology                                   |
 | `…/text-field`              | `TextField({ label, hint?, error?, prefix?, suffix?, multiline?, …input })`                                               | A text field (or with `multiline` a text area) in an outlined field box                              |
 | `…/toggle-mark`             | `ToggleMark({ type, label, checked, onChange })`                                                                          | A native checkbox or radio over a drawn mark (used by the two below)                                 |
-| `…/checkbox`                | `Checkbox({ label, checked?, defaultChecked?, onChange? })`                                                               | Outlined, filled once checked, the check growing in                                                  |
-| `…/radio-group`             | `RadioGroup({ label, options, value?, defaultValue?, onChange?, error? })`                                                | Native radios sharing a name, round, filled once chosen                                              |
-| `…/switch`                  | `Switch({ label, checked?, defaultChecked?, onChange? })`                                                                 | On/off; flips at once, busy while an async change runs, back if refused                              |
+| `…/checkbox`                | `Checkbox({ label, value?, checked?, defaultChecked?, onChange?, …look })`                                                | Outlined (or any variant), filled once checked; a radio inside a `RadioGroup`                        |
+| `…/radio-group`             | `RadioGroup({ label, children, name?, value?, defaultValue?, onChange?, error?, …look })`                                 | Its `Checkbox`es become radios sharing a name: one choice, the same look                             |
+| `…/switch`                  | `Switch({ label, checked?, defaultChecked?, onChange?, …look })`                                                          | On/off; flips at once, busy while an async change runs, back if refused                              |
 | `…/wrapper`                 | `Wrapper(box)`                                                                                                            | The page's width: up to 1280 with its 16 a side inside, centered                                     |
 | `…/card`                    | `Card({ title?, headingLevel?, description?, action?, children })`                                                        | One thing: content on one side, its actions centered on the other                                    |
 | `…/separator`               | `Separator({ orientation?, color?, line? })`                                                                              | A horizontal (or vertical) line in the line style; a gradient color's is its gradient on whole lines |
 | `…/badge`                   | `Badge(box)`                                                                                                              | A short label in running text: small, filled, brand                                                  |
-| `…/avatar`                  | `Avatar({ name, src?, size?, color?, corner? })`, `initials(name)`                                                        | A picture, or the initials when there is none; round                                                 |
+| `…/avatar`                  | `Avatar({ name, src?, …look })`, `initials(name)`                                                                         | A picture, or the initials when there is none; round                                                 |
 | `…/listbox`                 | `Listbox({ id, labelledBy, options, chosen, active, onActive, onChoose, empty? })`                                        | The list a select or combobox opens: a glass panel, the chosen one checked                           |
 | `…/select`                  | `Select({ label, options, value?, defaultValue?, onChange?, name?, placeholder? })`                                       | A select drawn by the interface, with a native select's keyboard                                     |
 | `…/combobox`                | `Combobox({ label, options, … , empty? })`, `matches(label, typed)`                                                       | A text field that filters its options as you type                                                    |
 | `…/number-field`            | `NumberField({ label, value?, min?, max?, step?, decreaseLabel, increaseLabel })`                                         | A number between a minus and a plus section                                                          |
-| `…/dialog`                  | `Dialog({ open, onClose, title, closeLabel, children })`                                                                  | A modal in the middle of the screen that leaves the way it came                                      |
-| `…/tip`                     | `Tip({ text, label })`                                                                                                    | A question mark showing a tip on hover, focus or tap                                                 |
-| `…/notification`            | `NotificationProvider({ label, dismissLabel, duration? })`, `useNotification()`                                           | Notifications at the top right, in their tone's color, hiding themselves                             |
-| `…/skeleton`                | `Skeleton({ label, shape?, lines?, rows?, height? })`                                                                     | Shimmering shapes like what is loading                                                               |
-| `…/skeleton-value`          | `SkeletonValue({ label?, width?, circle? })`                                                                              | A shimmering shape for one value                                                                     |
-| `…/copy-button`             | `CopyButton({ value, label, copiedLabel, onCopied? })`                                                                    | Copies a value and says so for two seconds                                                           |
-| `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete? })`                                                  | One field box per digit of a one-time code                                                           |
+| `…/dialog`                  | `Dialog({ open, onClose, title, closeLabel, children, …look })`                                                           | A modal in the middle of the screen that leaves the way it came                                      |
+| `…/tip`                     | `Tip({ text, label, horizontal?, vertical?, icon?, …look })`                                                              | A question mark showing a tip on hover, focus or tap, anywhere around it                             |
+| `…/notification`            | `NotificationProvider({ label, dismissLabel, duration?, horizontal?, vertical?, …look })`, `useNotification()`            | Notifications anywhere along each axis (the end of the top by default), in their tone's color        |
+| `…/skeleton`                | `Skeleton({ label, shape?, lines?, rows?, height?, color?, colorStyle?, corner? })`                                       | Shimmering shapes like what is loading                                                               |
+| `…/skeleton-value`          | `SkeletonValue({ label?, width?, circle?, color?, colorStyle?, corner? })`                                                | A shimmering shape for one value                                                                     |
+| `…/copy-button`             | `CopyButton({ value, label, copiedLabel, onCopied?, …look })`                                                             | Copies a value and says so for two seconds                                                           |
+| `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete?, …look })`                                           | One field box per digit of a one-time code                                                           |
 | `…/navigation`              | `Navigation({ brand, label, links, actions?, menuLabel, closeLabel, collapse? })`                                         | The sticky bar, edge to edge with its content in a wrapper, and a phone menu below `collapse` (960)  |
 | `…/skip-link`               | `SkipLink({ label, href? })`                                                                                              | The first link, to the main content, shown only to the keyboard                                      |
-| `…/tabs`                    | `Tabs({ label, tabs, value?, defaultValue?, onChange? })`                                                                 | Tab buttons over the chosen tab's panel, with the arrow keys                                         |
+| `…/tabs`                    | `Tabs({ label, tabs (value, label, content, icon?), value?, defaultValue?, onChange?, …look })`                           | Tab buttons over the chosen tab's panel, with the arrow keys                                         |
 | `…/accordion`               | `Accordion({ items, multiple?, open?, defaultOpen?, onChange? })`                                                         | Titles that open and close their content smoothly                                                    |
 | `…/date-picker`             | `DatePicker({ label, value?, min?, max?, locale?, previousLabel, nextLabel })`, `parseDay`, `formatDay`, `monthDays`      | A field opening a calendar grid                                                                      |
 
@@ -163,9 +163,9 @@ everything below it: on the page, in one part of it, or on one piece.
   square // one icon or character, no padding
   interactive // hover and pressed looks, a pointer cursor, states
   state="hover" // index (default: follows the pointer) | enabled | hover | active | loading | disabled, set for good
-  modifications={["glass", "glow"]} // glass by default; [] for none
-  glowPosition="top-end" // any position (bottom by default), or cursor
-  glowBoundary="inside" // outside (default) | inside
+  icon="plus" // first in the content
+  glass={false} // on by default
+  glow={{ horizontal: "end", vertical: "start", boundary: "inside" }} // or just glow; cursor: true follows the pointer
 >
   …
 </Box>
@@ -188,13 +188,14 @@ and stays: `enabled` never turns, `hover` looks hovered, `active` and `loading` 
 (a button then ignores clicks), `disabled` is at 50% opacity. While loading, the spinner replaces the words and keeps
 their size.
 
-Modifications add to any variant, together: **glass** (the default) blurs what is behind a box with a see-through
-background (an outlined or transparent box only once hovered or pressed: wholly transparent, nothing shows through a
-blur; listboxes, calendars, notifications and the bar glass their own backgrounds); **glow** is a soft light in the box's color, sized to the box, that breathes and floats, rests at
-`glowPosition` (the bottom by default) and glides toward the pointer while it is within `--glow-range` of the box
-(held to its edges), back when it leaves, and swells while the box is pressed. At `cursor` it shows only while the
-pointer is near, where the pointer is. `glowBoundary`: `outside` (the default) puts it behind the box, a little past
-its edges (a filled box hides its middle; an outlined one lets it show through), anchored to the box (CSS anchor
+Each modification is a property of its own, set on any variant and any component: **`glass`** (on by default; `false`
+takes it away) blurs what is behind a box with a see-through background (an outlined or transparent box only once
+hovered or pressed: wholly transparent, nothing shows through a blur; listboxes, calendars, notifications and the bar
+glass their own backgrounds); **`glow`** is a soft light in the box's color, sized to the box, that breathes and
+floats, rests at its `horizontal` and `vertical` positions (`center` and `end`: the middle of the bottom, by default)
+and glides toward the pointer while it is within `--glow-range` of the box (held to its edges), back when it leaves,
+and swells while the box is pressed. With `cursor: true` it shows only while the pointer is near, where the pointer is.
+`boundary`: `outside` (the default) puts it behind the box, a little past its edges (a filled box hides its middle; an outlined one lets it show through), anchored to the box (CSS anchor
 positioning); `inside` clips it to the box, over its fill (in its text's color) and under its content. It costs nothing
 off screen (`followPointerPosition` from `@sharadox/pointer-web-library`) and keeps still for reduced motion.
 
@@ -223,14 +224,26 @@ The skip link goes straight to the main content and shows only when the keyboard
 <TextField label="Price" type="number" prefix="€" suffix=".00" />
 <TextField label="Message" multiline rows={6} />
 <Checkbox label="Remember me" name="remember" />
-<RadioGroup label="Contact me by" name="contact" options={[{ value: "email", label: "Email" }]} />
+<RadioGroup label="Contact me by" name="contact" defaultValue="email">
+  <Checkbox value="email" label="Email" />
+  <Checkbox value="phone" label="Phone" />
+</RadioGroup>
 <Switch label="Email me" defaultChecked onChange={async (on) => (await save(on)).ok} />
 ```
 
 A field box (`Box field`) is interactive with a text cursor and the field's font weight. Its focus ring circles the
 whole field, and a line parts each prefix and suffix from the input. Text fields are outlined index by default, and
-switch to the error color when they have an error. Checkboxes and radios are drawn like buttons: outlined, then filled once checked. The
+switch to the error color when they have an error. A checkbox is drawn like a button: outlined (or its variant), then filled once checked. In a `RadioGroup`
+it looks the same but becomes one of the group's native radios: one choice, sharing the group's name and looks. The
 knob and checks move in 0.25 s.
+
+Every component takes every look that applies to it (`…look`): `variant`, `color`, `colorStyle`, `corner`, `line`,
+`size`, `glass` and `glow`, and `state` where it is interactive; pieces with content take `prefix`, `suffix` and
+`icon`.
+
+Positions are given along each axis apart, so every combination exists: `horizontal` is `start`, `center`, `end`
+(following the reading direction) or `left`, `right`; `vertical` is `start`, `center`, `end` (or `top`, `bottom`). A
+brand adds its own (`positions: { horizontal: { "a-quarter": { inline: 0.25 } } }`).
 
 ## Develop
 

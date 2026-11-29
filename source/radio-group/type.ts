@@ -1,15 +1,12 @@
 import type { ReactNode } from "react";
-import type { BoxLook, BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { InteractiveLook } from "@sharadox/graphical-user-interface-web-library/box/type";
 
-export interface RadioOption {
-  value: string;
-  label: ReactNode;
-}
-
-export interface RadioGroupProperties extends Pick<BoxLook, "color" | "colorStyle" | "corner" | "line" | "size"> {
+/** A group of checkboxes that become radios: one choice among them. Its looks go to each, unless one sets its own. */
+export interface RadioGroupProperties extends InteractiveLook {
   /** The group's name, shown above it. */
   label: ReactNode;
-  options: readonly RadioOption[];
+  /** Its `Checkbox`es, each with a `value`. */
+  children: ReactNode;
   /** The form field's name; one is made otherwise. */
   name?: string;
   /** Controlled: the chosen value. */
@@ -20,7 +17,5 @@ export interface RadioGroupProperties extends Pick<BoxLook, "color" | "colorStyl
   disabled?: boolean;
   /** What is wrong, under the options; marks the group invalid. */
   error?: ReactNode;
-  /** Forces a state on every mark (for the design system). */
-  state?: BoxState;
   className?: string;
 }

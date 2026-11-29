@@ -1,3 +1,8 @@
+import type {
+  HorizontalPositionName,
+  PieceLook,
+  VerticalPositionName,
+} from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ReactNode } from "react";
 
 /**
@@ -15,7 +20,12 @@ export interface NotificationContextValue {
   notify(message: string, tone?: Notification["tone"]): void;
 }
 
-export interface NotificationProviderProperties {
+/** How every notification looks (its color is its tone's) and where they sit. */
+export interface NotificationProviderProperties extends Omit<PieceLook, "color"> {
+  /** Where the column sits across the screen: `end` by default (the right, or the left in Arabic). */
+  horizontal?: HorizontalPositionName;
+  /** Where it sits down the screen: `start` (the top, under the site's bar) by default. */
+  vertical?: VerticalPositionName;
   /** The region's name and the close buttons' ("Notifications", "Dismiss"). */
   label: string;
   dismissLabel: string;

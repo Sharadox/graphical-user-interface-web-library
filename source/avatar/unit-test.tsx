@@ -34,3 +34,34 @@ test("without a picture, or when it fails, the initials in a filled box", () => 
   fireEvent.error(screen.getByRole("img", { name: "Rui" }));
   expect(screen.getByRole("img", { name: "Rui" }).textContent).toBe("R");
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look: a variant, its line, glass and glow", () => {
+  const { container } = render(
+    <Avatar
+      name="Ana Silva"
+      variant="outlined"
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    />,
+  );
+  expect(looks(container.firstElementChild!)).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-color": "black",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(container.firstElementChild!.getAttribute("data-variant")).toBe("outlined");
+  expect(container.children[1]!.hasAttribute("data-glow")).toBe(true);
+});

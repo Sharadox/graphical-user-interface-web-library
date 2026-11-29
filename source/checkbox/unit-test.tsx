@@ -41,3 +41,16 @@ test("starts checked when told, and disabled or any forced state shows on the ma
   render(<Checkbox label="B" state="hover" />);
   expect(mark(screen.getByRole("checkbox")).getAttribute("data-state")).toBe("hover");
 });
+
+test("takes every look: its variant until checked (then filled), its line, color style, glass and glow", () => {
+  render(<Checkbox label="A" variant="transparent" line="dashed" colorStyle="black" glass={false} glow />);
+  const input = screen.getByRole("checkbox", { name: "A" }) as HTMLInputElement;
+  const box = mark(input);
+  expect(box.getAttribute("data-variant")).toBe("transparent");
+  expect(box.getAttribute("data-style-line")).toBe("dashed");
+  expect(box.getAttribute("data-style-color")).toBe("black");
+  expect(box.getAttribute("data-glass")).toBe("false");
+  expect(box.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
+  fireEvent.click(input);
+  expect(box.getAttribute("data-variant")).toBe("filled");
+});

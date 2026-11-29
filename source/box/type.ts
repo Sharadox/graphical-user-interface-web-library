@@ -1,4 +1,5 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 
 /** Filled, outlined, transparent, or inline (sitting in running text, like a link). */
@@ -15,37 +16,38 @@ export type ScaleStep = 0 | 4 | 8 | 12 | 14 | 16 | 24 | 32 | 64 | 128;
  * cursor), `disabled` faded.
  */
 export type BoxState = "index" | "enabled" | "hover" | "active" | "loading" | "disabled";
-/** What a box can add to its look: `glass` (the default) blurs what is behind it, `glow` lights it. */
-export type BoxModification = "glass" | "glow";
-/**
- * Where a glow rests until the pointer comes near: a position of the interface, physical (`top`, `bottom-right`…)
- * or logical (`start`, `end-start`…, following the reading direction), a brand's own, or `cursor` (hidden until the
- * pointer comes, then where it is).
- */
-export type GlowPosition =
-  | "center"
-  | "top"
-  | "bottom"
-  | "left"
-  | "right"
-  | "top-left"
-  | "top-right"
-  | "bottom-left"
-  | "bottom-right"
-  | "start"
-  | "end"
-  | "start-start"
-  | "start-end"
-  | "end-start"
-  | "end-end"
-  | "top-start"
-  | "top-end"
-  | "bottom-start"
-  | "bottom-end"
-  | "cursor"
-  | (string & {});
+/** A horizontal position: logical (`start`, `end`, following the reading direction), physical, or a brand's own. */
+export type HorizontalPositionName = "start" | "center" | "end" | "left" | "right" | (string & {});
+/** A vertical position: `start` (the top), `center`, `end` (the bottom), `top`, `bottom`, or a brand's own. */
+export type VerticalPositionName = "start" | "center" | "end" | "top" | "bottom" | (string & {});
 /** Whether a glow stays inside its box (over its fill, under its content) or spreads a little outside, behind it. */
 export type GlowBoundary = "inside" | "outside";
+
+/** A glow's own settings, each on its own; every one left out takes the interface's default. */
+export interface GlowOptions {
+  /** Where it rests across the box until the pointer comes near (`center` by default). */
+  horizontal?: Responsive<HorizontalPositionName>;
+  /** Where it rests down the box (`end`, the bottom, by default). */
+  vertical?: Responsive<VerticalPositionName>;
+  /** `outside` (the default): a little past the box, behind it; `inside`: within it. */
+  boundary?: GlowBoundary;
+  /** Rests hidden and shows only while the pointer is near, where the pointer is. */
+  cursor?: boolean;
+}
+
+/** What a piece adds to its look, each on its own. */
+export interface BoxModifications {
+  /**
+   * Blurs what is behind the piece's see-through background (an outlined or transparent box has one only while hovered
+   * or pressed). On by default; `false` takes it away.
+   */
+  glass?: boolean;
+  /**
+   * A soft light in the piece's color that breathes, floats, moves toward the pointer and swells while pressed:
+   * `glow` alone with every default, or its own settings.
+   */
+  glow?: boolean | GlowOptions;
+}
 
 /** Every look a box can take, each for every width or per breakpoint. */
 export interface BoxLook {
@@ -68,17 +70,32 @@ export interface BoxLook {
   wrap?: Responsive<"wrap" | "nowrap">;
   gap?: Responsive<ScaleStep>;
   padding?: Responsive<ScaleStep>;
-  /** Where a glow rests until the pointer comes near (`bottom` by default). */
-  glowPosition?: Responsive<GlowPosition>;
 }
 
-export interface BoxProperties extends BoxLook, Omit<HTMLAttributes<HTMLElement>, "color" | "prefix"> {
-  /** The element (a tag or a component such as next/link's `Link`); `div` by default. */
-  as?: ElementType;
+/** The looks every piece takes: variant, color, color style, corner, line, size, glass and glow. */
+export interface PieceLook
+  extends Pick<BoxLook, "variant" | "color" | "colorStyle" | "corner" | "line" | "size">, BoxModifications {}
+
+/** An interactive piece's looks: a piece's, and a state. */
+export interface InteractiveLook extends PieceLook {
+  /** A state that stays (`index`, the default, follows the pointer). */
+  state?: BoxState;
+}
+
+/** A piece's sections around its content: a prefix, a suffix, an icon first in the content. */
+export interface Sections {
   /** A section before the content (an icon, a character…), at least square. */
   prefix?: ReactNode;
   /** A section after the content, at least square. */
   suffix?: ReactNode;
+  /** An icon, first in the content. */
+  icon?: IconName;
+}
+
+export interface BoxProperties
+  extends BoxLook, BoxModifications, Sections, Omit<HTMLAttributes<HTMLElement>, "color" | "prefix"> {
+  /** The element (a tag or a component such as next/link's `Link`); `div` by default. */
+  as?: ElementType;
   /** Holds one icon or character: square, with no padding. */
   square?: boolean;
   /** Reacts to the pointer and the keyboard: hover and pressed looks, a pointer cursor, states. */
@@ -90,14 +107,6 @@ export interface BoxProperties extends BoxLook, Omit<HTMLAttributes<HTMLElement>
   field?: boolean;
   /** An interactive box's state (`index` by default: it follows the pointer). */
   state?: BoxState;
-  /**
-   * What the box adds to its look, any together: `glass` blurs what is behind the box's see-through background (an
-   * outlined or transparent box has one only while hovered or pressed), `glow` lights it with a soft light that
-   * breathes, floats, moves toward the pointer and swells while pressed. Without a list, glass; an empty list, nothing.
-   */
-  modifications?: readonly BoxModification[];
-  /** Where a glow is drawn: `outside` (the default) a little past the box, behind it; `inside` within it. */
-  glowBoundary?: GlowBoundary;
   /** Anything else the element takes (`href`, `type`, `disabled`…). */
   [attribute: string]: unknown;
 }

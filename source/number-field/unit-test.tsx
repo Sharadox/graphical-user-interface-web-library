@@ -155,3 +155,11 @@ test("its minus and plus take the corner style, as round as the field in circle"
     }).css,
   ).not.toMatch(/border-radius: 0/);
 });
+
+test("takes glass, glow and an icon", () => {
+  render(<NumberField label="Amount" increaseLabel="More" decreaseLabel="Less" glass={false} glow icon="plus" />);
+  const field = screen.getByRole("spinbutton").closest("[data-field]")!;
+  expect(field.getAttribute("data-glass")).toBe("false");
+  expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
+  expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
+});

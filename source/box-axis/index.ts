@@ -1,9 +1,9 @@
 import type { Axis, AxisDeclarations } from "@sharadox/graphical-user-interface-web-library/box-axis/type";
-import {
-  CURSOR_POSITION,
-  DEFAULT_INTERFACE,
-} from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import type { Position } from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
+import { DEFAULT_INTERFACE } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
+import type {
+  HorizontalPosition,
+  Positions,
+} from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
 
 /** Where every box value starts: a plain, centered flex box with nothing around it. */
 export const BOX_INITIAL_VALUES: AxisDeclarations = {
@@ -189,41 +189,45 @@ const spaced = (attribute: string, property: string, scale: readonly number[]) =
   simple(attribute, property, Object.fromEntries(scale.map((step) => [String(step), `var(--scale-${step})`])));
 
 /**
- * A position's place for a glow (`--glow-x` and `--glow-y`, from 0 to 1 of the box); a logical one follows the
- * reading direction through the glow's `--glow-inline-origin` and `--glow-inline-direction`.
+ * A horizontal position's place for a glow (`--glow-x`, from 0 to 1 of the box); a logical one follows the reading
+ * direction through the glow's `--glow-inline-origin` and `--glow-inline-direction`.
  */
-export function glowPosition(position: Position): AxisDeclarations {
+export function glowHorizontal(position: HorizontalPosition): AxisDeclarations {
   return {
     "glow-x":
       "x" in position
         ? String(position.x)
         : `calc(var(--glow-inline-origin) + var(--glow-inline-direction) * ${position.inline})`,
-    "glow-y": String(position.y),
   };
 }
 
-/** Where a glow rests until the pointer comes near: every position, and `cursor` (hidden until the pointer comes). */
-export const glowPositionAxis = (positions: Readonly<Record<string, Position>>): Axis => ({
-  attribute: "data-glow-position",
-  values: {
-    ...Object.fromEntries(
-      Object.entries(positions).map(([name, position]) => [name, { rest: glowPosition(position) }]),
+/** A vertical position's place for a glow (`--glow-y`, from 0 to 1 of the box). */
+export const glowVertical = (position: number): AxisDeclarations => ({ "glow-y": String(position) });
+
+/** Where a glow rests until the pointer comes near, along each axis apart: every position of the interface. */
+export const glowAxes = (positions: Positions): Axis[] => [
+  {
+    attribute: "data-glow-horizontal",
+    values: Object.fromEntries(
+      Object.entries(positions.horizontal).map(([name, position]) => [name, { rest: glowHorizontal(position) }]),
     ),
-    [CURSOR_POSITION]: { rest: { ...glowPosition({ x: 0.5, y: 0.5 }), "glow-rest-opacity": "0" } },
   },
-});
+  {
+    attribute: "data-glow-vertical",
+    values: Object.fromEntries(
+      Object.entries(positions.vertical).map(([name, position]) => [name, { rest: glowVertical(position) }]),
+    ),
+  },
+];
 
 /**
  * Every axis of a box, in the order their rules are written: variant, direction, justify, align, text align, and the
- * gap and padding from the scale, and where a glow rests (every position of the interface).
+ * gap and padding from the scale, and where a glow rests along each axis (every position of the interface).
  *
  * @example
  * boxAxes(DEFAULT_INTERFACE.scale).map((axis) => axis.attribute); // ["data-variant", "data-direction", …]
  */
-export function boxAxes(
-  scale: readonly number[],
-  positions: Readonly<Record<string, Position>> = DEFAULT_INTERFACE.positions,
-): Axis[] {
+export function boxAxes(scale: readonly number[], positions: Positions = DEFAULT_INTERFACE.positions): Axis[] {
   return [
     VARIANT_AXIS,
     DIRECTION_AXIS,
@@ -233,6 +237,6 @@ export function boxAxes(
     WRAP_AXIS,
     spaced("data-gap", "box-gap", scale),
     spaced("data-padding", "box-padding", scale),
-    glowPositionAxis(positions),
+    ...glowAxes(positions),
   ];
 }

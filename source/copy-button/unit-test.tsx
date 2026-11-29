@@ -26,3 +26,40 @@ test("copies the value, says so for two seconds, and tells who asked", async () 
   await act(async () => fireEvent.click(screen.getByRole("button")));
   expect(writeText).toHaveBeenLastCalledWith("EFGH");
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look, state and section of a button", () => {
+  render(
+    <CopyButton
+      value="x"
+      label="Copy"
+      copiedLabel="Copied."
+      variant="filled"
+      state="hover"
+      prefix="#"
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    />,
+  );
+  const button = screen.getByRole("button");
+  expect(looks(button)).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-color": "black",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(button.getAttribute("data-variant")).toBe("filled");
+  expect(button.getAttribute("data-state")).toBe("hover");
+  expect(button.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});

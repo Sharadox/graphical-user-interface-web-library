@@ -1,20 +1,55 @@
-// At the top right, just below the site's bar (`--bar-height`, 64 by default), above the page.
+// Over the page, below the site's bar (`--bar-height`, 64 by default): a column of notifications placed along each
+// axis by its horizontal and vertical positions.
 :where(.region) {
   position: fixed;
   z-index: 40;
-  inset-block-start: calc(var(--bar-height, 64px) + var(--scale-8));
-  inset-inline-end: var(--scale-16);
+  inset: calc(var(--bar-height, 64px) + var(--scale-8)) var(--scale-16) var(--scale-16);
   display: flex;
   flex-direction: column;
-  align-items: end;
   gap: var(--scale-8);
-  inline-size: min(360px, calc(100vw - 2 * var(--scale-16)));
   pointer-events: none;
+}
+
+:where(.region[data-horizontal="start"]) {
+  align-items: start;
+}
+
+:where(.region[data-horizontal="center"]) {
+  align-items: center;
+}
+
+:where(.region[data-horizontal="end"]) {
+  align-items: end;
+}
+
+// Left and right are fixed sides: the reading direction's start and end, swapped in Arabic.
+:where(.region[data-horizontal="left"]) {
+  align-items: start;
+}
+
+:where(.region[data-horizontal="left"]:dir(rtl)) {
+  align-items: end;
+}
+
+:where(.region[data-horizontal="right"]) {
+  align-items: end;
+}
+
+:where(.region[data-horizontal="right"]:dir(rtl)) {
+  align-items: start;
+}
+
+:where(.region[data-vertical="center"]) {
+  justify-content: center;
+}
+
+:where(.region[data-vertical="end"], .region[data-vertical="bottom"]) {
+  justify-content: end;
 }
 
 // A nearly opaque background behind the glass, so the message reads over anything.
 .notification {
-  inline-size: 100%;
+  inline-size: min(360px, 100%);
   background: rgb(var(--background-color-rgb) / 85%);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));

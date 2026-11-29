@@ -8,6 +8,11 @@
 }
 
 // A logical position (start, end) follows the reading direction.
+// At the cursor it waits hidden, and shows only while the pointer is near, where the pointer is.
+:where(.glow[data-glow-cursor]) {
+  --glow-rest-opacity: 0;
+}
+
 :where(.glow:dir(rtl)) {
   --glow-inline-origin: 1;
   --glow-inline-direction: -1;

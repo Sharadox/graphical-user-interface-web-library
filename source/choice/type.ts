@@ -1,20 +1,19 @@
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import type { IconName } from "@sharadox/icon-web-library/icon/type";
+import type { InteractiveLook } from "@sharadox/graphical-user-interface-web-library/box/type";
 
-/** One option: what it stores and the words it shows. */
 export interface ChoiceOption {
   value: string;
   label: string;
+  /** An icon before its words. */
+  icon?: IconName;
 }
 
-export interface ChoiceProperties {
-  /** The group's name for assistive technology. */
+/** One choice among a few, side by side: every look for its options (their variant until chosen, then filled). */
+export interface ChoiceProperties extends InteractiveLook {
+  /** The group's name for screen readers. */
   label: string;
   options: readonly ChoiceOption[];
-  /** The chosen option's value. */
   value: string;
   onChange: (value: string) => void;
-  size?: Responsive<string>;
-  /** The chosen option's fill, and the others' words (`foreground` by default). */
-  color?: Responsive<string>;
   className?: string;
 }

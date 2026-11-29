@@ -15,7 +15,17 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 }
  * @example
  * <Tabs label="Account" tabs={[{ value: "profile", label: "Profile", content: <Profile /> }, …]} />
  */
-export function Tabs({ label, tabs, value, defaultValue, onChange, color = "index", size, className }: TabsProperties) {
+export function Tabs({
+  label,
+  tabs,
+  value,
+  defaultValue,
+  onChange,
+  variant = "transparent",
+  color = "index",
+  className,
+  ...look
+}: TabsProperties) {
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
   const [own, setOwn] = useState(defaultValue ?? tabs[0]!.value);
@@ -55,9 +65,10 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, color = "inde
             aria-selected={at === index}
             aria-controls={`${id}-panel`}
             tabIndex={at === index ? 0 : -1}
-            variant={at === index ? "filled" : "transparent"}
+            {...look}
+            variant={at === index ? "filled" : variant}
             color={color}
-            size={size}
+            icon={tab.icon}
             onClick={() => choose(at)}
             onKeyDown={move}
           >

@@ -26,6 +26,7 @@ export function Switch(properties: SwitchProperties) {
     corner = "circle",
     size = "medium",
     color = "index",
+    variant = "outlined",
     ...look
   } = properties;
   const [own, setOwn] = useState(defaultChecked);
@@ -62,7 +63,7 @@ export function Switch(properties: SwitchProperties) {
       <Box
         as="span"
         interactive
-        variant={current ? "filled" : "outlined"}
+        variant={current ? "filled" : variant}
         color={color}
         corner={corner}
         size={size}

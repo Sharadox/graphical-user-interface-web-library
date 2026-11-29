@@ -3,7 +3,7 @@ import type {
   ColorReference,
   InterfaceConfiguration,
   InterfaceOverrides,
-  Position,
+  Positions,
 } from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
 
 /** The color style that follows the device's light or dark preference. */
@@ -11,30 +11,13 @@ export const INHERIT_COLOR_STYLE = "inherit";
 
 const both = (rgb: string) => ({ white: rgb, black: rgb });
 
-/** The position `cursor` is taken: a glow there follows the pointer and rests hidden. */
-export const CURSOR_POSITION = "cursor";
-
-/** Every physical place on a box, then every logical one (start and end follow the reading direction). */
-const POSITIONS: Readonly<Record<string, Position>> = {
-  center: { x: 0.5, y: 0.5 },
-  top: { x: 0.5, y: 0 },
-  bottom: { x: 0.5, y: 1 },
-  left: { x: 0, y: 0.5 },
-  right: { x: 1, y: 0.5 },
-  "top-left": { x: 0, y: 0 },
-  "top-right": { x: 1, y: 0 },
-  "bottom-left": { x: 0, y: 1 },
-  "bottom-right": { x: 1, y: 1 },
-  start: { inline: 0, y: 0.5 },
-  end: { inline: 1, y: 0.5 },
-  "start-start": { inline: 0, y: 0 },
-  "start-end": { inline: 1, y: 0 },
-  "end-start": { inline: 0, y: 1 },
-  "end-end": { inline: 1, y: 1 },
-  "top-start": { inline: 0, y: 0 },
-  "top-end": { inline: 1, y: 0 },
-  "bottom-start": { inline: 0, y: 1 },
-  "bottom-end": { inline: 1, y: 1 },
+/**
+ * Every place along each axis of a box, apart, so any horizontal one goes with any vertical one: logical first (start
+ * and end follow the reading direction: they flip in Arabic), then physical, from 0 to 1 of each side.
+ */
+const POSITIONS: Positions = {
+  horizontal: { start: { inline: 0 }, center: { x: 0.5 }, end: { inline: 1 }, left: { x: 0 }, right: { x: 1 } },
+  vertical: { start: 0, center: 0.5, end: 1, top: 0, bottom: 1 },
 };
 const interactiveSize = (minimum: string, font: string) => ({
   "minimum-size": minimum,
@@ -93,7 +76,7 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
   },
   defaultSize: "medium",
   positions: POSITIONS,
-  defaultGlowPosition: "bottom",
+  defaultGlowPosition: { horizontal: "center", vertical: "end" },
   values: {
     "color-rgb-alpha": "100%",
     "transparent-color-rgb-alpha": "15%",
@@ -183,9 +166,10 @@ function check(configuration: InterfaceConfiguration): InterfaceConfiguration {
     ["size", configuration.sizes, configuration.defaultSize],
   ] as const;
   for (const [kind, options, chosen] of named) if (!(chosen in options)) throw new Error(`no ${kind} "${chosen}"`);
-  if (CURSOR_POSITION in configuration.positions) throw new Error(`"${CURSOR_POSITION}" is not a position name`);
-  if (!(configuration.defaultGlowPosition in configuration.positions))
-    throw new Error(`no position "${configuration.defaultGlowPosition}"`);
+  for (const axis of ["horizontal", "vertical"] as const) {
+    const chosen = configuration.defaultGlowPosition[axis];
+    if (!(chosen in configuration.positions[axis])) throw new Error(`no ${axis} position "${chosen}"`);
+  }
   return configuration;
 }
 
@@ -212,7 +196,11 @@ export function defineInterface(overrides: InterfaceOverrides = {}): InterfaceCo
     cornerStyles: { ...base.cornerStyles, ...overrides.cornerStyles },
     lineStyles: { ...base.lineStyles, ...overrides.lineStyles },
     sizes,
-    positions: { ...base.positions, ...overrides.positions },
+    positions: {
+      horizontal: { ...base.positions.horizontal, ...overrides.positions?.horizontal },
+      vertical: { ...base.positions.vertical, ...overrides.positions?.vertical },
+    },
+    defaultGlowPosition: { ...base.defaultGlowPosition, ...overrides.defaultGlowPosition },
     values: { ...base.values, ...overrides.values },
   });
 }

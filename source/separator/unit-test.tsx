@@ -34,3 +34,8 @@ test("a gradient color's separator is its gradient on a whole line, the flat bor
   expect(sheet).toMatch(/background: var\(--current-transparent-color-gradient, none\) border-box/);
   expect(sheet).toMatch(/background-size: calc\(var\(--line-solid\) \* 100%\) calc\(var\(--line-solid\) \* 100%\)/);
 });
+
+test("takes a color style and corner too", () => {
+  render(<Separator colorStyle="black" />);
+  expect(screen.getByRole("separator").getAttribute("data-style-color")).toBe("black");
+});

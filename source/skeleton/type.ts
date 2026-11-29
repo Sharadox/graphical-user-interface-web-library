@@ -1,4 +1,6 @@
-export interface SkeletonProperties {
+import type { BoxLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+/** Its shapes in a color's transparent color (index's by default), its color style and corners. */
+export interface SkeletonProperties extends Pick<BoxLook, "color" | "colorStyle" | "corner"> {
   /** What is loading, read aloud once ("Loading devices…"). */
   label: string;
   /**

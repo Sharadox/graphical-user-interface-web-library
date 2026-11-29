@@ -5,9 +5,9 @@ import type { ToggleMarkProperties } from "@sharadox/graphical-user-interface-we
 import styles from "./index.module.scss";
 
 /**
- * A checkbox's or a radio's mark beside its label: the native input, invisible, lies over a square box drawn like a
- * button (outlined, then filled once checked) holding a check (or a dot), so keyboards, forms and screen readers get
- * the real control. Used by `Checkbox` and `RadioGroup`.
+ * A checkbox's or a radio's mark beside its label, the same for both: the native input, invisible, lies over a square
+ * box drawn like a button (outlined, or the variant given, then filled once checked) holding a check, so keyboards,
+ * forms and screen readers get the real control. Takes every look, glass and glow. Used by `Checkbox`.
  *
  * @example
  * <ToggleMark type="checkbox" label="Remember me" checked={on} onChange={setOn} />
@@ -19,11 +19,14 @@ export function ToggleMark(properties: ToggleMarkProperties) {
     checked,
     onChange,
     state,
+    variant = "outlined",
     color = "index",
     colorStyle,
     corner,
     line,
     size = "medium",
+    glass,
+    glow,
     className,
     ...input
   } = properties;
@@ -41,17 +44,19 @@ export function ToggleMark(properties: ToggleMarkProperties) {
           as="span"
           square
           interactive
-          variant={checked ? "filled" : "outlined"}
+          variant={checked ? "filled" : variant}
           color={color}
           colorStyle={colorStyle}
-          corner={corner ?? (type === "radio" ? "circle" : undefined)}
+          corner={corner}
           line={line}
           size={size}
+          glass={glass}
+          glow={glow}
           state={state ?? (input.disabled ? "disabled" : "index")}
           aria-hidden="true"
           className={styles.mark}
         >
-          {type === "checkbox" ? <Icon name="check" strokeWidth={2.5} /> : <span className={styles.dot} />}
+          <Icon name="check" strokeWidth={2.5} />
         </Box>
       </span>
       <span className={styles.label}>{label}</span>
