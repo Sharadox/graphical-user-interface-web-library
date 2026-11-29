@@ -1,11 +1,13 @@
 // The color's border color in the line style and thickness; a gradient color's line is its transparent gradient on
 // a whole line (its flat color hides there), and the flat border color on dotted and dashed ones (the gradient's
-// size falls to nothing).
-:where(.separator) {
+// size falls to nothing). Plain classes, so its border and background beat the box's own (zero-weight) ones; a line
+// has no corners.
+.separator {
   flex: none;
   align-self: stretch;
   margin: 0;
   border: 0;
+  border-radius: 0;
   border-block-start: var(--line-thickness) var(--line-style)
     color-mix(
       in srgb,
@@ -16,7 +18,7 @@
   background-size: calc(var(--line-solid) * 100%) calc(var(--line-solid) * 100%);
 }
 
-:where(.separator[data-orientation="vertical"]) {
+.separator[data-orientation="vertical"] {
   border-block-start: 0;
   border-inline-start: var(--line-thickness) var(--line-style)
     color-mix(

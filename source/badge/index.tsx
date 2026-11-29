@@ -4,8 +4,8 @@ import type { BadgeProperties } from "@sharadox/graphical-user-interface-web-lib
 import styles from "./index.module.scss";
 
 /**
- * A badge: a short label (a status, a count, "New") sitting in running text. A filled index box by default,
- * with every box look, a prefix and a suffix.
+ * A badge: a short label (a status, a count, "New") sitting in running text. It builds on Box: every base property
+ * works and wins over its defaults (a medium, filled index `span`).
  *
  * @example
  * <Badge color="success" variant="outlined">Online</Badge>

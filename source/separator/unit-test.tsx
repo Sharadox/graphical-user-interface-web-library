@@ -3,13 +3,14 @@ import { compile } from "sass";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Separator } from "@sharadox/graphical-user-interface-web-library/separator";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
-test("a horizontal rule by default, in the line style and a color", () => {
+test("a horizontal line by default (a separator), in the line style and a color", () => {
   render(<Separator line="dashed" color="red" />);
   const rule = screen.getByRole("separator");
-  expect(rule.tagName).toBe("HR");
+  expect(rule.tagName).toBe("DIV");
   expect(rule.getAttribute("aria-orientation")).toBeNull();
   expect(rule.getAttribute("data-style-line")).toBe("dashed");
   expect(rule.getAttribute("data-color")).toBe("red");
@@ -38,4 +39,13 @@ test("a gradient color's separator is its gradient on a whole line, the flat bor
 test("takes a color style and corner too", () => {
   render(<Separator colorStyle="black" />);
   expect(screen.getByRole("separator").getAttribute("data-style-color")).toBe("black");
+});
+
+test("it builds on Box: every base property reaches it and wins over its defaults", () => {
+  // A line holds no content: no prefix, suffix or icon.
+  buildsOnBox(
+    (base) => <Separator {...base} />,
+    (container) => container.querySelector("[role=separator]")!,
+    { without: ["prefix", "suffix", "icon"] },
+  );
 });

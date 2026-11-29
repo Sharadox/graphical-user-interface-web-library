@@ -1,8 +1,12 @@
 @use "presence";
 
+// A plain class, so its display beats the box's own (zero-weight) one.
+.spinner {
+  display: inline-block;
+}
+
 :where(.spinner) {
   position: relative;
-  display: inline-block;
   flex: none;
   inline-size: 1em;
   block-size: 1em;

@@ -1,7 +1,6 @@
 // The boxes share the width, each at least as tall as a large field, the digits centered and large.
+// The group is a box (a row, its gap); it takes its container's width.
 :where(.boxes) {
-  display: flex;
-  gap: var(--scale-8);
   inline-size: 100%;
 }
 

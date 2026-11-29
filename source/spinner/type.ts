@@ -1,4 +1,4 @@
-import type { BoxLook } from "@sharadox/graphical-user-interface-web-library/box/type";
-export interface SpinnerProperties extends Pick<BoxLook, "color" | "size"> {
-  className?: string;
-}
+import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+
+/** A spinner builds on Box: every base property but content (its bars are a drawing, not content). */
+export type SpinnerProperties = Omit<BaseProperties, "children" | "prefix" | "suffix" | "icon">;

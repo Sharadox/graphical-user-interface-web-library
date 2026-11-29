@@ -8,13 +8,14 @@ import styles from "./index.module.scss";
 
 /**
  * Copies a value to the clipboard (a key, a set of recovery codes): its words give way to a check for two seconds, in
- * the same place, so its size never changes, and screen readers hear `copiedLabel`. An outlined index button by
- * default, with every look, state and section of a button.
+ * the same place, so its size never changes, and screen readers hear `copiedLabel`. It builds on its button (and so
+ * on Box): every button property works and wins over its defaults (a medium, outlined index button); a passed
+ * `onClick` runs before it copies.
  *
  * @example
  * <CopyButton value={secret} label="Copy" copiedLabel="Copied." />
  */
-export function CopyButton({ value, label, copiedLabel, onCopied, ...look }: CopyButtonProperties) {
+export function CopyButton({ value, label, copiedLabel, onCopied, onClick, ...base }: CopyButtonProperties) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -26,9 +27,10 @@ export function CopyButton({ value, label, copiedLabel, onCopied, ...look }: Cop
       variant="outlined"
       color="index"
       size="medium"
-      {...look}
+      {...base}
       aria-label={label}
-      onClick={async () => {
+      onClick={async (event) => {
+        onClick?.(event);
         await navigator.clipboard.writeText(value);
         setCopied(true);
         onCopied?.();

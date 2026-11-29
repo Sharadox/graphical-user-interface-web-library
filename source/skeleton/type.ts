@@ -1,6 +1,10 @@
-import type { BoxLook } from "@sharadox/graphical-user-interface-web-library/box/type";
-/** Its shapes in a color's transparent color (index's by default), its color style and corners. */
-export interface SkeletonProperties extends Pick<BoxLook, "color" | "colorStyle" | "corner"> {
+import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+
+/**
+ * A skeleton builds on Box: every base property (its shapes in its color's transparent color, index's by default),
+ * its own, and its card's.
+ */
+export interface SkeletonProperties extends Omit<BaseProperties, "children"> {
   /** What is loading, read aloud once ("Loading devices…"). */
   label: string;
   /**
@@ -14,4 +18,6 @@ export interface SkeletonProperties extends Pick<BoxLook, "color" | "colorStyle"
   rows?: number;
   /** A block (a picture, a card) instead of lines, this many pixels tall. */
   height?: number;
+  /** Each card it draws (an outlined column, `padding` 24, `gap` 12). */
+  card?: PartProperties;
 }

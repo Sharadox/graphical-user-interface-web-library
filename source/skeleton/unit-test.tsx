@@ -4,6 +4,7 @@ import { compile } from "sass";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Skeleton } from "@sharadox/graphical-user-interface-web-library/skeleton";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -52,4 +53,25 @@ test("takes a color, color style and corner: its shapes in that color's transpar
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).not.toContain("foreground");
+});
+
+test("it builds on Box: every base property reaches it and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Skeleton label="Loading" {...base} />,
+    (container) => container.querySelector("[role=status]")!,
+  );
+});
+
+test("its card is a part: every base property reaches each card, over its defaults; it takes the skeleton's looks", () => {
+  for (const shape of ["card", "profile", "list", "cards"] as const)
+    buildsOnBox(
+      (base) => <Skeleton label="Loading" shape={shape} card={base} />,
+      (container) => container.querySelector("[data-part=card]")!,
+    );
+  const { container } = render(
+    <Skeleton label="Loading" shape="card" color="red" corner="circle" card={{ corner: "square" }} />,
+  );
+  const card = container.querySelector("[data-part=card]")!;
+  expect(card.getAttribute("data-color")).toBe("red");
+  expect(card.getAttribute("data-style-corner")).toBe("square");
 });
