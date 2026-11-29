@@ -3,7 +3,9 @@ import { compile } from "sass";
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { useEffect } from "react";
 import { NotificationProvider, useNotification } from "@sharadox/graphical-user-interface-web-library/notification";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -123,6 +125,56 @@ test("every position along each axis places the column of notifications", () => 
   expect(sheet).toMatch(/\[data-vertical=center\]\)[^{]*\{\s*justify-content: center/);
   // Left and right are fixed sides: they swap with the reading direction's start and end.
   expect(sheet).toMatch(/\[data-horizontal=left\]:dir\(rtl\)[^{]*\{\s*align-items: end/);
+});
+
+/** Notifies once, as soon as it is drawn. */
+function Notify() {
+  const { notify } = useNotification();
+  useEffect(() => notify("Saved."), [notify]);
+  return null;
+}
+
+test("it builds on Box: every base property reaches each notification and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => (
+      <NotificationProvider label="Notifications" dismissLabel="Dismiss" {...base}>
+        <Notify />
+      </NotificationProvider>
+    ),
+    (container) => container.querySelector('[role="status"]')!,
+  );
+});
+
+test("its region builds on Box", () => {
+  buildsOnBox(
+    (region) => (
+      <NotificationProvider label="Notifications" dismissLabel="Dismiss" region={region}>
+        <Notify />
+      </NotificationProvider>
+    ),
+    (container) => container.querySelector('[aria-label="Notifications"]')!,
+  );
+});
+
+test("each close button builds on Box (always a button), taking its notification's look first", () => {
+  buildsOnBox(
+    (closeButton) => (
+      <NotificationProvider label="Notifications" dismissLabel="Dismiss" closeButton={closeButton}>
+        <Notify />
+      </NotificationProvider>
+    ),
+    (container) => container.querySelector('[aria-label="Dismiss"]')!,
+    // A button it stays: it is what dismisses the notification.
+    { without: ["as"] },
+  );
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" corner="circle" closeButton={{ size: "large" }}>
+      <Notify />
+    </NotificationProvider>,
+  );
+  const button = screen.getByRole("button", { name: "Dismiss" });
+  expect(button.getAttribute("data-style-corner")).toBe("circle");
+  expect(button.getAttribute("data-size")).toBe("large");
 });
 
 test("a notification comes in with a fade and leaves the same way, backwards, before it goes", () => {
