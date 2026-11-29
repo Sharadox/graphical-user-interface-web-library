@@ -2,6 +2,8 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Avatar, initial } from "@sharadox/graphical-user-interface-web-library/avatar";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -89,4 +91,15 @@ test("any address works as a background: quotes and backslashes are escaped", ()
 test("a property passed as undefined keeps its default", () => {
   render(<Avatar name="Ana" corner={undefined} />);
   expect(screen.getByRole("img").getAttribute("data-style-corner")).toBe("circle");
+});
+
+test("it follows the pointer by default (hover and pressed looks), without the hand cursor; a set state stays", () => {
+  followsThePointer(
+    (base) => <Avatar name="Ana" {...base} />,
+    (container) => container.querySelector("[data-square]")!,
+  );
+});
+
+test("its initial and its icon are the size's text size (12, 14 or 16 pixels), not a share of the avatar", () => {
+  expect(fontSizes(compiledStyle("avatar"), ".avatar")).toEqual(["var(--current-font-size)"]);
 });

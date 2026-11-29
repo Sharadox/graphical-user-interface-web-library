@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 const OPTIONS = [
@@ -169,4 +170,16 @@ test("the list's own animation end joins the caller's", () => {
 test("a property passed as undefined keeps its default", () => {
   render(<Listbox {...LIST} variant={undefined} />);
   expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("outlined");
+});
+
+test("the list and each option follow the pointer by default; only an option has the hand cursor", () => {
+  followsThePointer(
+    (base) => <Listbox {...LIST} {...base} />,
+    (container) => container.querySelector('[role="listbox"]')!,
+  );
+  followsThePointer(
+    (option) => <Listbox {...LIST} option={option} />,
+    (container) => container.querySelector('[role="option"]')!,
+    { pressable: true },
+  );
 });

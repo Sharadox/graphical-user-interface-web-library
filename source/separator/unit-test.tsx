@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Separator } from "@sharadox/graphical-user-interface-web-library/separator";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -55,4 +56,11 @@ test("it builds on Box: every base property reaches it and wins over its default
 test("it is an hr, the line's own element (as can still change it)", () => {
   render(<Separator />);
   expect(screen.getByRole("separator").tagName).toBe("HR");
+});
+
+test("it follows the pointer by default, without the hand cursor; a set state stays", () => {
+  followsThePointer(
+    (base) => <Separator {...base} />,
+    (container) => container.querySelector("[role=separator]")!,
+  );
 });

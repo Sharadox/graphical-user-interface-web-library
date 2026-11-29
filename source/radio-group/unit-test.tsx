@@ -3,6 +3,11 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Checkbox } from "@sharadox/graphical-user-interface-web-library/checkbox";
 import { RadioGroup } from "@sharadox/graphical-user-interface-web-library/radio-group";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import {
+  followsThePointer,
+  staysPlain,
+} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 const mark = (input: HTMLElement) => input.parentElement!.querySelector("[data-square]")!;
@@ -120,4 +125,36 @@ test("a property passed as undefined keeps its default", () => {
     </RadioGroup>,
   );
   expect(screen.getByRole("radiogroup").getAttribute("data-gap")).toBe("8");
+});
+
+test("the group follows the pointer by default, without the hand cursor; its label and error stay plain", () => {
+  followsThePointer(
+    (base) => (
+      <RadioGroup label="Plan" {...(base as object)}>
+        <Checkbox value="a" label="A" />
+      </RadioGroup>
+    ),
+    (container) => container.querySelector('[role="radiogroup"]')!,
+  );
+  staysPlain(
+    (labelBox) => (
+      <RadioGroup label="Plan" labelBox={labelBox}>
+        <Checkbox value="a" label="A" />
+      </RadioGroup>
+    ),
+    (container) => container.querySelector('[id$="-label"]')!,
+  );
+  staysPlain(
+    (errorBox) => (
+      <RadioGroup label="Plan" error="Choose one." errorBox={errorBox}>
+        <Checkbox value="a" label="A" />
+      </RadioGroup>
+    ),
+    (container) => container.querySelector('[id$="-error"]')!,
+  );
+});
+
+test("its label and error are the size's text size", () => {
+  expect(fontSizes(compiledStyle("radio-group"), ".label")).toEqual(["var(--current-font-size)"]);
+  expect(fontSizes(compiledStyle("radio-group"), ".error")).toEqual(["var(--current-font-size)"]);
 });

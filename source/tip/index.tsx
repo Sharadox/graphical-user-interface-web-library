@@ -54,6 +54,7 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
         size="small"
         padding={8}
         textAlign="start"
+        state="index"
         {...partProperties(base, bubble)}
         id={id}
         role="tooltip"

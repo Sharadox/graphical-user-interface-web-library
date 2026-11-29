@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { compile } from "sass";
+import type { ReactElement } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
@@ -99,6 +100,55 @@ test("an interactive box is left to the pointer by default (state index), and an
     </Box>,
   );
   expect(box.getAttribute("aria-disabled")).toBe("true");
+});
+
+test("a box given a state takes the natural states without the interactive box's sections", () => {
+  const { container, rerender } = render(<Box state="index">Card</Box>);
+  const box = container.firstElementChild!;
+  expect(box.getAttribute("data-interactive")).toBe("");
+  expect(box.getAttribute("data-state")).toBe("index");
+  expect(box.firstElementChild).toBeNull();
+  expect(box.textContent).toBe("Card");
+  rerender(<Box state="disabled">Card</Box>);
+  expect(box.getAttribute("data-state")).toBe("disabled");
+  expect(box.getAttribute("aria-disabled")).toBe("true");
+});
+
+test("a box with states is pressable (the hand cursor) only where a click does something", () => {
+  const pressable = (element: ReactElement) => {
+    const { container, unmount } = render(element);
+    const marked = container.firstElementChild!.hasAttribute("data-pressable");
+    unmount();
+    return marked;
+  };
+  expect(pressable(<Box interactive as="button" />)).toBe(true);
+  expect(pressable(<Box state="index" as="a" href="/en" />)).toBe(true);
+  expect(pressable(<Box state="index" as="label" />)).toBe(true);
+  expect(pressable(<Box state="index" as="summary" />)).toBe(true);
+  expect(pressable(<Box state="index" onClick={() => {}} />)).toBe(true);
+  for (const role of ["button", "link", "tab", "option", "switch", "checkbox", "radio", "menuitem"])
+    expect(pressable(<Box state="index" role={role} />)).toBe(true);
+  expect(pressable(<Box field />)).toBe(true);
+  expect(pressable(<Box state="index">Card</Box>)).toBe(false);
+  expect(pressable(<Box state="index" as="a" />)).toBe(false);
+  expect(pressable(<Box state="index" role="status" />)).toBe(false);
+  expect(pressable(<Box interactive>Go</Box>)).toBe(false);
+  // Without states, a box stays as it is: a button's own looks are its piece's.
+  expect(pressable(<Box as="button" />)).toBe(false);
+});
+
+test("the hand cursor, the pressed weight and the unselectable text are a pressable box's; the states are any box's", () => {
+  const sheet = compile(join(process.cwd(), "source/box/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(
+    /:where\(\.box\[data-pressable\]\) \{\s*cursor: pointer;\s*font-weight: var\(--current-font-weight\);\s*user-select: none;/,
+  );
+  expect(sheet).toMatch(/:where\(\.box\[data-pressable\]\):active \{\s*cursor: default;/);
+  expect(sheet).not.toMatch(/:where\(\.box\[data-interactive\]\) \{[^}]*cursor: pointer/);
+  expect(sheet).toMatch(/:where\(\.box\[data-interactive\]\):focus-visible \{\s*outline:/);
+  // A field's text cursor comes after, so it wins over the hand.
+  expect(sheet.indexOf("data-pressable]) {")).toBeLessThan(sheet.indexOf("data-field]) {"));
 });
 
 test("while loading it shows the spinner over its content, which keeps its size and its name", () => {

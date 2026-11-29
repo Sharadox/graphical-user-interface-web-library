@@ -4,6 +4,7 @@ import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 test("eight bars in a circle, each starting its fade one eighth later, hidden from screen readers", () => {
   const { container } = render(<Spinner className="custom" />);
@@ -50,4 +51,11 @@ test("it builds on Box: every base property reaches it and wins over its default
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Spinner as={undefined} />);
   expect(container.querySelector("[data-spinner]")!.tagName).toBe("SPAN");
+});
+
+test("it follows the pointer by default, without the hand cursor; a set state stays", () => {
+  followsThePointer(
+    (base) => <Spinner {...base} />,
+    (container) => container.querySelector("[data-spinner]")!,
+  );
 });

@@ -97,11 +97,13 @@
   --title-color: var(--box-title-color);
 }
 
-:where(.box[data-variant], .box[data-size], .box[data-interactive]) {
+:where(.box[data-variant], .box[data-size], .box[data-pressable]) {
   font-size: var(--current-font-size);
 }
 
-:where(.box[data-interactive]) {
+// Pressable (a click on it does something): the hand cursor, the size's weight, text that a press doesn't select.
+// Any other box with states (an avatar, a card) turns when hovered and pressed with the default cursor.
+:where(.box[data-pressable]) {
   cursor: pointer;
   font-weight: var(--current-font-weight);
   user-select: none;
@@ -110,7 +112,9 @@
   &:active {
     cursor: default;
   }
+}
 
+:where(.box[data-interactive]) {
   // Inside the box's edge, in the color its variant chose: brand, or what shows on its fill.
   &:focus-visible {
     outline: var(--focus-thickness) solid var(--box-focus-color);

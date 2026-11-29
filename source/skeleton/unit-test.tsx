@@ -5,6 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Skeleton } from "@sharadox/graphical-user-interface-web-library/skeleton";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -79,4 +80,15 @@ test("its card is a part: every base property reaches each card, over its defaul
 test("a property passed as undefined keeps its default", () => {
   render(<Skeleton label="Loading" color={undefined} />);
   expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
+});
+
+test("it and each card follow the pointer by default, without the hand cursor; a set state stays", () => {
+  followsThePointer(
+    (base) => <Skeleton label="Loading" {...base} />,
+    (container) => container.querySelector("[role=status]")!,
+  );
+  followsThePointer(
+    (card) => <Skeleton label="Loading" shape="card" card={card} />,
+    (container) => container.querySelector("[data-part=card]")!,
+  );
 });

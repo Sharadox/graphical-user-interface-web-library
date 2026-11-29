@@ -17,6 +17,7 @@ export function Badge({ className, ...box }: BadgeProperties) {
       variant="filled"
       color="index"
       size="medium"
+      state="index"
       {...defined(box)}
       data-badge=""
       className={classNames(styles.badge, className)}

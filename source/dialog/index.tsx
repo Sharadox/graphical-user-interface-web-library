@@ -86,6 +86,7 @@ export function Dialog({
           textAlign="start"
           gap={16}
           padding={24}
+          state="index"
           {...defined(base)}
           className={classNames(styles.panel, className)}
         >

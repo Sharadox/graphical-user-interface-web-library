@@ -4,6 +4,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { DatePicker, monthDays, parseDay, formatDay } from "@sharadox/graphical-user-interface-web-library/date-picker";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import {
+  followsThePointer,
+  staysPlain,
+} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -306,4 +311,18 @@ test("its calendar's own animation end joins the caller's", () => {
 test("a property passed as undefined keeps its default: an error keeps its color", () => {
   const { container } = render(<DatePicker {...PICKER} error="Wrong." color={undefined} />);
   expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
+});
+
+test("the field box and the calendar follow the pointer by default; only the field box is pressable", () => {
+  followsThePointer(
+    (base) => <DatePicker label="Visit" {...WORDS} {...(base as object)} />,
+    (container) => container.querySelector("[data-field]")!,
+    { pressable: true },
+  );
+  followsThePointer((calendar) => <DatePicker {...PICKER} calendar={calendar} />, opened('[role="dialog"]'));
+  staysPlain((navigation) => <DatePicker {...PICKER} navigation={navigation} />, opened('[role="dialog"] > *'));
+});
+
+test("the weekdays are the size's text size, like the days", () => {
+  expect(fontSizes(compiledStyle("date-picker"), ".weekday")).toEqual(["var(--current-font-size)"]);
 });

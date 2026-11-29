@@ -57,6 +57,7 @@ export function Avatar({ name, picture, label = "Signed Out", className, style, 
       size="medium"
       color="index"
       variant="filled"
+      state="index"
       {...defined(base)}
       role="img"
       aria-label={name ?? label}

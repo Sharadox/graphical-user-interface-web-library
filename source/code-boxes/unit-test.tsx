@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { CodeBoxes } from "@sharadox/graphical-user-interface-web-library/code-boxes";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -165,4 +167,20 @@ test("each digit box is a part: every base property reaches it, over its default
 test("a property passed as undefined keeps its default", () => {
   render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" gap={undefined} />);
   expect(screen.getByRole("group").getAttribute("data-gap")).toBe("8");
+});
+
+test("the group and each digit follow the pointer by default; only a digit (a field) is pressable", () => {
+  followsThePointer(
+    (base) => <CodeBoxes label="Code" digitLabel="digit" ofLabel="of" {...base} />,
+    (container) => container.querySelector("[role=group]")!,
+  );
+  followsThePointer(
+    (digit) => <CodeBoxes label="Code" digitLabel="digit" ofLabel="of" digit={digit} />,
+    (container) => container.querySelector("input")!.closest("[data-field]")!,
+    { pressable: true },
+  );
+});
+
+test("each digit is its box's size's text size (16 pixels on large)", () => {
+  expect(fontSizes(compiledStyle("code-boxes"), ".box")).toEqual(["var(--current-font-size)"]);
 });

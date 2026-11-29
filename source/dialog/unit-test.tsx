@@ -5,6 +5,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { Dialog } from "@sharadox/graphical-user-interface-web-library/dialog";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import {
+  followsThePointer,
+  staysPlain,
+} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -277,4 +281,23 @@ test("a property passed as undefined keeps its default", () => {
     </Dialog>,
   );
   expect(screen.getByText("Inside").closest("[data-padding]")!.getAttribute("data-padding")).toBe("24");
+});
+
+test("its panel follows the pointer by default, without the hand cursor; its header stays plain", () => {
+  followsThePointer(
+    (base) => (
+      <Dialog open onClose={() => {}} title="T" closeLabel="Close" {...base}>
+        Body
+      </Dialog>
+    ),
+    (container) => container.querySelector("dialog > *")!,
+  );
+  staysPlain(
+    (header) => (
+      <Dialog open onClose={() => {}} title="T" closeLabel="Close" header={header}>
+        Body
+      </Dialog>
+    ),
+    (container) => container.querySelector("dialog > * > *")!,
+  );
 });

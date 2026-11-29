@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, test, vi } from "vitest";
 import { Switch } from "@sharadox/graphical-user-interface-web-library/switch";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
 const track = (control: HTMLElement) => control.querySelector("[data-variant]")!;
@@ -156,4 +157,9 @@ test("a prevented click on its container flips nothing", () => {
 test("a property passed as undefined keeps its default", () => {
   render(<Switch label="A" color={undefined} />);
   expect(track(screen.getByRole("switch")).getAttribute("data-color")).toBe("index");
+});
+
+test("the knob's spinner and the label are the size's text size", () => {
+  expect(fontSizes(compiledStyle("switch"), ".knob")).toEqual(["var(--current-font-size)"]);
+  expect(fontSizes(compiledStyle("switch"), ".label")).toEqual(["var(--current-font-size)"]);
 });

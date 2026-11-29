@@ -68,6 +68,7 @@ export function Navigation({
     <>
       <Box
         as="header"
+        state="index"
         {...ownProperties(base, {
           "data-collapse": collapse,
           className: classNames(styles.bar, className),
@@ -119,6 +120,7 @@ export function Navigation({
           align="stretch"
           justify="start"
           gap={24}
+          state="index"
           {...ownProperties(part(menuBox), {
             id,
             ...(shown.leaving && { "data-leaving": "" }),

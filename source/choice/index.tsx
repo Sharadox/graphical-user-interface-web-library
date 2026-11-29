@@ -43,7 +43,7 @@ export function Choice({ label, options, value, onChange, option: part, ...base 
   };
   const button: object = partProperties(base, part as Record<string, unknown>);
   return (
-    <Box gap={4} wrap="wrap" {...defined(base)} role="radiogroup" aria-label={label}>
+    <Box gap={4} wrap="wrap" state="index" {...defined(base)} role="radiogroup" aria-label={label}>
       {options.map((option, index) => (
         <Button
           key={option.value}
