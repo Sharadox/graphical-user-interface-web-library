@@ -240,6 +240,29 @@ test("its bubble is its button's variant, active, unless the bubble sets its own
   expect(bubble().getAttribute("data-state")).toBe("hover");
 });
 
+test("an inline button's bubble (or one with no background) is outlined: it floats by the text, never in it", () => {
+  const { rerender } = render(<Tip label="Help" text="A tip." variant="inline" />);
+  const bubble = () => screen.getByRole("tooltip", { hidden: true });
+  expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("inline");
+  expect(bubble().getAttribute("data-variant")).toBe("outlined");
+  expect(bubble().getAttribute("data-state")).toBe("active");
+  rerender(<Tip label="Help" text="A tip." variant="no-background" />);
+  expect(bubble().getAttribute("data-variant")).toBe("outlined");
+  // A bubble's own variant still wins.
+  rerender(<Tip label="Help" text="A tip." variant="inline" bubble={{ variant: "filled" }} />);
+  expect(bubble().getAttribute("data-variant")).toBe("filled");
+});
+
+test("its bubble has no background of its own: an outlined active one wears every outlined active piece's tint", () => {
+  const sheet = compile(join(process.cwd(), "source/tip/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).not.toMatch(/background(-color)?:/);
+  expect(sheet).not.toMatch(/backdrop-filter/);
+  render(<Tip label="Help" text="A tip." />);
+  expect(screen.getByRole("tooltip", { hidden: true }).className).not.toMatch("frosted");
+});
+
 test("outlined, index and medium by default, like every piece: its button and its bubble", () => {
   render(<Tip text="More about it." label="What's this?" />);
   const button = screen.getByRole("button", { name: "What's this?" });

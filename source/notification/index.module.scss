@@ -1,65 +1,74 @@
 @use "presence";
 
-// Over the page, below the site's bar (`--bar-height`, 64 by default): a column of notifications placed along each
-// axis by its horizontal and vertical positions (a box: its direction, gap and defaults are its own properties).
-:where(.region) {
+// One stack per position, over the page, 16 from its edges and 16 below the site's bar (`--bar-height`, 64 by
+// default): every provider's region there, one after another, 8 apart, placed along each axis by its horizontal and
+// vertical positions.
+.stack {
   position: fixed;
   z-index: 40;
-  inset: calc(var(--bar-height, 64px) + var(--scale-8)) var(--scale-16) var(--scale-16);
+  inset: calc(var(--bar-height, 64px) + var(--scale-16)) var(--scale-16) var(--scale-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-8);
   pointer-events: none;
 }
 
-:where(.region[data-horizontal="start"]) {
+:where(.stack[data-horizontal="start"]) {
   align-items: start;
 }
 
-:where(.region[data-horizontal="center"]) {
+:where(.stack[data-horizontal="center"]) {
   align-items: center;
 }
 
-:where(.region[data-horizontal="end"]) {
+:where(.stack[data-horizontal="end"]) {
   align-items: end;
 }
 
 // Left and right are fixed sides: the reading direction's start and end, swapped in Arabic.
-:where(.region[data-horizontal="left"]) {
+:where(.stack[data-horizontal="left"]) {
   align-items: start;
 }
 
-:where(.region[data-horizontal="left"]:dir(rtl)) {
+:where(.stack[data-horizontal="left"]:dir(rtl)) {
   align-items: end;
 }
 
-:where(.region[data-horizontal="right"]) {
+:where(.stack[data-horizontal="right"]) {
   align-items: end;
 }
 
-:where(.region[data-horizontal="right"]:dir(rtl)) {
+:where(.stack[data-horizontal="right"]:dir(rtl)) {
   align-items: start;
 }
 
-:where(.region[data-vertical="center"]) {
+:where(.stack[data-vertical="center"]) {
   justify-content: center;
 }
 
-:where(.region[data-vertical="end"], .region[data-vertical="bottom"]) {
+:where(.stack[data-vertical="end"], .stack[data-vertical="bottom"]) {
   justify-content: end;
 }
 
-// Glass, so the message reads over anything.
-.notification {
+// A provider's column of notifications (a box: its direction, gap and defaults are its own properties), as wide as a
+// notification, never wider than the screen.
+:where(.region) {
   inline-size: min(360px, 100%);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  pointer-events: none;
+}
+
+// Without notifications it takes no room, so the stack's gap stays between notifications only.
+.region:empty {
+  display: none;
+}
+
+// Its background and glass are those of every box in its variant and state.
+.notification {
+  inline-size: 100%;
   pointer-events: auto;
   --presence-translate: 0 calc(-1 * var(--scale-8));
 
   @include presence.presence;
-}
-
-// By default (no variant passed) a nearly opaque background behind the glass.
-.frosted {
-  background: rgb(var(--background-color-rgb) / 85%);
 }
 
 :where(.message) {
