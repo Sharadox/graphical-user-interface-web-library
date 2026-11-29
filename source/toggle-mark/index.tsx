@@ -1,6 +1,6 @@
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, lookAttributes, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import type { ToggleMarkProperties } from "@sharadox/graphical-user-interface-web-library/toggle-mark/type";
 import styles from "./index.module.scss";
@@ -8,8 +8,9 @@ import styles from "./index.module.scss";
 /**
  * A checkbox's or a radio's mark beside its label, the same for both: the native input, invisible, lies over a square
  * box drawn like a button (outlined, or the variant given, checked or not) whose check shows once checked, so keyboards,
- * forms and screen readers get the real control. The input takes the mark's corner, so a click outside its curve
- * misses it. A checked radio pressed again (a click, or Space) asks to be unchecked: `onChange(false)`. Used by
+ * forms and screen readers get the real control. The pointer goes to the mark and the label, never the input (the
+ * label checks it), so the mark turns like a button when the pointer is over it or presses it, anywhere on the label;
+ * a click outside the mark's curve misses it. A checked radio pressed again (a click, or Space) asks to be unchecked: `onChange(false)`. Used by
  * `Checkbox`.
  *
  * It builds on Box: every base property goes to the mark and wins over its defaults; the input's own attributes (`id`, `name`, `value`, `disabled`, `required`, `onFocus`…) and every `aria-*` go to the input.
@@ -48,8 +49,7 @@ export function ToggleMark({
       className={classNames(styles.toggle, container?.className)}
       data-checked={checked || undefined}
     >
-      {/* The mark's corner, so the input over it takes its curve. */}
-      <span className={styles.control} {...lookAttributes({ corner: base.corner })}>
+      <span className={styles.control}>
         <input
           {...aria}
           {...{ id, name, value, disabled, required, form, autoFocus, tabIndex, onFocus, onBlur }}
@@ -71,6 +71,8 @@ export function ToggleMark({
           state={disabled ? "disabled" : "index"}
           {...defined(base)}
           aria-hidden="true"
+          // It turns with its label: hovering or pressing the words turns the mark as well.
+          data-follow-pressable=""
           className={classNames(styles.mark, base.className)}
         >
           <Icon name="check" strokeWidth={2.5} />

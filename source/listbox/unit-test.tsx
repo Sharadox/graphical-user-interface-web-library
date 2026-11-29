@@ -278,3 +278,14 @@ test("its nearly opaque glass background is a default: a passed variant shows it
   expect(screen.getByRole("listbox").className).not.toMatch("frosted");
   expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("filled");
 });
+
+test("on a filled list its options take the text on its fill (color inherit), so they show; their own color wins", () => {
+  render(<Listbox {...LIST} variant="filled" color="red" />);
+  for (const option of screen.getAllByRole("option")) expect(option.getAttribute("data-color")).toBe("inherit");
+  cleanup();
+  render(<Listbox {...LIST} variant="filled" color="red" option={{ color: "blue" }} />);
+  expect(screen.getAllByRole("option")[0]!.getAttribute("data-color")).toBe("blue");
+  cleanup();
+  render(<Listbox {...LIST} variant="transparent" color="red" />);
+  expect(screen.getAllByRole("option")[0]!.getAttribute("data-color")).toBe("red");
+});

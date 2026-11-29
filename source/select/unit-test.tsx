@@ -181,6 +181,46 @@ test("its list builds on Box: the field's look first, then its own, which win", 
   expect(list.getAttribute("role")).toBe("listbox");
 });
 
+test("its list follows its field's look by default (a filled red select opens a filled red list), its own winning", () => {
+  const { rerender } = render(<Select label="Month" options={MONTHS} variant="filled" color="red" defaultValue="2" />);
+  const select = screen.getByRole("combobox", { name: "Month" });
+  const field = select.closest("[data-field]")!;
+  expect(field.getAttribute("data-state")).toBe("index");
+  fireEvent.click(select);
+  // While its list is open, the field looks pressed; the list follows the pointer.
+  expect(field.getAttribute("data-state")).toBe("active");
+  const list = screen.getByRole("listbox");
+  expect(list.getAttribute("data-variant")).toBe("filled");
+  expect(list.getAttribute("data-color")).toBe("red");
+  expect(list.getAttribute("data-state")).toBe("index");
+  // Its options keep their outlined look, in the text on the list's fill, so they show on it.
+  for (const option of screen.getAllByRole("option")) {
+    expect(option.getAttribute("data-variant")).toBe("outlined");
+    expect(option.getAttribute("data-color")).toBe("inherit");
+  }
+  rerender(
+    <Select
+      label="Month"
+      options={MONTHS}
+      variant="filled"
+      color="red"
+      listbox={{ variant: "transparent", color: "blue", state: "enabled" }}
+      option={{ color: "green" }}
+    />,
+  );
+  expect(list.getAttribute("data-variant")).toBe("transparent");
+  expect(list.getAttribute("data-color")).toBe("blue");
+  expect(list.getAttribute("data-state")).toBe("enabled");
+  expect(screen.getAllByRole("option")[0]!.getAttribute("data-color")).toBe("green");
+  // A state given to the field stays, open or not; closed, the field is left to the pointer again.
+  rerender(<Select label="Month" options={MONTHS} state="hover" />);
+  expect(field.getAttribute("data-state")).toBe("hover");
+  rerender(<Select label="Month" options={MONTHS} />);
+  expect(field.getAttribute("data-state")).toBe("active");
+  fireEvent.click(select);
+  expect(field.getAttribute("data-state")).toBe("index");
+});
+
 test("each option builds on Box: the list's look first, then its own, which win", () => {
   const open = (container: HTMLElement) => {
     fireEvent.click(container.querySelector('[role="combobox"]')!);

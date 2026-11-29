@@ -275,7 +275,7 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
   expect(
     rule(
       sheet,
-      '[data-interactive][data-state="active"][data-variant="filled"],[data-interactive][data-state="loading"][data-variant="filled"],[data-interactive][data-state="index"]:active[data-variant="filled"]',
+      '[data-interactive][data-state="active"][data-variant="filled"],[data-interactive][data-state="loading"][data-variant="filled"],[data-interactive][data-state="index"]:is(:active,[data-follow-pressable]:where([data-pressable]:active *))[data-variant="filled"]',
     ),
   ).toEqual(filledAtRest);
   expect(rule(sheet, '[data-variant="outlined"]')).toEqual(
@@ -311,14 +311,19 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-backdrop:blur(var(--glass-blur))",
     ]),
   );
-  // Only a box left to the pointer (state index) turns on hover; a set state stays as it is.
+  // Only a box left to the pointer (state index) turns on hover; a set state stays as it is. A box that follows the
+  // pressable box around it (a checkbox's mark in its label, a switch's track in its button) turns with it, at the
+  // same weight (`:where`), so pressed still beats hovered.
   expect(
-    rule(sheet, '@media (hover:hover){[data-interactive][data-state="index"]:hover[data-variant="outlined"]'),
+    rule(
+      sheet,
+      '@media (hover:hover){[data-interactive][data-state="index"]:is(:hover,[data-follow-pressable]:where([data-pressable]:hover *))[data-variant="outlined"]',
+    ),
   ).toContain("--box-background-image:var(--current-transparent-hover-color-gradient, none)");
   expect(sheet).not.toContain('[data-state="enabled"]:hover');
   expect(sheet).not.toContain('[data-state="none"]');
   const pressed =
-    '[data-interactive][data-state="active"][data-variant="transparent"],[data-interactive][data-state="loading"][data-variant="transparent"],[data-interactive][data-state="index"]:active[data-variant="transparent"]';
+    '[data-interactive][data-state="active"][data-variant="transparent"],[data-interactive][data-state="loading"][data-variant="transparent"],[data-interactive][data-state="index"]:is(:active,[data-follow-pressable]:where([data-pressable]:active *))[data-variant="transparent"]';
   expect(rule(sheet, pressed)).toEqual(
     expect.arrayContaining([
       "--box-background-image:var(--current-transparent-active-color-gradient, none)",

@@ -12,7 +12,8 @@ import styles from "./index.module.scss";
  * at it, and it scrolls into view). The pointer moves the light; a click chooses. Focus stays on the field.
  *
  * It builds on Box: every base property reaches the list (a `ul` by default) and wins over its defaults. Its part:
- * `option`, every option's own properties (an `li` box by default), taking the list's look first.
+ * `option`, every option's own properties (an `li` box by default), taking the list's look first (on a filled list,
+ * the text on its fill: `color="inherit"`).
  *
  * @example
  * <Listbox open={open} id={listId} labelledBy={labelId} options={options} chosen={value} active={active} onActive={setActive} onChoose={choose} option={{ corner: "square" }} />
@@ -38,7 +39,8 @@ export function Listbox({
     list.current?.querySelector("[data-active]")?.scrollIntoView?.({ block: "nearest" });
   }, [active, present]);
   if (!present) return null;
-  const option = partProperties(base, optionPart);
+  // On a filled list, its options take the text on its fill (outlined in the list's own color, they wouldn't show).
+  const option = partProperties(base.variant === "filled" ? { ...base, color: "inherit" } : base, optionPart);
   return (
     <Box
       as="ul"

@@ -19,7 +19,9 @@ import styles from "./index.module.scss";
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its button, an
  * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
  * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
- * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first.
+ * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first: the list its
+ * field's variant too (a filled red select opens a filled red list), following the pointer (`index`). The field box
+ * looks pressed (`active`) while its list is open.
  *
  * @example
  * <Select label="Month" name="month" placeholder="Choose a month" options={[{ value: "1", label: "January" }]} listbox={{ corner: "square" }} />
@@ -126,7 +128,8 @@ export function Select(properties: SelectProperties) {
             variant="outlined"
             color={error === undefined ? "index" : "error"}
             size="medium"
-            state={disabled ? "disabled" : undefined}
+            // Pressed while its list is open.
+            state={disabled ? "disabled" : open ? "active" : undefined}
             suffix={<Icon name="chevron-down" className={classNames(styles.chevron, open && styles.open)} />}
             {...defined(base)}
             className={classNames(styles.field, className)}
@@ -151,6 +154,9 @@ export function Select(properties: SelectProperties) {
             {children}
           </Box>
           <Listbox
+            // Its field's look (variant, color, corner, line, size, glass), following the pointer; its own win.
+            state="index"
+            variant={base.variant}
             {...partProperties(base, listbox)}
             option={{ ...listbox?.option, ...option }}
             open={open}

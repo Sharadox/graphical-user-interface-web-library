@@ -6,28 +6,28 @@
   text-align: start;
 }
 
+// Around the mark, rectangular: it leaves the pointer to the mark, whose hit area follows its corner, so a click outside
+// its curve misses it (and the label, rounded alike).
 :where(.control) {
   position: relative;
   display: inline-flex;
   flex: none;
+  pointer-events: none;
 }
 
-// The real input, invisible, over the drawn mark: it takes the clicks, the keyboard and the form.
+// The real input, invisible, over the drawn mark: it takes the keyboard and the form, and the label's clicks check
+// it. It takes no pointer, so the pointer is over the mark, which turns when hovered and pressed.
 :where(.native) {
   position: absolute;
-  z-index: 1;
   inset: 0;
   margin: 0;
-  // The mark's curve (its corner style is set on the wrapper too), so a click outside a rounded corner misses it.
-  border-radius: var(--corner-radius);
-  // A native radio's own drawing ignores the corners in its hit area; it is invisible anyway.
   appearance: none;
   opacity: 0;
-  cursor: inherit;
+  pointer-events: none;
+}
 
-  &:disabled {
-    cursor: default;
-  }
+:where(.mark) {
+  pointer-events: auto;
 }
 
 :where(.toggle:has(.native:disabled)) {

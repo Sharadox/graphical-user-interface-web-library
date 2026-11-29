@@ -79,6 +79,8 @@ export function Switch(properties: SwitchProperties) {
         size="medium"
         state={disabled ? "disabled" : "index"}
         {...defined(base)}
+        // It turns with its button: hovering or pressing the words turns the track as well.
+        data-follow-pressable=""
         className={classNames(styles.track, base.className)}
       >
         <Box as="span" {...partProperties(base, thumb)} className={classNames(styles.knob, thumb?.className)}>

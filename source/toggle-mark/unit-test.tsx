@@ -64,28 +64,22 @@ test("the input's own attributes reach the input, its parts take the mark's colo
   expect(screen.getByText("Terms").getAttribute("data-color")).toBe("blue");
 });
 
-test("a click outside the mark's rounded corner misses it: the invisible input takes the mark's corner", () => {
-  render(
-    <ToggleMark
-      type="checkbox"
-      label="A"
-      checked={false}
-      onChange={() => {}}
-      corner={{ base: "circle", 960: "square" }}
-    />,
-  );
-  const wrapper = screen.getByRole("checkbox").parentElement!;
-  expect(wrapper.getAttribute("data-style-corner")).toBe("circle");
-  expect(wrapper.getAttribute("data-style-corner-960")).toBe("square");
-  cleanup();
+test("the pointer reaches the mark itself, so it turns when hovered and pressed, and with its whole label", () => {
   render(<ToggleMark type="checkbox" label="A" checked={false} onChange={() => {}} />);
-  expect(screen.getByRole("checkbox").parentElement!.hasAttribute("data-style-corner")).toBe(false);
+  const mark = screen.getByRole("checkbox").parentElement!.querySelector("[data-square]")!;
+  // It follows the pressable label around it: hovering or pressing the words turns the mark too.
+  expect(mark.hasAttribute("data-follow-pressable")).toBe(true);
+  expect(screen.getByRole("checkbox").closest("label")!.hasAttribute("data-pressable")).toBe(true);
   const sheet = compile(join(process.cwd(), "source/toggle-mark/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/\.native\) \{[^}]*border-radius: var\(--corner-radius\);/);
-  // A native radio's own drawing ignores the corners in its hit area: none, so the curve holds.
-  expect(sheet).toMatch(/\.native\) \{[^}]*appearance: none;/);
+  // The invisible input takes no pointer (the label still checks it; the keyboard and forms still reach it), and
+  // nothing around the mark does either: only the mark, whose hit area follows its corner, so a click outside its
+  // curve misses it (and the label, rounded alike).
+  expect(sheet).toMatch(/\.control\) \{[^}]*pointer-events: none;/);
+  expect(sheet).toMatch(/\.mark\) \{[^}]*pointer-events: auto;/);
+  expect(sheet).toMatch(/\.native\) \{[^}]*pointer-events: none;/);
+  expect(sheet).not.toMatch(/\.native\) \{[^}]*z-index/);
 });
 
 test("a property passed as undefined keeps its default", () => {
