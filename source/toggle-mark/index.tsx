@@ -7,8 +7,8 @@ import styles from "./index.module.scss";
 
 /**
  * A checkbox's or a radio's mark beside its label, the same for both: the native input, invisible, lies over a square
- * box drawn like a button (outlined, or the variant given, checked or not) whose check shows once checked, so keyboards,
- * forms and screen readers get the real control. The pointer goes to the mark and the label, never the input (the
+ * box drawn like a button (outlined, or the variant given, checked or not) whose check shows once checked, and which
+ * is then in the active state (a `state` passed wins), so keyboards, forms and screen readers get the real control. The pointer goes to the mark and the label, never the input (the
  * label checks it), so the mark turns like a button when the pointer is over it or presses it, anywhere on the label;
  * a click outside the mark's curve misses it. A checked radio pressed again (a click, or Space) asks to be unchecked: `onChange(false)`. Used by
  * `Checkbox`.
@@ -78,7 +78,7 @@ export function ToggleMark({
           variant="outlined"
           color="index"
           size="medium"
-          state={disabled ? "disabled" : "index"}
+          state={disabled ? "disabled" : checked ? "active" : "index"}
           {...defined(base)}
           aria-hidden="true"
           // It turns with its label: hovering or pressing the words turns the mark as well.

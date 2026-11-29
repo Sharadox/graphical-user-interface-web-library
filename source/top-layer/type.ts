@@ -7,6 +7,6 @@ export interface TopLayerOptions {
    * others): below, its start edge on the anchor's, by default.
    */
   placement?: TopLayerPlacement;
-  /** At least as wide as its anchor (a list under its field), for browsers without CSS anchor positioning. */
+  /** Exactly as wide as its anchor (a list under its field), for browsers without CSS anchor positioning. */
   matchWidth?: boolean;
 }

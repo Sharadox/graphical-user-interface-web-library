@@ -5,6 +5,9 @@ import {
   daysInMonth,
   deviceTimeZone,
   FALLBACK_TIME_ZONES,
+  formatLocalDate,
+  formatLocalDateTime,
+  formatLocalTime,
   formatOffset,
   formatParts,
   fromInstant,
@@ -14,6 +17,9 @@ import {
   parseIso,
   parseIsoDate,
   parseIsoTime,
+  parseLocalDate,
+  parseLocalDateTime,
+  parseLocalTime,
   timeZoneLabel,
   timeZoneOffset,
   timeZonePlace,
@@ -270,4 +276,108 @@ test("a zone's place names, for finding it", () => {
   vi.useFakeTimers({ now: new Date("2026-07-15T12:00:00Z") });
   expect(timeZoneLabel("Europe/Lisbon")).toBe("Lisbon — Europe/Lisbon (UTC+01:00)");
   vi.useRealTimers();
+});
+
+const NOVEMBER_27 = { year: 2026, month: 11, day: 27 };
+const HALF_PAST_TWO = { hour: 14, minute: 30 };
+
+test("a date written as typed, in the locale's order and separators, the year in four digits", () => {
+  expect(formatLocalDate(NOVEMBER_27, "pt-PT")).toBe("27/11/2026");
+  expect(formatLocalDate(NOVEMBER_27, "en-US")).toBe("11/27/2026");
+  expect(formatLocalDate(NOVEMBER_27, "de")).toBe("27.11.2026");
+  expect(formatLocalDate(NOVEMBER_27)).toBe("11/27/2026");
+  // Latin digits and the Gregorian calendar whatever the locale's own.
+  expect(formatLocalDate(NOVEMBER_27, "ar-EG")).toMatch(/^27\D+11\D+2026$/);
+  expect(formatLocalDate(NOVEMBER_27, "th")).toBe("27/11/2026");
+  expect(formatLocalDate({ year: 33, month: 1, day: 5 }, "pt-PT")).toBe("05/01/0033");
+  expect(formatLocalDate({ year: 2026, month: 2, day: 30 }, "pt-PT")).toBe("");
+});
+
+test("a time written as typed, on the 24-hour clock or the 12-hour one, with or without seconds", () => {
+  expect(formatLocalTime(HALF_PAST_TWO, "pt-PT")).toBe("14:30");
+  expect(formatLocalTime({ hour: 9, minute: 5 }, "en-US")).toBe("09:05");
+  expect(formatLocalTime({ hour: 9, minute: 5 })).toBe("09:05");
+  expect(formatLocalTime(HALF_PAST_TWO, "en-US", 12)).toBe("2:30 PM");
+  expect(formatLocalTime({ hour: 0, minute: 5 }, "en-US", 12)).toBe("12:05 AM");
+  expect(formatLocalTime({ ...HALF_PAST_TWO, second: 7 }, "en-US", 24, true)).toBe("14:30:07");
+  expect(formatLocalTime(HALF_PAST_TWO, "en-US", 24, true)).toBe("14:30:00");
+  expect(formatLocalTime({ hour: 25, minute: 0 }, "en-US")).toBe("");
+});
+
+test("a date and time written as typed: both, either, or nothing", () => {
+  expect(formatLocalDateTime({ ...NOVEMBER_27, ...HALF_PAST_TWO }, "pt-PT")).toBe("27/11/2026, 14:30");
+  expect(formatLocalDateTime({ ...NOVEMBER_27, ...HALF_PAST_TWO }, "en-US", 12, true)).toBe("11/27/2026, 2:30:00 PM");
+  expect(formatLocalDateTime({ ...NOVEMBER_27, ...HALF_PAST_TWO })).toBe("11/27/2026, 14:30");
+  expect(formatLocalDateTime(NOVEMBER_27, "pt-PT")).toBe("27/11/2026");
+  expect(formatLocalDateTime(HALF_PAST_TWO, "pt-PT")).toBe("14:30");
+  expect(formatLocalDateTime({}, "pt-PT")).toBe("");
+});
+
+test("a typed date read in the locale's order, ISO too; anything else, or a day that doesn't exist, isn't one", () => {
+  expect(parseLocalDate("27/11/2026", "pt-PT")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate(" 27-11-2026 ", "pt-PT")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate("1/5/2026", "pt-PT")).toEqual({ year: 2026, month: 5, day: 1 });
+  expect(parseLocalDate("11/27/2026", "en-US")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate("11/27/2026")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate("2026-11-27", "pt-PT")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate("2026-11-27", "en-US")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate("2026. 11. 27.", "ko")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate("27.11.2026 г.", "bg")).toEqual(NOVEMBER_27);
+  // The locale's own digits are read too.
+  expect(parseLocalDate("٢٧/١١/٢٠٢٦", "ar-EG")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate(formatLocalDate(NOVEMBER_27, "ar-EG"), "ar-EG")).toEqual(NOVEMBER_27);
+  expect(parseLocalDate("11/27/2026", "pt-PT")).toBeUndefined();
+  expect(parseLocalDate("30/02/2026", "pt-PT")).toBeUndefined();
+  // The year has its four digits, so a year being typed isn't taken for an early one.
+  expect(parseLocalDate("27/11/202", "pt-PT")).toBeUndefined();
+  expect(parseLocalDate("27/11", "pt-PT")).toBeUndefined();
+  expect(parseLocalDate("27 nov 2026", "pt-PT")).toBeUndefined();
+  expect(parseLocalDate("", "pt-PT")).toBeUndefined();
+  expect(parseLocalDate("2026-13-01", "pt-PT")).toBeUndefined();
+});
+
+test("a typed time read on either clock, the locale's words for the morning and afternoon or English's", () => {
+  expect(parseLocalTime("14:30", "pt-PT")).toEqual(HALF_PAST_TWO);
+  expect(parseLocalTime("9:05")).toEqual({ hour: 9, minute: 5 });
+  expect(parseLocalTime("14:30:07", "pt-PT")).toEqual({ ...HALF_PAST_TWO, second: 7 });
+  expect(parseLocalTime("2:30 PM", "en-US")).toEqual(HALF_PAST_TWO);
+  expect(parseLocalTime("2:30 p.m.", "en-US")).toEqual(HALF_PAST_TWO);
+  expect(parseLocalTime("2:30pm", "pt-PT")).toEqual(HALF_PAST_TWO);
+  expect(parseLocalTime("12:05 am", "en-US")).toEqual({ hour: 0, minute: 5 });
+  expect(parseLocalTime("12:05 PM", "en-US")).toEqual({ hour: 12, minute: 5 });
+  expect(parseLocalTime("2:30 P", "en-US")).toEqual(HALF_PAST_TWO);
+  expect(parseLocalTime(formatLocalTime(HALF_PAST_TWO, "pt-PT", 12), "pt-PT")).toEqual(HALF_PAST_TWO);
+  expect(parseLocalTime(formatLocalTime(HALF_PAST_TWO, "ko", 12), "ko")).toEqual(HALF_PAST_TWO);
+  // Every word a locale has for a part of the day (zh-TW's evening, noon…), and its own words between the numbers.
+  for (const hour of [0, 6, 12, 18, 23])
+    expect(parseLocalTime(formatLocalTime({ hour, minute: 0 }, "zh-TW", 12), "zh-TW")).toEqual({ hour, minute: 0 });
+  expect(parseLocalTime("14 h 30", "fr-CA")).toEqual(HALF_PAST_TWO);
+  expect(parseLocalTime("14.30", "fi")).toEqual(HALF_PAST_TWO);
+  expect(parseLocalTime("13:30 PM", "en-US")).toBeUndefined();
+  expect(parseLocalTime("0:30 AM", "en-US")).toBeUndefined();
+  expect(parseLocalTime("24:00", "en-US")).toBeUndefined();
+  expect(parseLocalTime("14:60", "en-US")).toBeUndefined();
+  // The minutes have their two digits, so a minute being typed isn't taken for an early one.
+  expect(parseLocalTime("14:3", "en-US")).toBeUndefined();
+  expect(parseLocalTime("14", "en-US")).toBeUndefined();
+  expect(parseLocalTime("2:30 tomorrow", "en-US")).toBeUndefined();
+  expect(parseLocalTime("", "en-US")).toBeUndefined();
+});
+
+test("a typed date and time: the date, then any time; ISO's T too", () => {
+  expect(parseLocalDateTime("27/11/2026, 14:30", "pt-PT")).toEqual({ ...NOVEMBER_27, ...HALF_PAST_TWO });
+  expect(parseLocalDateTime("27/11/2026 14:30:07", "pt-PT")).toEqual({ ...NOVEMBER_27, ...HALF_PAST_TWO, second: 7 });
+  expect(parseLocalDateTime("11/27/2026, 2:30 PM", "en-US")).toEqual({ ...NOVEMBER_27, ...HALF_PAST_TWO });
+  expect(parseLocalDateTime("2026-11-27T14:30", "pt-PT")).toEqual({ ...NOVEMBER_27, ...HALF_PAST_TWO });
+  expect(parseLocalDateTime("2026-11-27 14:30", "en-US")).toEqual({ ...NOVEMBER_27, ...HALF_PAST_TWO });
+  expect(parseLocalDateTime("27.11.2026 г., 14:30 ч.", "bg")).toEqual({ ...NOVEMBER_27, ...HALF_PAST_TWO });
+  expect(parseLocalDateTime("27.11.2026 klo 14.30", "fi")).toEqual({ ...NOVEMBER_27, ...HALF_PAST_TWO });
+  expect(parseLocalDateTime("2026. 11. 27. 오후 2:30", "ko")).toEqual({ ...NOVEMBER_27, ...HALF_PAST_TWO });
+  // A date alone is one too.
+  expect(parseLocalDateTime("27/11/2026", "pt-PT")).toEqual(NOVEMBER_27);
+  expect(parseLocalDateTime("27/11/2026, ", "pt-PT")).toEqual(NOVEMBER_27);
+  expect(parseLocalDateTime("11/27/2026")).toEqual(NOVEMBER_27);
+  expect(parseLocalDateTime("27/11/2026, 14:3", "pt-PT")).toBeUndefined();
+  expect(parseLocalDateTime("30/02/2026, 14:30", "pt-PT")).toBeUndefined();
+  expect(parseLocalDateTime("14:30", "pt-PT")).toBeUndefined();
 });

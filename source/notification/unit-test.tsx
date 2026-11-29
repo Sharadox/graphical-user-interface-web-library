@@ -39,11 +39,12 @@ test("shows each notification in the region, then lets it go after its time", ()
   const region = screen.getByRole("region", { name: "Notifications" });
   expect(region.textContent).toContain("Saved.");
   expect(screen.getByRole("status").textContent).toContain("Saved.");
-  // Each tone is the interface's color of the same name, on an outlined glass card.
-  expect(screen.getByRole("status").getAttribute("data-color")).toBe("success");
+  // Every tone is an outlined glass card in index, pressed for good (the active look); its icon tells the tone.
+  expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
+  expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
   fireEvent.click(screen.getByText("warn"));
-  expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("warn");
+  expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("index");
   act(() => void vi.advanceTimersByTime(1000));
   // Leaving the way it came, then gone.
   expect(screen.getAllByRole("status")[0]!.hasAttribute("data-leaving")).toBe(true);
@@ -57,7 +58,7 @@ test("errors are alerts that stay twice as long; hovering keeps one; the close b
   act(() => void vi.advanceTimersByTime(1500));
   const alert = screen.getByRole("alert");
   expect(alert.textContent).toContain("Broken.");
-  expect(alert.getAttribute("data-color")).toBe("error");
+  expect(alert.getAttribute("data-color")).toBe("index");
   fireEvent.mouseEnter(alert);
   act(() => void vi.advanceTimersByTime(5000));
   expect(screen.queryByRole("alert")).not.toBeNull();
@@ -196,13 +197,34 @@ test("each close button builds on Box (always a button), taking its notification
   expect(button.getAttribute("data-size")).toBe("large");
 });
 
-test("each close button is outlined and index by default, following the pointer, whatever its notification's tone", () => {
+test("each close button wears its notification's color profile by default: outlined, inherited, active yet pressable", () => {
   setUp();
-  fireEvent.click(screen.getByText("save"));
+  fireEvent.click(screen.getByText("fail"));
   const button = screen.getByRole("button", { name: "Dismiss" });
   expect(button.getAttribute("data-variant")).toBe("outlined");
-  expect(button.getAttribute("data-color")).toBe("index");
-  expect(button.getAttribute("data-state")).toBe("index");
+  expect(button.getAttribute("data-color")).toBe("inherit");
+  expect(button.getAttribute("data-state")).toBe("active");
+  // Chosen, not pressed for good: it still closes its notification.
+  fireEvent.click(button);
+  expect(screen.getByRole("alert").hasAttribute("data-leaving")).toBe(true);
+  cleanup();
+  // A color or state passed to the part wins.
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" closeButton={{ color: "red", state: "index" }}>
+      <Notify />
+    </NotificationProvider>,
+  );
+  const own = screen.getByRole("button", { name: "Dismiss" });
+  expect(own.getAttribute("data-color")).toBe("red");
+  expect(own.getAttribute("data-state")).toBe("index");
+  cleanup();
+  // A color given to the notifications reaches the button through the part's inheritance.
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" color="green">
+      <Notify />
+    </NotificationProvider>,
+  );
+  expect(screen.getByRole("button", { name: "Dismiss" }).getAttribute("data-color")).toBe("green");
 });
 
 test("each close button is its notification's size (medium by default), unless its part sets one", () => {
@@ -287,15 +309,24 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("each notification is enabled by default (nothing presses it), without the hand cursor; its region too", () => {
-  followsThePointer(
-    (base) => (
-      <NotificationProvider label="Notifications" dismissLabel="Dismiss" {...base}>
-        <Notify />
-      </NotificationProvider>
-    ),
-    (container) => container.querySelector('[role="status"]')!,
+test("each notification is active by default, without the hand cursor (a state passed wins); its region enabled", () => {
+  const { container } = render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss">
+      <Notify />
+    </NotificationProvider>,
   );
+  const notification = container.querySelector('[role="status"]')!;
+  expect(notification.getAttribute("data-state")).toBe("active");
+  expect(notification.getAttribute("data-interactive")).toBe("");
+  expect(notification.hasAttribute("data-pressable")).toBe(false);
+  cleanup();
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" state="enabled">
+      <Notify />
+    </NotificationProvider>,
+  );
+  expect(screen.getByRole("status").getAttribute("data-state")).toBe("enabled");
+  cleanup();
   followsThePointer(
     (region) => (
       <NotificationProvider label="Notifications" dismissLabel="Dismiss" region={region}>
@@ -306,6 +337,7 @@ test("each notification is enabled by default (nothing presses it), without the 
   );
 });
 
-test("its message is the size's text size, like its icon", () => {
+test("its message is the size's text size, like its icon, in the notification's own text color", () => {
   expect(fontSizes(compiledStyle("notification"), ".message")).toEqual(["var(--current-font-size)"]);
+  expect(compiledStyle("notification")).toMatch(/\.message\) \{[^}]*color: inherit/);
 });

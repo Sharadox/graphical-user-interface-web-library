@@ -35,7 +35,8 @@ const interactiveSize = (minimum: string, font: string) => ({
 
 /**
  * The generic interface: white and black color styles (and `inherit`), the constant colors with their RGB channels,
- * the colors that refer to them (index, every component's color; the rainbow, painted with the six hues), three corner
+ * the colors that refer to them (index, every component's color; focus, the keyboard's focus ring, magenta; the
+ * rainbow, painted with the six hues), three corner
  * styles, three line styles, the scale, the breakpoints, three interactive sizes, every position and every shared
  * value, each pointing to its source.
  */
@@ -60,6 +61,8 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     success: { of: "green" },
     warn: { of: "yellow" },
     error: { of: "red" },
+    // The keyboard's focus ring, outside every box.
+    focus: { of: "magenta" },
     index: {
       of: "middleground",
       on: "background",
@@ -90,9 +93,9 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     "transparent-active-color-rgb-alpha": "var(--transparent-hover-color-rgb-alpha)",
     "disabled-opacity": "50%",
     "line-thickness": "1px",
-    "focus-thickness": "2px",
-    // Inside the box's edge, so it is seen against the box's own fill.
-    "focus-offset": "calc(-2 * var(--focus-thickness))",
+    // Twice a line's thickness, outside the box with a pixel of gap, so it never covers the box.
+    "focus-thickness": "calc(2 * var(--line-thickness))",
+    "focus-offset": "1px",
     "quick-duration": "0.1s",
     duration: "0.25s",
     easing: "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -109,6 +112,7 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     "font-family": "system-ui, sans-serif",
     "wrapper-width": "1280px",
     "wrapper-padding": "var(--scale-16)",
+    "wrapper-block-padding": "var(--scale-32)",
     "spinner-duration": "0.8s",
     "gradient-angle": "90deg",
     "glow-range": "var(--scale-128)",

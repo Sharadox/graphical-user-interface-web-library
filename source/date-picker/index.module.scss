@@ -7,30 +7,40 @@
   flex-direction: column;
 }
 
-:where(.anchor) > .field {
-  cursor: pointer;
-}
-
-:where(.button) {
-  display: flex;
-  align-items: center;
+// The field typed into fills the field box's content and takes its looks (the box draws the border and focus ring).
+:where(.input) {
+  box-sizing: border-box;
+  flex: 1 1 auto;
   inline-size: 100%;
+  min-inline-size: 0;
   min-block-size: var(--section-minimum-size);
   margin: 0;
   border: 0;
   outline: 0;
-  background: none;
+  background: transparent;
   color: inherit;
   font: inherit;
+  font-variant-numeric: tabular-nums;
   text-align: start;
-  cursor: inherit;
+
+  &::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
 }
 
-:where(.field:not([data-variant="filled"])) :where(.button) {
+:where(.field:not([data-variant="filled"])) :where(.input) {
   color: var(--current-hover-color);
 }
 
-:where(.placeholder) {
+// The zone chosen in the panel, beside the typed text, quieter.
+:where(.zone) {
+  flex: none;
+  white-space: nowrap;
   opacity: 0.6;
 }
 
@@ -46,6 +56,20 @@
   --presence-translate: 0 calc(-1 * var(--scale-4));
 
   @include presence.presence;
+
+  // On a phone it can't fit beside its field (a calendar, time columns and a zone list): a sheet at the bottom of the
+  // screen, across it but for a little room a side, scrolling inside when taller than the screen.
+  @media (max-width: 639.98px) {
+    position-area: none;
+    position-try-fallbacks: none;
+    // Over the coordinates a browser without anchor positioning gets inline from the script.
+    inset: auto var(--scale-8) var(--scale-8) !important;
+    margin: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 2 * var(--scale-8));
+    overflow-y: auto;
+  }
 }
 
 // Unless it is filled, a nearly opaque background behind the glass, so what is in it reads.
@@ -114,6 +138,8 @@
   position: relative;
   max-block-size: calc(6 * var(--current-minimum-size) + 5px);
   overflow-y: auto;
+  // Room for the keyboard's ring, drawn outside the focused year, which the scrolling would cut.
+  padding: calc(var(--focus-offset) + var(--focus-thickness));
   scrollbar-width: thin;
   scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;
@@ -129,6 +155,8 @@
   gap: 1px;
   max-block-size: calc(7 * var(--current-minimum-size) + 6px);
   overflow-y: auto;
+  // Room for the keyboard's ring, drawn outside the focused option, which the scrolling would cut.
+  padding: calc(var(--focus-offset) + var(--focus-thickness));
   scrollbar-width: thin;
   scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;

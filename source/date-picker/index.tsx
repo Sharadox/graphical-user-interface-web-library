@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
@@ -17,9 +16,15 @@ import {
   addMonths,
   daysInMonth,
   deviceTimeZone,
-  formatParts,
+  formatLocalDate,
+  formatLocalDateTime,
+  formatLocalTime,
+  hasTime,
   monthDays,
   parseIsoDate,
+  parseLocalDate,
+  parseLocalDateTime,
+  parseLocalTime,
   timeZoneLabel as timeZoneWords,
   timeZonePlace,
   timeZones,
@@ -183,12 +188,18 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
 }
 
 /**
- * A date, time and time zone picker: a field box showing the value in the page's language, opening a panel under it
+ * A date, time and time zone picker: a field to type the date (and the time) in, the way the page's language writes
+ * it (`27/11/2026, 14:30` in `pt-PT`, `11/27/2026, 2:30 PM` in `en-US` on the 12-hour clock; ISO `2026-11-27` in
+ * any), read as it is typed: a valid entry is the value at once (and moves the panel); an invalid one (or a day
+ * outside `min` and `max`) keeps its text, changes nothing, and once left is marked invalid (`aria-invalid`, the
+ * error's color, and `invalidError` as the field's error); emptied, the value is empty; left, a valid text is
+ * written the locale's way again. Beside it, a button (`openLabel`, the calendar or the clock) opens a panel under it
+ * (Alt+ArrowDown in the field too)
  * (above it without room below), in the browser's top layer so no ancestor that scrolls or clips can cut it, with
  * the parts it is given, each on or off: the date (on by default) in a calendar, the time (`time`) in columns of
  * hours, minutes and (with `seconds`) seconds with a switch between the 24-hour clock (the default) and the 12-hour
  * one, and the time zone (`timeZone`) in a searchable list of every zone the browser knows, by place (the device's
- * first, and chosen until another is). The value is its parts (`{ year, month, day, hour, minute, second,
+ * first, and chosen until another is; it shows beside the typed text, and is chosen only in the panel). The value is its parts (`{ year, month, day, hour, minute, second,
  * utcTimeZone }`, the hour always 24-hour), and with a `name` it goes in hidden fields as ISO strings.
  *
  * The calendar follows the ARIA date picker pattern: the arrows move by day and week, Home and End to the week's
@@ -196,18 +207,19 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * header open a grid of the months and a scrolling grid of the years to jump to one; days outside `min` and `max`
  * can't be chosen. Escape goes back to the days, then closes; a press outside closes; focus goes back to the field.
  *
- * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its button, an
- * `aria-describedby` joining the hint's and the error's) and wins over its defaults (outlined, index or the error
- * color, the calendar or clock suffix); the field box is active while the panel is open. The panel follows the field
- * box's look (its variant, color, color style, corner, line, size and glass) and is in the index state; inside a
- * filled one everything takes the fill's text color. Its parts, each taking the look of the box it sits in first:
- * `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
+ * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its input, an
+ * `aria-describedby` joining the hint's, the error's and the zone's) and wins over its defaults (outlined, index or
+ * the error color); its suffix is the button that opens the panel, and a press anywhere else on it focuses the
+ * field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
+ * color, color style, corner, line, size and glass) and is in the index state; inside a filled one everything takes
+ * the fill's text color. Its parts, each taking the look of the box it sits in first: `openButton` (a square
+ * outlined `Button`); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
  * active); `timeBox`; `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a `Switch`); and
  * `timeZoneCombobox` (a `Combobox`).
  *
  * @example
- * <DatePicker label="Visit" name="visit" time timeZone locale="pt-PT" min={today} previousLabel="Mês Anterior" nextLabel="Mês Seguinte" chooseMonthLabel="Escolher o Mês" chooseYearLabel="Escolher o Ano" timeLabel="Hora" hourLabel="Hora" minuteLabel="Minuto" periodLabel="Manhã ou Tarde" twelveHourLabel="Relógio de 12 Horas" timeZoneLabel="Fuso Horário" />
+ * <DatePicker label="Visit" name="visit" time timeZone locale="pt-PT" min={today} openLabel="Escolher a Data" invalidError="Escreva uma data, como 27/11/2026." previousLabel="Mês Anterior" nextLabel="Mês Seguinte" chooseMonthLabel="Escolher o Mês" chooseYearLabel="Escolher o Ano" timeLabel="Hora" hourLabel="Hora" minuteLabel="Minuto" periodLabel="Manhã ou Tarde" twelveHourLabel="Relógio de 12 Horas" timeZoneLabel="Fuso Horário" />
  */
 export function DatePicker(properties: DatePickerProperties) {
   const {
@@ -233,8 +245,10 @@ export function DatePicker(properties: DatePickerProperties) {
     locale = "en",
     weekStart = 1,
     today = deviceToday(),
-    display,
     placeholder,
+    openLabel,
+    invalidError,
+    openButton,
     previousLabel,
     nextLabel,
     chooseMonthLabel,
@@ -297,9 +311,15 @@ export function DatePicker(properties: DatePickerProperties) {
   const [yearsAround, setYearsAround] = useState(0);
   // The day the months or years were opened on, gone back to when they are left without a choice.
   const [openedOn, setOpenedOn] = useState(focused);
+  // The text being typed, until the field is left (then the value is written the locale's way again).
+  const [typed, setTyped] = useState<string>();
+  // Whether what was typed, once left, isn't a date (or a time) the picker takes.
+  const [invalid, setInvalid] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const panelElement = useRef<HTMLDivElement>(null);
+  // Set when the panel opens, so the focus moves into it even from the field.
+  const focusPanel = useRef(false);
   // In the top layer while it is on the page (leaving too), by its field; shown before the focus moves in.
   useTopLayer(panelElement, presence.present);
   const shown = parseIsoDate(focused) as Required<Pick<DateTimeParts, "year" | "month" | "day">>;
@@ -316,6 +336,9 @@ export function DatePicker(properties: DatePickerProperties) {
   // The focus follows the calendar: the day, month or year it is on.
   useEffect(() => {
     if (!open) return;
+    // Typed into while the panel is open, the calendar follows, but the focus stays in the field.
+    if (!focusPanel.current && document.activeElement === field.current) return;
+    focusPanel.current = false;
     const panelElement = root.current!.querySelector<HTMLElement>('[role="dialog"]')!;
     if (!dateShown) {
       panelElement.querySelector<HTMLElement>('[role="listbox"] [tabindex="0"], [role="combobox"]')!.focus();
@@ -344,10 +367,15 @@ export function DatePicker(properties: DatePickerProperties) {
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
-  const update = (changes: DateTimeParts) => {
-    const next = { ...current, ...changes };
+  const replace = (next: DateTimeParts) => {
     if (value === undefined) setOwn(next);
     onChange?.(next);
+  };
+  // A change in the panel: the field writes the new value, and whatever was typed goes.
+  const update = (changes: DateTimeParts) => {
+    setTyped(undefined);
+    setInvalid(false);
+    replace({ ...current, ...changes });
   };
   // A part of the time chosen fills the others with zero.
   const setTime = (changes: DateTimeParts) =>
@@ -358,13 +386,49 @@ export function DatePicker(properties: DatePickerProperties) {
       ...changes,
     });
   const show = () => {
+    focusPanel.current = true;
     setFocused(chosenDay ?? today);
     setView("days");
     setOpen(true);
   };
   const close = () => {
     setOpen(false);
-    field.current?.focus();
+    field.current!.focus();
+  };
+
+  // What the field takes: the date, then any time; or the time alone; or nothing (the zone alone, chosen in the panel).
+  const typable = dateShown || timeShown;
+  /** What was typed as parts, when it is a date (within `min` and `max`) or a time the picker shows. */
+  const read = (text: string) => {
+    const parts = dateShown
+      ? (timeShown ? parseLocalDateTime : parseLocalDate)(text, locale)
+      : parseLocalTime(text, locale);
+    const day = parts && toIsoDate(parts);
+    return parts && (!day || allowed(day)) ? parts : undefined;
+  };
+  const typeInto = (text: string) => {
+    setTyped(text);
+    const parts = text.trim() === "" ? {} : read(text);
+    if (!parts) return;
+    setInvalid(false);
+    const { year, month, day } = parts;
+    replace({
+      ...(zone && { utcTimeZone: zone }),
+      ...(dateShown && defined({ year, month, day })),
+      // A time typed (the seconds filled with 0 when shown, dropped when not); a date alone has none.
+      ...(hasTime(parts) && {
+        hour: parts.hour,
+        minute: parts.minute,
+        ...(seconds && { second: parts.second ?? 0 }),
+      }),
+    });
+    if (day !== undefined) setFocused(toIsoDate(parts)!);
+  };
+  /** Left (or Enter pressed): an invalid text is marked, a valid one written the locale's way. */
+  const leave = () => {
+    if (typed === undefined) return;
+    if (typed.trim() !== "" && !read(typed)) setInvalid(true);
+    else setTyped(undefined);
   };
   const chooseDay = (day: string) => {
     if (!allowed(day)) return;
@@ -458,14 +522,17 @@ export function DatePicker(properties: DatePickerProperties) {
     }));
   }, [zone, device, zoneMoment]);
 
-  const words = display
-    ? formatParts(current, { locale, hourCycle: cycle, seconds, date: dateShown, time: timeShown, ...display })
-    : [
-        formatParts(current, { locale, hourCycle: cycle, seconds, date: dateShown, time: timeShown }),
-        zone && `${timeZonePlace(zone)} (UTC${utcOffsetAt(current) ?? utcOffset(zone)})`,
-      ]
-        .filter(Boolean)
-        .join(", ");
+  // The field's text: what is being typed, else the value written as it is typed in the locale.
+  // The zone's words, beside the typed text (or the field's text, when nothing is typed).
+  const zoneWords = zone ? `${timeZonePlace(zone)} (UTC${utcOffsetAt(current) ?? utcOffset(zone)})` : "";
+  const written = !typable
+    ? zoneWords
+    : dateShown
+      ? timeShown
+        ? formatLocalDateTime(current, locale, cycle, seconds)
+        : formatLocalDate(current, locale)
+      : formatLocalTime(current, locale, cycle, seconds);
+  const marked = invalid || error !== undefined;
   // The form's fields: the whole as ISO once every part shown is whole, and each part shown on its own.
   const isoDate = dateShown ? toIsoDate(current) : undefined;
   const isoTime = timeShown ? toIsoTime(current) : undefined;
@@ -498,7 +565,13 @@ export function DatePicker(properties: DatePickerProperties) {
   const dayButton = buttonPart(calendar, dayPart);
 
   return (
-    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
+    <Field
+      label={label}
+      hideLabel={hideLabel}
+      hint={hint}
+      error={error ?? (invalid ? invalidError : undefined)}
+      id={id}
+    >
       {(control) => (
         <div ref={root} className={styles.anchor}>
           {name && <input type="hidden" name={name} value={whole} />}
@@ -508,26 +581,67 @@ export function DatePicker(properties: DatePickerProperties) {
           <Box
             field
             variant="outlined"
-            color={error === undefined ? "index" : "error"}
+            color={marked ? "error" : "index"}
             size="medium"
-            suffix={<Icon name={dateShown ? "calendar" : "clock"} />}
             {...defined(base)}
+            // The error's color while what was typed is invalid, whatever color it has otherwise.
+            {...(invalid && { color: "error" })}
             // Active while its panel is open; a state passed otherwise, else disabled when it is.
             state={open ? "active" : (base.state ?? (disabled ? "disabled" : undefined))}
+            // The button beside the field opens the panel (a press elsewhere on the box focuses the field).
+            suffix={
+              <Button
+                variant="outlined"
+                color={marked ? "error" : "index"}
+                size="medium"
+                square
+                icon={dateShown ? "calendar" : "clock"}
+                {...(ownProperties(buttonPart(base, openButton), {
+                  ...(invalid && { color: "error" }),
+                  ...(disabled && { disabled: true }),
+                  "aria-label": openLabel,
+                  "aria-haspopup": "dialog",
+                  "aria-expanded": open,
+                  onClick: () => (open ? setOpen(false) : show()),
+                }) as DatePickerButtonProperties)}
+              />
+            }
             className={classNames(styles.field, className)}
           >
-            <button
-              {...controlAria(aria, control)}
+            <input
+              {...controlAria(aria, {
+                ...control,
+                // The zone's words describe it too.
+                ...(zoneWords &&
+                  typable && {
+                    "aria-describedby": [control["aria-describedby"], `${control.id}-time-zone`]
+                      .filter(Boolean)
+                      .join(" "),
+                  }),
+                ...(invalid && { "aria-invalid": true }),
+              })}
               ref={field}
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={open}
+              type="text"
+              autoComplete="off"
+              placeholder={placeholder}
+              value={typed ?? written}
+              readOnly={!typable}
               disabled={disabled}
-              onClick={() => (open ? setOpen(false) : show())}
-              className={styles.button}
-            >
-              <span className={classNames(!words && styles.placeholder)}>{words || placeholder}</span>
-            </button>
+              onChange={(event) => typeInto(event.target.value)}
+              onBlur={leave}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowDown" && event.altKey) {
+                  event.preventDefault();
+                  show();
+                } else if (event.key === "Enter") leave();
+              }}
+              className={styles.input}
+            />
+            {zoneWords && typable && (
+              <span id={`${control.id}-time-zone`} data-time-zone="" className={styles.zone}>
+                {zoneWords}
+              </span>
+            )}
             {children}
           </Box>
           {presence.present && (

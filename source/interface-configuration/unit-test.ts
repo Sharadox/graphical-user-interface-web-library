@@ -36,6 +36,8 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   expect(DEFAULT_INTERFACE.colors.success).toEqual({ of: "green" });
   expect(DEFAULT_INTERFACE.colors.warn).toEqual({ of: "yellow" });
   expect(DEFAULT_INTERFACE.colors.error).toEqual({ of: "red" });
+  // The keyboard focus ring is magenta: a color like any other, so a brand points it at another.
+  expect(DEFAULT_INTERFACE.colors.focus).toEqual({ of: "magenta" });
   expect(DEFAULT_INTERFACE.cornerStyles).toEqual({ square: "0px", "rounded-square": "4px", circle: "24px" });
   expect(DEFAULT_INTERFACE.defaultCornerStyle).toBe("rounded-square");
   expect(DEFAULT_INTERFACE.lineStyles).toEqual({ line: "solid", dotted: "dotted", dashed: "dashed" });
@@ -63,12 +65,15 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
     duration: "0.25s",
     "wrapper-width": "1280px",
     "wrapper-padding": "var(--scale-16)",
+    "wrapper-block-padding": "var(--scale-32)",
     "gradient-angle": "90deg",
     "glow-range": "var(--scale-128)",
     "glow-overflow": "var(--scale-8)",
     "glow-size": "max(var(--scale-64), calc(60cqw + 60cqh))",
     "glow-opacity": "50%",
-    "focus-offset": "calc(-2 * var(--focus-thickness))",
+    // Outside the box, 1px from its edge, twice as thick as a line.
+    "focus-offset": "1px",
+    "focus-thickness": "calc(2 * var(--line-thickness))",
     // Leaving mirrors coming: the coming curve turned around, so a piece goes out exactly as it came in, backwards.
     "leaving-easing": "cubic-bezier(0.64, 0, 0.78, 0)",
     // Between the elements inside a section (an icon and its words); in running text, closer.

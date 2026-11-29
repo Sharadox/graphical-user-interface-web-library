@@ -2,6 +2,17 @@
 
 ## 0.2.0
 
+- The keyboard's focus ring is outside the piece: 1px away, twice a line thick, magenta (the new `focus` color),
+  following its corners, only for the keyboard (`…/focus-source`). The `--*-focus-color*` and `--box-focus-color`
+  variables are gone. A field is active while its control has focus.
+- The date picker's field takes a typed date and time in the page's format (`openLabel` names its open button;
+  `invalidError`; `display` and `suffix` are gone; `placeholder` is text). `…/date-time` parses and formats local
+  dates and times (`parseLocalDate`, `formatLocalDate`…).
+- Owner-set defaults: switches small, avatars foreground, the wrapper 32 above and below, navigation buttons
+  transparent (`ButtonDefault`), notifications outlined index and active (tones keep their icon and role), checked marks
+  active, lists' chosen option active without a check, options transparent 1px apart, lists exactly their field's
+  width, tabs transparent, number fields' buttons foreground, tips' bubbles active and reachable by the pointer, code
+  boxes any character (`characters="numbers"` for digits only).
 - Lists, the date picker's panel and tips open in the browser's top layer (Popover API): nothing that scrolls or clips
   cuts them. CSS anchor positioning places them, flipping where there's no room; a script where it's unsupported.
   `…/top-layer` (`useTopLayer`, the `panel` mixin) and `…/top-layer-position`. A list is at least its field's width.

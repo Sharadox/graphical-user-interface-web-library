@@ -101,43 +101,12 @@ function referenceDeclarations(name: string, color: ColorDefinition, target: str
   ];
 }
 
-/** The constant color a color is in one color style, following its references. */
-function constantOf(configuration: InterfaceConfiguration, name: string, style: string): string {
-  const color = configuration.colors[name]!;
-  if (!isReference(color)) return color.rgb[style]!;
-  return constantOf(configuration, typeof color.of === "string" ? color.of : color.of[style]!, style);
-}
-
-/** The channels a color fills with in one color style: its background part, followed through its references. */
-function fillOf(configuration: InterfaceConfiguration, name: string, style: string): string {
-  const color = configuration.colors[name]!;
-  if (color.background) return constantOf(configuration, color.background, style);
-  if (!isReference(color)) return color.rgb[style]!;
-  return fillOf(configuration, typeof color.of === "string" ? color.of : color.of[style]!, style);
-}
-
-/**
- * The focus ring's color on a fill, in one color style: brand, foreground when brand would not show on it, background
- * when foreground would not either.
- */
-function focusOn(configuration: InterfaceConfiguration, fill: string, style: string): string {
-  if (fill !== constantOf(configuration, "brand", style)) return "brand";
-  return fill === constantOf(configuration, "foreground", style) ? "background" : "foreground";
-}
-
 /** A color style's sources: each constant color's channels, and the colors chosen per style. */
 function colorStyleDeclarations(configuration: InterfaceConfiguration, style: string): Declarations {
   const declarations = [`color-scheme:${configuration.colorStyles[style]!.scheme}`];
   for (const [name, color] of Object.entries(configuration.colors)) {
     if (!isReference(color)) declarations.push(`--${name}-color-rgb:${color.rgb[style]}`);
     else if (typeof color.of !== "string") declarations.push(...referenceDeclarations(name, color, color.of[style]!));
-  }
-  // The focus ring on the page (its background) and on each color's fill.
-  const page = focusOn(configuration, constantOf(configuration, "background", style), style);
-  declarations.push(`--focus-color-rgb:var(--${page}-color-rgb)`);
-  for (const name of Object.keys(configuration.colors)) {
-    const focus = focusOn(configuration, fillOf(configuration, name, style), style);
-    declarations.push(`--${name}-focus-color-rgb:var(--${focus}-color-rgb)`);
   }
   return declarations;
 }
@@ -161,7 +130,6 @@ function formulas(name: string): Declarations {
     opaque("hover"),
     opaque("active"),
     opaque("background"),
-    `${color_}-focus-color:rgb(var(${color_}-focus-color-rgb))`,
     `${color_}-color-paint:var(${color_}-color-gradient, linear-gradient(var(${color_}-color), var(${color_}-color)))`,
   ];
 }
@@ -180,8 +148,8 @@ function derivedDeclarations(name: string, color: ColorDefinition): Declarations
 /** The same formulas for the color a component wears (`--current-*`), derived on the component itself. */
 const CURRENT: Declarations = formulas("current");
 
-/** A color's sources: its channels, parts, focus ring, gradient and flags. */
-const SOURCES = ["color-rgb", ...PARTS.map((part) => `${part}-color-rgb`), "focus-color-rgb", ...GRADIENT_VALUES];
+/** A color's sources: its channels, parts, gradient and flags. */
+const SOURCES = ["color-rgb", ...PARTS.map((part) => `${part}-color-rgb`), ...GRADIENT_VALUES];
 
 /** Points a component's current values at one color: its channels, parts, gradient and flags. */
 const currentColor = (name: string): Declarations => take("current", name, SOURCES);
@@ -190,13 +158,12 @@ const currentColor = (name: string): Declarations => take("current", name, SOURC
 const HANDED_DOWN: Declarations = take("inherited", "current", SOURCES);
 
 /**
- * What a filled box hands down instead: the text on its fill, flat, with the fill as the text on it and its focus
- * ring, so an inheriting child always shows on it.
+ * What a filled box hands down instead: the text on its fill, flat, with the fill as the text on it, so an inheriting
+ * child always shows on it.
  */
 const HANDED_DOWN_ON_FILL: Declarations = SOURCES.map((source) => {
   const values: Record<string, string> = {
     "on-color-rgb": "var(--current-background-color-rgb)",
-    "focus-color-rgb": "var(--current-background-color-rgb)",
     "color-gradient-weight": "0%",
     "color-gradient-display": "none",
     "text-fill": "currentcolor",
@@ -228,9 +195,9 @@ const pointer = (pseudoClass: "hover" | "active") =>
 
 /**
  * One axis's rules: each value at rest, then hovered and pressed on interactive boxes. Only a box left to the pointer
- * (`data-state="index"`) turns when hovered or pressed; a set state stays: `hover` looks hovered, `active` and
- * `loading` pressed, `enabled` and `disabled` at rest. Hover and pressed repeat the rest values under theirs, so a
- * breakpoint's value replaces the base value's whole look.
+ * (`data-state="index"`) turns when hovered or pressed, and a field also while it is typed in (its control focused);
+ * a set state stays: `hover` looks hovered, `active` and `loading` pressed, `enabled` and `disabled` at rest. Hover
+ * and pressed repeat the rest values under theirs, so a breakpoint's value replaces the base value's whole look.
  */
 function axisRules(axis: Axis, breakpoint?: number): string[] {
   const rules: string[] = [];
@@ -247,7 +214,13 @@ function axisRules(axis: Axis, breakpoint?: number): string[] {
     rules.push(
       media("(hover:hover)", [block(`[data-interactive][data-state="index"]${pointer("hover")}${selector}`, hover)]),
     );
-    const pressed = ['[data-state="active"]', '[data-state="loading"]', `[data-state="index"]${pointer("active")}`];
+    // A field being typed in (`:where`, so at the weight of held down) looks pressed too.
+    const pressed = [
+      '[data-state="active"]',
+      '[data-state="loading"]',
+      `[data-state="index"]${pointer("active")}`,
+      '[data-state="index"]:where([data-field]):focus-within',
+    ];
     rules.push(block(pressed.map((state) => `[data-interactive]${state}${selector}`).join(","), active));
   }
   return rules;
@@ -361,10 +334,10 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
       ]),
     );
   rules.push(
-    block(scope.join(","), [
-      ...Object.entries(configuration.colors).flatMap(([name, color]) => derivedDeclarations(name, color)),
-      "--focus-color:rgb(var(--focus-color-rgb))",
-    ]),
+    block(
+      scope.join(","),
+      Object.entries(configuration.colors).flatMap(([name, color]) => derivedDeclarations(name, color)),
+    ),
   );
   const styleScopes = scope.slice(1);
   rules.push(

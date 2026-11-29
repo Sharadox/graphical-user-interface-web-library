@@ -39,7 +39,7 @@ test("options with ids for the field, the chosen one selected, the active one li
   expect(choose).toHaveBeenLastCalledWith(1);
 });
 
-test("by default the list and its options are outlined, index and medium, in the interface's corner and line", () => {
+test("by default the list is outlined and its options transparent, index and medium, in the interface's corner and line", () => {
   render(
     <Listbox
       open
@@ -52,8 +52,9 @@ test("by default the list and its options are outlined, index and medium, in the
       onChoose={() => {}}
     />,
   );
+  expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("outlined");
+  for (const option of screen.getAllByRole("option")) expect(option.getAttribute("data-variant")).toBe("transparent");
   for (const box of [screen.getByRole("listbox"), ...screen.getAllByRole("option")]) {
-    expect(box.getAttribute("data-variant")).toBe("outlined");
     expect(box.getAttribute("data-color")).toBe("index");
     expect(box.getAttribute("data-size")).toBe("medium");
     expect(box.hasAttribute("data-style-corner")).toBe(false);
@@ -61,7 +62,7 @@ test("by default the list and its options are outlined, index and medium, in the
   }
 });
 
-test("the chosen option keeps the others' variant, checked and active over their state; still chosen by a click", () => {
+test("the chosen option keeps the others' variant, active over their state, with no check; still chosen by a click", () => {
   const choose = vi.fn();
   const { rerender } = render(
     <Listbox
@@ -77,7 +78,8 @@ test("the chosen option keeps the others' variant, checked and active over their
   );
   let options = screen.getAllByRole("option");
   expect(options.map((option) => option.getAttribute("data-state"))).toEqual(["index", "active"]);
-  expect(options.map((option) => option.querySelector("svg") !== null)).toEqual([false, true]);
+  // Its active look says it is chosen: no check mark.
+  expect(options.map((option) => option.querySelector("svg") !== null)).toEqual([false, false]);
   rerender(
     <Listbox
       open
@@ -324,7 +326,7 @@ test("open, it shows in the top layer, by its field (its parent), out of reach o
   }
 });
 
-test("without anchor positioning, it is placed under its field and at least as wide", () => {
+test("without anchor positioning, it is placed under its field and exactly as wide", () => {
   const supports = vi.spyOn(Object.getPrototypeOf(CSS) as typeof CSS, "supports").mockReturnValue(false);
   const width = vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
   const height = vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
@@ -340,20 +342,32 @@ test("without anchor positioning, it is placed under its field and at least as w
       </div>,
     );
     const list = screen.getByRole("listbox");
-    expect([list.style.top, list.style.left, list.style.minInlineSize]).toEqual(["50px", "20px", "240px"]);
+    expect([list.style.top, list.style.left, list.style.inlineSize]).toEqual(["50px", "20px", "240px"]);
   } finally {
     for (const mock of [supports, width, height, box]) mock.mockRestore();
   }
 });
 
-test("its style: in the top layer, below its field and at least as wide, flipping above without room", () => {
+test("its style: in the top layer, below its field and exactly as wide (long options wrap), flipping above without room", () => {
   const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(
     /\.list \{[^}]*position: fixed;[^}]*position-area: y-end span-x-end;[^}]*position-try-fallbacks:/,
   );
-  expect(sheet).toMatch(/\.list \{[^}]*min-inline-size: anchor-size\(width, 0px\);/);
+  expect(sheet).toMatch(/\.list \{[^}]*[{;]\s*inline-size: anchor-size\(width, 0px\);/);
+  // Never wider than its field: long options wrap, even within a word.
+  expect(sheet).not.toMatch(/min-inline-size/);
+  expect(sheet).toMatch(/\.option\) \{[^}]*overflow-wrap: anywhere/);
   expect(sheet).toMatch(/\.list \{[^}]*margin-block: var\(--scale-4\);/);
   expect(sheet).not.toMatch(/inset-block-start: calc\(100%/);
+});
+
+test("its options sit 1px apart unless the list is given a gap", () => {
+  const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.list:where\(:not\(\[data-gap\]\)\) \{[^}]*gap: 1px/);
+  render(<Listbox {...LIST} gap={8} />);
+  expect(screen.getByRole("listbox").getAttribute("data-gap")).toBe("8");
 });

@@ -143,11 +143,16 @@
   }
 }
 
+// The keyboard's focus ring: outside the box, a pixel from its edge, in the focus color; an outline follows the
+// box's corners.
+@mixin focus-ring {
+  outline: var(--focus-thickness) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
 :where(.box[data-interactive]) {
-  // Inside the box's edge, in the color its variant chose: brand, or what shows on its fill.
   &:focus-visible {
-    outline: var(--focus-thickness) solid var(--box-focus-color);
-    outline-offset: var(--focus-offset);
+    @include focus-ring;
   }
 }
 
@@ -160,8 +165,10 @@
   opacity: var(--disabled-opacity);
 }
 
-// A field: typed into, so a text cursor and the field's weight; its focus ring circles the whole box. Its text is
-// never clipped from a gradient: browsers draw such text where it starts, not where it has scrolled to as it's typed.
+// A field: typed into, so a text cursor and the field's weight; its focus ring circles the whole box while its control
+// has the keyboard's focus (a text input matches :focus-visible after a click too, so a field focused by a pointer is
+// marked). Its text is never clipped from a gradient: browsers draw such text where it starts, not where it has
+// scrolled to as it's typed.
 :where(.box[data-field]) {
   background-image: none, var(--box-background-image);
   -webkit-text-fill-color: currentcolor;
@@ -172,9 +179,8 @@
     cursor: text;
   }
 
-  &:focus-within {
-    outline: var(--focus-thickness) solid var(--box-focus-color);
-    outline-offset: var(--focus-offset);
+  &:has(:focus-visible):not([data-pointer-focus]) {
+    @include focus-ring;
   }
 }
 

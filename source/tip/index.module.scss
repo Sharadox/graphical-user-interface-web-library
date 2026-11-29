@@ -64,6 +64,16 @@
 .bubble[data-open] {
   opacity: 1;
   visibility: visible;
+  // Open, it takes the pointer, so the pointer can rest on it.
+  pointer-events: auto;
+}
+
+// A bridge over the space around the bubble, back to its button: the pointer crossing it stays on the tip.
+.bubble::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--scale-8));
 }
 
 // Coming into the top layer as it opens, it starts from hidden, so it fades in.

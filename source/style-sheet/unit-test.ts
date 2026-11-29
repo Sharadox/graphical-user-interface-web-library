@@ -66,18 +66,14 @@ test("a color style holds only the sources: each constant color's channels and t
       "--foreground-active-color-rgb:var(--black-active-color-rgb)",
       "--foreground-background-color-rgb:var(--black-background-color-rgb)",
       "--foreground-border-color-rgb:var(--black-border-color-rgb)",
-      // The focus ring: brand, foreground on a brand fill, background on a foreground fill (brand is foreground).
-      "--focus-color-rgb:var(--brand-color-rgb)",
-      "--red-focus-color-rgb:var(--brand-color-rgb)",
-      "--brand-focus-color-rgb:var(--background-color-rgb)",
-      "--index-focus-color-rgb:var(--background-color-rgb)",
-      "--background-focus-color-rgb:var(--brand-color-rgb)",
       "--background-color-rgb:var(--white-color-rgb)",
       "--background-on-color-rgb:var(--white-on-color-rgb)",
     ]),
   );
   // Set on the reference itself, so it is in the scope's formulas, not in the style.
   expect(white).not.toContain("--foreground-on-color-rgb:var(--black-on-color-rgb)");
+  // The focus ring is one color outside every box, not a ring per fill.
+  expect(sheet).not.toMatch(/-focus-color-rgb:var\(--(brand|background|foreground)-color-rgb\)/);
   const black = rule(sheet, '[data-style-color="black"]');
   expect(black).toEqual(
     expect.arrayContaining([
@@ -123,13 +119,14 @@ test("every scope derives every value of every color from its sources", () => {
       "--red-transparent-active-color-rgb-alpha:var(--transparent-active-color-rgb-alpha)",
       "--red-transparent-active-color:rgb(var(--red-background-color-rgb) / var(--red-transparent-active-color-rgb-alpha))",
       "--red-border-color:rgb(var(--red-border-color-rgb) / var(--red-transparent-color-rgb-alpha))",
-      "--red-focus-color:rgb(var(--red-focus-color-rgb))",
       "--red-color-paint:var(--red-color-gradient, linear-gradient(var(--red-color), var(--red-color)))",
       "--red-color-gradient-weight:0%",
       "--red-color-gradient-display:none",
       "--red-text-fill:currentcolor",
       "--red-text-clip:border-box",
-      "--focus-color:rgb(var(--focus-color-rgb))",
+      // The focus ring: a color like any other, magenta by default.
+      "--focus-color-rgb:var(--magenta-color-rgb)",
+      "--focus-color:rgb(var(--focus-color-rgb) / var(--focus-color-rgb-alpha))",
       // Middleground has no exceptions.
       "--middleground-hover-color-rgb:var(--middleground-color-rgb)",
       "--middleground-background-color-rgb:var(--middleground-color-rgb)",
@@ -168,7 +165,10 @@ test("every scope derives every value of every color from its sources", () => {
       "--error-on-color-rgb:var(--red-on-color-rgb)",
     ]),
   );
-  expect(scope.join(";")).not.toMatch(/filled-hover|--red-transparent-color-rgb:/);
+  expect(scope.join(";")).not.toMatch(/filled-hover|--red-transparent-color-rgb:|--red-focus-color/);
+  // A brand points the ring at another color.
+  const blue = interfaceStyleSheet(defineInterface({ colors: { focus: { of: "blue" } } }));
+  expect(rule(blue, SCOPE)).toContain("--focus-color-rgb:var(--blue-color-rgb)");
 });
 
 test("a component's color points the current values at that color, and the current values are derived on it", () => {
@@ -179,7 +179,6 @@ test("a component's color points the current values at that color, and the curre
     "--current-active-color-rgb:var(--red-active-color-rgb)",
     "--current-background-color-rgb:var(--red-background-color-rgb)",
     "--current-border-color-rgb:var(--red-border-color-rgb)",
-    "--current-focus-color-rgb:var(--red-focus-color-rgb)",
     "--current-color-gradient:var(--red-color-gradient)",
     "--current-transparent-color-gradient:var(--red-transparent-color-gradient)",
     "--current-transparent-hover-color-gradient:var(--red-transparent-hover-color-gradient)",
@@ -262,8 +261,7 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-border-thickness:0px",
       "--box-edge-thickness:var(--line-thickness)",
       "--box-ring-display:none",
-      // Its focus ring is drawn on its fill; its glow inside it in the text's color.
-      "--box-focus-color:var(--current-focus-color)",
+      // Its inner glow is in the text's color.
       "--box-glow-paint:linear-gradient(var(--current-on-color), var(--current-on-color))",
       // A title on its fill is in the fill's text color.
       "--box-title-color:var(--current-on-color)",
@@ -275,7 +273,7 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
   expect(
     rule(
       sheet,
-      '[data-interactive][data-state="active"][data-variant="filled"],[data-interactive][data-state="loading"][data-variant="filled"],[data-interactive][data-state="index"]:is(:active,[data-follow-pressable]:where([data-pressable]:active *))[data-variant="filled"]',
+      '[data-interactive][data-state="active"][data-variant="filled"],[data-interactive][data-state="loading"][data-variant="filled"],[data-interactive][data-state="index"]:is(:active,[data-follow-pressable]:where([data-pressable]:active *))[data-variant="filled"],[data-interactive][data-state="index"]:where([data-field]):focus-within[data-variant="filled"]',
     ),
   ).toEqual(filledAtRest);
   expect(rule(sheet, '[data-variant="outlined"]')).toEqual(
@@ -289,7 +287,6 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-backdrop:none",
       // A line of text fits inside the minimum size, so a box is exactly 16, 32 or 48 pixels tall.
       "--box-line-limit:calc(var(--current-minimum-size) - 2 * var(--line-thickness))",
-      "--box-focus-color:var(--focus-color)",
       "--box-glow-paint:var(--current-color-paint)",
       "--box-title-color:var(--current-active-color)",
       // A gradient color paints its text and its border with the gradient.
@@ -322,8 +319,10 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
   ).toContain("--box-background-image:var(--current-transparent-hover-color-gradient, none)");
   expect(sheet).not.toContain('[data-state="enabled"]:hover');
   expect(sheet).not.toContain('[data-state="none"]');
+  // Pressed: set active or loading, held down, or a field being typed in (its control focused), at the same weight as
+  // held down (`:where`), so a set state still stays.
   const pressed =
-    '[data-interactive][data-state="active"][data-variant="transparent"],[data-interactive][data-state="loading"][data-variant="transparent"],[data-interactive][data-state="index"]:is(:active,[data-follow-pressable]:where([data-pressable]:active *))[data-variant="transparent"]';
+    '[data-interactive][data-state="active"][data-variant="transparent"],[data-interactive][data-state="loading"][data-variant="transparent"],[data-interactive][data-state="index"]:is(:active,[data-follow-pressable]:where([data-pressable]:active *))[data-variant="transparent"],[data-interactive][data-state="index"]:where([data-field]):focus-within[data-variant="transparent"]';
   expect(rule(sheet, pressed)).toEqual(
     expect.arrayContaining([
       "--box-background-image:var(--current-transparent-active-color-gradient, none)",
@@ -416,7 +415,7 @@ test("a box's values stay on it: registered without inheritance, starting plain 
   expect(sheet).toContain('@property --box-edge-thickness{syntax:"*";inherits:false;initial-value:0px}');
   // Without a minimum size, a line of text is as tall as it likes.
   expect(sheet).toContain('@property --box-line-limit{syntax:"*";inherits:false;initial-value:10000px}');
-  expect(sheet).toContain('@property --box-focus-color{syntax:"*";inherits:false;initial-value:currentcolor}');
+  expect(sheet).not.toContain("--box-focus-color");
   expect(sheet).not.toContain("--glow-angle");
   expect(sheet.indexOf("@property")).toBe(0);
 });
@@ -428,7 +427,6 @@ const SOURCES = [
   "active-color-rgb",
   "background-color-rgb",
   "border-color-rgb",
-  "focus-color-rgb",
   "color-gradient",
   "transparent-color-gradient",
   "transparent-hover-color-gradient",
@@ -444,7 +442,7 @@ test("color inherit follows the parent: its current color, or the text on its fi
   const colored = [":root", "[data-color]", "[data-color-640]", "[data-color-960]", "[data-color-1280]"];
   const handing = rule(sheet, `:where(${[...colored, ...SCOPE.slice(6).split(",")].join(",")})`);
   expect(handing).toEqual(SOURCES.map((source) => `--inherited-${source}:var(--current-${source})`));
-  // A filled box hands down the text on its fill: flat, with its fill as the text on it and its focus ring.
+  // A filled box hands down the text on its fill: flat, with its fill as the text on it.
   expect(rule(sheet, ':where([data-variant="filled"])')).toEqual([
     "--inherited-color-rgb:var(--current-on-color-rgb)",
     "--inherited-on-color-rgb:var(--current-background-color-rgb)",
@@ -452,7 +450,6 @@ test("color inherit follows the parent: its current color, or the text on its fi
     "--inherited-active-color-rgb:var(--current-on-color-rgb)",
     "--inherited-background-color-rgb:var(--current-on-color-rgb)",
     "--inherited-border-color-rgb:var(--current-on-color-rgb)",
-    "--inherited-focus-color-rgb:var(--current-background-color-rgb)",
     "--inherited-color-gradient:initial",
     "--inherited-transparent-color-gradient:initial",
     "--inherited-transparent-hover-color-gradient:initial",

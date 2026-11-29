@@ -25,13 +25,13 @@ test("a combobox named by its label, showing the placeholder, in a field box wit
   expect((document.querySelector('input[name="month"]') as HTMLInputElement).value).toBe("");
 });
 
-test("by default its field box, list and options are outlined, index and medium, in the interface's corner and line", () => {
+test("by default its field box and list are outlined, its options transparent, index and medium, in the interface's corner and line", () => {
   render(<Select label="Month" options={MONTHS} defaultValue="2" />);
   const select = screen.getByRole("combobox", { name: "Month" });
   expect(select.closest("[data-field]")!.getAttribute("data-state")).toBe("index");
   fireEvent.click(select);
   for (const box of [select.closest("[data-field]")!, screen.getByRole("listbox"), ...screen.getAllByRole("option")]) {
-    expect(box.getAttribute("data-variant")).toBe("outlined");
+    expect(box.getAttribute("data-variant")).toBe(box.getAttribute("role") === "option" ? "transparent" : "outlined");
     expect(box.getAttribute("data-color")).toBe("index");
     expect(box.getAttribute("data-size")).toBe("medium");
     expect(box.hasAttribute("data-style-corner")).toBe(false);
@@ -193,9 +193,9 @@ test("its list follows its field's look by default (a filled red select opens a 
   expect(list.getAttribute("data-variant")).toBe("filled");
   expect(list.getAttribute("data-color")).toBe("red");
   expect(list.getAttribute("data-state")).toBe("index");
-  // Its options keep their outlined look, in the text on the list's fill, so they show on it.
+  // Its options keep their transparent look, in the text on the list's fill, so they show on it.
   for (const option of screen.getAllByRole("option")) {
-    expect(option.getAttribute("data-variant")).toBe("outlined");
+    expect(option.getAttribute("data-variant")).toBe("transparent");
     expect(option.getAttribute("data-color")).toBe("inherit");
   }
   rerender(

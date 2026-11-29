@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { useEffect } from "react";
+import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Navigation } from "@sharadox/graphical-user-interface-web-library/navigation";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -35,18 +36,61 @@ test("a bar with the brand, the links (the current one marked) and the actions",
   const links = [...navigation.querySelectorAll("a")];
   expect(links.map((link) => link.textContent)).toEqual(["Tokens", "Button"]);
   expect(links[1]!.getAttribute("aria-current")).toBe("page");
-  // Every link is outlined index; the current one is chosen: the same variant, active, still taking clicks.
+  // Every link is transparent index; the current one is chosen: the same variant, active, still taking clicks.
   for (const link of links) {
-    expect(link.getAttribute("data-variant")).toBe("outlined");
+    expect(link.getAttribute("data-variant")).toBe("transparent");
     expect(link.getAttribute("data-color")).toBe("index");
   }
   expect(links[1]!.getAttribute("data-state")).toBe("active");
   expect(links[0]!.getAttribute("data-state")).toBe("index");
   const toggle = bar.querySelector("[data-menu-toggle]")!;
-  expect(toggle.getAttribute("data-variant")).toBe("outlined");
+  expect(toggle.getAttribute("data-variant")).toBe("transparent");
   expect(toggle.getAttribute("data-color")).toBe("index");
   expect(screen.getByRole("link", { name: "Brand" })).toBeDefined();
   expect(screen.getByRole("button", { name: "Action" })).toBeDefined();
+});
+
+test("buttons among the actions are transparent too, in the bar and the phone menu, unless they say otherwise", () => {
+  render(
+    <Navigation
+      brand={<Button href="/en">Brand</Button>}
+      label="Main"
+      links={LINKS}
+      actions={
+        <>
+          <Button>Sign In</Button>
+          <Button variant="filled">Book</Button>
+        </>
+      }
+      menuLabel="Open the menu"
+      closeLabel="Close the menu"
+    />,
+  );
+  const variant = (name: string) =>
+    screen.getAllByRole("button", { name }).map((button) => button.getAttribute("data-variant"));
+  expect(variant("Sign In")).toEqual(["transparent"]);
+  expect(variant("Book")).toEqual(["filled"]);
+  // The brand is not an action: a button there keeps the button's own default.
+  expect(screen.getByRole("link", { name: "Brand" }).getAttribute("data-variant")).toBe("outlined");
+  fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
+  expect(variant("Sign In")).toEqual(["transparent", "transparent"]);
+  // A button outside the bar keeps the button's own default.
+  cleanup();
+  render(<Button>Alone</Button>);
+  expect(screen.getByRole("button", { name: "Alone" }).getAttribute("data-variant")).toBe("outlined");
+});
+
+test("its wrapper keeps the page's room on each side but none above and below: the bar pads itself", () => {
+  const { container, unmount } = render(draw({}));
+  expect(container.querySelector("[data-wrapper]")!.className).toMatch("barWrapper");
+  unmount();
+  // A padding passed to the wrapper shows instead.
+  const again = render(draw({ wrapper: { padding: 8 } }));
+  expect(again.container.querySelector("[data-wrapper]")!.className).not.toMatch("barWrapper");
+  const sheet = compile(join(process.cwd(), "source/navigation/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.bar > \.barWrapper \{\s*padding-block: 0;/);
 });
 
 test("on phones a button opens a menu with the links and the actions, and anything tapped in it closes it", () => {

@@ -1,5 +1,4 @@
 import { useEffect, useRef, type PointerEvent } from "react";
-import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
@@ -9,10 +8,11 @@ import styles from "./index.module.scss";
 
 /**
  * The list a select or a combobox opens, under its field (its parent element), in the browser's top layer so no
- * ancestor that scrolls or clips can cut it (above the field when there is no room below; at least as wide as it;
- * coming in with a fade and leaving the same way): an
- * outlined glass panel of options, the chosen one active (in the others' variant, over their state) with a check, the keyboard's one lit (`aria-activedescendant` points
- * at it, and it scrolls into view). The pointer moves the light; a click chooses. Focus stays on the field.
+ * ancestor that scrolls or clips can cut it (above the field when there is no room below; exactly as wide as it, long
+ * options wrapping; coming in with a fade and leaving the same way): an outlined glass panel of transparent options
+ * 1px apart (a `gap` passed wins), the chosen one active (in the others' variant, over their state, no check mark),
+ * the keyboard's one lit (`aria-activedescendant` points at it, and it scrolls into view). The pointer moves the
+ * light; a click chooses. Focus stays on the field.
  *
  * It builds on Box: every base property reaches the list (a `ul` by default) and wins over its defaults. Its part:
  * `option`, every option's own properties (an `li` box by default), taking the list's look first (on a filled list,
@@ -38,7 +38,7 @@ export function Listbox({
 }: ListboxProperties) {
   const list = useRef<HTMLUListElement>(null);
   const { present, leaving, onAnimationEnd } = usePresence(open);
-  // In the top layer while it is on the page (leaving too), by its field, at least as wide.
+  // In the top layer while it is on the page (leaving too), by its field, exactly as wide.
   useTopLayer(list, present, { matchWidth: true });
   useEffect(() => {
     list.current?.querySelector("[data-active]")?.scrollIntoView?.({ block: "nearest" });
@@ -72,7 +72,7 @@ export function Listbox({
         <Box
           key={each.value}
           as="li"
-          variant="outlined"
+          variant="transparent"
           color="index"
           size="medium"
           justify="space-between"
@@ -81,7 +81,7 @@ export function Listbox({
             id: `${id}-${index}`,
             role: "option",
             "aria-selected": each.value === chosen,
-            // The chosen option keeps the others' variant and shows the active state (and its check).
+            // The chosen option keeps the others' variant and shows the active state, which says it is chosen.
             ...(each.value === chosen && { state: "active" as const }),
             ...(index === active && { "data-active": "" }),
             onPointerMove: () => onActive(index),
@@ -92,7 +92,6 @@ export function Listbox({
           })}
         >
           {each.label}
-          {each.value === chosen && <Icon name="check" />}
         </Box>
       ))}
       {children}

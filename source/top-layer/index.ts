@@ -46,7 +46,7 @@ export function useTopLayer(
     }
     const follow = () => {
       const around = anchor.getBoundingClientRect();
-      if (matchWidth) element.style.setProperty("min-inline-size", `${around.width}px`);
+      if (matchWidth) element.style.setProperty("inline-size", `${around.width}px`);
       const own = element.getBoundingClientRect();
       const style = getComputedStyle(element);
       const margin = (side: "Top" | "Right" | "Bottom" | "Left") => parseFloat(style[`margin${side}`]) || 0;

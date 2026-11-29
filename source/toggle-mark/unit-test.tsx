@@ -80,6 +80,10 @@ test("the pointer reaches the mark itself, so it turns when hovered and pressed,
   expect(sheet).toMatch(/\.mark\) \{[^}]*pointer-events: auto;/);
   expect(sheet).toMatch(/\.native\) \{[^}]*pointer-events: none;/);
   expect(sheet).not.toMatch(/\.native\) \{[^}]*z-index/);
+  // The keyboard's focus ring circles the mark, outside it, in the focus color.
+  expect(sheet).toMatch(
+    /\.native:focus-visible \+ \.mark\) \{\s*outline: var\(--focus-thickness\) solid var\(--focus-color\);/,
+  );
 });
 
 test("a property passed as undefined keeps its default", () => {
@@ -104,4 +108,21 @@ test("a checked radio pressed again (a click, or Space, which presses it) asks t
   render(<ToggleMark type="checkbox" label="A" checked onChange={box} />);
   fireEvent.click(screen.getByRole("checkbox"));
   expect(box).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+test("checked, its mark is active by default (its variant kept); unchecked it follows the pointer; a state passed wins", () => {
+  const mark = (checked: boolean, state?: "hover") => {
+    const { container } = render(
+      <ToggleMark type="checkbox" label="Terms" checked={checked} onChange={() => {}} variant="filled" state={state} />,
+    );
+    const found = container.querySelector("[data-square]")!;
+    const shown = [found.getAttribute("data-state"), found.getAttribute("data-variant")];
+    cleanup();
+    return shown;
+  };
+  expect(mark(true)).toEqual(["active", "filled"]);
+  expect(mark(false)).toEqual(["index", "filled"]);
+  expect(mark(true, "hover")).toEqual(["hover", "filled"]);
+  const { container } = render(<ToggleMark type="radio" label="One" checked disabled onChange={() => {}} />);
+  expect(container.querySelector("[data-square]")!.getAttribute("data-state")).toBe("disabled");
 });

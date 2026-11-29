@@ -9,7 +9,7 @@ import styles from "./index.module.scss";
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 };
 
 /**
- * Tabs: a row of tab buttons (the chosen one active) over the chosen tab's panel. As the ARIA tabs pattern asks, the
+ * Tabs: a row of transparent tab buttons (the chosen one active) over the chosen tab's panel. As the ARIA tabs pattern asks, the
  * row is one stop in the tab order; the arrow keys choose the next or previous tab (wrapping around) and Home and End
  * the first and last; the panel is named by its tab and can be reached with Tab.
  *
@@ -71,7 +71,7 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
         {tabs.map((each, at) => (
           <Button
             key={each.value}
-            variant="outlined"
+            variant="transparent"
             color="index"
             size="medium"
             {...ownProperties(tabProperties, {

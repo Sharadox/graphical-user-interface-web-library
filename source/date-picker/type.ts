@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
-import type { DateTimeParts, FormatPartsOptions } from "@sharadox/graphical-user-interface-web-library/date-time/type";
+import type { DateTimeParts } from "@sharadox/graphical-user-interface-web-library/date-time/type";
 import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-library/switch/type";
 
 /** A button of the picker (a month arrow, a day, a month, a year, a time option): a `Button`'s properties. */
@@ -68,7 +68,7 @@ export type DatePickerTimeZoneLabels =
   | { timeZone?: false; timeZoneLabel?: string; timeZoneEmpty?: ReactNode };
 
 /** A date picker's own properties, whichever parts it shows. */
-export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "defaultValue" | "onChange"> {
+export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "defaultValue" | "onChange" | "suffix"> {
   label: ReactNode;
   hideLabel?: boolean;
   hint?: ReactNode;
@@ -106,13 +106,17 @@ export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "d
   weekStart?: 0 | 1;
   /** Today (`yyyy-mm-dd`), where the calendar opens when no day is chosen; the device's today by default. */
   today?: string;
+  /** Shown in the field while it is empty (`dd/mm/aaaa`, an example). */
+  placeholder?: string;
+  /** The name of the button beside the field that opens the panel ("Choose a Date", "Choose a Time"). */
+  openLabel: string;
   /**
-   * How the field writes the value (`formatParts`' options, its locale and clock the picker's): by default the long
-   * date, the time in hours and minutes (with seconds when shown) and the zone's place and offset.
+   * Shown as the field's error while what was typed isn't a date (or a time) or is outside `min` and `max`; the
+   * field is marked invalid then, with or without it.
    */
-  display?: FormatPartsOptions;
-  /** Shown while nothing is chosen. */
-  placeholder?: ReactNode;
+  invalidError?: ReactNode;
+  /** The button that opens the panel (a square outlined `Button` in the field's suffix): the field box's look first. */
+  openButton?: DatePickerButtonProperties;
   disabled?: boolean;
   /** The field's id (the label names it); one is made otherwise. */
   id?: string;

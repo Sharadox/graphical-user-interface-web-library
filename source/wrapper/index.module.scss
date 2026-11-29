@@ -7,7 +7,8 @@
   margin-inline: auto;
 }
 
-// Its room on each side, while no padding is passed.
+// Its room on each side (16) and above and below (32), while no padding is passed.
 .padded {
   padding-inline: var(--wrapper-padding);
+  padding-block: var(--wrapper-block-padding);
 }

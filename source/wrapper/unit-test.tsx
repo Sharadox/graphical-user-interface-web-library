@@ -45,7 +45,10 @@ test("its padding on each side is a default: a passed padding shows instead", ()
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).not.toMatch(/\.wrapper \{[^}]*padding/);
-  expect(sheet).toMatch(/\.padded \{[^}]*padding-inline: var\(--wrapper-padding\)/);
+  // 16 a side, 32 above and below.
+  expect(sheet).toMatch(
+    /\.padded \{[^}]*padding-inline: var\(--wrapper-padding\);[^}]*padding-block: var\(--wrapper-block-padding\)/,
+  );
   const { container, rerender } = render(<Wrapper>Page</Wrapper>);
   expect(container.firstElementChild!.className).toMatch("padded");
   rerender(<Wrapper padding={24}>Page</Wrapper>);

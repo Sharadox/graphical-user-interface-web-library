@@ -13,5 +13,22 @@
   position-try-fallbacks:
     flip-block,
     flip-inline,
-    flip-block flip-inline;
+    flip-block flip-inline,
+    --top-layer-below-start,
+    --top-layer-above-start,
+    --top-layer-below-end,
+    --top-layer-above-end;
+}
+
+// Last, when its anchor is half out of sight (scrolled off a side) and neither side fits: still below (or above) it,
+// held to the viewport's start (or end) edge, so all of it can be seen and used.
+@each $name, $block in (below: top, above: bottom) {
+  @each $edge in (start, end) {
+    @position-try --top-layer-#{$name}-#{$edge} {
+      position-area: none;
+      inset: auto;
+      #{$block}: anchor(if($block == top, bottom, top));
+      inset-inline-#{$edge}: 0;
+    }
+  }
 }
