@@ -5,10 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Tabs } from "@sharadox/graphical-user-interface-web-library/tabs";
 import type { TabsProperties } from "@sharadox/graphical-user-interface-web-library/tabs/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import {
-  followsThePointer,
-  staysPlain,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 const TABS = [
@@ -189,7 +186,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
 });
 
-test("the whole and its panel follow the pointer by default, without the hand cursor; its list stays plain", () => {
+test("the whole and its panel follow the pointer by default, without the hand cursor; its list too", () => {
   followsThePointer(
     (base) => <Tabs label="Account" tabs={TABS} {...(base as Partial<TabsProperties>)} />,
     (container) => container.firstElementChild!,
@@ -203,7 +200,7 @@ test("the whole and its panel follow the pointer by default, without the hand cu
     (container) => container.querySelectorAll('[role="tab"]')[1]!,
     { pressable: true },
   );
-  staysPlain(
+  followsThePointer(
     (list) => <Tabs label="Account" tabs={TABS} list={list} />,
     (container) => container.querySelector('[aria-label="Account"]')!,
   );

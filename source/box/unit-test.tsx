@@ -7,12 +7,18 @@ import { afterEach, expect, test, vi } from "vitest";
 afterEach(cleanup);
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
 
-test("a box is a div with nothing set: it takes its looks from where it sits", () => {
+test("a box is a div with nothing set: it takes its looks from where it sits, and follows the pointer", () => {
   const { container } = render(<Box>Content</Box>);
   const box = container.firstElementChild!;
   expect(box.tagName).toBe("DIV");
   expect(box.textContent).toBe("Content");
-  expect([...box.attributes].map((attribute) => attribute.name)).toEqual(["class"]);
+  // Every box turns on hover and while pressed unless a state is set: no hand cursor, nothing to press.
+  expect([...box.attributes].map((attribute) => attribute.name)).toEqual(["class", "data-interactive", "data-state"]);
+  expect(box.getAttribute("data-state")).toBe("index");
+  expect(box.hasAttribute("data-pressable")).toBe(false);
+  cleanup();
+  const { container: set } = render(<Box state="enabled">Content</Box>);
+  expect(set.firstElementChild!.getAttribute("data-state")).toBe("enabled");
 });
 
 test("every look is an attribute, per breakpoint where given", () => {
@@ -45,6 +51,8 @@ test("every look is an attribute, per breakpoint where given", () => {
   expect(
     Object.fromEntries([...box.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value])),
   ).toEqual({
+    "data-interactive": "",
+    "data-state": "index",
     "data-variant": "outlined",
     "data-variant-960": "filled",
     "data-color": "red",
@@ -134,7 +142,7 @@ test("a box with states is pressable (the hand cursor) only where a click does s
   expect(pressable(<Box state="index" role="status" />)).toBe(false);
   expect(pressable(<Box interactive>Go</Box>)).toBe(false);
   // Without states, a box stays as it is: a button's own looks are its piece's.
-  expect(pressable(<Box as="button" />)).toBe(false);
+  expect(pressable(<Box as="button" />)).toBe(true);
 });
 
 test("the hand cursor, the pressed weight and the unselectable text are a pressable box's; the states are any box's", () => {

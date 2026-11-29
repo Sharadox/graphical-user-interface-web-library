@@ -31,17 +31,3 @@ export function followsThePointer(
   expect(find(set).getAttribute("data-state")).toBe("enabled");
   cleanup();
 }
-
-/**
- * Checks that a part that is only layout (a card's body column) stays plain, so it never highlights with its piece.
- *
- * @example
- * staysPlain((part) => <Card title="T" body={part} />, (container) => container.firstElementChild!.firstElementChild!);
- */
-export function staysPlain(draw: (base: BoxProperties) => ReactElement, find: (container: HTMLElement) => Element) {
-  const { container } = render(draw({}));
-  const box = find(container);
-  expect(box.hasAttribute("data-interactive")).toBe(false);
-  expect(box.hasAttribute("data-state")).toBe(false);
-  cleanup();
-}

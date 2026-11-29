@@ -172,8 +172,9 @@ export function ownProperties<Caller extends object, Own extends object>(caller:
 /**
  * The base of every piece: a flex box, centered on both axes and in its text unless told otherwise, wearing any
  * variant, color, color style, corner, line and size, each for every width or per breakpoint, with an optional
- * prefix and suffix section (at least square). A box given a state (or interactive, which also sections its content)
- * takes the hover and pressed looks and its states, and the hand cursor only where a click does something; while loading, the spinner covers its content, which keeps its size and its name. Each modification
+ * prefix and suffix section (at least square). Every box follows the pointer (the hover and pressed looks, in every
+ * variant) unless a `state` is set, and shows the hand cursor only where a click does something; `interactive` also
+ * sections its content; while loading, the spinner covers its content, which keeps its size and its name. Each modification
  * adds to any look on its own: `glass` (on by default) and `glow`, a light that moves toward the pointer, outside the
  * box or inside it, resting where its `horizontal` and `vertical` positions say. An `icon` sits first in the content.
  *
@@ -196,8 +197,7 @@ export function Box(properties: BoxProperties) {
     ...rest
   } = properties;
   const interactive = properties.interactive || field;
-  // A state given alone (a component's natural states) takes the hover and pressed looks, without the sections.
-  const stateful = interactive || state !== undefined;
+  // Every box follows the pointer (hover and pressed looks) unless a state is set; interactive adds the sections.
   const look: BoxLook = {};
   const element: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(rest)) {
@@ -206,7 +206,7 @@ export function Box(properties: BoxProperties) {
     else element[key] = value;
   }
   const sectioned = prefix !== undefined || suffix !== undefined || square || interactive || icon !== undefined;
-  const currentState = stateful ? (state ?? "index") : undefined;
+  const currentState = state ?? "index";
   const options = glowing === true ? {} : glowing || {};
   // A void element (an hr, an img) holds nothing, not even its glow: it glows outside.
   const glowBoundary = VOID_ELEMENTS.has(Element as string) ? "outside" : (options.boundary ?? "outside");
@@ -264,8 +264,9 @@ export function Box(properties: BoxProperties) {
       {...(field && { "data-field": "" })}
       {...(!glass && { "data-glass": "false" })}
       {...(glowing && { "data-glow-boundary": glowBoundary })}
-      {...(stateful && { "data-interactive": "", "data-state": currentState })}
-      {...(stateful && (field || pressable(Element, element)) && { "data-pressable": "" })}
+      data-interactive=""
+      data-state={currentState}
+      {...((field || pressable(Element, element)) && { "data-pressable": "" })}
       {...(currentState === "disabled" && { "aria-disabled": "true" })}
       {...(currentState === "loading" && { "aria-busy": "true" })}
       // Holding nothing, it passes no children at all, so it can be a void element (an hr, an img).

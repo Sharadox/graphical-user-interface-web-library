@@ -5,10 +5,7 @@ import { afterEach, expect, test } from "vitest";
 import { Card } from "@sharadox/graphical-user-interface-web-library/card";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import {
-  followsThePointer,
-  staysPlain,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -102,7 +99,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.querySelector("article")!.getAttribute("data-variant")).toBe("outlined");
 });
 
-test("it follows the pointer by default, without the hand cursor; a set state stays; its body and action box stay plain", () => {
+test("it follows the pointer by default, without the hand cursor; a set state stays; its body and action box too", () => {
   followsThePointer(
     (base) => <Card title="T" action="A" {...base} />,
     (container) => container.firstElementChild!,
@@ -112,11 +109,11 @@ test("it follows the pointer by default, without the hand cursor; a set state st
     (container) => container.firstElementChild!,
     { pressable: true },
   );
-  staysPlain(
+  followsThePointer(
     (body) => <Card title="T" action="A" body={body} />,
     (container) => container.firstElementChild!.firstElementChild!,
   );
-  staysPlain(
+  followsThePointer(
     (actionBox) => <Card title="T" action="A" actionBox={actionBox} />,
     (container) => container.firstElementChild!.lastElementChild!,
   );

@@ -3,10 +3,7 @@ import { afterEach, expect, test } from "vitest";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import {
-  followsThePointer,
-  staysPlain,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -129,7 +126,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.firstElementChild!.getAttribute("data-gap")).toBe("8");
 });
 
-test("the column follows the pointer by default, without the hand cursor; its label, hint and error stay plain", () => {
+test("the column follows the pointer by default, without the hand cursor; its label, hint and error too", () => {
   followsThePointer(
     (base) => (
       <Field label="Name" {...base}>
@@ -139,13 +136,15 @@ test("the column follows the pointer by default, without the hand cursor; its la
     (container) => container.firstElementChild!,
   );
   for (const part of ["labelBox", "hintBox", "errorBox"] as const)
-    staysPlain(
+    followsThePointer(
       (box) => (
         <Field label="Name" hint="Help." error="Wrong." {...{ [part]: box }}>
           {(control) => <input {...control} />}
         </Field>
       ),
       (container) => container.querySelector(`[id$="-${part.replace("Box", "")}"]`)!,
+      // The label focuses its control: a click on it does something.
+      { pressable: part === "labelBox" },
     );
 });
 
