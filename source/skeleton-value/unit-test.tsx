@@ -5,6 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { SkeletonValue } from "@sharadox/graphical-user-interface-web-library/skeleton-value";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -59,4 +60,11 @@ test("it builds on Box: every base property reaches it and wins over its default
 test("a property passed as undefined keeps its default", () => {
   render(<SkeletonValue label="Loading" color={undefined} />);
   expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
+});
+
+test("it follows the pointer by default, without the hand cursor; a set state stays", () => {
+  followsThePointer(
+    (base) => <SkeletonValue label="Loading" {...base} />,
+    (container) => container.querySelector("[role=status]")!,
+  );
 });

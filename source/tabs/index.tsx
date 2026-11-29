@@ -53,7 +53,7 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
   };
   const tabProperties = partProperties(base, tab);
   return (
-    <Box direction="top-to-bottom" align="stretch" gap={16} {...defined(base)}>
+    <Box direction="top-to-bottom" align="stretch" gap={16} state="index" {...defined(base)}>
       <Box
         gap={4}
         justify="start"
@@ -89,6 +89,7 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
         direction="top-to-bottom"
         align="stretch"
         textAlign="start"
+        state="index"
         {...partProperties(base, panel)}
         key={index}
         id={`${id}-panel`}

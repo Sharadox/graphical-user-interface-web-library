@@ -2,6 +2,11 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import {
+  followsThePointer,
+  staysPlain,
+} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -122,4 +127,29 @@ test("a property passed as undefined keeps its default", () => {
     </Field>,
   );
   expect(container.firstElementChild!.getAttribute("data-gap")).toBe("8");
+});
+
+test("the column follows the pointer by default, without the hand cursor; its label, hint and error stay plain", () => {
+  followsThePointer(
+    (base) => (
+      <Field label="Name" {...base}>
+        {(control) => <input {...control} />}
+      </Field>
+    ),
+    (container) => container.firstElementChild!,
+  );
+  for (const part of ["labelBox", "hintBox", "errorBox"] as const)
+    staysPlain(
+      (box) => (
+        <Field label="Name" hint="Help." error="Wrong." {...{ [part]: box }}>
+          {(control) => <input {...control} />}
+        </Field>
+      ),
+      (container) => container.querySelector(`[id$="-${part.replace("Box", "")}"]`)!,
+    );
+});
+
+test("its label, hint and error are the size's text size", () => {
+  expect(fontSizes(compiledStyle("field"), ".label")).toEqual(["var(--current-font-size)"]);
+  expect(fontSizes(compiledStyle("field"), ".message")).toEqual(["var(--current-font-size)"]);
 });

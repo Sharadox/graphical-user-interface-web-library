@@ -4,6 +4,11 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { Card } from "@sharadox/graphical-user-interface-web-library/card";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import {
+  followsThePointer,
+  staysPlain,
+} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -95,4 +100,29 @@ test("its parts take the card's color, color style, corner, line, size and glass
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Card title="Title" variant={undefined} />);
   expect(container.querySelector("article")!.getAttribute("data-variant")).toBe("outlined");
+});
+
+test("it follows the pointer by default, without the hand cursor; a set state stays; its body and action box stay plain", () => {
+  followsThePointer(
+    (base) => <Card title="T" action="A" {...base} />,
+    (container) => container.firstElementChild!,
+  );
+  followsThePointer(
+    (base) => <Card title="T" onClick={() => {}} {...base} />,
+    (container) => container.firstElementChild!,
+    { pressable: true },
+  );
+  staysPlain(
+    (body) => <Card title="T" action="A" body={body} />,
+    (container) => container.firstElementChild!.firstElementChild!,
+  );
+  staysPlain(
+    (actionBox) => <Card title="T" action="A" actionBox={actionBox} />,
+    (container) => container.firstElementChild!.lastElementChild!,
+  );
+});
+
+test("its description is the size's text size; its title stays a step above, a heading", () => {
+  expect(fontSizes(compiledStyle("card"), ".description")).toEqual(["var(--current-font-size)"]);
+  expect(fontSizes(compiledStyle("card"), ".title")).toEqual(["var(--scale-16)"]);
 });

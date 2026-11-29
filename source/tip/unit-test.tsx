@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Tip } from "@sharadox/graphical-user-interface-web-library/tip";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -147,4 +148,16 @@ test("its trigger's own handlers join the caller's; a prevented click opens noth
 test("a property passed as undefined keeps its default", () => {
   render(<Tip label="Help" text="A tip." variant={undefined} />);
   expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("transparent");
+});
+
+test("its button and its bubble follow the pointer by default; only the button has the hand cursor", () => {
+  followsThePointer(
+    (base) => <Tip label="Help" text="A tip." {...base} />,
+    (container) => container.querySelector('[aria-label="Help"]')!,
+    { pressable: true },
+  );
+  followsThePointer(
+    (bubble) => <Tip label="Help" text="A tip." bubble={bubble} />,
+    (container) => container.querySelector('[role="tooltip"]')!,
+  );
 });

@@ -81,6 +81,7 @@ export function CodeBoxes({
     <Box
       gap={8}
       align="stretch"
+      state="index"
       {...defined(base)}
       role="group"
       aria-label={label}

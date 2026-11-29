@@ -6,6 +6,10 @@ import { useEffect } from "react";
 import { Navigation } from "@sharadox/graphical-user-interface-web-library/navigation";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import {
+  followsThePointer,
+  staysPlain,
+} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -228,4 +232,39 @@ test("a prevented click on its menu button opens nothing", () => {
 test("a property passed as undefined keeps its default", () => {
   render(draw({ as: undefined }));
   expect(screen.getByRole("banner").tagName).toBe("HEADER");
+});
+
+test("the bar and the open menu follow the pointer by default, without the hand cursor; the layout parts stay plain", () => {
+  followsThePointer(
+    (base) => draw(base),
+    (container) => container.querySelector("[data-collapse]")!,
+  );
+  followsThePointer(
+    (menu) => opened({ menu }),
+    (container) => menuOf(container),
+  );
+  staysPlain(
+    (wrapper) => draw({ wrapper }),
+    (container) => container.querySelector("[data-wrapper]")!,
+  );
+  staysPlain(
+    (brandBox) => draw({ brandBox }),
+    (container) => container.querySelector("[data-wrapper] > *")!,
+  );
+  staysPlain(
+    (list) => draw({ list }),
+    (container) => container.querySelector("[data-wrapper] > :nth-child(2)")!,
+  );
+  staysPlain(
+    (actionsBox) => draw({ actionsBox }),
+    (container) => container.querySelector("[data-wrapper] > :nth-child(3)")!,
+  );
+  staysPlain(
+    (menuList) => opened({ menuList }),
+    (container) => menuOf(container).firstElementChild!,
+  );
+  staysPlain(
+    (menuActionsBox) => opened({ menuActionsBox }),
+    (container) => container.querySelector("[data-menu-actions]")!,
+  );
 });

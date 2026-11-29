@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Choice } from "@sharadox/graphical-user-interface-web-library/choice";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 const OPTIONS = [
@@ -150,4 +151,16 @@ test("an option's own click and key handlers join the caller's; a prevented clic
 test("a property passed as undefined keeps its default", () => {
   render(<Choice label="Size" options={OPTIONS} value="small" onChange={() => {}} wrap={undefined} />);
   expect(screen.getByRole("radiogroup").getAttribute("data-wrap")).toBe("wrap");
+});
+
+test("the group and each option follow the pointer by default; only an option has the hand cursor", () => {
+  followsThePointer(
+    (base) => <Choice label="Size" options={OPTIONS} value="small" onChange={() => {}} {...(base as object)} />,
+    (container) => container.querySelector('[role="radiogroup"]')!,
+  );
+  followsThePointer(
+    (option) => <Choice label="Size" options={OPTIONS} value="small" onChange={() => {}} option={option} />,
+    (container) => container.querySelectorAll('[role="radio"]')[1]!,
+    { pressable: true },
+  );
 });

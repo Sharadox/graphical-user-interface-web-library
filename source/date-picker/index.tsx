@@ -238,6 +238,7 @@ export function DatePicker(properties: DatePickerProperties) {
               align="stretch"
               gap={8}
               padding={12}
+              state="index"
               {...ownProperties(panel, {
                 role: "dialog",
                 "aria-labelledby": `${control.id}-label`,

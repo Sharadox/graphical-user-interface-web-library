@@ -16,7 +16,6 @@
   inline-size: 100%;
   min-block-size: var(--section-minimum-size);
   margin: 0;
-  padding: 0;
   border: 0;
   outline: 0;
   background: none;
@@ -61,7 +60,7 @@
 :where(.weekday) {
   padding-block: var(--scale-4);
   color: var(--middleground-color);
-  font-size: var(--scale-12);
+  font-size: var(--current-font-size);
   font-weight: 500;
 }
 

@@ -3,6 +3,10 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Accordion } from "@sharadox/graphical-user-interface-web-library/accordion";
 import type { AccordionProperties } from "@sharadox/graphical-user-interface-web-library/accordion/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import {
+  followsThePointer,
+  staysPlain,
+} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -145,4 +149,28 @@ test("a summary's own click joins the caller's; a prevented click opens nothing"
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Accordion items={ITEMS} direction={undefined} />);
   expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
+});
+
+test("the whole, each item and each summary follow the pointer by default; only the summary has the hand cursor", () => {
+  followsThePointer(
+    (base) => <Accordion items={ITEMS} {...(base as Partial<AccordionProperties>)} />,
+    (container) => container.firstElementChild!,
+  );
+  followsThePointer(
+    (item) => <Accordion items={ITEMS} item={item} />,
+    (container) => container.firstElementChild!.firstElementChild!,
+  );
+  followsThePointer(
+    (summary) => <Accordion items={ITEMS} summary={summary} />,
+    (container) => container.querySelector("[aria-expanded]")!,
+    { pressable: true },
+  );
+  staysPlain(
+    (heading) => <Accordion items={ITEMS} heading={heading} />,
+    (container) => container.querySelector(".heading")!,
+  );
+  staysPlain(
+    (contentBox) => <Accordion items={ITEMS} contentBox={contentBox} />,
+    (container) => container.querySelector('[id$="-0-region"] > * > *')!,
+  );
 });

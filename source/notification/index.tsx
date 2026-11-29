@@ -65,6 +65,7 @@ function NotificationItem({
       justify="start"
       textAlign="start"
       padding={8}
+      state="index"
       {...ownProperties(base, {
         ...(presence.leaving && { "data-leaving": "" }),
         onAnimationEnd: presence.onAnimationEnd,

@@ -17,6 +17,7 @@ export function SkeletonValue({ label, width = "8ch", circle, className, style, 
     <Box
       as="span"
       color="index"
+      state="index"
       {...defined(base)}
       className={classNames(styles.value, circle !== undefined && styles.circle, className)}
       style={{ ...size, ...style }}

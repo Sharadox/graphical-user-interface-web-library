@@ -28,6 +28,7 @@ export function Card(properties: CardProperties) {
       justify="space-between"
       wrap="wrap"
       textAlign="start"
+      state="index"
       {...defined(base)}
       className={classNames(styles.card, className)}
     >

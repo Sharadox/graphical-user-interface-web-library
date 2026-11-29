@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 test("a filled index label in running text, any look", () => {
   const { container, rerender } = render(<Badge>New</Badge>);
@@ -32,4 +33,11 @@ test("it builds on Box: every base property reaches it and wins over its default
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Badge color={undefined}>New</Badge>);
   expect(container.querySelector("[data-badge]")!.getAttribute("data-color")).toBe("index");
+});
+
+test("it follows the pointer by default (hover and pressed looks), without the hand cursor; a set state stays", () => {
+  followsThePointer(
+    (base) => <Badge {...base}>New</Badge>,
+    (container) => container.querySelector("[data-badge]")!,
+  );
 });

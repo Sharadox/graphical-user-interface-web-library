@@ -49,7 +49,8 @@
   block-size: calc(var(--current-minimum-size) - 4 * var(--line-thickness));
   border-radius: var(--corner-radius);
   background: currentcolor;
-  font-size: 0.6em;
+  // Its spinner is the size's text, like every piece's icons.
+  font-size: var(--current-font-size);
   transition: transform var(--duration) var(--easing);
 
   > * {

@@ -141,13 +141,30 @@ test("works with no one listening, and typing in a controlled field asks the own
   expect(input.value).toBe("3");
 });
 
-test("its minus and plus fill their sections, so the field is exactly its size", () => {
+test("its minus and plus fill their sections to the field's edge (the box does it), so the field is exactly its size", () => {
   const sheet = compile(join(process.cwd(), "source/number-field/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(
-    /\.button \{[^}]*min-block-size: var\(--section-minimum-size\);[^}]*min-inline-size: var\(--section-minimum-size\);[^}]*padding: 0;/,
-  );
+  // No size or padding of their own to beat the box's filling: a button's own size is its own box's, not its section's.
+  expect(sheet).not.toMatch(/\.button \{[^}]*(min-block-size|min-inline-size|padding)/);
+  expect(sheet).not.toMatch(/\.input \{[^}]*padding/);
+});
+
+test("a click on the field's edge beside plus presses plus, beside minus presses minus", () => {
+  const change = vi.fn();
+  render(<NumberField label="Guests" defaultValue={2} onChange={change} decreaseLabel="Fewer" increaseLabel="More" />);
+  const field = screen.getByRole("spinbutton").closest("[data-field]") as HTMLElement;
+  const [prefix, content, suffix] = [...field.children].filter((child) => child.hasAttribute("data-section"));
+  const place = (element: Element, left: number, right: number) => {
+    element.getBoundingClientRect = () => ({ left, right, top: 1, bottom: 31 }) as DOMRect;
+  };
+  place(prefix!, 1, 32);
+  place(content!, 32, 100);
+  place(suffix!, 100, 131);
+  fireEvent.click(field, { clientX: 131.5, clientY: 16 });
+  expect(change).toHaveBeenLastCalledWith(3);
+  fireEvent.click(field, { clientX: 0.5, clientY: 16 });
+  expect(change).toHaveBeenLastCalledWith(2);
 });
 
 test("its minus and plus take the corner style, as round as the field in circle", () => {

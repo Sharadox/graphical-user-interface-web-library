@@ -41,18 +41,67 @@ const VOID_ELEMENTS = new Set([
   "wbr",
 ]);
 
+/** The elements a click does something on. */
+const PRESSABLE_ELEMENTS = new Set(["button", "label", "summary"]);
+
+/** The roles a click does something on. */
+const PRESSABLE_ROLES = new Set([
+  "button",
+  "link",
+  "tab",
+  "option",
+  "switch",
+  "checkbox",
+  "radio",
+  "menuitem",
+  "menuitemcheckbox",
+  "menuitemradio",
+  "treeitem",
+]);
+
+/** Whether a click on a box does something: a button, a label, a link with an address, a handler, a pressed role. */
+function pressable(element: unknown, attributes: Record<string, unknown>): boolean {
+  return (
+    PRESSABLE_ELEMENTS.has(element as string) ||
+    attributes.href !== undefined ||
+    attributes.onClick !== undefined ||
+    PRESSABLE_ROLES.has(attributes.role as string)
+  );
+}
+
 /** What takes a click of its own inside a field: its control, a section's button, an option of an open list. */
 const CONTROL = "input, textarea, select, button, a[href], label, [role], [tabindex]";
 
+/** What a prefix or a suffix can be pressed or focused through (not a labelled icon, which has a role). */
+const SECTION_CONTROL = "input, textarea, select, button, a[href], [tabindex]";
+
+/** How far a point is from a section's rectangle (0 inside it). */
+function distance(section: Element, x: number, y: number) {
+  const { left, right, top, bottom } = section.getBoundingClientRect();
+  return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+}
+
 /**
- * A field is pressable on its whole surface: a click anywhere outside a control of its own (its edge, padding, a
- * prefix or suffix that is only an icon) focuses its control, or presses it when the control is a button.
+ * A field is pressable on its whole surface: a click anywhere outside a control of its own (its border, a section's
+ * padding, a prefix or suffix that is only an icon) goes to the section under the pointer (the nearest along any
+ * direction, the content on a tie) and focuses its control, or presses it when the control is a button; a section
+ * without one leaves it to the content's control.
  */
 function pressControl(event: MouseEvent<HTMLElement>) {
   const box = event.currentTarget;
-  const own = (event.target as Element).closest(CONTROL);
+  const target = event.target as Element;
+  const own = target.closest(CONTROL);
   if (own && own !== box && box.contains(own)) return;
-  const control = box.querySelector<HTMLElement>(`[data-section="content"] :is(${CONTROL})`);
+  const content = box.querySelector(':scope > [data-section="content"]')!;
+  const sections = [content, ...box.querySelectorAll(':scope > [data-section]:not([data-section="content"])')];
+  const section =
+    sections.find((each) => each.contains(target)) ??
+    sections.reduce((nearest, each) =>
+      distance(each, event.clientX, event.clientY) < distance(nearest, event.clientX, event.clientY) ? each : nearest,
+    );
+  const control =
+    (section === content ? null : section.querySelector<HTMLElement>(SECTION_CONTROL)) ??
+    content.querySelector<HTMLElement>(CONTROL);
   if (!control) return;
   if (control instanceof HTMLButtonElement) control.click();
   else control.focus();
@@ -123,8 +172,8 @@ export function ownProperties<Caller extends object, Own extends object>(caller:
 /**
  * The base of every piece: a flex box, centered on both axes and in its text unless told otherwise, wearing any
  * variant, color, color style, corner, line and size, each for every width or per breakpoint, with an optional
- * prefix and suffix section (at least square). An interactive box adds the hover and pressed looks, a pointer cursor
- * and its states; while loading, the spinner covers its content, which keeps its size and its name. Each modification
+ * prefix and suffix section (at least square). A box given a state (or interactive, which also sections its content)
+ * takes the hover and pressed looks and its states, and the hand cursor only where a click does something; while loading, the spinner covers its content, which keeps its size and its name. Each modification
  * adds to any look on its own: `glass` (on by default) and `glow`, a light that moves toward the pointer, outside the
  * box or inside it, resting where its `horizontal` and `vertical` positions say. An `icon` sits first in the content.
  *
@@ -147,6 +196,8 @@ export function Box(properties: BoxProperties) {
     ...rest
   } = properties;
   const interactive = properties.interactive || field;
+  // A state given alone (a component's natural states) takes the hover and pressed looks, without the sections.
+  const stateful = interactive || state !== undefined;
   const look: BoxLook = {};
   const element: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(rest)) {
@@ -155,7 +206,7 @@ export function Box(properties: BoxProperties) {
     else element[key] = value;
   }
   const sectioned = prefix !== undefined || suffix !== undefined || square || interactive || icon !== undefined;
-  const currentState = interactive ? (state ?? "index") : undefined;
+  const currentState = stateful ? (state ?? "index") : undefined;
   const options = glowing === true ? {} : glowing || {};
   // A void element (an hr, an img) holds nothing, not even its glow: it glows outside.
   const glowBoundary = VOID_ELEMENTS.has(Element as string) ? "outside" : (options.boundary ?? "outside");
@@ -213,7 +264,8 @@ export function Box(properties: BoxProperties) {
       {...(field && { "data-field": "" })}
       {...(!glass && { "data-glass": "false" })}
       {...(glowing && { "data-glow-boundary": glowBoundary })}
-      {...(interactive && { "data-interactive": "", "data-state": currentState })}
+      {...(stateful && { "data-interactive": "", "data-state": currentState })}
+      {...(stateful && (field || pressable(Element, element)) && { "data-pressable": "" })}
       {...(currentState === "disabled" && { "aria-disabled": "true" })}
       {...(currentState === "loading" && { "aria-busy": "true" })}
       // Holding nothing, it passes no children at all, so it can be a void element (an hr, an img).

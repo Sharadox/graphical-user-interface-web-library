@@ -47,6 +47,7 @@ export function Listbox({
       direction="top-to-bottom"
       align="stretch"
       padding={4}
+      state="index"
       {...ownProperties(base, {
         id,
         role: "listbox",
@@ -65,6 +66,7 @@ export function Listbox({
           as="li"
           justify="space-between"
           gap={8}
+          state="index"
           {...ownProperties(option, {
             id: `${id}-${index}`,
             role: "option",

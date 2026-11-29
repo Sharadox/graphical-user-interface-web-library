@@ -1,4 +1,4 @@
-// The boxes share the width, each at least as tall as a large field, the digits centered and large.
+// The boxes share the width, each at least as tall as a large field, the digits centered in its text size.
 // The group is a box (a row, its gap); it takes its container's width.
 :where(.boxes) {
   inline-size: 100%;
@@ -15,13 +15,12 @@
   min-inline-size: 0;
   min-block-size: var(--section-minimum-size);
   margin: 0;
-  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--current-hover-color);
   font: inherit;
-  font-size: var(--scale-24);
+  font-size: var(--current-font-size);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }

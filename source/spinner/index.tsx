@@ -18,6 +18,7 @@ export function Spinner({ className, ...base }: SpinnerProperties) {
   return (
     <Box
       as="span"
+      state="index"
       {...defined(base)}
       className={classNames(styles.spinner, className)}
       data-spinner=""

@@ -17,6 +17,7 @@ export function Separator({ orientation = "horizontal", className, ...base }: Se
     <Box
       as="hr"
       color="index"
+      state="index"
       {...base}
       role="separator"
       {...(orientation === "vertical" && { "aria-orientation": "vertical" })}

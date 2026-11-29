@@ -92,14 +92,21 @@ export interface BaseProperties
   as?: ElementType;
   /** Holds one icon or character: square, with no padding. */
   square?: boolean;
-  /** Reacts to the pointer and the keyboard: hover and pressed looks, a pointer cursor, states. */
+  /**
+   * Reacts to the pointer and the keyboard: hover and pressed looks, states, its content in sections (a spinner over
+   * it while loading), and the hand cursor where a click does something (a button, a label, a link with an address, a
+   * click handler, a role such as `button`, `tab` or `option`).
+   */
   interactive?: boolean;
   /**
    * Holds a form control (a text field, a select): interactive, with a text cursor, the field's font weight, a focus
    * ring while anything inside has focus, and a line between its sections.
    */
   field?: boolean;
-  /** An interactive box's state (`index` by default: it follows the pointer). */
+  /**
+   * A box's state (`index` by default on an interactive box: it follows the pointer). Given alone, the box takes the
+   * hover and pressed looks and the state without sections: every component's main box takes `index` this way.
+   */
   state?: BoxState;
 }
 
