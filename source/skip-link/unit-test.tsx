@@ -37,3 +37,10 @@ test("it builds on Box through its button: every base property reaches it and wi
     { without: ["as"] },
   );
 });
+
+test("out of sight it takes one pixel, whatever its variant: no border either", () => {
+  const sheet = compile(join(process.cwd(), "source/skip-link/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.skipLink:not\(:focus-visible\) \{[^}]*border-width: 0;/);
+});
