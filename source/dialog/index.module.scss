@@ -31,11 +31,11 @@
   // Leaving: the same movement, backwards, through keyframes of its own (a finished animation only turned around
   // doesn't play again: it would jump to its end and vanish).
   &[data-closing] {
-    animation: rise-out var(--duration) var(--easing) forwards;
+    animation: rise-out var(--duration) var(--leaving-easing) forwards;
   }
 
   &[data-closing]::backdrop {
-    animation: fade-out var(--duration) var(--easing) forwards;
+    animation: fade-out var(--duration) var(--leaving-easing) forwards;
   }
 }
 

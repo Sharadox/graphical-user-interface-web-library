@@ -5,7 +5,8 @@
 - Everything comes in with a fade and goes out the same way, backwards: `usePresence` keeps a piece while it leaves
   and the `presence` style mixin runs its coming animation backwards (`--presence-translate`, `--presence-scale` for
   a move). Lists, the calendar, the phone menu, notifications, tips, spinners and tab panels use it. The dialog stays
-  on top with its backdrop while both fade away, through leaving keyframes of their own.
+  on top with its backdrop while both fade away, through leaving keyframes of their own, on
+  `--leaving-easing` (the coming curve turned around).
 - `CrossFade`: content that changes fades out, then the new content in, in the same place (its size never jumps).
   The copy button's words give way to a check that way, keeping its size and its name.
 - Modifications are properties of their own: `glass` (on by default, `false` to take it away) and `glow` (alone, or

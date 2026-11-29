@@ -69,6 +69,8 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
     "glow-size": "max(var(--scale-64), calc(60cqw + 60cqh))",
     "glow-opacity": "50%",
     "focus-offset": "calc(-2 * var(--focus-thickness))",
+    // Leaving mirrors coming: the coming curve turned around, so a piece goes out exactly as it came in, backwards.
+    "leaving-easing": "cubic-bezier(0.64, 0, 0.78, 0)",
   });
   expect(DEFAULT_INTERFACE.values).not.toHaveProperty("glow-start-angle");
   // Positions along each axis apart, so any horizontal one goes with any vertical one: logical (start and end follow

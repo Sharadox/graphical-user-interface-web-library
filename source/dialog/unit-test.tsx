@@ -178,9 +178,9 @@ test("it leaves through keyframes of its own (a finished animation run backwards
   const sheet = compile(join(process.cwd(), "source/dialog/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/\[data-closing\] \{\s*animation: rise-out var\(--duration\) var\(--easing\) forwards/);
+  expect(sheet).toMatch(/\[data-closing\] \{\s*animation: rise-out var\(--duration\) var\(--leaving-easing\) forwards/);
   expect(sheet).toMatch(
-    /\[data-closing\]::backdrop \{\s*animation: fade-out var\(--duration\) var\(--easing\) forwards/,
+    /\[data-closing\]::backdrop \{\s*animation: fade-out var\(--duration\) var\(--leaving-easing\) forwards/,
   );
   expect(sheet).toMatch(/@keyframes rise-out \{\s*to \{\s*opacity: 0;/);
   expect(sheet).toMatch(/@keyframes fade-out \{\s*to \{\s*opacity: 0;/);
