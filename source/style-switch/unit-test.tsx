@@ -51,3 +51,12 @@ test("it builds on its choice: every base property reaches it, winning over its 
     expect.objectContaining({ ...BASE_PROPERTIES, ...sections, label: "Color" }),
   );
 });
+
+test("it is medium by default, as in a header beside the bar's other buttons, unless a size is passed", () => {
+  render(<StyleSwitch configuration={STYLES} group="color" label="Color" />);
+  expect(screen.getByRole("radiogroup").getAttribute("data-size")).toBe("medium");
+  for (const radio of screen.getAllByRole("radio")) expect(radio.getAttribute("data-size")).toBe("medium");
+  cleanup();
+  render(<StyleSwitch configuration={STYLES} group="color" label="Color" size="large" />);
+  for (const radio of screen.getAllByRole("radio")) expect(radio.getAttribute("data-size")).toBe("large");
+});

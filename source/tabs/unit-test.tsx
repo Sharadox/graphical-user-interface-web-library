@@ -62,10 +62,19 @@ test("controlled, and any look for the tabs", () => {
   expect(screen.getByRole("tab", { name: "Security" }).getAttribute("data-size")).toBe("small");
 });
 
-test("the tab list's line runs straight, without corners", () => {
-  expect(
-    compile(join(process.cwd(), "source/tabs/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css,
-  ).toMatch(/\.list \{[^}]*border-radius: 0/);
+test("the tab list's line runs straight, without corners: defaults its own passed look replaces", () => {
+  const sheet = compile(join(process.cwd(), "source/tabs/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).not.toMatch(/\.list \{[^}]*(border|padding)/);
+  expect(sheet).toMatch(/\.lined \{[^}]*border-block-end: /);
+  expect(sheet).toMatch(/\.straight \{[^}]*border-radius: 0/);
+  expect(sheet).toMatch(/\.padded \{[^}]*padding-block-end: var\(--scale-8\)/);
+  const { unmount } = render(<Tabs label="Sections" tabs={TABS} corner="circle" />);
+  for (const name of ["lined", "straight", "padded"]) expect(screen.getByRole("tablist").className).toMatch(name);
+  unmount();
+  render(<Tabs label="Sections" tabs={TABS} list={{ variant: "outlined", corner: "circle", padding: 4 }} />);
+  for (const name of ["lined", "straight", "padded"]) expect(screen.getByRole("tablist").className).not.toMatch(name);
 });
 
 const looks = (element: Element) =>

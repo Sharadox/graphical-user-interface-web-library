@@ -11,6 +11,8 @@ test("it builds on Box: every base property reaches its mark and wins over its d
   buildsOnBox(
     (base) => <ToggleMark type="checkbox" label="A" checked={false} onChange={() => {}} {...(base as object)} />,
     (container) => container.querySelector("[data-square]")!,
+    // Aria attributes go to the native input: the mark is hidden from screen readers.
+    { without: ["aria-describedby"] },
   );
 });
 
@@ -91,4 +93,21 @@ test("a property passed as undefined keeps its default", () => {
     <ToggleMark type="checkbox" label="A" checked={false} onChange={() => {}} color={undefined} />,
   );
   expect(container.querySelector('[aria-hidden="true"][data-color]')!.getAttribute("data-color")).toBe("index");
+});
+
+test("a checked radio pressed again (a click, or Space, which presses it) asks to be unchecked; a checkbox only toggles", () => {
+  const change = vi.fn();
+  render(<ToggleMark type="radio" label="A" checked onChange={change} />);
+  fireEvent.click(screen.getByRole("radio"));
+  expect(change).toHaveBeenCalledExactlyOnceWith(false);
+  cleanup();
+  const unchecked = vi.fn();
+  render(<ToggleMark type="radio" label="A" checked={false} onChange={unchecked} />);
+  fireEvent.click(screen.getByRole("radio"));
+  expect(unchecked).toHaveBeenCalledExactlyOnceWith(true);
+  cleanup();
+  const box = vi.fn();
+  render(<ToggleMark type="checkbox" label="A" checked onChange={box} />);
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(box).toHaveBeenCalledExactlyOnceWith(false);
 });

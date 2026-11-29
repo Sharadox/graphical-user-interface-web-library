@@ -191,9 +191,19 @@ test("it builds on Box: every base property reaches its field box and wins over 
   buildsOnBox(
     (base) => <Guests {...(base as object)} />,
     (container) => container.querySelector("[data-field]")!,
-    // Its prefix and suffix sections are its minus and plus buttons.
-    { without: ["prefix", "suffix"] },
+    // Its prefix and suffix sections are its minus and plus buttons; aria attributes go to the input.
+    { without: ["prefix", "suffix", "aria-describedby"] },
   );
+});
+
+test("aria attributes go to the input, the description joined with its error's; the field box keeps none", () => {
+  render(<Guests error="Too many." aria-describedby="note" aria-required="true" />);
+  const input = screen.getByRole("spinbutton", { name: "Guests" });
+  expect(input.getAttribute("aria-describedby")!.split(" ")).toEqual(["note", expect.stringMatching(/-error$/)]);
+  expect(input.getAttribute("aria-required")).toBe("true");
+  const field = input.closest("[data-field]")!;
+  expect(field.hasAttribute("aria-describedby")).toBe(false);
+  expect(field.hasAttribute("aria-required")).toBe(false);
 });
 
 test("its container, label, hint, error and both buttons are parts, each with every base property", () => {

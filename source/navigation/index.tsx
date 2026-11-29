@@ -15,9 +15,12 @@ import styles from "./index.module.scss";
  * pixels wide the links and actions move into a phone menu, opened by a button: it covers the page under the bar,
  * scrolls when it doesn't fit (a phone held sideways), keeps the page behind still, and closes on Escape, on anything
  * tapped in it, and when the screen widens (`@sharadox/menu-web-library`). Links are transparent buttons; the current
- * page's is foreground and marked `aria-current`.
+ * page's is foreground and marked `aria-current`. The bar's links, its actions (their box, which the actions inside
+ * take) and the menu button are medium, the phone menu's links large, unless the bar or a part is given a size.
  *
- * It builds on Box: every base property reaches the bar (a `header`) and wins. Its parts take the bar's color, color
+ * It builds on Box: every base property reaches the bar (a `header`) and wins: its see-through background and line
+ * give way to a passed variant, its square corners to a corner, its padding to a padding (the menu's background and
+ * padding, likewise, to its own). Its parts take the bar's color, color
  * style, corner, line, size and glass, then their own: `wrapper`, `brandBox`, `list` (the bar's links), `actionsBox`,
  * `menuButton`, `menu` (the phone menu), `menuList`, `menuActionsBox` and `link` (every link).
  *
@@ -55,7 +58,7 @@ export function Navigation({
         key={link.href}
         variant="transparent"
         color={link.current ? "foreground" : "index"}
-        size={direction === "top-to-bottom" ? "large" : undefined}
+        size={direction === "top-to-bottom" ? "large" : "medium"}
         {...linkProperties}
         href={link.href}
         aria-current={link.current ? "page" : undefined}
@@ -71,7 +74,13 @@ export function Navigation({
         state="index"
         {...ownProperties(base, {
           "data-collapse": collapse,
-          className: classNames(styles.bar, className),
+          className: classNames(
+            styles.bar,
+            base.variant === undefined && styles.lined,
+            base.corner === undefined && styles.straight,
+            base.padding === undefined && styles.padded,
+            className,
+          ),
           ...menu.closer,
         })}
       >
@@ -94,6 +103,7 @@ export function Navigation({
               gap={8}
               wrap="wrap"
               justify="end"
+              size="medium"
               {...part(actionsBox)}
               className={classNames(styles.wide, actionsBox?.className)}
             >
@@ -104,6 +114,7 @@ export function Navigation({
             square
             variant="transparent"
             color="foreground"
+            size="medium"
             icon={menu.open ? "close" : "menu"}
             {...ownProperties(part(menuButton), {
               ...menu.toggle,
@@ -127,7 +138,12 @@ export function Navigation({
             onAnimationEnd: shown.onAnimationEnd,
             "aria-label": label,
             "data-lenis-prevent": "",
-            className: classNames(styles.menu, menuBox?.className),
+            className: classNames(
+              styles.menu,
+              menuBox?.variant === undefined && styles.opaque,
+              menuBox?.padding === undefined && styles.menuPadded,
+              menuBox?.className,
+            ),
             ...menu.closer,
           })}
         >

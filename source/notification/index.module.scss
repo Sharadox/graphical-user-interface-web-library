@@ -46,16 +46,20 @@
   justify-content: end;
 }
 
-// A nearly opaque background behind the glass, so the message reads over anything.
+// Glass, so the message reads over anything.
 .notification {
   inline-size: min(360px, 100%);
-  background: rgb(var(--background-color-rgb) / 85%);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
   pointer-events: auto;
   --presence-translate: 0 calc(-1 * var(--scale-8));
 
   @include presence.presence;
+}
+
+// By default (no variant passed) a nearly opaque background behind the glass.
+.frosted {
+  background: rgb(var(--background-color-rgb) / 85%);
 }
 
 :where(.message) {

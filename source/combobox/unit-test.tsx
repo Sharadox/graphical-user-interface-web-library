@@ -131,7 +131,20 @@ test("it builds on Box: every base property reaches its field box and wins over 
   buildsOnBox(
     (base) => <Combobox label="City" options={CITIES} {...(base as object)} />,
     (container) => container.querySelector("[data-field]")!,
+    // Aria attributes go to its input, which a screen reader reads.
+    { without: ["aria-describedby"] },
   );
+});
+
+test("aria attributes go to its input, the description joined with its hint's; its own combobox ones stay", () => {
+  render(
+    <Combobox label="City" options={CITIES} hint="Help." aria-describedby="note" aria-required="true" aria-expanded />,
+  );
+  const input = screen.getByRole("combobox", { name: "City" });
+  expect(input.getAttribute("aria-describedby")!.split(" ")).toEqual(["note", expect.stringMatching(/-hint$/)]);
+  expect(input.getAttribute("aria-required")).toBe("true");
+  expect(input.getAttribute("aria-expanded")).toBe("false");
+  expect(input.closest("[data-field]")!.hasAttribute("aria-describedby")).toBe(false);
 });
 
 // Focusing the input opens the list.

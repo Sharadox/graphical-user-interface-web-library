@@ -20,7 +20,7 @@ export function Badge({ className, ...box }: BadgeProperties) {
       state="index"
       {...defined(box)}
       data-badge=""
-      className={classNames(styles.badge, className)}
+      className={classNames(styles.badge, box.padding === undefined && styles.padded, className)}
     />
   );
 }

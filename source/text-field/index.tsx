@@ -2,6 +2,7 @@ import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import { controlAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import type {
   SharedControlAttribute,
@@ -79,9 +80,10 @@ const CONTROL_ATTRIBUTES: ReadonlySet<string> = new Set([
  * text area.
  *
  * It builds on Box: every base property goes to the field box and wins over its defaults, while the input's own
- * attributes (`name`, `type`, `value`, `placeholder`, `onChange`, `onFocus`…) go to the input. Its parts, each with
- * every base property after the field box's color, color style, corner, line, size and glass: `container` (the
- * column around everything), `labelBox` (always a `<label>`), `hintBox` and `errorBox`.
+ * attributes (`name`, `type`, `value`, `placeholder`, `onChange`, `onFocus`…) and every `aria-*` go to the input (an
+ * `aria-describedby` joins the hint's and the error's). Its parts, each with every base property after the field
+ * box's color, color style, corner, line, size and glass: `container` (the column around everything), `labelBox`
+ * (always a `<label>`), `hintBox` and `errorBox`.
  *
  * @example
  * <TextField label="Email" type="email" name="email" error={error} />
@@ -92,7 +94,8 @@ export function TextField(properties: TextFieldProperties) {
   const { label, hideLabel, hint, error, id, multiline, container, labelBox, hintBox, errorBox, ...rest } = properties;
   const control: Record<string, unknown> = {};
   const base: BoxProperties = {};
-  for (const [key, value] of Object.entries(rest)) (CONTROL_ATTRIBUTES.has(key) ? control : base)[key] = value;
+  for (const [key, value] of Object.entries(rest))
+    (CONTROL_ATTRIBUTES.has(key) || key.startsWith("aria-") ? control : base)[key] = value;
   return (
     <Field
       {...container}
@@ -116,15 +119,13 @@ export function TextField(properties: TextFieldProperties) {
           {multiline ? (
             <textarea
               rows={3}
-              {...(control as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-              {...attributes}
+              {...(controlAria(control, attributes) as TextareaHTMLAttributes<HTMLTextAreaElement>)}
               className={styles.control}
             />
           ) : (
             <input
               type="text"
-              {...(control as InputHTMLAttributes<HTMLInputElement>)}
-              {...attributes}
+              {...(controlAria(control, attributes) as InputHTMLAttributes<HTMLInputElement>)}
               className={styles.control}
             />
           )}

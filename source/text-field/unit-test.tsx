@@ -87,10 +87,13 @@ test("it builds on Box: every base property reaches its field box and wins over 
   buildsOnBox(
     (base) => <TextField label="Name" {...base} />,
     (container) => container.querySelector("[data-field]")!,
+    // Aria attributes go to the input, which a screen reader reads.
+    { without: ["aria-describedby"] },
   );
   buildsOnBox(
     (base) => <TextField label="Message" multiline {...base} />,
     (container) => container.querySelector("[data-field]")!,
+    { without: ["aria-describedby"] },
   );
 });
 
@@ -143,6 +146,24 @@ test("the input's own attributes reach the input; the box's, the field box; its 
   expect(field.getAttribute("data-kind")).toBe("code");
   expect(screen.getByText("Six digits.").getAttribute("data-color")).toBe("green");
   expect(screen.getByText("Code").getAttribute("data-color")).toBe("green");
+});
+
+test("aria attributes go to the input or text area, the description joined with its hint's; the field box keeps none", () => {
+  for (const multiline of [false, true] as const) {
+    render(
+      multiline ? (
+        <TextField label="Note" multiline hint="Help." aria-describedby="note" aria-required="true" />
+      ) : (
+        <TextField label="Note" hint="Help." aria-describedby="note" aria-required="true" />
+      ),
+    );
+    const control = screen.getByRole("textbox", { name: "Note" });
+    expect(control.getAttribute("aria-describedby")!.split(" ")).toEqual(["note", expect.stringMatching(/-hint$/)]);
+    expect(control.getAttribute("aria-required")).toBe("true");
+    expect(box(control).hasAttribute("aria-describedby")).toBe(false);
+    expect(box(control).hasAttribute("aria-required")).toBe(false);
+    cleanup();
+  }
 });
 
 test("a property passed as undefined keeps its default: an error keeps its color", () => {

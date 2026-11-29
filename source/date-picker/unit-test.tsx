@@ -163,8 +163,23 @@ test("its own background is glass", () => {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(
-    /\.calendar \{[^}]*background: [^;]+;[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
+    /\.calendar \{[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
   );
+  // Its nearly opaque background is a default: a passed variant shows its own.
+  expect(sheet).not.toMatch(/\.calendar \{[^}]*background:/);
+  expect(sheet).toMatch(/\.frosted \{[^}]*background: rgb\(var\(--background-color-rgb\) ?\/ ?90%\)/);
+});
+
+test("a variant passed to its calendar shows, in place of the glass background", () => {
+  const { container, unmount } = render(<DatePicker label="Visit" {...WORDS} variant="filled" />);
+  fireEvent.click(screen.getByRole("button", { name: /Visit/ }));
+  expect(container.querySelector('[role="dialog"]')!.className).toMatch("frosted");
+  unmount();
+  const again = render(<DatePicker label="Visit" {...WORDS} calendar={{ variant: "filled" }} />);
+  fireEvent.click(screen.getByRole("button", { name: /Visit/ }));
+  const calendar = again.container.querySelector('[role="dialog"]')!;
+  expect(calendar.className).not.toMatch("frosted");
+  expect(calendar.getAttribute("data-variant")).toBe("filled");
 });
 
 test("takes glass, glow and an icon, and a prefix of its own", () => {
@@ -182,7 +197,17 @@ test("it builds on Box: every base property reaches its field box and wins over 
   buildsOnBox(
     (base) => <DatePicker label="Visit" {...WORDS} {...(base as object)} />,
     (container) => container.querySelector("[data-field]")!,
+    // Aria attributes go to its button, which a screen reader reads.
+    { without: ["aria-describedby"] },
   );
+});
+
+test("aria attributes go to its button, the description joined with its hint's; the field box keeps none", () => {
+  render(<DatePicker label="Visit" {...WORDS} hint="Help." aria-describedby="note" aria-required="true" />);
+  const button = screen.getByRole("button", { name: "Visit" });
+  expect(button.getAttribute("aria-describedby")!.split(" ")).toEqual(["note", expect.stringMatching(/-hint$/)]);
+  expect(button.getAttribute("aria-required")).toBe("true");
+  expect(button.closest("[data-field]")!.hasAttribute("aria-describedby")).toBe(false);
 });
 
 // Opens the calendar, then picks one of its parts out.
