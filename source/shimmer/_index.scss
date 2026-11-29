@@ -1,0 +1,24 @@
+// A skeleton's light: one band across the whole screen (fixed to it, so every shape on a page shares it), sliding one
+// band's width per loop over a repeating pattern, so the loop has no seam and the light never seems to start again.
+@mixin shimmer {
+  background-color: var(--foreground-transparent-color);
+  background-image: linear-gradient(90deg, transparent 0%, rgb(var(--foreground-color-rgb) / 6%) 50%, transparent 100%);
+  background-attachment: fixed;
+  background-repeat: repeat-x;
+  background-size: 100vw 100%;
+  animation: shimmer var(--skeleton-duration, 1.6s) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position-x: 0;
+  }
+
+  to {
+    background-position-x: 100vw;
+  }
+}

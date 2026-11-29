@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { compile } from "sass";
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
@@ -22,4 +24,14 @@ test("silent without a label; a circle for a picture", () => {
   cleanup();
   const { container: plain } = render(<SkeletonValue />);
   expect((plain.firstElementChild as HTMLElement).style.width).toBe("8ch");
+});
+
+test("its light is one band across the screen that loops without a seam, so it never seems to start again", () => {
+  const sheet = compile(join(process.cwd(), "source/skeleton-value/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/background-attachment: fixed/);
+  expect(sheet).toMatch(/background-size: 100vw 100%/);
+  expect(sheet).toMatch(/from \{\s*background-position-x: 0\b/);
+  expect(sheet).toMatch(/to \{\s*background-position-x: 100vw/);
 });

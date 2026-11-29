@@ -54,7 +54,7 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   expect(DEFAULT_INTERFACE.sizes.large).toMatchObject({ "minimum-size": "48px", "font-size": "var(--scale-16)" });
   expect(DEFAULT_INTERFACE.values).toMatchObject({
     "color-rgb-alpha": "100%",
-    "transparent-color-rgb-alpha": "12.5%",
+    "transparent-color-rgb-alpha": "15%",
     "transparent-hover-color-rgb-alpha": "var(--transparent-color-rgb-alpha)",
     "transparent-active-color-rgb-alpha": "var(--transparent-hover-color-rgb-alpha)",
     "disabled-opacity": "50%",
