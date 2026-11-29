@@ -1,11 +1,13 @@
-import type { ReactNode } from "react";
-import type { InteractiveLook, Sections } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
+import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
 
-export interface NumberFieldProperties extends InteractiveLook, Pick<Sections, "icon"> {
-  label: ReactNode;
-  hideLabel?: boolean;
-  hint?: ReactNode;
-  error?: ReactNode;
+/**
+ * A number field. It builds on Box: every base property goes to its field box (but `prefix` and `suffix`: its
+ * sections are its minus and plus buttons), and wins over its defaults.
+ */
+export interface NumberFieldProperties
+  extends Omit<BaseProperties, "children" | "id" | "prefix" | "suffix" | "defaultValue" | "onChange">, FieldParts {
   /** Controlled: the number (or `undefined` while empty). */
   value?: number;
   /** Uncontrolled: the number at first. */
@@ -22,6 +24,10 @@ export interface NumberFieldProperties extends InteractiveLook, Pick<Sections, "
   decreaseLabel: string;
   /** The plus button's name ("More"). */
   increaseLabel: string;
-  id?: string;
-  className?: string;
+  /** The box around the label, the field box and the messages (the field's column). */
+  container?: PartProperties;
+  /** The minus button: every property of a `Button`, after the field box's look. It never goes past `min`. */
+  decreaseButton?: Partial<ButtonProperties>;
+  /** The plus button: every property of a `Button`, after the field box's look. It never goes past `max`. */
+  increaseButton?: Partial<ButtonProperties>;
 }

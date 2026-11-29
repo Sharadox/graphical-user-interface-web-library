@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Checkbox } from "@sharadox/graphical-user-interface-web-library/checkbox";
 import { RadioGroup } from "@sharadox/graphical-user-interface-web-library/radio-group";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 const mark = (input: HTMLElement) => input.parentElement!.querySelector("[data-square]")!;
@@ -32,7 +33,7 @@ test("checkboxes in a radio group become native radios sharing one name: one cho
   expect(mark(email!).getAttribute("data-variant")).toBe("outlined");
 });
 
-test("controlled, disabled, an error, and any look, which each checkbox can change for itself", () => {
+test("controlled, disabled, an error, its color and its checkboxes' looks, which each checkbox can change for itself", () => {
   const change = vi.fn();
   render(
     <RadioGroup
@@ -43,7 +44,7 @@ test("controlled, disabled, an error, and any look, which each checkbox can chan
       error="Choose one."
       color="blue"
       size="medium"
-      state="hover"
+      checkbox={{ state: "hover" }}
     >
       <Checkbox value="email" label="Email" />
       <Checkbox value="phone" label="Phone" color="red" />
@@ -61,4 +62,53 @@ test("controlled, disabled, an error, and any look, which each checkbox can chan
   expect(mark(phone!).getAttribute("data-color")).toBe("red");
   expect(screen.getByText("Choose one.").getAttribute("data-color")).toBe("error");
   expect(screen.getByRole("radiogroup").getAttribute("aria-invalid")).toBe("true");
+});
+
+test("it builds on Box: every base property reaches the group's box and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => (
+      <RadioGroup label="Plan" {...(base as object)}>
+        <Checkbox value="a" label="A" />
+      </RadioGroup>
+    ),
+    (container) => container.querySelector('[role="radiogroup"]')!,
+  );
+});
+
+test("its label, error and checkboxes are parts, each with every base property", () => {
+  buildsOnBox(
+    (base) => (
+      <RadioGroup label="Plan" labelBox={base}>
+        <Checkbox value="a" label="A" />
+      </RadioGroup>
+    ),
+    (container) => container.querySelector('[id$="-label"]')!,
+  );
+  buildsOnBox(
+    (base) => (
+      <RadioGroup label="Plan" error="Choose one." errorBox={base}>
+        <Checkbox value="a" label="A" />
+      </RadioGroup>
+    ),
+    (container) => container.querySelector('[id$="-error"]')!,
+  );
+  buildsOnBox(
+    (base) => (
+      <RadioGroup label="Plan" checkbox={base as object}>
+        <Checkbox value="a" label="A" />
+      </RadioGroup>
+    ),
+    (container) => container.querySelector("[data-square]")!,
+  );
+});
+
+test("an error describes the group, beside what the caller says describes it", () => {
+  render(
+    <RadioGroup label="Plan" error="Choose one." aria-describedby="note">
+      <Checkbox value="a" label="A" />
+    </RadioGroup>,
+  );
+  const [note, error] = screen.getByRole("radiogroup").getAttribute("aria-describedby")!.split(" ");
+  expect(note).toBe("note");
+  expect(document.getElementById(error!)!.textContent).toBe("Choose one.");
 });

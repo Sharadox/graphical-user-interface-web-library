@@ -10,6 +10,10 @@ import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-
  * (`defaultChecked`). Inside a `RadioGroup` it looks the same but is one of the group's radios: one choice among them,
  * sharing the group's name, its looks the group's unless it sets its own.
  *
+ * It builds on Box through `ToggleMark`: every base property goes to its mark and wins over its defaults (but its
+ * variant, filled while checked); the input's own attributes go to the native input. Its parts: `container` (the
+ * `<label>` around it all) and `labelBox` (the words).
+ *
  * @example
  * <Checkbox label="Remember me" name="remember" />
  * <RadioGroup label="Contact me by" name="contact"><Checkbox value="email" label="Email" />…</RadioGroup>

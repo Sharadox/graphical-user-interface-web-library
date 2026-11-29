@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Checkbox } from "@sharadox/graphical-user-interface-web-library/checkbox";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 const mark = (input: HTMLElement) => input.parentElement!.querySelector("[data-square]")!;
@@ -53,4 +54,24 @@ test("takes every look: its variant until checked (then filled), its line, color
   expect(box.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
   fireEvent.click(input);
   expect(box.getAttribute("data-variant")).toBe("filled");
+});
+
+test("it builds on Box: every base property reaches its mark and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Checkbox label="A" {...(base as object)} />,
+    (container) => container.querySelector("[data-square]")!,
+  );
+});
+
+test("its container and label are parts, each with every base property", () => {
+  buildsOnBox(
+    (base) => <Checkbox label="A" container={base} />,
+    (container) => container.firstElementChild!,
+    // It stays the <label> around the input: a click on the words checks it.
+    { without: ["as"] },
+  );
+  buildsOnBox(
+    (base) => <Checkbox label="A" labelBox={base} />,
+    (container) => container.querySelector("label")!.children[1]!,
+  );
 });

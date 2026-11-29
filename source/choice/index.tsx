@@ -1,6 +1,6 @@
 "use client";
 import { useRef, type KeyboardEvent } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { ChoiceProperties } from "@sharadox/graphical-user-interface-web-library/choice/type";
 
@@ -11,19 +11,14 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, A
  * (the chosen option); the arrow keys move and choose, wrapping around, and Home and End jump to the ends, as a radio
  * group does.
  *
+ * It builds on Box: every base property goes to the group's box (a wrapping row) and wins over its defaults. Its
+ * part: `option`, every option's `Button` (transparent in index by default), after the group's color, color style,
+ * corner, line, size and glass; a chosen option is always filled, and an option's own icon wins.
+ *
  * @example
  * <Choice label="Size" options={[{ value: "small", label: "Small" }, …]} value={size} onChange={setSize} />
  */
-export function Choice({
-  label,
-  options,
-  value,
-  onChange,
-  variant = "transparent",
-  color = "index",
-  className,
-  ...look
-}: ChoiceProperties) {
+export function Choice({ label, options, value, onChange, option: part, ...base }: ChoiceProperties) {
   const group = useRef<HTMLDivElement>(null);
   const chosen = Math.max(
     0,
@@ -44,18 +39,20 @@ export function Choice({
     onChange(options[next]!.value);
     group.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   };
+  const button: object = partProperties(base, part as Record<string, unknown>);
   return (
-    <Box role="radiogroup" aria-label={label} gap={4} wrap="wrap" className={className} ref={group}>
+    <Box gap={4} wrap="wrap" {...base} role="radiogroup" aria-label={label} ref={group}>
       {options.map((option, index) => (
         <Button
           key={option.value}
+          variant="transparent"
+          color="index"
+          {...button}
+          {...(option.value === value && { variant: "filled" })}
+          {...(option.icon && { icon: option.icon })}
           role="radio"
           aria-checked={option.value === value}
           tabIndex={index === chosen ? 0 : -1}
-          {...look}
-          variant={option.value === value ? "filled" : variant}
-          color={color}
-          icon={option.icon}
           onClick={() => onChange(option.value)}
           onKeyDown={move}
         >

@@ -3,6 +3,8 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { NumberField } from "@sharadox/graphical-user-interface-web-library/number-field";
+import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 
@@ -162,4 +164,53 @@ test("takes glass, glow and an icon", () => {
   expect(field.getAttribute("data-glass")).toBe("false");
   expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
   expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
+});
+
+const Guests = (properties: Partial<NumberFieldProperties>) => (
+  <NumberField label="Guests" decreaseLabel="Fewer" increaseLabel="More" {...properties} />
+);
+
+test("it builds on Box: every base property reaches its field box and wins over its defaults", () => {
+  buildsOnBox(
+    (base) => <Guests {...(base as object)} />,
+    (container) => container.querySelector("[data-field]")!,
+    // Its prefix and suffix sections are its minus and plus buttons.
+    { without: ["prefix", "suffix"] },
+  );
+});
+
+test("its container, label, hint, error and both buttons are parts, each with every base property", () => {
+  buildsOnBox(
+    (base) => <Guests container={base} />,
+    (container) => container.firstElementChild!,
+  );
+  buildsOnBox(
+    (base) => <Guests labelBox={base} />,
+    (container) => container.querySelector('[id$="-label"]')!,
+    // It stays a <label>: clicking it focuses the input.
+    { without: ["as"] },
+  );
+  buildsOnBox(
+    (base) => <Guests hint="Up to twelve." hintBox={base} />,
+    (container) => container.querySelector('[id$="-hint"]')!,
+  );
+  buildsOnBox(
+    (base) => <Guests error="Too many." errorBox={base} />,
+    (container) => container.querySelector('[id$="-error"]')!,
+  );
+  for (const [part, name] of [
+    ["decreaseButton", "Fewer"],
+    ["increaseButton", "More"],
+  ] as const)
+    buildsOnBox(
+      (base) => <Guests {...{ [part]: base }} />,
+      (container) => container.querySelector(`[aria-label="${name}"]`)!,
+      // A Button, which stays a <button> to be pressed with the keyboard.
+      { without: ["as"] },
+    );
+});
+
+test("a button's own settings never take it past the limits", () => {
+  render(<Guests defaultValue={3} max={3} increaseButton={{ disabled: false, onClick: () => {} }} />);
+  expect((screen.getByRole("button", { name: "More" }) as HTMLButtonElement).disabled).toBe(true);
 });

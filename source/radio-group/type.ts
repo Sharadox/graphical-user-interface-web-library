@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
-import type { InteractiveLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
 
-/** A group of checkboxes that become radios: one choice among them. Its looks go to each, unless one sets its own. */
-export interface RadioGroupProperties extends InteractiveLook {
+/**
+ * A group of checkboxes that become radios: one choice among them. It builds on Box: every base property goes to
+ * the group's box and wins over its defaults.
+ */
+export interface RadioGroupProperties extends Omit<BaseProperties, "children" | "defaultValue" | "onChange"> {
   /** The group's name, shown above it. */
   label: ReactNode;
   /** Its `Checkbox`es, each with a `value`. */
@@ -17,5 +21,10 @@ export interface RadioGroupProperties extends InteractiveLook {
   disabled?: boolean;
   /** What is wrong, under the options; marks the group invalid. */
   error?: ReactNode;
-  className?: string;
+  /** The label's box (it names the group). */
+  labelBox?: PartProperties;
+  /** The error's box (a `<p>` in the error color by default). */
+  errorBox?: PartProperties;
+  /** Every checkbox's properties (its look, a state…), after the group's look; each checkbox's own win. */
+  checkbox?: Partial<CheckboxProperties>;
 }
