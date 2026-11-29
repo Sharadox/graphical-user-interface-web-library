@@ -53,10 +53,22 @@ export interface ColorStyle {
 }
 
 /**
- * A place on a box, from 0 to 1 of its width and height (0, 0 is the top left corner). `inline` instead of `x`
- * follows the reading direction: 0 is where a line starts (the left, or the right in Arabic).
+ * A place across a box, from 0 to 1 of its width: `x` from the left, or `inline` from where a line starts (the left,
+ * or the right in Arabic), following the reading direction.
  */
-export type Position = { x: number; y: number } | { inline: number; y: number };
+export type HorizontalPosition = { x: number } | { inline: number };
+/** A place down a box, from 0 (its top, where a block starts) to 1 (its bottom). */
+export type VerticalPosition = number;
+/** Every place along each axis, by name; any horizontal one goes with any vertical one. */
+export interface Positions {
+  horizontal: Readonly<Record<string, HorizontalPosition>>;
+  vertical: Readonly<Record<string, VerticalPosition>>;
+}
+/** A place by its two names: `{ horizontal: "center", vertical: "end" }`. */
+export interface PositionName {
+  horizontal: string;
+  vertical: string;
+}
 
 /** One interactive size: every value of it, each pointing to a shared value or a length. */
 export type SizeDefinition = Readonly<Record<string, string>>;
@@ -87,10 +99,13 @@ export interface InterfaceConfiguration {
   /** The interactive sizes (`small`, `medium`, `large`) and their values. */
   sizes: Readonly<Record<string, SizeDefinition>>;
   defaultSize: string;
-  /** Every place something can sit on a box (a glow), by name: physical (`top-left`) and logical (`end-start`). */
-  positions: Readonly<Record<string, Position>>;
+  /**
+   * Every place something can sit on a box (a glow, a notification), along each axis apart: logical (`start`, `end`)
+   * and physical (`left`, `top`), and a brand's own.
+   */
+  positions: Positions;
   /** Where a glow rests before the pointer comes near. */
-  defaultGlowPosition: string;
+  defaultGlowPosition: PositionName;
   /** Every other shared value, without its leading dashes: `"transparent-color-rgb-alpha": "10%"`. */
   values: Readonly<Record<string, string>>;
 }
@@ -109,7 +124,7 @@ export interface InterfaceOverrides {
   breakpoints?: readonly number[];
   sizes?: Readonly<Record<string, SizeDefinition>>;
   defaultSize?: string;
-  positions?: Readonly<Record<string, Position>>;
-  defaultGlowPosition?: string;
+  positions?: Partial<Positions>;
+  defaultGlowPosition?: Partial<PositionName>;
   values?: Readonly<Record<string, string>>;
 }

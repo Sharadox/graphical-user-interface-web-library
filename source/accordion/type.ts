@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BoxLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { PieceLook } from "@sharadox/graphical-user-interface-web-library/box/type";
 
 export interface AccordionItem {
   value: string;
@@ -7,7 +7,7 @@ export interface AccordionItem {
   content: ReactNode;
 }
 
-export interface AccordionProperties extends Pick<BoxLook, "variant" | "color" | "corner" | "line"> {
+export interface AccordionProperties extends PieceLook {
   items: readonly AccordionItem[];
   /** Several open at once (one at a time by default). */
   multiple?: boolean;

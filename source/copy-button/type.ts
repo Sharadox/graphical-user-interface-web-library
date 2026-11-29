@@ -1,10 +1,12 @@
-export interface CopyButtonProperties {
-  /** What is copied. */
+import type { InteractiveLook, Sections } from "@sharadox/graphical-user-interface-web-library/box/type";
+
+/** A copy button: every look, state and section of a button. */
+export interface CopyButtonProperties extends InteractiveLook, Omit<Sections, "icon"> {
+  /** What it copies. */
   value: string;
-  /** The button's words ("Copy", "Copy all"). */
+  /** Its name and words. */
   label: string;
-  /** Said for 2 seconds once copied ("Copied."). */
+  /** What it says once copied (to screen readers). */
   copiedLabel: string;
-  /** After copying (to show a notification). */
   onCopied?: () => void;
 }

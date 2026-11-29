@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
-import type { BoxLook, BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { InteractiveLook, Sections } from "@sharadox/graphical-user-interface-web-library/box/type";
 
-export interface NumberFieldProperties extends Pick<
-  BoxLook,
-  "variant" | "color" | "colorStyle" | "corner" | "line" | "size"
-> {
+export interface NumberFieldProperties extends InteractiveLook, Pick<Sections, "icon"> {
   label: ReactNode;
   hideLabel?: boolean;
   hint?: ReactNode;
@@ -25,8 +22,6 @@ export interface NumberFieldProperties extends Pick<
   decreaseLabel: string;
   /** The plus button's name ("More"). */
   increaseLabel: string;
-  /** Forces a state (for the design system). */
-  state?: BoxState;
   id?: string;
   className?: string;
 }

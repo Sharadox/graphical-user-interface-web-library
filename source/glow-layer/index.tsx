@@ -12,9 +12,9 @@ const numberOf = (value: string, fallback: number) => {
 const clamp = (value: number, minimum: number, maximum: number) => Math.min(Math.max(value, minimum), maximum);
 
 /**
- * The glow modification's layer (a `Box` with `modifications={["glow"]}` adds it): a soft light of the box's color,
+ * A glow's layer (a `Box` with `glow` adds it): a soft light of the box's color,
  * sized to the box, that breathes and floats while on screen, rests at `--glow-x` and `--glow-y` (the box's glow
- * position, the bottom by default; hidden at `cursor` until the pointer comes), glides toward the pointer while it is
+ * position, the middle of the end by default; hidden with `cursor` until the pointer comes), glides toward the pointer while it is
  * within `--glow-range` (128 pixels) of the box, held to the box's edges, and swells while the box is pressed.
  * - `outside` (the default): right after its box and anchored to it (CSS anchor positioning; without it, no glow),
  *   under it, reaching `--glow-overflow` past its edges: a filled box hides its middle, a see-through one shows it.
@@ -23,7 +23,7 @@ const clamp = (value: number, minimum: number, maximum: number) => Math.min(Math
  * It costs nothing while off screen.
  *
  * @example
- * <GlowLayer attributes={{ "data-color": "brand", "data-glow-position": "top-end" }} boundary="inside" />
+ * <GlowLayer attributes={{ "data-color": "brand", "data-glow-horizontal": "end" }} boundary="inside" />
  */
 export function GlowLayer({ attributes, boundary = "outside" }: GlowLayerProperties) {
   const layer = useRef<HTMLSpanElement>(null);

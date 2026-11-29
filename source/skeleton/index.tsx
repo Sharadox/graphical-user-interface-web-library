@@ -1,5 +1,5 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, lookAttributes } from "@sharadox/graphical-user-interface-web-library/box";
 import type { SkeletonProperties } from "@sharadox/graphical-user-interface-web-library/skeleton/type";
 import styles from "./index.module.scss";
 
@@ -12,7 +12,6 @@ const Card = ({ children, className }: { children: React.ReactNode; className?: 
     as="span"
     data-part="card"
     variant="outlined"
-    color="foreground"
     direction="top-to-bottom"
     align="stretch"
     gap={12}
@@ -31,12 +30,26 @@ const Card = ({ children, className }: { children: React.ReactNode; className?: 
  * @example
  * <Suspense fallback={<Skeleton label="Loading devices…" shape="list" rows={3} />}><DeviceList /></Suspense>
  */
-export function Skeleton({ label, shape = "lines", lines = 3, rows = 3, height }: SkeletonProperties) {
+export function Skeleton({
+  label,
+  shape = "lines",
+  lines = 3,
+  rows = 3,
+  height,
+  color = "index",
+  colorStyle,
+  corner,
+}: SkeletonProperties) {
   const text = Array.from({ length: lines }, (_, index) => (
     <Line key={index} short={index === lines - 1 && index > 0} />
   ));
   return (
-    <div className={styles.skeleton} role="status" aria-label={label}>
+    <div
+      className={styles.skeleton}
+      role="status"
+      aria-label={label}
+      {...lookAttributes({ color, colorStyle, corner })}
+    >
       {height ? (
         <span className={classNames(styles.shape, styles.block)} style={{ height }} />
       ) : shape === "lines" ? (

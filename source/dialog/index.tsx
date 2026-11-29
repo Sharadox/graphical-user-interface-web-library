@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, lookAttributes } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { DialogProperties } from "@sharadox/graphical-user-interface-web-library/dialog/type";
 import styles from "./index.module.scss";
@@ -17,7 +17,18 @@ const LEAVING_MILLISECONDS = 300;
  * @example
  * <Dialog open={asking} onClose={() => setAsking(false)} title="Check Your Email" closeLabel="Close">…</Dialog>
  */
-export function Dialog({ open, onClose, title, closeLabel, children }: DialogProperties) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  closeLabel,
+  children,
+  colorStyle,
+  corner,
+  variant = "outlined",
+  color = "index",
+  ...look
+}: DialogProperties) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   // Leaving: closed by the parent but still on screen while its animation runs backwards.
@@ -46,6 +57,7 @@ export function Dialog({ open, onClose, title, closeLabel, children }: DialogPro
     <dialog
       ref={dialog}
       className={styles.dialog}
+      {...lookAttributes({ colorStyle, corner })}
       aria-labelledby={titleId}
       data-closing={leaving ? "" : undefined}
       onAnimationEnd={(event) => {
@@ -60,7 +72,18 @@ export function Dialog({ open, onClose, title, closeLabel, children }: DialogPro
       }}
     >
       {(open || leaving) && (
-        <Box direction="top-to-bottom" align="stretch" textAlign="start" gap={16} padding={24}>
+        <Box
+          variant={variant}
+          color={color}
+          corner={corner}
+          {...look}
+          direction="top-to-bottom"
+          align="stretch"
+          textAlign="start"
+          gap={16}
+          padding={24}
+          className={styles.panel}
+        >
           <Box justify="space-between" align="start" gap={16}>
             <h2 id={titleId} className={styles.title}>
               {title}

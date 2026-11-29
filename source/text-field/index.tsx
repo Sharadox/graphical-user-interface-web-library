@@ -30,6 +30,9 @@ export function TextField(properties: TextFieldProperties) {
     corner,
     line,
     size,
+    glass,
+    glow,
+    icon,
     className,
     multiline,
     id,
@@ -50,6 +53,9 @@ export function TextField(properties: TextFieldProperties) {
           state={state ?? (disabled ? "disabled" : "index")}
           prefix={prefix}
           suffix={suffix}
+          glass={glass}
+          glow={glow}
+          icon={icon}
           className={classNames(styles.field, multiline && styles.multiline, className)}
           {...(multiline && { "data-multiline": "" })}
         >

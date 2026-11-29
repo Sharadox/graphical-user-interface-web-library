@@ -11,10 +11,16 @@ import styles from "./index.module.scss";
  * <Separator />
  * <Separator orientation="vertical" line="dashed" />
  */
-export function Separator({ orientation = "horizontal", color = "index", line, className }: SeparatorProperties) {
+export function Separator({
+  orientation = "horizontal",
+  color = "index",
+  colorStyle,
+  line,
+  className,
+}: SeparatorProperties) {
   return (
     <hr
-      {...lookAttributes({ color, line })}
+      {...lookAttributes({ color, colorStyle, line })}
       {...(orientation === "vertical" && { "aria-orientation": "vertical" })}
       data-orientation={orientation}
       className={classNames(styles.separator, className)}

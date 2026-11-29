@@ -1,25 +1,30 @@
 "use client";
 import { useId, useState } from "react";
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
-import { ToggleMark } from "@sharadox/graphical-user-interface-web-library/toggle-mark";
+import { RadioGroupContext } from "@sharadox/graphical-user-interface-web-library/radio-group-context";
 import type { RadioGroupProperties } from "@sharadox/graphical-user-interface-web-library/radio-group/type";
 import styles from "./index.module.scss";
 
 /**
- * A group of radios under its label, one choice among them: native radios sharing a name (arrow keys move between
- * them), each drawn like the buttons (outlined, filled once chosen), round by default. Controlled (`value`) or not
- * (`defaultValue`).
+ * A group of checkboxes that become radios: one choice among them, under its label. Each `Checkbox` inside looks just
+ * as it does alone, but is a native radio sharing the group's name (arrow keys move between them), wearing the
+ * group's looks unless it sets its own. Controlled (`value`) or not (`defaultValue`).
  *
  * @example
- * <RadioGroup label="Contact me by" name="contact" options={[{ value: "email", label: "Email" }, …]} defaultValue="email" />
+ * <RadioGroup label="Contact me by" name="contact" defaultValue="email">
+ *   <Checkbox value="email" label="Email" />
+ *   <Checkbox value="phone" label="Phone" />
+ * </RadioGroup>
  */
 export function RadioGroup(properties: RadioGroupProperties) {
-  const { label, options, name, value, defaultValue, onChange, disabled, error, state, className, ...look } =
-    properties;
+  const { label, children, name, value, defaultValue, onChange, disabled, error, className, ...look } = properties;
   const id = useId();
   const [own, setOwn] = useState(defaultValue);
-  const current = value ?? own;
   const errorId = `${id}-error`;
+  const choose = (chosen: string) => {
+    if (value === undefined) setOwn(chosen);
+    onChange?.(chosen);
+  };
   return (
     <Box
       role="radiogroup"
@@ -34,23 +39,9 @@ export function RadioGroup(properties: RadioGroupProperties) {
       <span id={`${id}-label`} className={styles.label}>
         {label}
       </span>
-      {options.map((option) => (
-        <ToggleMark
-          key={option.value}
-          {...look}
-          type="radio"
-          name={name ?? id}
-          value={option.value}
-          label={option.label}
-          checked={current === option.value}
-          disabled={disabled}
-          state={state}
-          onChange={() => {
-            if (value === undefined) setOwn(option.value);
-            onChange?.(option.value);
-          }}
-        />
-      ))}
+      <RadioGroupContext.Provider value={{ name: name ?? id, chosen: value ?? own, choose, disabled, look }}>
+        {children}
+      </RadioGroupContext.Provider>
       {error !== undefined && (
         <Box as="p" id={errorId} color="error" textAlign="start" className={styles.error}>
           {error}

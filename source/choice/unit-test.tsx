@@ -55,3 +55,44 @@ test("with no option chosen the first takes the tab; size, color and a class pas
   expect(screen.getAllByRole("radio")[0]!.getAttribute("data-color")).toBe("red");
   expect(container.firstElementChild!.className).toContain("custom");
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look for its options (its variant until chosen, then filled), and an icon per option", () => {
+  render(
+    <Choice
+      label="Size"
+      options={[
+        { value: "small", label: "Small", icon: "plus" },
+        { value: "large", label: "Large" },
+      ]}
+      value="small"
+      onChange={() => {}}
+      variant="outlined"
+      state="hover"
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    />,
+  );
+  const [small, large] = screen.getAllByRole("radio");
+  expect(looks(large!)).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-color": "black",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(large!.getAttribute("data-variant")).toBe("outlined");
+  expect(large!.getAttribute("data-state")).toBe("hover");
+  expect(small!.getAttribute("data-variant")).toBe("filled");
+  expect(small!.querySelector("svg")).not.toBeNull();
+});

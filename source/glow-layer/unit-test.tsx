@@ -106,6 +106,8 @@ test("the light rests at its position, breathes and floats on screen, and is sti
   expect(sheet).toMatch(/@keyframes [\w-]*breathe/);
   expect(sheet).toMatch(/@keyframes [\w-]*float/);
   expect(sheet).toMatch(/prefers-reduced-motion: reduce[\s\S]*::before \{\s*animation: none/);
+  // At the cursor it waits hidden, and shows only near the pointer.
+  expect(sheet).toMatch(/\[data-glow-cursor\][^{]*\{[^}]*--glow-rest-opacity: 0/);
   // A logical position flips in right-to-left text.
   expect(sheet).toMatch(/:dir\(rtl\)[^{]*\{[^}]*--glow-inline-origin: 1;[^}]*--glow-inline-direction: -1/);
 });

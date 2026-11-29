@@ -2,6 +2,16 @@
 
 ## 0.2.0
 
+- Modifications are properties of their own: `glass` (on by default, `false` to take it away) and `glow` (alone, or
+  `{ horizontal, vertical, boundary, cursor }`); `modifications`, `glowPosition` and `glowBoundary` are gone.
+- Positions along each axis apart, every combination possible: horizontal `start`, `center`, `end`, `left`, `right`;
+  vertical `start`, `center`, `end`, `top`, `bottom`. A glow rests at the center of the end by default; the
+  notifications sit anywhere (`horizontal`, `vertical`; the end of the top by default), and so does a tip around its
+  button.
+- Every component takes every look that applies: variant, color, color style, corner, line, size, glass, glow, state,
+  prefix, suffix and icon (Tip, Avatar, CopyButton, Choice, Switch, Tabs, Accordion, Dialog, CodeBoxes, the fields,
+  Skeleton, SkeletonValue, Spinner, Separator). `icon` is a Box property.
+- `RadioGroup` holds `Checkbox`es, which become its radios: one component, the same look, the right semantics.
 - Form controls: `Field`, `TextField` (and text areas), `Checkbox`, `RadioGroup` and `Switch`; a box can hold a
   form control (`field`).
 - Layout pieces: `Wrapper` (the page's width), `Card`, `Separator`, `Badge` and `Avatar`.

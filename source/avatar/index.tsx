@@ -34,6 +34,7 @@ export function Avatar({
   color = "index",
   corner = "circle",
   size = "medium",
+  variant = "filled",
   className,
   ...look
 }: AvatarProperties) {
@@ -47,7 +48,7 @@ export function Avatar({
       size={size}
       color={color}
       {...look}
-      {...(picture ? {} : { variant: "filled", role: "img", "aria-label": name })}
+      {...(picture ? {} : { variant, role: "img", "aria-label": name })}
       className={classNames(styles.avatar, className)}
     >
       {picture ? (

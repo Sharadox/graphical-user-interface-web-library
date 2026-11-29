@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-library/responsive";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
@@ -22,7 +23,6 @@ const LOOK_ATTRIBUTES: ReadonlyArray<[keyof BoxLook, string]> = [
   ["wrap", "data-wrap"],
   ["gap", "data-gap"],
   ["padding", "data-padding"],
-  ["glowPosition", "data-glow-position"],
 ];
 
 /** What takes a click of its own inside a field: its control, a section's button, an option of an open list. */
@@ -56,8 +56,9 @@ export function lookAttributes(look: BoxLook): Record<string, string> {
  * The base of every piece: a flex box, centered on both axes and in its text unless told otherwise, wearing any
  * variant, color, color style, corner, line and size, each for every width or per breakpoint, with an optional
  * prefix and suffix section (at least square). An interactive box adds the hover and pressed looks, a pointer cursor
- * and its states; while loading, the spinner covers its content, which keeps its size and its name. Modifications add
- * to any look: glass (the default) and a glow that moves toward the pointer, outside the box or inside it.
+ * and its states; while loading, the spinner covers its content, which keeps its size and its name. Each modification
+ * adds to any look on its own: `glass` (on by default) and `glow`, a light that moves toward the pointer, outside the
+ * box or inside it, resting where its `horizontal` and `vertical` positions say. An `icon` sits first in the content.
  *
  * @example
  * <Box variant="outlined" color="brand" padding={16} direction={{ base: "top-to-bottom", 960: "left-to-right" }}>…</Box>
@@ -70,8 +71,9 @@ export function Box(properties: BoxProperties) {
     square,
     field,
     state,
-    modifications,
-    glowBoundary = "outside",
+    glass = true,
+    glow: glowing = false,
+    icon,
     className,
     children,
     ...rest
@@ -84,12 +86,20 @@ export function Box(properties: BoxProperties) {
     if (LOOK_ATTRIBUTES.some(([name]) => name === key)) look[key as keyof BoxLook] = value as never;
     else element[key] = value;
   }
-  const sectioned = prefix !== undefined || suffix !== undefined || square || interactive;
+  const sectioned = prefix !== undefined || suffix !== undefined || square || interactive || icon !== undefined;
   const currentState = interactive ? (state ?? "index") : undefined;
-  const glowing = modifications?.includes("glow");
-  const { color, colorStyle, glowPosition } = look;
+  const options = glowing === true ? {} : glowing || {};
+  const glowBoundary = options.boundary ?? "outside";
   const glow = glowing && (
-    <GlowLayer attributes={lookAttributes({ color, colorStyle, glowPosition })} boundary={glowBoundary} />
+    <GlowLayer
+      attributes={{
+        ...lookAttributes({ color: look.color, colorStyle: look.colorStyle }),
+        ...responsiveAttributes("data-glow-horizontal", options.horizontal),
+        ...responsiveAttributes("data-glow-vertical", options.vertical),
+        ...(options.cursor && { "data-glow-cursor": "" }),
+      }}
+      boundary={glowBoundary}
+    />
   );
   const inside = glowBoundary === "inside" && glow;
   const onClick = element.onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined;
@@ -106,7 +116,7 @@ export function Box(properties: BoxProperties) {
       {...lookAttributes(look)}
       {...(square && { "data-square": "" })}
       {...(field && { "data-field": "" })}
-      {...(modifications && { "data-modifications": modifications.join(" ") })}
+      {...(!glass && { "data-glass": "false" })}
       {...(glowing && { "data-glow-boundary": glowBoundary })}
       {...(interactive && { "data-interactive": "", "data-state": currentState })}
       {...(currentState === "disabled" && { "aria-disabled": "true" })}
@@ -121,6 +131,7 @@ export function Box(properties: BoxProperties) {
             </span>
           )}
           <span className={styles.content} data-section="content">
+            {icon && <Icon name={icon} />}
             {children}
           </span>
           {suffix !== undefined && (

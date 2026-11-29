@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BoxLook, BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { InteractiveLook, Sections } from "@sharadox/graphical-user-interface-web-library/box/type";
 
 /** A calendar day, without time or time zone; `month` counts from 0. */
 export interface Day {
@@ -8,10 +8,7 @@ export interface Day {
   day: number;
 }
 
-export interface DatePickerProperties extends Pick<
-  BoxLook,
-  "variant" | "color" | "colorStyle" | "corner" | "line" | "size"
-> {
+export interface DatePickerProperties extends InteractiveLook, Sections {
   label: ReactNode;
   hideLabel?: boolean;
   hint?: ReactNode;
@@ -38,8 +35,6 @@ export interface DatePickerProperties extends Pick<
   previousLabel: string;
   nextLabel: string;
   disabled?: boolean;
-  /** Forces a state (for the design system). */
-  state?: BoxState;
   id?: string;
   className?: string;
 }

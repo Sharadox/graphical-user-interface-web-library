@@ -4,15 +4,13 @@
   vertical-align: middle;
 }
 
-// Above the button, centered on it, never wider than a short sentence.
+// Never wider than a short sentence; placed along each axis by the tip's horizontal and vertical positions.
 .bubble {
   position: absolute;
   z-index: 30;
-  inset-block-end: calc(100% + var(--scale-8));
-  inset-inline-start: 50%;
   inline-size: max-content;
   max-inline-size: 240px;
-  transform: translateX(-50%);
+  translate: var(--bubble-x, 0) var(--bubble-y, 0);
   font-weight: 400;
   line-height: 1.4;
   pointer-events: none;
@@ -21,4 +19,45 @@
   &[hidden] {
     display: none;
   }
+}
+
+// Down: above, centered beside, or below the button.
+:where(.tip[data-vertical="start"], .tip[data-vertical="top"]) > .bubble {
+  inset-block-end: calc(100% + var(--scale-8));
+}
+
+:where(.tip[data-vertical="center"]) > .bubble {
+  inset-block-start: 50%;
+  margin-inline: var(--scale-8);
+  --bubble-y: -50%;
+}
+
+:where(.tip[data-vertical="end"], .tip[data-vertical="bottom"]) > .bubble {
+  inset-block-start: calc(100% + var(--scale-8));
+}
+
+// Across: before the button, centered on it, or after it; left and right are fixed sides.
+:where(.tip[data-horizontal="start"]) > .bubble {
+  inset-inline-end: 100%;
+}
+
+:where(.tip[data-horizontal="center"]) > .bubble {
+  inset-inline-start: 50%;
+  --bubble-x: -50%;
+}
+
+:where(.tip[data-horizontal="center"]:dir(rtl)) > .bubble {
+  --bubble-x: 50%;
+}
+
+:where(.tip[data-horizontal="end"]) > .bubble {
+  inset-inline-start: 100%;
+}
+
+:where(.tip[data-horizontal="left"]) > .bubble {
+  right: 100%;
+}
+
+:where(.tip[data-horizontal="right"]) > .bubble {
+  left: 100%;
 }

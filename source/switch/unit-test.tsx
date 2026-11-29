@@ -68,3 +68,36 @@ test("controlled and answering later, it shows the new value until the owner pas
   rerender(<Switch label="Sync" checked onChange={change} />);
   expect(control.getAttribute("aria-checked")).toBe("true");
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look: its variant until on (then filled), its line, color style, glass and glow", () => {
+  render(
+    <Switch
+      label="Wi-Fi"
+      variant="transparent"
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    />,
+  );
+  const control = screen.getByRole("switch");
+  expect(looks(track(control))).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-color": "black",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(track(control).getAttribute("data-variant")).toBe("transparent");
+  fireEvent.click(control);
+  expect(track(control).getAttribute("data-variant")).toBe("filled");
+});

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { BoxLook, BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxState, PieceLook } from "@sharadox/graphical-user-interface-web-library/box/type";
 
-export interface SwitchProperties extends Pick<BoxLook, "color" | "colorStyle" | "corner" | "line" | "size"> {
+export interface SwitchProperties extends PieceLook {
   /** What it turns on, beside it. */
   label: ReactNode;
   /** Controlled: whether it is on. */

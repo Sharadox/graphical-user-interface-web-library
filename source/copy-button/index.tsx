@@ -10,7 +10,7 @@ import type { CopyButtonProperties } from "@sharadox/graphical-user-interface-we
  * @example
  * <CopyButton value={secret} label="Copy" copiedLabel="Copied." />
  */
-export function CopyButton({ value, label, copiedLabel, onCopied }: CopyButtonProperties) {
+export function CopyButton({ value, label, copiedLabel, onCopied, ...look }: CopyButtonProperties) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -22,6 +22,7 @@ export function CopyButton({ value, label, copiedLabel, onCopied }: CopyButtonPr
       variant="outlined"
       color="index"
       size="medium"
+      {...look}
       icon={copied ? "check" : "copy"}
       onClick={async () => {
         await navigator.clipboard.writeText(value);

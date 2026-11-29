@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { compile } from "sass";
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
@@ -24,4 +26,57 @@ test("shows its tip on hover, focus and tap, and hides it on Escape", () => {
   expect(tip.hidden).toBe(false);
   fireEvent.blur(button);
   expect(tip.hidden).toBe(true);
+});
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look, an icon, and places its tip anywhere along each axis (above, centered, by default)", () => {
+  const { container, rerender } = render(<Tip label="Help" text="A tip." />);
+  const tip = container.firstElementChild!;
+  expect(looks(tip)).toEqual({ "data-horizontal": "center", "data-vertical": "start" });
+  rerender(
+    <Tip
+      label="Help"
+      text="A tip."
+      variant="outlined"
+      state="hover"
+      icon="bell"
+      horizontal="end"
+      vertical="end"
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    />,
+  );
+  expect(looks(tip)).toEqual({ "data-horizontal": "end", "data-vertical": "end" });
+  const button = screen.getByRole("button", { name: "Help" });
+  expect(looks(button)).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-color": "black",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-state")).toBe("hover");
+  expect(button.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
+});
+
+test("its tip sits on every side and corner, left and right swapping in right-to-left text", () => {
+  const sheet = compile(join(process.cwd(), "source/tip/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(
+    /\[data-vertical=end\][^{]*\.bubble[^{]*\{[^}]*inset-block-start: calc\(100% \+ var\(--scale-8\)\)/,
+  );
+  expect(sheet).toMatch(/\[data-horizontal=end\][^{]*\.bubble[^{]*\{[^}]*inset-inline-start: 100%/);
+  expect(sheet).toMatch(/\[data-horizontal=left\][^{]*\.bubble[^{]*\{[^}]*right: 100%/);
 });

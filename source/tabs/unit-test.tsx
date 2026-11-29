@@ -64,3 +64,42 @@ test("the tab list's line runs straight, without corners", () => {
     compile(join(process.cwd(), "source/tabs/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css,
   ).toMatch(/\.list \{[^}]*border-radius: 0/);
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look for its tabs (their variant until chosen, then filled), and an icon per tab", () => {
+  render(
+    <Tabs
+      label="Sections"
+      tabs={[
+        { value: "one", label: "One", content: "First", icon: "plus" },
+        { value: "two", label: "Two", content: "Second" },
+      ]}
+      variant="outlined"
+      state="hover"
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    />,
+  );
+  const [one, two] = screen.getAllByRole("tab");
+  expect(looks(two!)).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-color": "black",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(two!.getAttribute("data-variant")).toBe("outlined");
+  expect(two!.getAttribute("data-state")).toBe("hover");
+  expect(one!.getAttribute("data-variant")).toBe("filled");
+  expect(one!.querySelector("svg")).not.toBeNull();
+});

@@ -72,3 +72,12 @@ test("multiline, it is a text area with its rows", () => {
   expect(area.value).toBe("Hello");
   expect(box(area).getAttribute("data-multiline")).toBe("");
 });
+
+test("takes glass, glow and an icon, and a prefix of its own", () => {
+  render(<TextField label="Name" glass={false} glow icon="user" prefix="#" />);
+  const field = screen.getByRole("textbox").closest("[data-field]")!;
+  expect(field.getAttribute("data-glass")).toBe("false");
+  expect(field.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
+  expect(field.querySelector('[data-section="content"] > svg')).not.toBeNull();
+  expect(field.querySelector('[data-section="prefix"]')!.textContent).toBe("#");
+});

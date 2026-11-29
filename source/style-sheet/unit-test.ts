@@ -347,24 +347,21 @@ test("direction, alignment, gap and padding are values of the box too", () => {
   expect(sheet).toContain('@property --box-wrap{syntax:"*";inherits:false;initial-value:nowrap}');
   expect(rule(sheet, '[data-gap="24"]')).toEqual(["--box-gap:var(--scale-24)"]);
   expect(rule(sheet, '[data-padding="128"]')).toEqual(["--box-padding:var(--scale-128)"]);
-  expect(rule(sheet, '[data-glow-position="top"]')).toEqual(["--glow-x:0.5", "--glow-y:0"]);
-  expect(rule(sheet, '[data-glow-position="bottom-right"]')).toEqual(["--glow-x:1", "--glow-y:1"]);
+  // Each axis apart: a horizontal position sets the glow's x, a vertical one its y.
+  expect(rule(sheet, '[data-glow-horizontal="left"]')).toEqual(["--glow-x:0"]);
+  expect(rule(sheet, '[data-glow-vertical="bottom"]')).toEqual(["--glow-y:1"]);
+  expect(rule(sheet, '[data-glow-vertical="center"]')).toEqual(["--glow-y:0.5"]);
   // Logical positions follow the reading direction.
-  expect(rule(sheet, '[data-glow-position="end-start"]')).toEqual([
-    "--glow-x:calc(var(--glow-inline-origin) + var(--glow-inline-direction) * 0)",
-    "--glow-y:1",
+  expect(rule(sheet, '[data-glow-horizontal="end"]')).toEqual([
+    "--glow-x:calc(var(--glow-inline-origin) + var(--glow-inline-direction) * 1)",
   ]);
-  // The cursor's glow waits, hidden, in the middle.
-  expect(rule(sheet, '[data-glow-position="cursor"]')).toEqual([
-    "--glow-x:0.5",
-    "--glow-y:0.5",
-    "--glow-rest-opacity:0",
-  ]);
-  // Without a position, the default one (bottom).
-  expect(rule(sheet, "[data-glow]:not([data-glow-position])")).toEqual(["--glow-x:0.5", "--glow-y:1"]);
-  expect(inBreakpoint(960, '[data-glow-position-960="left"]{--glow-x:0;--glow-y:0.5}')).toBe(true);
-  const quarter = interfaceStyleSheet(defineInterface({ positions: { "a-quarter": { x: 0.25, y: 0 } } }));
-  expect(rule(quarter, '[data-glow-position="a-quarter"]')).toEqual(["--glow-x:0.25", "--glow-y:0"]);
+  // Without a position on an axis, the default one there (the center of the end).
+  expect(rule(sheet, "[data-glow]:not([data-glow-horizontal])")).toEqual(["--glow-x:0.5"]);
+  expect(rule(sheet, "[data-glow]:not([data-glow-vertical])")).toEqual(["--glow-y:1"]);
+  expect(inBreakpoint(960, '[data-glow-horizontal-960="start"]{--glow-x:calc(')).toBe(true);
+  const quarter = interfaceStyleSheet(defineInterface({ positions: { horizontal: { "a-quarter": { x: 0.25 } } } }));
+  expect(rule(quarter, '[data-glow-horizontal="a-quarter"]')).toEqual(["--glow-x:0.25"]);
+  expect(sheet).not.toContain("data-glow-position");
   expect(inBreakpoint(640, '[data-gap-640="8"]{--box-gap:var(--scale-8)}')).toBe(true);
 });
 

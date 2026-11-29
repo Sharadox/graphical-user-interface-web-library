@@ -108,3 +108,38 @@ test("a box typed into after one is cleared fills just that box", () => {
   expect(boxes().map(({ value }) => value)).toEqual(["1", "2", "9", "4", "5", "6"]);
   expect(complete).toHaveBeenLastCalledWith("129456");
 });
+
+const looks = (element: Element) =>
+  Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
+
+test("takes every look and state for its boxes", () => {
+  render(
+    <CodeBoxes
+      label="Code"
+      digitLabel="Digit"
+      ofLabel="of"
+      variant="filled"
+      state="hover"
+      color="red"
+      colorStyle="black"
+      corner="circle"
+      line="dashed"
+      size="large"
+      glass={false}
+      glow
+    />,
+  );
+  const box = boxes()[0]!.closest("[data-field]")!;
+  expect(looks(box)).toEqual(
+    expect.objectContaining({
+      "data-color": "red",
+      "data-style-color": "black",
+      "data-style-corner": "circle",
+      "data-style-line": "dashed",
+      "data-size": "large",
+      "data-glass": "false",
+    }),
+  );
+  expect(box.getAttribute("data-variant")).toBe("filled");
+  expect(box.getAttribute("data-state")).toBe("hover");
+});

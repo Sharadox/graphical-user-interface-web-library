@@ -1,19 +1,13 @@
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
-import type { BoxLook, BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { InteractiveLook, Sections } from "@sharadox/graphical-user-interface-web-library/box/type";
 
 /** What a text field shares, one line or many. */
-interface TextFieldLook extends Pick<BoxLook, "variant" | "color" | "colorStyle" | "corner" | "line" | "size"> {
+interface TextFieldLook extends InteractiveLook, Sections {
   label: ReactNode;
   hideLabel?: boolean;
   hint?: ReactNode;
   /** What is wrong: the field turns to the error color and the input is marked invalid. */
   error?: ReactNode;
-  /** A section before the input (a currency, an icon), at least square. */
-  prefix?: ReactNode;
-  /** A section after the input (a unit, a button), at least square. */
-  suffix?: ReactNode;
-  /** Forces a state (for the design system); otherwise it follows the pointer and `disabled`. */
-  state?: BoxState;
   /** The field box's class (the label, hint and error sit around it). */
   className?: string;
 }
