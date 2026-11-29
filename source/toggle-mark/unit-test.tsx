@@ -80,6 +80,10 @@ test("the pointer reaches the mark itself, so it turns when hovered and pressed,
   expect(sheet).toMatch(/\.mark\) \{[^}]*pointer-events: auto;/);
   expect(sheet).toMatch(/\.native\) \{[^}]*pointer-events: none;/);
   expect(sheet).not.toMatch(/\.native\) \{[^}]*z-index/);
+  // The keyboard's focus ring circles the mark, outside it, in the focus color.
+  expect(sheet).toMatch(
+    /\.native:focus-visible \+ \.mark\) \{\s*outline: var\(--focus-thickness\) solid var\(--focus-color\);/,
+  );
 });
 
 test("a property passed as undefined keeps its default", () => {

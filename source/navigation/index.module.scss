@@ -26,6 +26,12 @@
   padding-block: var(--scale-8);
 }
 
+// Its wrapper keeps the page's room on each side but none above and below (the bar pads itself), while none is
+// passed; inside the bar, to beat the wrapper's own padding whichever style sheet loads last.
+.bar > .barWrapper {
+  padding-block: 0;
+}
+
 :where(.brand) {
   flex: none;
 }

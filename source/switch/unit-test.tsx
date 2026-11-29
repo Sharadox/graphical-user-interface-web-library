@@ -18,7 +18,8 @@ test("a switch named by its label: outlined off and on: only its knob moves", ()
   expect(track(control).hasAttribute("data-style-corner")).toBe(false);
   expect(track(control).hasAttribute("data-style-line")).toBe(false);
   expect(track(control).getAttribute("data-color")).toBe("index");
-  expect(track(control).getAttribute("data-size")).toBe("medium");
+  // Small by default, the owner's choice.
+  expect(track(control).getAttribute("data-size")).toBe("small");
   // A drawn control: it follows the pointer, over its whole button (its label's words too).
   expect(track(control).getAttribute("data-state")).toBe("index");
   expect(track(control).hasAttribute("data-follow-pressable")).toBe(true);
@@ -184,4 +185,10 @@ test("a property passed as undefined keeps its default", () => {
 test("the knob's spinner and the label are the size's text size", () => {
   expect(fontSizes(compiledStyle("switch"), ".knob")).toEqual(["var(--current-font-size)"]);
   expect(fontSizes(compiledStyle("switch"), ".label")).toEqual(["var(--current-font-size)"]);
+});
+
+test("the keyboard's focus ring circles the track, outside it, in the focus color", () => {
+  expect(compiledStyle("switch")).toMatch(
+    /:focus-visible > :where\(\.track\) \{\s*outline: var\(--focus-thickness\) solid var\(--focus-color\);\s*outline-offset: var\(--focus-offset\);/,
+  );
 });

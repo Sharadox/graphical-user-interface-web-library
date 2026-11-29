@@ -34,7 +34,7 @@ export interface NavigationProperties extends BaseProperties {
   list?: PartProperties;
   /** The box holding the actions in the bar. */
   actionsBox?: PartProperties;
-  /** The phone menu's button (square, outlined, index, by default). */
+  /** The phone menu's button (square, transparent, index, by default). */
   menuButton?: PartProperties;
   /** The phone menu (a `nav` under the bar). */
   menu?: PartProperties;

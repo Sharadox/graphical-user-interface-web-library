@@ -35,7 +35,7 @@
 }
 
 :where(.native:focus-visible + .mark) {
-  outline: var(--focus-thickness) solid var(--box-focus-color);
+  outline: var(--focus-thickness) solid var(--focus-color);
   outline-offset: var(--focus-offset);
 }
 

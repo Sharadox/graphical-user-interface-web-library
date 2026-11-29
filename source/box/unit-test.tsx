@@ -396,12 +396,17 @@ test("a control alone in a section fills it to the box's edge, taking the sectio
   expect(box).toMatch(/\.section\)[^{]*\{[^}]*box-sizing: border-box;/);
 });
 
-test("the focus ring is drawn inside the box's edge, in the color its variant chose", () => {
+test("the focus ring shows only for the keyboard, outside the box with a gap, in the focus color, following its corners", () => {
   const box = css();
   expect(box).toMatch(
-    /:focus-visible[^{]*\{[^}]*outline: var\(--focus-thickness\) solid var\(--box-focus-color\);[^}]*outline-offset: var\(--focus-offset\)/,
+    /:where\(\.box\[data-interactive\]\):focus-visible \{\s*outline: var\(--focus-thickness\) solid var\(--focus-color\);\s*outline-offset: var\(--focus-offset\);/,
   );
-  expect(box).toMatch(/:focus-within[^{]*\{[^}]*outline: var\(--focus-thickness\) solid var\(--box-focus-color\)/);
+  // A field's ring circles the whole field while its control has the keyboard's focus, never after a click (a text
+  // input matches :focus-visible even when clicked).
+  expect(box).toMatch(
+    /:where\(\.box\[data-field\]\):has\(:focus-visible\):not\(\[data-pointer-focus\]\) \{\s*outline: var\(--focus-thickness\) solid var\(--focus-color\);\s*outline-offset: var\(--focus-offset\);/,
+  );
+  expect(box).not.toMatch(/box-focus-color|:focus-within/);
   expect(box).toMatch(/--glow-paint: var\(--box-glow-paint\)/);
   // Only a box with a variant decides its titles' color, so the plain boxes inside a card keep the card's.
   expect(box).toMatch(/\.box\[data-variant\]\) \{\s*--title-color: var\(--box-title-color\)/);
@@ -513,6 +518,47 @@ test("a field is pressable on its whole surface: anywhere outside its control fo
   );
   fireEvent.click(box);
   expect(clicked).toHaveBeenCalled();
+});
+
+test("a field focused by a pointer is marked, so its ring shows only for the keyboard; leaving it clears the mark", () => {
+  const focused = vi.fn();
+  const blurred = vi.fn();
+  render(
+    <>
+      <Box field suffix={<button aria-label="Clear" />} onFocus={focused} onBlur={blurred}>
+        <input aria-label="Name" />
+      </Box>
+      <button>Elsewhere</button>
+    </>,
+  );
+  const input = screen.getByLabelText("Name");
+  const box = input.closest("[data-field]")!;
+  // A click (a pointer pressed first) focuses it: marked.
+  fireEvent.pointerDown(input);
+  fireEvent.focus(input);
+  expect(box.hasAttribute("data-pointer-focus")).toBe(true);
+  // Typing keeps the mark: the focus came from the pointer.
+  fireEvent.keyDown(input, { key: "a" });
+  expect(box.hasAttribute("data-pointer-focus")).toBe(true);
+  // Moving inside the field (to its own button) keeps the field, and the keyboard's move unmarks it.
+  fireEvent.blur(input, { relatedTarget: screen.getByLabelText("Clear") });
+  expect(box.hasAttribute("data-pointer-focus")).toBe(true);
+  fireEvent.keyDown(input, { key: "Tab" });
+  fireEvent.focus(screen.getByLabelText("Clear"));
+  expect(box.hasAttribute("data-pointer-focus")).toBe(false);
+  // Leaving the field clears it; the keyboard coming back finds it unmarked.
+  fireEvent.pointerDown(input);
+  fireEvent.focus(input);
+  fireEvent.blur(input, { relatedTarget: screen.getByText("Elsewhere") });
+  expect(box.hasAttribute("data-pointer-focus")).toBe(false);
+  fireEvent.keyDown(document.body, { key: "Tab" });
+  fireEvent.focus(input);
+  expect(box.hasAttribute("data-pointer-focus")).toBe(false);
+  fireEvent.blur(input);
+  expect(box.hasAttribute("data-pointer-focus")).toBe(false);
+  // The caller's own handlers still run.
+  expect(focused).toHaveBeenCalled();
+  expect(blurred).toHaveBeenCalled();
 });
 
 /** Lays a section out at a rectangle (happy-dom has no layout). */

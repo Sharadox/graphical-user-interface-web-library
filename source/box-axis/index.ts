@@ -40,7 +40,6 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-border-gradient-weight": "0%",
   "box-ring-display": "none",
   "box-backdrop": "none",
-  "box-focus-color": "currentcolor",
   "box-glow-paint": "none",
   "box-title-color": "currentcolor",
 };
@@ -59,9 +58,8 @@ const SIZED: AxisDeclarations = {
   // A line of text fits inside the minimum size (less the edges), so the box is exactly 16, 32 or 48 pixels tall.
   "box-line-limit": "calc(var(--current-minimum-size) - 2 * var(--line-thickness))",
 };
-/** Seen against the page: the page's focus ring, the color's glow, titles in the color's active color. */
+/** Seen against the page: the color's glow, titles in the color's active color. */
 const SEE_THROUGH: AxisDeclarations = {
-  "box-focus-color": "var(--focus-color)",
   "box-glow-paint": "var(--current-color-paint)",
   "box-title-color": "var(--current-active-color)",
 };
@@ -126,8 +124,7 @@ export const VARIANT_AXIS: Axis = {
       rest: {
         ...SIZED,
         "box-border-thickness": "0px",
-        // Its focus ring and inner glow are drawn on its fill.
-        "box-focus-color": "var(--current-focus-color)",
+        // Its inner glow is drawn on its fill.
         "box-glow-paint": "linear-gradient(var(--current-on-color), var(--current-on-color))",
         "box-title-color": "var(--current-on-color)",
         "box-background": "var(--current-background-color)",

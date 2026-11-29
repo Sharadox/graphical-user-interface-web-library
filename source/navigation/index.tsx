@@ -5,16 +5,21 @@ import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
 import styles from "./index.module.scss";
+
+/** The buttons among the actions: transparent, like the bar's links, unless they say otherwise. */
+const ACTION_DEFAULT = { variant: "transparent" } as const;
 
 /**
  * The site's bar, sticky at the top and as wide as the screen (its line goes from edge to edge, its content sits in a
  * wrapper): the brand at its start, the links, and the actions at its end. Below `collapse`
  * pixels wide the links and actions move into a phone menu, opened by a button: it covers the page under the bar,
  * scrolls when it doesn't fit (a phone held sideways), keeps the page behind still, and closes on Escape, on anything
- * tapped in it, and when the screen widens (`@sharadox/menu-web-library`). Links are outlined index buttons; the current
+ * tapped in it, and when the screen widens (`@sharadox/menu-web-library`). Links are transparent index buttons, like the
+ * menu button and the buttons among the actions (`ButtonDefault`), unless given a variant; the current
  * page's is chosen (the same variant, active, still taking clicks) and marked `aria-current`. The bar's links, its
  * actions (their box, which the actions inside take), the menu button and the phone menu's links are medium, unless
  * the bar or a part is given a size.
@@ -57,6 +62,7 @@ export function Navigation({
     links.map((link) => (
       <Button
         key={link.href}
+        variant="transparent"
         size="medium"
         {...linkProperties}
         chosen={link.current}
@@ -83,7 +89,13 @@ export function Navigation({
           ...menu.closer,
         })}
       >
-        <Wrapper justify="space-between" gap={16} {...part(wrapper)}>
+        <Wrapper
+          justify="space-between"
+          gap={16}
+          {...part(wrapper)}
+          // The page's room on each side, none above and below: the bar pads itself.
+          className={classNames(wrapper?.padding === undefined && styles.barWrapper, wrapper?.className)}
+        >
           <Box justify="start" {...part(brandBox)} className={classNames(styles.brand, brandBox?.className)}>
             {brand}
           </Box>
@@ -106,11 +118,12 @@ export function Navigation({
               {...part(actionsBox)}
               className={classNames(styles.wide, actionsBox?.className)}
             >
-              {actions}
+              <ButtonDefault.Provider value={ACTION_DEFAULT}>{actions}</ButtonDefault.Provider>
             </Box>
           )}
           <Button
             square
+            variant="transparent"
             size="medium"
             icon={menu.open ? "close" : "menu"}
             {...ownProperties(part(menuButton), {
@@ -148,7 +161,7 @@ export function Navigation({
           </Box>
           {actions !== undefined && (
             <Box direction="top-to-bottom" align="start" gap={12} {...part(menuActionsBox)} data-menu-actions="">
-              {actions}
+              <ButtonDefault.Provider value={ACTION_DEFAULT}>{actions}</ButtonDefault.Provider>
             </Box>
           )}
         </Box>
