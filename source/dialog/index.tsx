@@ -86,7 +86,6 @@ export function Dialog({
           textAlign="start"
           gap={16}
           padding={24}
-          state="index"
           {...defined(base)}
           className={classNames(styles.panel, className)}
         >
@@ -96,7 +95,6 @@ export function Dialog({
             </h2>
             <Button
               square
-              variant="transparent"
               icon="close"
               {...ownProperties(partProperties(base, closeButton), { "aria-label": closeLabel, onClick: onClose })}
             />

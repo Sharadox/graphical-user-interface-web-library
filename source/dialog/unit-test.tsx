@@ -232,15 +232,30 @@ test("its close button builds on Box (always a button), taking the panel's look 
   );
   const close = vi.fn();
   render(
-    <Dialog open onClose={close} title="T" closeLabel="Close" corner="circle" closeButton={{ variant: "outlined" }}>
+    <Dialog open onClose={close} title="T" closeLabel="Close" corner="circle" closeButton={{ variant: "filled" }}>
       Body
     </Dialog>,
   );
   const button = screen.getByRole("button", { name: "Close" });
   expect(button.getAttribute("data-style-corner")).toBe("circle");
-  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-variant")).toBe("filled");
   fireEvent.click(button);
   expect(close).toHaveBeenCalledOnce();
+});
+
+test("its panel and its close button are outlined and index by default, the close button following the pointer", () => {
+  render(
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close">
+      Body
+    </Dialog>,
+  );
+  const button = screen.getByRole("button", { name: "Close" });
+  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-color")).toBe("index");
+  expect(button.getAttribute("data-state")).toBe("index");
+  const panel = document.querySelector("dialog > *")!;
+  expect(panel.getAttribute("data-variant")).toBe("outlined");
+  expect(panel.getAttribute("data-color")).toBe("index");
 });
 
 test("its close button is the dialog's size (medium by default), unless its part sets one", () => {
@@ -298,7 +313,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByText("Inside").closest("[data-padding]")!.getAttribute("data-padding")).toBe("24");
 });
 
-test("its panel follows the pointer by default, without the hand cursor; its header too", () => {
+test("its panel is enabled by default (nothing presses it), without the hand cursor; its header too", () => {
   followsThePointer(
     (base) => (
       <Dialog open onClose={() => {}} title="T" closeLabel="Close" {...base}>

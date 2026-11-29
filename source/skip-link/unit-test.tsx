@@ -12,7 +12,7 @@ test("a link to the main content, first in the tab order, named by its label", (
   const link = screen.getByRole("link", { name: "Skip to the Content" });
   expect(link.getAttribute("href")).toBe("#main");
   expect(link.getAttribute("data-skip-link")).toBe("");
-  expect(link.getAttribute("data-variant")).toBe("filled");
+  expect(link.getAttribute("data-variant")).toBe("outlined");
   expect(link.tabIndex).toBe(0);
 });
 

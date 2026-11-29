@@ -159,13 +159,34 @@ test("the chosen day keeps the others' variant and is active over their state; p
   expect(document.activeElement).toBe(field);
 });
 
-test("by default every day is transparent, the chosen one active and brand", () => {
+test("by default its field box, calendar, month buttons and days are outlined, index and medium; the chosen day active", () => {
   render(<DatePicker label="Visit" defaultValue="2026-02-10" {...WORDS} today="2026-02-20" />);
-  fireEvent.click(screen.getByRole("button", { name: /Visit/ }));
+  const field = screen.getByRole("button", { name: /Visit/ });
+  expect(field.closest("[data-field]")!.getAttribute("data-state")).toBe("index");
+  fireEvent.click(field);
   const chosen = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
-  expect(chosen.getAttribute("data-variant")).toBe("transparent");
   expect(chosen.getAttribute("data-state")).toBe("active");
-  expect(chosen.getAttribute("data-color")).toBe("brand");
+  const days = screen.getAllByRole("gridcell").map((cell) => cell.querySelector("button")!);
+  // A day of the month around it is like any other.
+  expect(days.some((day) => day.closest("[data-outside]"))).toBe(true);
+  expect(days.find((day) => day !== chosen && !day.closest("[data-outside]"))!.getAttribute("data-state")).toBe(
+    "index",
+  );
+  for (const box of [
+    field.closest("[data-field]")!,
+    screen.getByRole("dialog"),
+    screen.getByRole("button", { name: "Previous month" }),
+    screen.getByRole("button", { name: "Next month" }),
+    ...days,
+  ]) {
+    expect(box.getAttribute("data-variant")).toBe("outlined");
+    expect(box.getAttribute("data-color")).toBe("index");
+    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.hasAttribute("data-style-corner")).toBe(false);
+    expect(box.hasAttribute("data-style-line")).toBe(false);
+  }
+  // The month's row is layout: no look of its own.
+  expect(screen.getByRole("dialog").firstElementChild!.hasAttribute("data-variant")).toBe(false);
 });
 
 test("a chosen day outside the limits shows as disabled, not active", () => {
@@ -385,7 +406,7 @@ test("a property passed as undefined keeps its default: an error keeps its color
   expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
 });
 
-test("the field box and the calendar follow the pointer by default; only the field box is pressable", () => {
+test("the field box follows the pointer with the hand cursor; the calendar and its month row are enabled by default", () => {
   followsThePointer(
     (base) => <DatePicker label="Visit" {...WORDS} {...(base as object)} />,
     (container) => container.querySelector("[data-field]")!,

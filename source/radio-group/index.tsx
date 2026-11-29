@@ -57,7 +57,6 @@ export function RadioGroup(properties: RadioGroupProperties) {
       align="start"
       textAlign="start"
       gap={8}
-      state="index"
       {...defined(base)}
       role="radiogroup"
       aria-labelledby={`${id}-label`}

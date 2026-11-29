@@ -99,7 +99,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.querySelector("article")!.getAttribute("data-variant")).toBe("outlined");
 });
 
-test("it follows the pointer by default, without the hand cursor; a set state stays; its body and action box too", () => {
+test("it is enabled by default, without the hand cursor, and follows the pointer with a click handler; a set state stays; its body and action box too", () => {
   followsThePointer(
     (base) => <Card title="T" action="A" {...base} />,
     (container) => container.firstElementChild!,

@@ -39,6 +39,23 @@ test("a number input between a minus and a plus button, each its own section", (
   expect(input.value).toBe("3");
 });
 
+test("by default the field box and its buttons are outlined, index and medium, in the interface's corner and line", () => {
+  render(<NumberField label="Guests" decreaseLabel="Fewer" increaseLabel="More" />);
+  const field = screen.getByRole("spinbutton", { name: "Guests" }).closest("[data-field]")!;
+  for (const box of [
+    field,
+    screen.getByRole("button", { name: "Fewer" }),
+    screen.getByRole("button", { name: "More" }),
+  ]) {
+    expect(box.getAttribute("data-variant")).toBe("outlined");
+    expect(box.getAttribute("data-color")).toBe("index");
+    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.getAttribute("data-state")).toBe("index");
+    expect(box.hasAttribute("data-style-corner")).toBe(false);
+    expect(box.hasAttribute("data-style-line")).toBe(false);
+  }
+});
+
 test("typing sets the value, kept within the limits on leaving; steps and empties", () => {
   const change = vi.fn();
   render(
@@ -113,7 +130,8 @@ test("without limits the buttons never stop; an error colors it; leaving inside 
   );
   const input = screen.getByRole("spinbutton", { name: "Score" }) as HTMLInputElement;
   expect(input.closest("[data-field]")!.getAttribute("data-color")).toBe("error");
-  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-variant")).toBe("filled");
+  // A filled field's buttons stay outlined unless given their own variant.
+  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-variant")).toBe("outlined");
   expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-color")).toBe("error");
   fireEvent.click(screen.getByRole("button", { name: "Less" }));
   expect(input.value).toBe("-1");

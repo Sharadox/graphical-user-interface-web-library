@@ -20,7 +20,10 @@ test("a tab list named by its label; the chosen tab active in the others' varian
   const tabs = screen.getAllByRole("tab");
   expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
   expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
-  expect(tabs.map((tab) => tab.getAttribute("data-variant"))).toEqual(["transparent", "transparent", "transparent"]);
+  expect(tabs.map((tab) => tab.getAttribute("data-variant"))).toEqual(["outlined", "outlined", "outlined"]);
+  expect(tabs.map((tab) => tab.getAttribute("data-size"))).toEqual(["medium", "medium", "medium"]);
+  expect(tabs[0]!.hasAttribute("data-style-corner")).toBe(false);
+  expect(tabs[0]!.hasAttribute("data-style-line")).toBe(false);
   expect(tabs.map((tab) => tab.getAttribute("data-state"))).toEqual(["active", "index", "index"]);
   expect(tabs[0]!.getAttribute("data-color")).toBe("index");
   const panel = screen.getByRole("tabpanel");
@@ -199,7 +202,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
 });
 
-test("the whole and its panel follow the pointer by default, without the hand cursor; its list too", () => {
+test("the whole, its list and its panel (layout) are enabled by default; each tab follows the pointer with the hand cursor", () => {
   followsThePointer(
     (base) => <Tabs label="Account" tabs={TABS} {...(base as Partial<TabsProperties>)} />,
     (container) => container.firstElementChild!,

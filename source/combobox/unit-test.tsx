@@ -20,6 +20,20 @@ test("matches ignore case and accents, anywhere in the words", () => {
   expect(matches("Faro", "")).toBe(true);
 });
 
+test("by default its field box, list and options are outlined, index and medium, in the interface's corner and line", () => {
+  render(<Combobox label="City" options={CITIES} defaultValue="faro" />);
+  const input = screen.getByRole("combobox", { name: "City" });
+  expect(input.closest("[data-field]")!.getAttribute("data-state")).toBe("index");
+  fireEvent.focus(input);
+  for (const box of [input.closest("[data-field]")!, screen.getByRole("listbox"), ...screen.getAllByRole("option")]) {
+    expect(box.getAttribute("data-variant")).toBe("outlined");
+    expect(box.getAttribute("data-color")).toBe("index");
+    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.hasAttribute("data-style-corner")).toBe(false);
+    expect(box.hasAttribute("data-style-line")).toBe(false);
+  }
+});
+
 test("typing filters the options, a click chooses and fills the input", () => {
   const change = vi.fn();
   render(<Combobox label="City" options={CITIES} name="city" onChange={change} placeholder="Type a city" />);

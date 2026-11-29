@@ -11,8 +11,8 @@ export type BoxTextAlign = "start" | "center" | "end" | "left" | "right";
 /** A step of the scale, in pixels. */
 export type ScaleStep = 0 | 4 | 8 | 12 | 14 | 16 | 24 | 32 | 64 | 128;
 /**
- * An interactive box's state. `index` (the default) leaves it to the pointer: it turns when hovered and pressed. Any
- * other is set and stays: `enabled` at rest, `hover` hovered, `active` and `loading` pressed (with the default
+ * A box's state. `index` (the default on a pressable box) leaves it to the pointer: it turns when hovered and pressed.
+ * Any other is set and stays: `enabled` at rest (the default on a box nothing presses), `hover` hovered, `active` and `loading` pressed (with the default
  * cursor), `disabled` faded.
  */
 export type BoxState = "index" | "enabled" | "hover" | "active" | "loading" | "disabled";
@@ -111,8 +111,8 @@ export interface BaseProperties
    */
   field?: boolean;
   /**
-   * A box's state (`index` by default on an interactive box: it follows the pointer). Given alone, the box takes the
-   * hover and pressed looks and the state without sections: every component's main box takes `index` this way.
+   * A box's state: `index` by default on a pressable box (it follows the pointer), `enabled` on any other. Given alone,
+   * the box takes the state without sections.
    */
   state?: BoxState;
 }

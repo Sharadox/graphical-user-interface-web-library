@@ -25,6 +25,20 @@ test("a combobox named by its label, showing the placeholder, in a field box wit
   expect((document.querySelector('input[name="month"]') as HTMLInputElement).value).toBe("");
 });
 
+test("by default its field box, list and options are outlined, index and medium, in the interface's corner and line", () => {
+  render(<Select label="Month" options={MONTHS} defaultValue="2" />);
+  const select = screen.getByRole("combobox", { name: "Month" });
+  expect(select.closest("[data-field]")!.getAttribute("data-state")).toBe("index");
+  fireEvent.click(select);
+  for (const box of [select.closest("[data-field]")!, screen.getByRole("listbox"), ...screen.getAllByRole("option")]) {
+    expect(box.getAttribute("data-variant")).toBe("outlined");
+    expect(box.getAttribute("data-color")).toBe("index");
+    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.hasAttribute("data-style-corner")).toBe(false);
+    expect(box.hasAttribute("data-style-line")).toBe(false);
+  }
+});
+
 test("opens on a click, chooses with a click, closes, and keeps the value for forms", () => {
   const change = vi.fn();
   render(<Select label="Month" options={MONTHS} name="month" onChange={change} />);

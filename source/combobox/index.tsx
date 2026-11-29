@@ -132,7 +132,8 @@ export function Combobox(properties: ComboboxProperties) {
             field
             variant="outlined"
             color={error === undefined ? "index" : "error"}
-            state={disabled ? "disabled" : "index"}
+            size="medium"
+            state={disabled ? "disabled" : undefined}
             suffix={<Icon name="chevron-down" />}
             {...defined(base)}
             className={className}

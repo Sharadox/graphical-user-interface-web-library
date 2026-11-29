@@ -53,7 +53,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(container.querySelector("[data-spinner]")!.tagName).toBe("SPAN");
 });
 
-test("it follows the pointer by default, without the hand cursor; a set state stays", () => {
+test("it is enabled by default (nothing presses it), without the hand cursor; a set state stays", () => {
   followsThePointer(
     (base) => <Spinner {...base} />,
     (container) => container.querySelector("[data-spinner]")!,

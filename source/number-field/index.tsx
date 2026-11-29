@@ -70,9 +70,9 @@ export function NumberField(properties: NumberFieldProperties) {
       (number !== undefined && (direction === 1 ? number >= (max ?? Infinity) : number <= (min ?? -Infinity)));
     return (
       <Button
-        // On a filled field the buttons are filled too, so their icons take the color's text color.
-        variant={base.variant === "filled" ? "filled" : "transparent"}
+        variant="outlined"
         color={color}
+        size="medium"
         square
         icon={direction === 1 ? "plus" : "minus"}
         {...(ownProperties(partProperties(base, part as Record<string, unknown>), {
@@ -101,7 +101,8 @@ export function NumberField(properties: NumberFieldProperties) {
           field
           variant="outlined"
           color={color}
-          state={disabled ? "disabled" : "index"}
+          size="medium"
+          state={disabled ? "disabled" : undefined}
           {...defined(base)}
           prefix={button(-1)}
           suffix={button(1)}

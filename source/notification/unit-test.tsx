@@ -196,6 +196,15 @@ test("each close button builds on Box (always a button), taking its notification
   expect(button.getAttribute("data-size")).toBe("large");
 });
 
+test("each close button is outlined and index by default, following the pointer, whatever its notification's tone", () => {
+  setUp();
+  fireEvent.click(screen.getByText("save"));
+  const button = screen.getByRole("button", { name: "Dismiss" });
+  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-color")).toBe("index");
+  expect(button.getAttribute("data-state")).toBe("index");
+});
+
 test("each close button is its notification's size (medium by default), unless its part sets one", () => {
   for (const size of [undefined, "small", "medium", "large"]) {
     render(
@@ -278,7 +287,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("each notification follows the pointer by default, without the hand cursor; its region too", () => {
+test("each notification is enabled by default (nothing presses it), without the hand cursor; its region too", () => {
   followsThePointer(
     (base) => (
       <NotificationProvider label="Notifications" dismissLabel="Dismiss" {...base}>

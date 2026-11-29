@@ -14,9 +14,10 @@ import styles from "./index.module.scss";
  * wrapper): the brand at its start, the links, and the actions at its end. Below `collapse`
  * pixels wide the links and actions move into a phone menu, opened by a button: it covers the page under the bar,
  * scrolls when it doesn't fit (a phone held sideways), keeps the page behind still, and closes on Escape, on anything
- * tapped in it, and when the screen widens (`@sharadox/menu-web-library`). Links are transparent buttons; the current
- * page's is foreground and marked `aria-current`. The bar's links, its actions (their box, which the actions inside
- * take) and the menu button are medium, the phone menu's links large, unless the bar or a part is given a size.
+ * tapped in it, and when the screen widens (`@sharadox/menu-web-library`). Links are outlined index buttons; the current
+ * page's is chosen (the same variant, active, still taking clicks) and marked `aria-current`. The bar's links, its
+ * actions (their box, which the actions inside take), the menu button and the phone menu's links are medium, unless
+ * the bar or a part is given a size.
  *
  * It builds on Box: every base property reaches the bar (a `header`) and wins: its see-through background and line
  * give way to a passed variant, its square corners to a corner, its padding to a padding (the menu's background and
@@ -56,10 +57,9 @@ export function Navigation({
     links.map((link) => (
       <Button
         key={link.href}
-        variant="transparent"
-        color={link.current ? "foreground" : "index"}
-        size={direction === "top-to-bottom" ? "large" : "medium"}
+        size="medium"
         {...linkProperties}
+        chosen={link.current}
         href={link.href}
         aria-current={link.current ? "page" : undefined}
         className={classNames(direction === "top-to-bottom" && styles.menuLink, linkBox?.className)}
@@ -71,7 +71,6 @@ export function Navigation({
     <>
       <Box
         as="header"
-        state="index"
         {...ownProperties(base, {
           "data-collapse": collapse,
           className: classNames(
@@ -112,8 +111,6 @@ export function Navigation({
           )}
           <Button
             square
-            variant="transparent"
-            color="foreground"
             size="medium"
             icon={menu.open ? "close" : "menu"}
             {...ownProperties(part(menuButton), {
@@ -131,7 +128,6 @@ export function Navigation({
           align="stretch"
           justify="start"
           gap={24}
-          state="index"
           {...ownProperties(part(menuBox), {
             id,
             ...(shown.leaving && { "data-leaving": "" }),

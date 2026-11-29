@@ -11,7 +11,7 @@ import styles from "./index.module.scss";
  * hides it. The button is described by the tip, so screen readers hear it too. The tip sits above it, centered, by
  * default, or anywhere along each axis.
  *
- * It builds on Box: every base property reaches its trigger (a medium, transparent, square button with the question
+ * It builds on Box: every base property reaches its trigger (a medium, outlined index, square button with the question
  * icon by default; always a button) and wins. Its part, `bubble`, takes the trigger's variant in the pressed look
  * (`state="active"`) and its color, color style, corner, line, size and glass, then its own.
  *
@@ -31,7 +31,7 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
     >
       <Button
         square={base.prefix === undefined && base.suffix === undefined}
-        variant="transparent"
+        variant="outlined"
         color="index"
         size="medium"
         icon="question"
@@ -50,8 +50,8 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
       <Box
         as="span"
         // Its button's variant in the pressed look: outlined and transparent take their tint (as glass), filled stays.
-        variant={base.variant ?? "transparent"}
-        color="foreground"
+        variant={base.variant ?? "outlined"}
+        color="index"
         size="medium"
         padding={8}
         textAlign="start"

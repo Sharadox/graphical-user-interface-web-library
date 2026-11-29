@@ -25,7 +25,7 @@ export interface TabsProperties extends Omit<BaseProperties, "defaultValue" | "o
   onChange?: (value: string) => void;
   /** The tab list's box (a row whose line runs straight under it). */
   list?: PartProperties;
-  /** Every tab (a transparent index button by default; the chosen one keeps its variant and is active). A tab's own `icon` comes first. */
+  /** Every tab (an outlined, index, medium button by default; the chosen one keeps its variant and is active). A tab's own `icon` comes first. */
   tab?: PartProperties;
   /** The panel's box, showing the chosen tab's content. */
   panel?: PartProperties;

@@ -14,9 +14,18 @@ test("a switch named by its label: outlined off and on: only its knob moves", ()
   expect(control.tagName).toBe("BUTTON");
   expect(control.getAttribute("aria-checked")).toBe("false");
   expect(track(control).getAttribute("data-variant")).toBe("outlined");
-  expect(track(control).getAttribute("data-style-corner")).toBe("circle");
+  // The interface's corner and line, like every piece, until a default is chosen.
+  expect(track(control).hasAttribute("data-style-corner")).toBe(false);
+  expect(track(control).hasAttribute("data-style-line")).toBe(false);
   expect(track(control).getAttribute("data-color")).toBe("index");
   expect(track(control).getAttribute("data-size")).toBe("medium");
+  // A drawn control: it follows the pointer.
+  expect(track(control).getAttribute("data-state")).toBe("index");
+  // Its thumb is a piece too: outlined, index and medium.
+  const thumb = track(control).querySelector(":scope > [data-section] > *")!;
+  expect(thumb.getAttribute("data-variant")).toBe("outlined");
+  expect(thumb.getAttribute("data-color")).toBe("index");
+  expect(thumb.getAttribute("data-size")).toBe("medium");
   fireEvent.click(control);
   expect(control.getAttribute("aria-checked")).toBe("true");
   expect(track(control).getAttribute("data-variant")).toBe("outlined");

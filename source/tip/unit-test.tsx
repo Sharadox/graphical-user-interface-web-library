@@ -23,10 +23,10 @@ test("its bubble builds on Box, taking the trigger's look first", () => {
     (bubble) => <Tip label="Help" text="A tip." bubble={bubble} />,
     (container) => container.querySelector('[role="tooltip"]')!,
   );
-  render(<Tip label="Help" text="A tip." color="red" bubble={{ variant: "outlined" }} />);
+  render(<Tip label="Help" text="A tip." color="red" bubble={{ variant: "filled" }} />);
   const bubble = screen.getByRole("tooltip", { hidden: true });
   expect(bubble.getAttribute("data-color")).toBe("red");
-  expect(bubble.getAttribute("data-variant")).toBe("outlined");
+  expect(bubble.getAttribute("data-variant")).toBe("filled");
 });
 
 test("shows its tip on hover, focus and tap, and hides it on Escape", () => {
@@ -61,7 +61,7 @@ test("takes every look, an icon, and places its tip anywhere along each axis (ab
     <Tip
       label="Help"
       text="A tip."
-      variant="outlined"
+      variant="filled"
       state="hover"
       icon="bell"
       horizontal="end"
@@ -87,7 +87,7 @@ test("takes every look, an icon, and places its tip anywhere along each axis (ab
       "data-glass": "false",
     }),
   );
-  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-variant")).toBe("filled");
   expect(button.getAttribute("data-state")).toBe("hover");
   expect(button.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
 });
@@ -147,7 +147,7 @@ test("its trigger's own handlers join the caller's; a prevented click opens noth
 
 test("a property passed as undefined keeps its default", () => {
   render(<Tip label="Help" text="A tip." variant={undefined} />);
-  expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("transparent");
+  expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("outlined");
 });
 
 test("its button follows the pointer by default, with the hand cursor", () => {
@@ -161,20 +161,23 @@ test("its button follows the pointer by default, with the hand cursor", () => {
 test("its bubble is its button's variant in the pressed look, unless the bubble sets its own", () => {
   const { rerender } = render(<Tip label="Help" text="A tip." />);
   const bubble = () => screen.getByRole("tooltip", { hidden: true });
-  expect(bubble().getAttribute("data-variant")).toBe("transparent");
+  expect(bubble().getAttribute("data-variant")).toBe("outlined");
+  expect(bubble().getAttribute("data-color")).toBe("index");
   expect(bubble().getAttribute("data-state")).toBe("active");
   expect(bubble().hasAttribute("data-pressable")).toBe(false);
-  rerender(<Tip label="Help" text="A tip." variant="outlined" />);
-  expect(bubble().getAttribute("data-variant")).toBe("outlined");
+  rerender(<Tip label="Help" text="A tip." variant="transparent" />);
+  expect(bubble().getAttribute("data-variant")).toBe("transparent");
   expect(bubble().getAttribute("data-state")).toBe("active");
   rerender(<Tip label="Help" text="A tip." variant="filled" bubble={{ variant: "outlined", state: "enabled" }} />);
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   expect(bubble().getAttribute("data-state")).toBe("enabled");
 });
 
-test("medium by default, like every piece: its button and its bubble", () => {
+test("outlined, index and medium by default, like every piece: its button and its bubble", () => {
   render(<Tip text="More about it." label="What's this?" />);
   const button = screen.getByRole("button", { name: "What's this?" });
+  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-color")).toBe("index");
   expect(button.getAttribute("data-size")).toBe("medium");
   expect(document.querySelector("[role=tooltip]")!.getAttribute("data-size")).toBe("medium");
 });

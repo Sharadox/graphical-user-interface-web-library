@@ -6,7 +6,7 @@ import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test
 afterEach(cleanup);
 const box = (control: HTMLElement) => control.closest("[data-field]")!;
 
-test("an input named by its label, in an outlined index field box", () => {
+test("an input named by its label, in an outlined, index, medium field box", () => {
   const change = vi.fn();
   render(<TextField label="Name" name="name" placeholder="Your name" onChange={change} />);
   const input = screen.getByRole("textbox", { name: "Name" });
@@ -15,7 +15,10 @@ test("an input named by its label, in an outlined index field box", () => {
   expect(input.getAttribute("placeholder")).toBe("Your name");
   expect(box(input).getAttribute("data-variant")).toBe("outlined");
   expect(box(input).getAttribute("data-color")).toBe("index");
+  expect(box(input).getAttribute("data-size")).toBe("medium");
   expect(box(input).getAttribute("data-state")).toBe("index");
+  expect(box(input).hasAttribute("data-style-corner")).toBe(false);
+  expect(box(input).hasAttribute("data-style-line")).toBe(false);
   fireEvent.change(input, { target: { value: "Ana" } });
   expect(change).toHaveBeenCalledOnce();
 });

@@ -68,7 +68,7 @@ test("it is an hr, the line's own element (as can still change it)", () => {
   expect(screen.getByRole("separator").tagName).toBe("HR");
 });
 
-test("it follows the pointer by default, without the hand cursor; a set state stays", () => {
+test("it is enabled by default (nothing presses it), without the hand cursor; a set state stays", () => {
   followsThePointer(
     (base) => <Separator {...base} />,
     (container) => container.querySelector("[role=separator]")!,

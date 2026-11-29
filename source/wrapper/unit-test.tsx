@@ -33,7 +33,7 @@ test("it builds on Box: every base property reaches it and wins over its default
   );
 });
 
-test("it is a layout box that follows the pointer like every box, unless given a state", () => {
+test("it is a layout box, enabled like every box nothing presses, unless given a state", () => {
   followsThePointer(
     (base) => <Wrapper {...base}>Content</Wrapper>,
     (container) => container.firstElementChild!,

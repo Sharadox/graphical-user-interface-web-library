@@ -16,6 +16,6 @@ export interface DialogProperties extends Omit<BaseProperties, "title"> {
   children: ReactNode;
   /** The header's box (the title and the close button, a row between them). */
   header?: PartProperties;
-  /** The close button (a square, transparent button with the close icon by default). */
+  /** The close button (a square, outlined index button with the close icon by default). */
   closeButton?: PartProperties;
 }

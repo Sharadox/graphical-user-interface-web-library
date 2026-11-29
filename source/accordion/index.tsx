@@ -44,7 +44,7 @@ export function Accordion({
     onChange?.(next);
   };
   return (
-    <Box direction="top-to-bottom" align="stretch" gap={8} state="index" {...defined(base)}>
+    <Box direction="top-to-bottom" align="stretch" gap={8} {...defined(base)}>
       {items.map((item, index) => {
         const expanded = current.includes(item.value);
         return (
@@ -52,9 +52,9 @@ export function Accordion({
             key={item.value}
             variant="outlined"
             color="index"
+            size="medium"
             direction="top-to-bottom"
             align="stretch"
-            state="index"
             {...partProperties(base, itemBox)}
           >
             <Box
@@ -63,10 +63,12 @@ export function Accordion({
               className={classNames(styles.heading, heading?.className)}
             >
               <Box
+                variant="outlined"
+                color="index"
+                size="medium"
                 justify="space-between"
                 gap={16}
                 textAlign="start"
-                state="index"
                 {...ownProperties(partProperties(base, summary), {
                   as: "button",
                   type: "button",
