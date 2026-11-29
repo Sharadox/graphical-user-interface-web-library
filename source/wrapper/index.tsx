@@ -1,5 +1,5 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { WrapperProperties } from "@sharadox/graphical-user-interface-web-library/wrapper/type";
 import styles from "./index.module.scss";
 
@@ -12,5 +12,5 @@ import styles from "./index.module.scss";
  * <Wrapper as="main" direction="top-to-bottom" gap={64}>…</Wrapper>
  */
 export function Wrapper({ className, ...box }: WrapperProperties) {
-  return <Box {...box} data-wrapper="" className={classNames(styles.wrapper, className)} />;
+  return <Box {...defined(box)} data-wrapper="" className={classNames(styles.wrapper, className)} />;
 }

@@ -191,3 +191,56 @@ test("a notification comes in with a fade and leaves the same way, backwards, be
     }).css,
   ).toMatch(/presence-in/);
 });
+
+test("a notification's and its close button's own handlers join the caller's; a prevented close keeps it", () => {
+  const enter = vi.fn();
+  const leave = vi.fn();
+  const ended = vi.fn();
+  const click = vi.fn();
+  const { unmount } = render(
+    <NotificationProvider
+      label="Notifications"
+      dismissLabel="Dismiss"
+      duration={1000}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      onAnimationEnd={ended}
+      closeButton={{ onClick: click }}
+    >
+      <Notify />
+    </NotificationProvider>,
+  );
+  const notification = screen.getByRole("status");
+  fireEvent.mouseEnter(notification);
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(notification.hasAttribute("data-leaving")).toBe(false);
+  fireEvent.mouseLeave(notification);
+  expect([enter, leave].map((handler) => handler.mock.calls.length)).toEqual([1, 1]);
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(notification.hasAttribute("data-leaving")).toBe(true);
+  fireEvent.animationEnd(notification);
+  expect(ended).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("status")).toBeNull();
+  unmount();
+  render(
+    <NotificationProvider
+      label="Notifications"
+      dismissLabel="Dismiss"
+      closeButton={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    >
+      <Notify />
+    </NotificationProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(screen.getByRole("status").hasAttribute("data-leaving")).toBe(false);
+});
+
+test("a property passed as undefined keeps its default", () => {
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" variant={undefined}>
+      <Notify />
+    </NotificationProvider>,
+  );
+  expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
+});

@@ -72,8 +72,20 @@ export function lookAttributes(look: BoxLook): Record<string, string> {
 const INHERITED = ["color", "colorStyle", "corner", "line", "size", "glass"] as const;
 
 /**
+ * A shallow copy of a piece's properties without the ones set to `undefined`, so spreading the caller's properties
+ * over a piece's defaults never wipes a default with a value that was only forwarded, never chosen.
+ *
+ * @example
+ * <Box variant="filled" color="index" {...defined(base)} />
+ */
+export function defined<Properties extends object>(properties: Properties): Properties {
+  return Object.fromEntries(Object.entries(properties).filter(([, value]) => value !== undefined)) as Properties;
+}
+
+/**
  * A part's properties (a select's options panel, a dialog's close button): its piece's color, color style, corner,
- * line, size and glass, then the part's own, which win. Variant, state, glow and layout stay each box's own.
+ * line, size and glass, then the part's own, which win (one set to `undefined` keeps the inherited one). Variant,
+ * state, glow and layout stay each box's own.
  *
  * @example
  * <Listbox {...partProperties(properties, properties.listbox)} />
@@ -82,7 +94,7 @@ export function partProperties(piece: PartProperties, part: PartProperties | und
   const inherited = Object.fromEntries(
     INHERITED.filter((key) => piece[key] !== undefined).map((key) => [key, piece[key]]),
   );
-  return { ...inherited, ...part };
+  return { ...inherited, ...defined(part ?? {}) };
 }
 
 type Handler = (event: { defaultPrevented?: boolean } | undefined, ...rest: unknown[]) => unknown;
@@ -90,13 +102,13 @@ type Handler = (event: { defaultPrevented?: boolean } | undefined, ...rest: unkn
 /**
  * A piece's own properties over the caller's: its own win (roles, ids, what makes it work), except its event
  * handlers, which join the caller's instead of replacing them: the caller's runs first, then the piece's, unless the
- * caller prevented the event's default.
+ * caller prevented the event's default. The caller's properties set to `undefined` are left out.
  *
  * @example
  * <Box {...ownProperties(base, { role: "tab", onClick: choose })} />
  */
 export function ownProperties<Caller extends object, Own extends object>(caller: Caller, own: Own): Caller & Own {
-  const merged = { ...caller, ...own } as Record<string, unknown>;
+  const merged = { ...defined(caller), ...own } as Record<string, unknown>;
   for (const [key, handler] of Object.entries(own)) {
     const theirs = (caller as Record<string, unknown>)[key];
     if (!/^on[A-Z]/.test(key) || typeof handler !== "function" || typeof theirs !== "function") continue;

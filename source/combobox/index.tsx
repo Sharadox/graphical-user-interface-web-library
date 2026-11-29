@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
@@ -130,7 +130,7 @@ export function Combobox(properties: ComboboxProperties) {
             color={error === undefined ? "index" : "error"}
             state={disabled ? "disabled" : "index"}
             suffix={<Icon name="chevron-down" />}
-            {...base}
+            {...defined(base)}
             className={className}
           >
             <input

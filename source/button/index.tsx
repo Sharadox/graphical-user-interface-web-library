@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { MouseEvent } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 
@@ -33,7 +33,7 @@ export function Button(properties: ButtonProperties) {
   const box = {
     variant: "filled" as const,
     color: "index",
-    ...base,
+    ...defined(base),
     interactive: true,
     state: currentState,
     onClick: click,

@@ -1,7 +1,7 @@
-import { useEffect, useRef, type AnimationEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import type { ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
 import styles from "./index.module.scss";
@@ -29,7 +29,6 @@ export function Listbox({
   empty,
   option: optionPart,
   className,
-  onAnimationEnd: ended,
   children,
   ...base
 }: ListboxProperties) {
@@ -48,18 +47,16 @@ export function Listbox({
       direction="top-to-bottom"
       align="stretch"
       padding={4}
-      {...base}
+      {...ownProperties(base, {
+        id,
+        role: "listbox",
+        "aria-labelledby": labelledBy,
+        tabIndex: -1,
+        ...(leaving && { "data-leaving": "" }),
+        onAnimationEnd,
+        className: classNames(styles.list, className),
+      })}
       ref={list}
-      id={id}
-      role="listbox"
-      aria-labelledby={labelledBy}
-      tabIndex={-1}
-      {...(leaving && { "data-leaving": "" })}
-      onAnimationEnd={(event: AnimationEvent<HTMLElement>) => {
-        ended?.(event);
-        onAnimationEnd(event);
-      }}
-      className={classNames(styles.list, className)}
     >
       {options.length === 0 && empty !== undefined && <li className={styles.empty}>{empty}</li>}
       {options.map((each, index) => (
@@ -68,16 +65,17 @@ export function Listbox({
           as="li"
           justify="space-between"
           gap={8}
-          {...option}
-          id={`${id}-${index}`}
-          role="option"
-          aria-selected={each.value === chosen}
-          {...(index === active && { "data-active": "" })}
-          onPointerMove={() => onActive(index)}
-          // Pressing an option keeps the focus on the field.
-          onPointerDown={(event: PointerEvent) => event.preventDefault()}
-          onClick={() => onChoose(index)}
-          className={classNames(styles.option, option.className)}
+          {...ownProperties(option, {
+            id: `${id}-${index}`,
+            role: "option",
+            "aria-selected": each.value === chosen,
+            ...(index === active && { "data-active": "" }),
+            onPointerMove: () => onActive(index),
+            // Pressing an option keeps the focus on the field.
+            onPointerDown: (event: PointerEvent) => event.preventDefault(),
+            onClick: () => onChoose(index),
+            className: classNames(styles.option, option.className),
+          })}
         >
           {each.label}
           {each.value === chosen && <Icon name="check" />}

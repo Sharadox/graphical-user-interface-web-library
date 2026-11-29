@@ -124,3 +124,25 @@ test("takes every look for its items: size, color style, glass and glow too", ()
   );
   expect(item.nextElementSibling!.hasAttribute("data-glow")).toBe(true);
 });
+
+test("a summary's own click joins the caller's; a prevented click opens nothing", () => {
+  const click = vi.fn();
+  const { unmount } = render(<Accordion items={ITEMS} summary={{ onClick: click }} />);
+  fireEvent.click(screen.getByRole("button", { name: "What is it?" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(screen.getByRole("button", { name: "What is it?" }).getAttribute("aria-expanded")).toBe("true");
+  unmount();
+  render(
+    <Accordion
+      items={ITEMS}
+      summary={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "What is it?" }));
+  expect(screen.getByRole("button", { name: "What is it?" }).getAttribute("aria-expanded")).toBe("false");
+});
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Accordion items={ITEMS} direction={undefined} />);
+  expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
+});

@@ -91,3 +91,8 @@ test("its parts take the card's color, color style, corner, line, size and glass
   expect(action!.getAttribute("data-color")).toBe("red");
   expect(action!.getAttribute("data-glass")).toBe("false");
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Card title="Title" variant={undefined} />);
+  expect(container.querySelector("article")!.getAttribute("data-variant")).toBe("outlined");
+});

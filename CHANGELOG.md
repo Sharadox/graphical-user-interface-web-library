@@ -9,7 +9,9 @@
 - Moved to parts: a variant or state for tabs goes in `tab`, for a choice's options in `option`, for a radio
   group's radios in `checkbox`, for code boxes' digits in `digit`, for accordion items in `item` (on the piece itself
   they style its main box). A field's `className` reaches its field box (the column is `container`).
-- `ownProperties(caller, own)`: a piece's own handlers join the caller's instead of replacing them.
+- `ownProperties(caller, own)`: a piece's own handlers join the caller's instead of replacing them (the caller's
+  first; `preventDefault()` stops the piece's). `defined(properties)`: a property passed as `undefined` keeps the
+  piece's default, as before.
 - A box holding nothing renders no children, so `as` can be a void element; `Separator` is an `hr` again, and a void
   element's glow is always outside it.
 - `Button` has one properties interface (a link with `href`), so other pieces can extend it. `PieceLook` and

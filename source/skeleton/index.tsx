@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BoxLook, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { SkeletonProperties } from "@sharadox/graphical-user-interface-web-library/skeleton/type";
 import styles from "./index.module.scss";
@@ -52,7 +52,7 @@ export function Skeleton(properties: SkeletonProperties) {
       direction="top-to-bottom"
       align="stretch"
       gap={12}
-      {...base}
+      {...defined(base)}
       className={classNames(styles.skeleton, className)}
       role="status"
       aria-label={label}

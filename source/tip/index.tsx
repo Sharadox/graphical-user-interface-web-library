@@ -1,7 +1,7 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { TipProperties } from "@sharadox/graphical-user-interface-web-library/tip/type";
 import styles from "./index.module.scss";
@@ -35,16 +35,17 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
         color="index"
         size="small"
         icon="question"
-        {...base}
-        aria-label={label}
-        aria-describedby={id}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false);
-        }}
+        {...ownProperties(base, {
+          "aria-label": label,
+          "aria-describedby": id,
+          "aria-expanded": open,
+          onClick: () => setOpen(!open),
+          onFocus: () => setOpen(true),
+          onBlur: () => setOpen(false),
+          onKeyDown: (event: KeyboardEvent) => {
+            if (event.key === "Escape") setOpen(false);
+          },
+        })}
       />
       <Box
         as="span"

@@ -91,3 +91,23 @@ test("a passed click runs too, before it copies", async () => {
   expect(click).toHaveBeenCalledOnce();
   expect(writeText).toHaveBeenCalledWith("x");
 });
+
+test("a prevented click copies nothing", async () => {
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  render(
+    <CopyButton
+      value="x"
+      label="Copy"
+      copiedLabel="Copied."
+      onClick={(event: { preventDefault: () => void }) => event.preventDefault()}
+    />,
+  );
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy" })));
+  expect(writeText).not.toHaveBeenCalled();
+});
+
+test("a property passed as undefined keeps its default", () => {
+  render(<CopyButton value="x" label="Copy" copiedLabel="Copied." variant={undefined} />);
+  expect(screen.getByRole("button", { name: "Copy" }).getAttribute("data-variant")).toBe("outlined");
+});

@@ -162,3 +162,8 @@ test("it builds on Box: every base property reaches it and wins over its default
     { without: ["as"] },
   );
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Button variant={undefined}>Save</Button>);
+  expect(container.querySelector("button")!.getAttribute("data-variant")).toBe("filled");
+});

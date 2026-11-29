@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
 import type { SelectProperties } from "@sharadox/graphical-user-interface-web-library/select/type";
@@ -123,7 +123,7 @@ export function Select(properties: SelectProperties) {
             color={error === undefined ? "index" : "error"}
             state={disabled ? "disabled" : "index"}
             suffix={<Icon name="chevron-down" className={classNames(styles.chevron, open && styles.open)} />}
-            {...base}
+            {...defined(base)}
             className={classNames(styles.field, className)}
           >
             <button

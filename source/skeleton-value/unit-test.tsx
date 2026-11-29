@@ -55,3 +55,8 @@ test("it builds on Box: every base property reaches it and wins over its default
     { without: ["prefix", "suffix", "icon"] },
   );
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<SkeletonValue label="Loading" color={undefined} />);
+  expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
+});

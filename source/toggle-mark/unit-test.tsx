@@ -85,3 +85,10 @@ test("a click outside the mark's rounded corner misses it: the invisible input t
   // A native radio's own drawing ignores the corners in its hit area: none, so the curve holds.
   expect(sheet).toMatch(/\.native\) \{[^}]*appearance: none;/);
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(
+    <ToggleMark type="checkbox" label="A" checked={false} onChange={() => {}} color={undefined} />,
+  );
+  expect(container.querySelector('[aria-hidden="true"][data-color]')!.getAttribute("data-color")).toBe("index");
+});

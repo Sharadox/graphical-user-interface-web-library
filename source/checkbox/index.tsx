@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import { ToggleMark } from "@sharadox/graphical-user-interface-web-library/toggle-mark";
 import { RadioGroupContext } from "@sharadox/graphical-user-interface-web-library/radio-group-context";
 import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
+import { defined } from "@sharadox/graphical-user-interface-web-library/box";
 
 /**
  * A checkbox drawn like the buttons: outlined (or any variant), filled once checked, with a check growing in. A native
@@ -26,7 +27,7 @@ export function Checkbox({ checked, defaultChecked = false, onChange, value, ...
       <ToggleMark
         disabled={group.disabled}
         {...group.look}
-        {...mark}
+        {...defined(mark)}
         type="radio"
         name={group.name}
         value={value}
@@ -37,7 +38,7 @@ export function Checkbox({ checked, defaultChecked = false, onChange, value, ...
   const current = checked ?? own;
   return (
     <ToggleMark
-      {...mark}
+      {...defined(mark)}
       type="checkbox"
       value={value}
       checked={current}

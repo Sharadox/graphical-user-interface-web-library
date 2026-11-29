@@ -114,3 +114,12 @@ test("its error keeps the error color, unless its own part sets another", () => 
   );
   expect(screen.getByText("Wrong.").getAttribute("data-color")).toBe("blue");
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(
+    <Field label="Email" gap={undefined}>
+      {(control) => <input {...control} />}
+    </Field>,
+  );
+  expect(container.firstElementChild!.getAttribute("data-gap")).toBe("8");
+});

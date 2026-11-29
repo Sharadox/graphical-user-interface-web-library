@@ -1,6 +1,6 @@
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, lookAttributes, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, lookAttributes, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { ToggleMarkProperties } from "@sharadox/graphical-user-interface-web-library/toggle-mark/type";
 import styles from "./index.module.scss";
 
@@ -62,7 +62,7 @@ export function ToggleMark({
           color="index"
           size="medium"
           state={disabled ? "disabled" : "index"}
-          {...base}
+          {...defined(base)}
           {...(checked && { variant: "filled" })}
           aria-hidden="true"
           className={classNames(styles.mark, base.className)}

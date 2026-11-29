@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
 import { RadioGroupContext } from "@sharadox/graphical-user-interface-web-library/radio-group-context";
 import type { RadioGroupProperties } from "@sharadox/graphical-user-interface-web-library/radio-group/type";
@@ -53,7 +53,7 @@ export function RadioGroup(properties: RadioGroupProperties) {
       align="start"
       textAlign="start"
       gap={8}
-      {...base}
+      {...defined(base)}
       role="radiogroup"
       aria-labelledby={`${id}-label`}
       {...(describedBy && { "aria-describedby": describedBy })}

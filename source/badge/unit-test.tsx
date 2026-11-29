@@ -28,3 +28,8 @@ test("it builds on Box: every base property reaches it and wins over its default
     (container) => container.querySelector("[data-badge]")!,
   );
 });
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Badge color={undefined}>New</Badge>);
+  expect(container.querySelector("[data-badge]")!.getAttribute("data-color")).toBe("index");
+});

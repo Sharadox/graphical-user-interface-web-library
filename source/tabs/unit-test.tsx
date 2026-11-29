@@ -151,3 +151,36 @@ test("a chosen tab's panel fades in", () => {
     compile(join(process.cwd(), "source/tabs/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css,
   ).toMatch(/\.panel\)[^{]*\{[^}]*animation: [\w-]*presence-in/);
 });
+
+test("a tab's own click and key handlers join the caller's; a prevented click chooses nothing", () => {
+  const click = vi.fn();
+  const key = vi.fn();
+  const change = vi.fn();
+  const { unmount } = render(
+    <Tabs label="Account" tabs={TABS} onChange={change} tab={{ onClick: click, onKeyDown: key }} />,
+  );
+  fireEvent.click(screen.getByRole("tab", { name: "Billing" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenLastCalledWith("billing");
+  fireEvent.keyDown(screen.getByRole("tab", { name: "Billing" }), { key: "Home" });
+  expect(key).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenLastCalledWith("profile");
+  unmount();
+  change.mockClear();
+  render(
+    <Tabs
+      label="Account"
+      tabs={TABS}
+      onChange={change}
+      tab={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("tab", { name: "Billing" }));
+  expect(change).not.toHaveBeenCalled();
+  expect(screen.getByRole("tabpanel").textContent).toBe("Profile panel");
+});
+
+test("a property passed as undefined keeps its default", () => {
+  const { container } = render(<Tabs label="Account" tabs={TABS} direction={undefined} />);
+  expect(container.firstElementChild!.getAttribute("data-direction")).toBe("top-to-bottom");
+});

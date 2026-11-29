@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { SpinnerProperties } from "@sharadox/graphical-user-interface-web-library/spinner/type";
 import styles from "./index.module.scss";
 
@@ -16,7 +16,13 @@ const BARS = Array.from({ length: 8 }, (_, bar) => bar);
  */
 export function Spinner({ className, ...base }: SpinnerProperties) {
   return (
-    <Box as="span" {...base} className={classNames(styles.spinner, className)} data-spinner="" aria-hidden="true">
+    <Box
+      as="span"
+      {...defined(base)}
+      className={classNames(styles.spinner, className)}
+      data-spinner=""
+      aria-hidden="true"
+    >
       {BARS.map((bar) => (
         <span key={bar} className={styles.bar} style={{ "--spinner-bar": String(bar) } as CSSProperties} />
       ))}

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type {
   FieldControl,
@@ -64,7 +64,7 @@ export function Field({
   };
   const parts = fieldParts(base, { labelBox, hintBox, errorBox });
   return (
-    <Box direction="top-to-bottom" align="stretch" textAlign="start" gap={8} {...base}>
+    <Box direction="top-to-bottom" align="stretch" textAlign="start" gap={8} {...defined(base)}>
       <Box
         justify="start"
         textAlign="start"

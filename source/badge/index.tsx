@@ -1,5 +1,5 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BadgeProperties } from "@sharadox/graphical-user-interface-web-library/badge/type";
 import styles from "./index.module.scss";
 
@@ -17,7 +17,7 @@ export function Badge({ className, ...box }: BadgeProperties) {
       variant="filled"
       color="index"
       size="medium"
-      {...box}
+      {...defined(box)}
       data-badge=""
       className={classNames(styles.badge, className)}
     />

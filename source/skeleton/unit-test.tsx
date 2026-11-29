@@ -75,3 +75,8 @@ test("its card is a part: every base property reaches each card, over its defaul
   expect(card.getAttribute("data-color")).toBe("red");
   expect(card.getAttribute("data-style-corner")).toBe("square");
 });
+
+test("a property passed as undefined keeps its default", () => {
+  render(<Skeleton label="Loading" color={undefined} />);
+  expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
+});
