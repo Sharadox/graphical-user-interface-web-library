@@ -184,4 +184,8 @@ test("a closed item is exactly its size (16, 32 or 48): its summary is the size 
   );
   expect(sheet).toMatch(/\.button\) \{[^}]*padding: 0 var\(--current-section-padding\);/);
   expect(sheet).not.toMatch(/--large-minimum-size/);
+  // Its line of text fits inside it, so a small item is 16 too.
+  expect(sheet).toMatch(
+    /\.button\) \{[^}]*line-height: min\(var\(--line-height\) \* 1em, var\(--current-minimum-size\) - 2 \* var\(--line-thickness\)\);/,
+  );
 });

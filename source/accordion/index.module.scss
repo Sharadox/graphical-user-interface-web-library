@@ -9,6 +9,8 @@
   // Its item's size less the item's edge, so a closed item is exactly 16, 32 or 48 pixels tall.
   min-block-size: calc(var(--current-minimum-size) - 2 * var(--line-thickness));
   padding: 0 var(--current-section-padding);
+  // Its line of text fits inside it, so a small item is 16 too.
+  line-height: min(calc(var(--line-height) * 1em), calc(var(--current-minimum-size) - 2 * var(--line-thickness)));
   // A title, in its color's active color.
   color: var(--title-color, var(--current-active-color));
   font: inherit;
