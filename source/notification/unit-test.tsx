@@ -7,10 +7,7 @@ import { useEffect } from "react";
 import { NotificationProvider, useNotification } from "@sharadox/graphical-user-interface-web-library/notification";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import {
-  followsThePointer,
-  staysPlain,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -250,7 +247,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("each notification follows the pointer by default, without the hand cursor; its region stays plain", () => {
+test("each notification follows the pointer by default, without the hand cursor; its region too", () => {
   followsThePointer(
     (base) => (
       <NotificationProvider label="Notifications" dismissLabel="Dismiss" {...base}>
@@ -259,7 +256,7 @@ test("each notification follows the pointer by default, without the hand cursor;
     ),
     (container) => container.querySelector('[role="status"]')!,
   );
-  staysPlain(
+  followsThePointer(
     (region) => (
       <NotificationProvider label="Notifications" dismissLabel="Dismiss" region={region}>
         <Notify />

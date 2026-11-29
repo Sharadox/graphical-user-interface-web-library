@@ -266,12 +266,14 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-title-color:var(--current-on-color)",
     ]),
   );
-  // Filled stays as it is on hover, for every color.
+  // Filled turns too: its text color laid over its fill, at the hover and then the pressed transparency.
+  const shade = (state: string) =>
+    `--box-background-image:linear-gradient(color-mix(in srgb, var(--current-on-color) var(--transparent-${state}-color-rgb-alpha), transparent), color-mix(in srgb, var(--current-on-color) var(--transparent-${state}-color-rgb-alpha), transparent)), var(--current-color-gradient, none)`;
   expect(rule(sheet, '[data-interactive][data-state="hover"][data-variant="filled"]')).toEqual(
-    expect.arrayContaining([
-      "--box-background:var(--current-background-color)",
-      "--box-text-color:var(--current-on-color)",
-    ]),
+    expect.arrayContaining([shade("hover")]),
+  );
+  expect(rule(sheet, '[data-interactive][data-state="index"]:active[data-variant="filled"]')).toEqual(
+    expect.arrayContaining([shade("active")]),
   );
   expect(rule(sheet, '[data-variant="outlined"]')).toEqual(
     expect.arrayContaining([

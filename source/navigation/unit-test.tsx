@@ -6,10 +6,7 @@ import { useEffect } from "react";
 import { Navigation } from "@sharadox/graphical-user-interface-web-library/navigation";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import {
-  followsThePointer,
-  staysPlain,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -234,7 +231,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("banner").tagName).toBe("HEADER");
 });
 
-test("the bar and the open menu follow the pointer by default, without the hand cursor; the layout parts stay plain", () => {
+test("the bar and the open menu follow the pointer by default, without the hand cursor; the layout parts too", () => {
   followsThePointer(
     (base) => draw(base),
     (container) => container.querySelector("[data-collapse]")!,
@@ -243,27 +240,27 @@ test("the bar and the open menu follow the pointer by default, without the hand 
     (menu) => opened({ menu }),
     (container) => menuOf(container),
   );
-  staysPlain(
+  followsThePointer(
     (wrapper) => draw({ wrapper }),
     (container) => container.querySelector("[data-wrapper]")!,
   );
-  staysPlain(
+  followsThePointer(
     (brandBox) => draw({ brandBox }),
     (container) => container.querySelector("[data-wrapper] > *")!,
   );
-  staysPlain(
+  followsThePointer(
     (list) => draw({ list }),
     (container) => container.querySelector("[data-wrapper] > :nth-child(2)")!,
   );
-  staysPlain(
+  followsThePointer(
     (actionsBox) => draw({ actionsBox }),
     (container) => container.querySelector("[data-wrapper] > :nth-child(3)")!,
   );
-  staysPlain(
+  followsThePointer(
     (menuList) => opened({ menuList }),
     (container) => menuOf(container).firstElementChild!,
   );
-  staysPlain(
+  followsThePointer(
     (menuActionsBox) => opened({ menuActionsBox }),
     (container) => container.querySelector("[data-menu-actions]")!,
   );

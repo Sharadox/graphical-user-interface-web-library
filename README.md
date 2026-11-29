@@ -249,9 +249,9 @@ how they show it. An error stays in the error color. Buttons stay `<button>`s (o
 stay `<label>`s: their keyboard and click behavior depends on it. A piece's own event handlers join the caller's
 (`ownProperties`): the caller's runs first, then the piece's, unless the caller prevented the event's default.
 
-- **States everywhere.** Every piece's main box (and each visible part: a tab, an option, an item) follows the
-  pointer by default (`state="index"`: the hover look on hover, the pressed look while pressed); any other `state`
-  stays. A box given a `state` alone gets them too. The hand cursor shows only where a click does something (a
+- **States everywhere.** Every box, so every piece and every part of one, follows the pointer by default
+  (`state="index"`: the hover look on hover, the pressed look while pressed, in every variant: a filled box takes its
+  text color over its fill at the hover and pressed transparencies); only a `state` you set stays. The hand cursor shows only where a click does something (a
   button, a link, a label, a control, something with `onClick` or a pressable role: `data-pressable`). Text and
   icons are always the size's text size (12, 14 or 16 pixels), avatars included.
 - **The whole surface works.** A sectioned box's padding lives in its sections, so sections reach its edge; a control

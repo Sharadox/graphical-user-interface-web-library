@@ -5,10 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { DatePicker, monthDays, parseDay, formatDay } from "@sharadox/graphical-user-interface-web-library/date-picker";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import {
-  followsThePointer,
-  staysPlain,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -320,7 +317,7 @@ test("the field box and the calendar follow the pointer by default; only the fie
     { pressable: true },
   );
   followsThePointer((calendar) => <DatePicker {...PICKER} calendar={calendar} />, opened('[role="dialog"]'));
-  staysPlain((navigation) => <DatePicker {...PICKER} navigation={navigation} />, opened('[role="dialog"] > *'));
+  followsThePointer((navigation) => <DatePicker {...PICKER} navigation={navigation} />, opened('[role="dialog"] > *'));
 });
 
 test("the weekdays are the size's text size, like the days", () => {

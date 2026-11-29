@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+- Every box follows the pointer unless a `state` is set, a plain `<Box>` included; filled boxes turn too (their text
+  color over the fill at the hover and pressed transparencies).
 - Every piece follows the pointer by default (hover and pressed looks) unless a `state` is set; the hand cursor only
   where a click does something (`data-pressable`). Text and icons are always the size's text size (an avatar's
   initial and icon, a card's description, hints, errors, weekdays, code digits).

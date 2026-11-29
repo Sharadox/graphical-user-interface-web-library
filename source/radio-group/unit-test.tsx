@@ -4,10 +4,7 @@ import { Checkbox } from "@sharadox/graphical-user-interface-web-library/checkbo
 import { RadioGroup } from "@sharadox/graphical-user-interface-web-library/radio-group";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import {
-  followsThePointer,
-  staysPlain,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 const mark = (input: HTMLElement) => input.parentElement!.querySelector("[data-square]")!;
@@ -127,7 +124,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("radiogroup").getAttribute("data-gap")).toBe("8");
 });
 
-test("the group follows the pointer by default, without the hand cursor; its label and error stay plain", () => {
+test("the group follows the pointer by default, without the hand cursor; its label and error too", () => {
   followsThePointer(
     (base) => (
       <RadioGroup label="Plan" {...(base as object)}>
@@ -136,7 +133,7 @@ test("the group follows the pointer by default, without the hand cursor; its lab
     ),
     (container) => container.querySelector('[role="radiogroup"]')!,
   );
-  staysPlain(
+  followsThePointer(
     (labelBox) => (
       <RadioGroup label="Plan" labelBox={labelBox}>
         <Checkbox value="a" label="A" />
@@ -144,7 +141,7 @@ test("the group follows the pointer by default, without the hand cursor; its lab
     ),
     (container) => container.querySelector('[id$="-label"]')!,
   );
-  staysPlain(
+  followsThePointer(
     (errorBox) => (
       <RadioGroup label="Plan" error="Choose one." errorBox={errorBox}>
         <Checkbox value="a" label="A" />

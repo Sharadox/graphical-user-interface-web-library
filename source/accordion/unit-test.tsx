@@ -3,10 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Accordion } from "@sharadox/graphical-user-interface-web-library/accordion";
 import type { AccordionProperties } from "@sharadox/graphical-user-interface-web-library/accordion/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import {
-  followsThePointer,
-  staysPlain,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 
@@ -165,11 +162,11 @@ test("the whole, each item and each summary follow the pointer by default; only 
     (container) => container.querySelector("[aria-expanded]")!,
     { pressable: true },
   );
-  staysPlain(
+  followsThePointer(
     (heading) => <Accordion items={ITEMS} heading={heading} />,
     (container) => container.querySelector(".heading")!,
   );
-  staysPlain(
+  followsThePointer(
     (contentBox) => <Accordion items={ITEMS} contentBox={contentBox} />,
     (container) => container.querySelector('[id$="-0-region"] > * > *')!,
   );

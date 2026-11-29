@@ -113,6 +113,15 @@ const tinted = (bordered: boolean) => ({
   active: tint("active"),
 });
 
+/**
+ * Filled while hovered or pressed: its text color laid over its fill (or gradient) at the hover or pressed
+ * transparency, so it turns like every other variant.
+ */
+const shade = (state: "hover" | "active") => {
+  const layer = `color-mix(in srgb, var(--current-on-color) var(--transparent-${state}-color-rgb-alpha), transparent)`;
+  return { "box-background-image": `linear-gradient(${layer}, ${layer}), var(--current-color-gradient, none)` };
+};
+
 /** The variants: filled, outlined, transparent and inline (a box that sits in running text, like a link). */
 export const VARIANT_AXIS: Axis = {
   attribute: "data-variant",
@@ -134,6 +143,8 @@ export const VARIANT_AXIS: Axis = {
         ...UNBORDERED,
         "box-backdrop": "none",
       },
+      hover: shade("hover"),
+      active: shade("active"),
     },
     outlined: tinted(true),
     transparent: tinted(false),

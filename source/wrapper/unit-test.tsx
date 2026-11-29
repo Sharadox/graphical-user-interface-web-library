@@ -4,7 +4,7 @@ import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { staysPlain } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 test("the page's width, any element, and every box look", () => {
   const { container } = render(
@@ -33,8 +33,8 @@ test("it builds on Box: every base property reaches it and wins over its default
   );
 });
 
-test("it is a layout box: plain, with no states of its own unless given one", () => {
-  staysPlain(
+test("it is a layout box that follows the pointer like every box, unless given a state", () => {
+  followsThePointer(
     (base) => <Wrapper {...base}>Content</Wrapper>,
     (container) => container.firstElementChild!,
   );
