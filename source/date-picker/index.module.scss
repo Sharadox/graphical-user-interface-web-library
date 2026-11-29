@@ -33,13 +33,14 @@
   opacity: 0.6;
 }
 
-// Under the field, above what follows; nearly opaque behind the glass.
-.calendar {
+// Under the field, above what follows, glass.
+.panel {
   position: absolute;
   z-index: 20;
   inset-block-start: calc(100% + var(--scale-4));
   inset-inline-start: 0;
   inline-size: max-content;
+  max-inline-size: calc(100vw - 2 * var(--scale-16));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
   --presence-translate: 0 calc(-1 * var(--scale-4));
@@ -47,34 +48,99 @@
   @include presence.presence;
 }
 
-// By default (no variant passed to the calendar) a nearly opaque background behind the glass, so the days read.
+// Unless it is filled, a nearly opaque background behind the glass, so what is in it reads.
 .frosted {
   background: rgb(var(--background-color-rgb) / 90%);
 }
 
-:where(.month) {
+// As wide as a week of days in every view (days, months, years), so it never jumps.
+:where(.calendar) {
+  min-inline-size: calc(7 * var(--current-minimum-size) + 8px);
+}
+
+// The month and the year, side by side.
+:where(.title) {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-8);
+}
+
+:where(.heading) {
   font-weight: 600;
   text-transform: capitalize;
 }
 
-:where(.grid) {
-  border-collapse: collapse;
+// One pixel between days.
+.grid {
+  border-collapse: separate;
+  border-spacing: 1px;
+  margin: -1px;
 }
 
+// In the calendar's own color, softer, so it reads on any fill.
 :where(.weekday) {
   padding-block: var(--scale-4);
-  color: var(--middleground-color);
+  opacity: 0.7;
   font-size: var(--current-font-size);
   font-weight: 500;
 }
 
-:where(.cell) {
-  padding: 1px;
+.cell {
+  padding: 0;
   text-align: center;
 }
 
-// The chosen day, active, still takes a press (it is chosen again and the calendar closes): the hand cursor.
-.day[data-state="active"] {
+// The months and years, a pixel apart (a gap passed wins), as wide as the days.
+.selector:not([data-gap]) {
+  gap: 1px;
+}
+
+:where(.row) {
+  display: flex;
+  gap: 1px;
+}
+
+:where(.item) {
+  display: flex;
+  flex: 1;
+}
+
+:where(.item) > * {
+  flex: 1;
+}
+
+// The years scroll, a few rows at a time.
+:where(.years) {
+  position: relative;
+  max-block-size: calc(6 * var(--current-minimum-size) + 5px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--foreground-border-color) transparent;
+  overscroll-behavior: contain;
+}
+
+// The time's columns scroll on their own, as tall as seven options.
+:where(.columns) {
+  display: flex;
+}
+
+:where(.column) {
+  position: relative;
+  gap: 1px;
+  max-block-size: calc(7 * var(--current-minimum-size) + 6px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--foreground-border-color) transparent;
+  overscroll-behavior: contain;
+}
+
+:where(.column) > * {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+// A chosen day, month, year or time, active, still takes a press: the hand cursor.
+.choice[data-state="active"] {
   cursor: pointer;
 }
 
