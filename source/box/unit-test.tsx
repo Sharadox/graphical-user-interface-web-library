@@ -625,3 +625,10 @@ test("an undefined caller property is dropped by ownProperties; the piece's own 
   expect(merged.corner).toBe("square");
   expect("aria-current" in merged).toBe(true);
 });
+
+test("a sized box without sections is exactly its size too: its own line of text fits inside it (a small badge is 16)", () => {
+  const sheet = compile(join(process.cwd(), "source/box/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.box\) \{[^}]*line-height: min\(var\(--line-height\) \* 1em, var\(--box-line-limit\)\);/);
+});

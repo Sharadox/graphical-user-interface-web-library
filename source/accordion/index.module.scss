@@ -6,8 +6,9 @@
 // The summary: a box (its layout, alignment, border and fill are its own properties), as wide as its item.
 :where(.button) {
   inline-size: 100%;
-  min-block-size: var(--large-minimum-size);
-  padding: var(--scale-12) var(--scale-16);
+  // Its item's size less the item's edge, so a closed item is exactly 16, 32 or 48 pixels tall.
+  min-block-size: calc(var(--current-minimum-size) - 2 * var(--line-thickness));
+  padding: 0 var(--current-section-padding);
   // A title, in its color's active color.
   color: var(--title-color, var(--current-active-color));
   font: inherit;
@@ -47,5 +48,5 @@
 
 // A box: its layout and text alignment are its own properties.
 :where(.content) {
-  padding: 0 var(--scale-16) var(--scale-16);
+  padding: 0 var(--current-section-padding) var(--current-section-padding);
 }

@@ -26,7 +26,8 @@
   color: var(--box-text-color);
   -webkit-text-fill-color: var(--box-text-fill);
   font-family: var(--font-family);
-  line-height: var(--line-height);
+  // A sized box's own line of text fits inside its minimum size (no limit on an unsized one).
+  line-height: min(calc(var(--line-height) * 1em), var(--box-line-limit));
   text-align: var(--box-text-align);
   text-decoration: none;
   // The box's own values don't pass down (they are registered without inheritance); its sections take these.
