@@ -365,3 +365,30 @@ test("a click outside a rounded corner misses the box: its content and sections 
     /\.box\[data-interactive\]\) > :where\(\.content, \.section\) :where\(input, textarea, select, button, a\[href\], label, \[role\], \[tabindex\]\) \{\s*pointer-events: auto;/,
   );
 });
+
+import { ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
+
+test("a piece's own handlers join the caller's: the caller's runs first, and the piece's unless it was prevented", () => {
+  const calls: string[] = [];
+  const merged = ownProperties(
+    { onClick: () => calls.push("caller"), onFocus: () => calls.push("caller focus"), title: "passed" },
+    { onClick: () => calls.push("own"), onKeyDown: () => calls.push("own key"), role: "tab" },
+  );
+  expect(merged.title).toBe("passed");
+  expect(merged.role).toBe("tab");
+  (merged.onClick as (event: { defaultPrevented: boolean }) => void)({ defaultPrevented: false });
+  (merged.onFocus as () => void)();
+  (merged.onKeyDown as () => void)();
+  expect(calls).toEqual(["caller", "own", "caller focus", "own key"]);
+  calls.length = 0;
+  const prevented = ownProperties(
+    { onClick: (event: { preventDefault: () => void }) => event.preventDefault() },
+    { onClick: () => calls.push("own") },
+  );
+  const event: { defaultPrevented: boolean; preventDefault: () => void } = {
+    defaultPrevented: false,
+    preventDefault: () => (event.defaultPrevented = true),
+  };
+  (prevented.onClick as (event: unknown) => void)(event);
+  expect(calls).toEqual([]);
+});

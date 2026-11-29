@@ -69,6 +69,29 @@ export function partProperties(piece: PartProperties, part: PartProperties | und
   return { ...inherited, ...part };
 }
 
+type Handler = (event: { defaultPrevented?: boolean } | undefined, ...rest: unknown[]) => unknown;
+
+/**
+ * A piece's own properties over the caller's: its own win (roles, ids, what makes it work), except its event
+ * handlers, which join the caller's instead of replacing them: the caller's runs first, then the piece's, unless the
+ * caller prevented the event's default.
+ *
+ * @example
+ * <Box {...ownProperties(base, { role: "tab", onClick: choose })} />
+ */
+export function ownProperties<Caller extends object, Own extends object>(caller: Caller, own: Own): Caller & Own {
+  const merged = { ...caller, ...own } as Record<string, unknown>;
+  for (const [key, handler] of Object.entries(own)) {
+    const theirs = (caller as Record<string, unknown>)[key];
+    if (!/^on[A-Z]/.test(key) || typeof handler !== "function" || typeof theirs !== "function") continue;
+    merged[key] = (event: Parameters<Handler>[0], ...rest: unknown[]) => {
+      (theirs as Handler)(event, ...rest);
+      if (!event?.defaultPrevented) return (handler as Handler)(event, ...rest);
+    };
+  }
+  return merged as Caller & Own;
+}
+
 /**
  * The base of every piece: a flex box, centered on both axes and in its text unless told otherwise, wearing any
  * variant, color, color style, corner, line and size, each for every width or per breakpoint, with an optional
