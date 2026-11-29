@@ -17,7 +17,7 @@ export interface Notification {
 }
 
 export interface NotificationContextValue {
-  /** Shows a notification for a few seconds (`error`s stay twice as long); a `success` by default. */
+  /** Shows a notification for a few seconds (`error`s stay twice as long); `plain` (index, no icon) by default. */
   notify(message: string, tone?: Notification["tone"]): void;
 }
 

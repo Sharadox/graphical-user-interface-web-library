@@ -2,6 +2,14 @@
 
 ## 0.2.0
 
+- The corner style `rounded-square` is now `rounded` (still 4px, the default).
+- A new variant, `no-background`: like transparent, never a background in any state.
+- The active state keeps the hand cursor, like hover.
+- Defaults: badges small, avatars index, number fields' buttons no-background and square. Notifications take their
+  tone's color (success, information, warn, error); a notification given no tone is `plain` (index, no icon).
+- A password `TextField` has an eye button in its suffix to show and hide it (`showPasswordLabel`, `passwordButton`).
+- Typing in the date picker opens its panel. A tip's bubble sits over its button again (centered axes span the
+  anchor). A radio follows the pointer like a checkbox, and is active when checked.
 - The keyboard's focus ring is outside the piece: 1px away, twice a line thick, magenta (the new `focus` color),
   following its corners, only for the keyboard (`…/focus-source`). The `--*-focus-color*` and `--box-focus-color`
   variables are gone. A field is active while its control has focus.

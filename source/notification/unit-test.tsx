@@ -39,9 +39,9 @@ test("shows each notification in the region, then lets it go after its time", ()
   const region = screen.getByRole("region", { name: "Notifications" });
   expect(region.textContent).toContain("Saved.");
   expect(screen.getByRole("status").textContent).toContain("Saved.");
-  // Every tone is an outlined glass card in its tone's color (success by default), pressed for good (the active
-  // look); its icon tells the tone.
-  expect(screen.getByRole("status").getAttribute("data-color")).toBe("success");
+  // Every tone is an outlined glass card in its tone's color, pressed for good (the active look); a notification
+  // given no tone is plain: index, with no icon.
+  expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
   expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
   fireEvent.click(screen.getByText("warn"));

@@ -130,7 +130,7 @@ export function NotificationProvider({
   const dismiss = useCallback((id: number) => setNotifications((all) => all.filter((item) => item.id !== id)), []);
   const value = useMemo<NotificationContextValue>(
     () => ({
-      notify: (message, tone = "success") =>
+      notify: (message, tone = "plain") =>
         setNotifications((all) => [...all, { id: ++next.current, message, tone }].slice(-4)),
     }),
     [],

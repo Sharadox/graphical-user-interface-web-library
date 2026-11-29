@@ -150,7 +150,7 @@ export function TextField(properties: TextFieldProperties) {
                   color={color}
                   size="medium"
                   square
-                  icon={shown ? "key" : "lock"}
+                  icon={shown ? "eye-off" : "eye"}
                   {...(ownProperties(partProperties(base, passwordButton as PartProperties), {
                     ...(control.disabled === true && { disabled: true }),
                     "aria-label": showPasswordLabel,
