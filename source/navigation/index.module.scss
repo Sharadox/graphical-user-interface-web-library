@@ -1,18 +1,29 @@
 @use "presence";
 
-// The bar: sticky, see-through over the page (glass), a line under it. Plain classes, to beat the box's own values.
+// The bar: sticky, glass over the page. Plain classes, to beat the box's own values.
 .bar {
   position: sticky;
   z-index: 50;
   inset-block-start: 0;
   min-block-size: var(--bar-height, 64px);
-  padding-block: var(--scale-8);
-  border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
-  // Its line runs across the whole screen: no corners.
-  border-radius: 0;
-  background: rgb(var(--background-color-rgb) / 80%);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
+}
+
+// Its defaults, each set only while its look isn't passed, so a passed one shows: see-through over the page with a
+// line under it (no variant), no corners, as its line runs across the whole screen (no corner), and room above and
+// below (no padding).
+.lined {
+  border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+  background: rgb(var(--background-color-rgb) / 80%);
+}
+
+.straight {
+  border-radius: 0;
+}
+
+.padded {
+  padding-block: var(--scale-8);
 }
 
 :where(.brand) {
@@ -25,12 +36,20 @@
   z-index: 49;
   inset: var(--bar-height, 64px) 0 0;
   overflow-y: auto;
-  padding: var(--scale-16) var(--wrapper-padding) var(--scale-32);
-  background: var(--background-color);
   overscroll-behavior: contain;
   --presence-translate: 0 calc(-1 * var(--scale-8));
 
   @include presence.presence;
+}
+
+// Its defaults, set only while its own variant and padding aren't passed: the page's background, and the page's
+// room on each side.
+.opaque {
+  background: var(--background-color);
+}
+
+.menuPadded {
+  padding: var(--scale-16) var(--wrapper-padding) var(--scale-32);
 }
 
 .menuLink {

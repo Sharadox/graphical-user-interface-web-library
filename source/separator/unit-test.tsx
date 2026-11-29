@@ -25,15 +25,25 @@ test("vertical, between items in a row", () => {
   expect(rule.className).toContain("custom");
 });
 
-test("a gradient color's separator is its gradient on a whole line, the flat border color on dotted and dashed ones", () => {
+test("a gradient color's separator is its gradient in every line style where a background clips to a border's dots and dashes; elsewhere on a whole line only", () => {
   const sheet = compile(join(process.cwd(), "source/separator/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
-  }).css;
-  expect(sheet).toMatch(
-    /color-mix\(in srgb, transparent calc\(var\(--current-color-gradient-weight\) \* var\(--line-solid\)\), var\(--current-border-color\)\)/,
+  }).css.replace(/\s+/g, " ");
+  const [fallback, supported = ""] = sheet.split("@supports (background-clip: border-area)");
+  // Elsewhere, dotted and dashed lines keep the flat border color.
+  expect(fallback).toMatch(
+    /border: 0 var\(--line-style\) color-mix\(in srgb, transparent calc\(var\(--current-color-gradient-weight\) \* var\(--line-solid\)\), var\(--current-border-color\)\);/,
   );
-  expect(sheet).toMatch(/background: var\(--current-transparent-color-gradient, none\) border-box/);
-  expect(sheet).toMatch(/background-size: calc\(var\(--line-solid\) \* 100%\) calc\(var\(--line-solid\) \* 100%\)/);
+  expect(fallback).toMatch(/border-block-start-width: var\(--line-thickness\);/);
+  expect(fallback).toMatch(/background: var\(--current-transparent-color-gradient, none\) border-box/);
+  expect(fallback).toMatch(/background-size: calc\(var\(--line-solid\) \* 100%\) calc\(var\(--line-solid\) \* 100%\)/);
+  expect(supported).toContain(
+    ".separator { border-color: color-mix(in srgb, transparent var(--current-color-gradient-weight), var(--current-border-color)); background: var(--current-transparent-color-gradient, none) border-box; background-clip: border-area; }",
+  );
+  // Vertical moves the line to another side only: its style and color stay.
+  expect(sheet).toContain(
+    ".separator[data-orientation=vertical] { border-block-start-width: 0; border-inline-start-width: var(--line-thickness); }",
+  );
 });
 
 test("takes a color style and corner too", () => {

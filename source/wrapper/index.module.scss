@@ -5,5 +5,9 @@
   inline-size: 100%;
   max-inline-size: var(--wrapper-width);
   margin-inline: auto;
+}
+
+// Its room on each side, while no padding is passed.
+.padded {
   padding-inline: var(--wrapper-padding);
 }

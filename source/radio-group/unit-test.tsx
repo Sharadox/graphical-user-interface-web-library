@@ -101,6 +101,8 @@ test("its label, error and checkboxes are parts, each with every base property",
       </RadioGroup>
     ),
     (container) => container.querySelector("[data-square]")!,
+    // Aria attributes go to each native radio: the mark is hidden from screen readers.
+    { without: ["aria-describedby"] },
   );
 });
 
@@ -154,4 +156,49 @@ test("the group follows the pointer by default, without the hand cursor; its lab
 test("its label and error are the size's text size", () => {
   expect(fontSizes(compiledStyle("radio-group"), ".label")).toEqual(["var(--current-font-size)"]);
   expect(fontSizes(compiledStyle("radio-group"), ".error")).toEqual(["var(--current-font-size)"]);
+});
+
+test("pressing the chosen radio unchecks it: nothing is chosen, and onChange is told null", () => {
+  const change = vi.fn();
+  render(
+    <RadioGroup label="Contact" defaultValue="email" onChange={change}>
+      <Checkbox value="email" label="Email" />
+      <Checkbox value="phone" label="Phone" />
+    </RadioGroup>,
+  );
+  const [email, phone] = screen.getAllByRole("radio") as HTMLInputElement[];
+  fireEvent.click(email!);
+  expect(change).toHaveBeenLastCalledWith(null);
+  expect(email!.checked).toBe(false);
+  expect(phone!.checked).toBe(false);
+  expect(mark(email!).getAttribute("data-variant")).toBe("outlined");
+  // Clicking its words does the same.
+  fireEvent.click(phone!);
+  expect(phone!.checked).toBe(true);
+  fireEvent.click(screen.getByText("Phone"));
+  expect(change).toHaveBeenLastCalledWith(null);
+  expect(phone!.checked).toBe(false);
+});
+
+test("controlled: null chooses nothing, and pressing the chosen radio asks for null", () => {
+  const change = vi.fn();
+  const { rerender } = render(
+    <RadioGroup label="Contact" value="email" onChange={change}>
+      <Checkbox value="email" label="Email" />
+      <Checkbox value="phone" label="Phone" />
+    </RadioGroup>,
+  );
+  const [email, phone] = screen.getAllByRole("radio") as HTMLInputElement[];
+  fireEvent.click(email!);
+  expect(change).toHaveBeenLastCalledWith(null);
+  // Until the owner says so, it stays chosen.
+  expect(email!.checked).toBe(true);
+  rerender(
+    <RadioGroup label="Contact" value={null} onChange={change}>
+      <Checkbox value="email" label="Email" />
+      <Checkbox value="phone" label="Phone" />
+    </RadioGroup>,
+  );
+  expect(email!.checked).toBe(false);
+  expect(phone!.checked).toBe(false);
 });

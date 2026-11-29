@@ -6,6 +6,7 @@ import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import type {
   DatePickerButtonProperties,
@@ -85,7 +86,8 @@ const deviceToday = () => {
  * buttons change month; days outside `min` and `max` can't be chosen; a press outside closes. Days are `yyyy-mm-dd`,
  * free of time zones, and with a `name` the day goes in a hidden field for forms.
  *
- * It builds on Box: every base property reaches its field box (a `div` by default; `className` too) and wins over
+ * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its button, an
+ * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
  * its defaults (outlined, index or the error color, the calendar suffix). Its parts, each taking the look of the box
  * it sits in first: `calendar`, the calendar panel; `navigation`, the row with the month and its buttons;
  * `previousMonthButton` and `nextMonthButton`; and `day`, every day's button (the buttons stay buttons).
@@ -120,8 +122,10 @@ export function DatePicker(properties: DatePickerProperties) {
     nextMonthButton,
     day: dayPart,
     children,
-    ...base
+    ...given
   } = properties;
+  // Aria attributes go to the button, which a screen reader reads; everything else to the field box.
+  const { aria, rest: base } = splitAria(given);
   // The calendar takes the field's look; everything in it, the calendar's.
   const panel = partProperties(base, calendarPart);
   const navigation = partProperties(panel, navigationPart);
@@ -215,7 +219,7 @@ export function DatePicker(properties: DatePickerProperties) {
             className={classNames(styles.field, className)}
           >
             <button
-              {...control}
+              {...controlAria(aria, control)}
               ref={field}
               type="button"
               aria-haspopup="dialog"
@@ -244,7 +248,11 @@ export function DatePicker(properties: DatePickerProperties) {
                 "aria-labelledby": `${control.id}-label`,
                 ...(calendar.leaving && { "data-leaving": "" }),
                 onAnimationEnd: calendar.onAnimationEnd,
-                className: classNames(styles.calendar, panel.className),
+                className: classNames(
+                  styles.calendar,
+                  calendarPart?.variant === undefined && styles.frosted,
+                  panel.className,
+                ),
               })}
             >
               <Box justify="space-between" gap={8} {...navigation}>

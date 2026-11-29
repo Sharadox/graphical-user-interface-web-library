@@ -1,9 +1,11 @@
 import {
+  INHERIT_COLOR,
   INHERIT_COLOR_STYLE,
   isReference,
 } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
 import {
   BOX_INITIAL_VALUES,
+  VARIANT_AXIS,
   boxAxes,
   glowHorizontal,
   glowVertical,
@@ -178,14 +180,40 @@ function derivedDeclarations(name: string, color: ColorDefinition): Declarations
 /** The same formulas for the color a component wears (`--current-*`), derived on the component itself. */
 const CURRENT: Declarations = formulas("current");
 
+/** A color's sources: its channels, parts, focus ring, gradient and flags. */
+const SOURCES = ["color-rgb", ...PARTS.map((part) => `${part}-color-rgb`), "focus-color-rgb", ...GRADIENT_VALUES];
+
 /** Points a component's current values at one color: its channels, parts, gradient and flags. */
-const currentColor = (name: string): Declarations =>
-  take("current", name, [
-    "color-rgb",
-    ...PARTS.map((part) => `${part}-color-rgb`),
-    "focus-color-rgb",
-    ...GRADIENT_VALUES,
-  ]);
+const currentColor = (name: string): Declarations => take("current", name, SOURCES);
+
+/** What a scope hands down to a child of color `inherit` (`--inherited-*`): its own current color. */
+const HANDED_DOWN: Declarations = take("inherited", "current", SOURCES);
+
+/**
+ * What a filled box hands down instead: the text on its fill, flat, with the fill as the text on it and its focus
+ * ring, so an inheriting child always shows on it.
+ */
+const HANDED_DOWN_ON_FILL: Declarations = SOURCES.map((source) => {
+  const values: Record<string, string> = {
+    "on-color-rgb": "var(--current-background-color-rgb)",
+    "focus-color-rgb": "var(--current-background-color-rgb)",
+    "color-gradient-weight": "0%",
+    "color-gradient-display": "none",
+    "text-fill": "currentcolor",
+    "text-clip": "border-box",
+  };
+  const value = values[source] ?? (source.endsWith("-gradient") ? "initial" : "var(--current-on-color-rgb)");
+  return `--inherited-${source}:${value}`;
+});
+
+/**
+ * A child of color `inherit` wears what its parent handed down and passes it on as it is: never from its own current
+ * color, which would loop.
+ */
+const INHERITING: Declarations = [
+  ...take("current", "inherited", SOURCES),
+  ...SOURCES.map((source) => `--inherited-${source}:inherit`),
+];
 
 const declare = (declarations: AxisDeclarations): Declarations =>
   Object.entries(declarations).map(([name, value]) => `--${name}:${value}`);
@@ -230,6 +258,16 @@ function attributeRules(configuration: InterfaceConfiguration, breakpoint?: numb
   );
   for (const name of Object.keys(configuration.colors))
     rules.push(block(select("data-color", name, breakpoint), currentColor(name)));
+  rules.push(block(select("data-color", INHERIT_COLOR, breakpoint), INHERITING));
+  // Each variant hands down its color at no weight (an inheriting child's own `inherit` wins): a filled one the text
+  // on its fill, the others their color again, so one set at a breakpoint replaces a filled one.
+  for (const name of Object.keys(VARIANT_AXIS.values))
+    rules.push(
+      block(
+        `:where(${select("data-variant", name, breakpoint)})`,
+        name === "filled" ? HANDED_DOWN_ON_FILL : HANDED_DOWN,
+      ),
+    );
   for (const name of Object.keys(configuration.cornerStyles))
     rules.push(block(select("data-style-corner", name, breakpoint), [`--corner-radius:var(--${name}-corner-radius)`]));
   for (const name of Object.keys(configuration.lineStyles))
@@ -259,6 +297,9 @@ function attributeRules(configuration: InterfaceConfiguration, breakpoint?: numb
  *   `--red-border-color`, `--red-on-color`, `--red-color-paint`…), so switching a style changes only the sources;
  * - `[data-color="red"]` points a component's `--current-*` values at red, derived on the component, so overriding a
  *   shared value (an alpha) on one component changes only that component;
+ * - `[data-color="inherit"]` follows the parent instead: every scope with a color hands its current color down
+ *   (`--inherited-*`), a filled box the text on its fill, so the child always shows (a filled box of color `inherit`
+ *   passes on what it was handed, not its own fill's text);
  * - `data-style-corner`, `data-style-line` and `data-size` switch their values the same way;
  * - every attribute has a version per breakpoint (`data-color-960`), mobile first.
  *
@@ -290,11 +331,15 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
   const inherit = defaultColorStyle === INHERIT_COLOR_STYLE;
   const starting = inherit ? inheritColorStyles.light : defaultColorStyle;
   const scope = [":root", "[data-style-color]", ...breakpoints.map((breakpoint) => `[data-style-color-${breakpoint}]`)];
+  const colored = [":root", "[data-color]", ...breakpoints.map((breakpoint) => `[data-color-${breakpoint}]`)];
   const rules = [
     // A box's values stay on the box: one inside another starts plain, not with its parent's border or background.
     ...Object.entries(BOX_INITIAL_VALUES).map(
       ([name, value]) => `@property --${name}{syntax:"*";inherits:false;initial-value:${value}}`,
     ),
+    // Every scope with a color hands it down to a child of color `inherit`, first and at no weight, so a variant's
+    // (a filled box hands down the text on its fill) and the inheriting child's own win.
+    block(`:where(${[...colored, ...scope.slice(1)].join(",")})`, HANDED_DOWN),
     block(":root", root),
     block(`:root,${select("data-style-color", starting)}`, colorStyleDeclarations(configuration, starting)),
     ...attributeRules(configuration).filter((rule) => !rule.startsWith(`${select("data-style-color", starting)}{`)),

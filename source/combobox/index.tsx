@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field } from "@sharadox/graphical-user-interface-web-library/field";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
@@ -29,7 +30,8 @@ export function matches(label: string, typed: string): boolean {
  * of the ones that match. The arrows, Home and End move, Enter chooses, Escape closes and puts back the chosen
  * option's words, and a click outside closes. With a `name`, the chosen value goes in a hidden field for forms.
  *
- * It builds on Box: every base property reaches its field box (a `div` by default; `className` too) and wins over
+ * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its input, an
+ * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
  * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
  * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first.
  *
@@ -55,8 +57,10 @@ export function Combobox(properties: ComboboxProperties) {
     listbox,
     option,
     children,
-    ...base
+    ...given
   } = properties;
+  // Aria attributes go to the input, which a screen reader reads; everything else to the field box.
+  const { aria, rest: base } = splitAria(given);
   const [own, setOwn] = useState(defaultValue ?? "");
   const chosen = value ?? own;
   const words = (chosenValue: string) => options.find((each) => each.value === chosenValue)?.label ?? "";
@@ -134,7 +138,7 @@ export function Combobox(properties: ComboboxProperties) {
             className={className}
           >
             <input
-              {...control}
+              {...controlAria(aria, control)}
               type="text"
               role="combobox"
               autoComplete="off"

@@ -55,7 +55,7 @@ export function Listbox({
         tabIndex: -1,
         ...(leaving && { "data-leaving": "" }),
         onAnimationEnd,
-        className: classNames(styles.list, className),
+        className: classNames(styles.list, base.variant === undefined && styles.frosted, className),
       })}
       ref={list}
     >

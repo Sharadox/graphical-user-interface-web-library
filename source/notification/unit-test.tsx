@@ -80,8 +80,25 @@ test("its own background is glass", () => {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(
-    /\.notification \{[^}]*background: [^;]+;[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
+    /\.notification \{[^}]*-webkit-backdrop-filter: blur\(var\(--glass-blur\)\);[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/,
   );
+  // Its nearly opaque background is a default: a passed variant shows its own.
+  expect(sheet).not.toMatch(/\.notification \{[^}]*background:/);
+  expect(sheet).toMatch(/\.frosted \{[^}]*background: rgb\(var\(--background-color-rgb\) ?\/ ?85%\)/);
+});
+
+test("a variant passed to the notifications shows, in place of the glass background", () => {
+  const { unmount } = setUp();
+  fireEvent.click(screen.getByText("save"));
+  expect(screen.getByRole("status").className).toMatch("frosted");
+  unmount();
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" variant="filled">
+      <Trigger />
+    </NotificationProvider>,
+  );
+  fireEvent.click(screen.getByText("save"));
+  expect(screen.getByRole("status").className).not.toMatch("frosted");
 });
 
 test("sits at the end of the top by default, or anywhere along each axis; every notification wears the looks given", () => {
@@ -177,6 +194,20 @@ test("each close button builds on Box (always a button), taking its notification
   const button = screen.getByRole("button", { name: "Dismiss" });
   expect(button.getAttribute("data-style-corner")).toBe("circle");
   expect(button.getAttribute("data-size")).toBe("large");
+});
+
+test("each close button is its notification's size (medium by default), unless its part sets one", () => {
+  for (const size of [undefined, "small", "medium", "large"]) {
+    render(
+      <NotificationProvider label="Notifications" dismissLabel="Dismiss" size={size}>
+        <Notify />
+      </NotificationProvider>,
+    );
+    const button = screen.getByRole("button", { name: "Dismiss" });
+    expect(button.getAttribute("data-size")).toBe(size ?? null);
+    expect(button.closest("[role=status], [role=alert]")!.getAttribute("data-size")).toBe(size ?? null);
+    cleanup();
+  }
 });
 
 test("a notification comes in with a fade and leaves the same way, backwards, before it goes", () => {

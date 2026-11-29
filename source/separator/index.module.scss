@@ -1,29 +1,33 @@
-// The color's border color in the line style and thickness; a gradient color's line is its transparent gradient on
-// a whole line (its flat color hides there), and the flat border color on dotted and dashed ones (the gradient's
+@use "gradient-line";
+
+// The color's border color in the line style and thickness; a gradient color's line is its transparent gradient in
+// every line style where the browser clips a background to a border's dots and dashes. Elsewhere it is the gradient
+// on a whole line (its flat color hides there), and the flat border color on dotted and dashed ones (the gradient's
 // size falls to nothing). Plain classes, so its border and background beat the box's own (zero-weight) ones; a line
 // has no corners.
 .separator {
   flex: none;
   align-self: stretch;
   margin: 0;
-  border: 0;
-  border-radius: 0;
-  border-block-start: var(--line-thickness) var(--line-style)
+  border: 0 var(--line-style)
     color-mix(
       in srgb,
       transparent calc(var(--current-color-gradient-weight) * var(--line-solid)),
       var(--current-border-color)
     );
+  border-block-start-width: var(--line-thickness);
+  border-radius: 0;
   background: var(--current-transparent-color-gradient, none) border-box;
   background-size: calc(var(--line-solid) * 100%) calc(var(--line-solid) * 100%);
+  @include gradient-line.painted(
+    var(--current-border-color),
+    var(--current-transparent-color-gradient, none),
+    var(--current-color-gradient-weight)
+  );
 }
 
+// Vertical moves the line to the inline start: its style and color stay.
 .separator[data-orientation="vertical"] {
-  border-block-start: 0;
-  border-inline-start: var(--line-thickness) var(--line-style)
-    color-mix(
-      in srgb,
-      transparent calc(var(--current-color-gradient-weight) * var(--line-solid)),
-      var(--current-border-color)
-    );
+  border-block-start-width: 0;
+  border-inline-start-width: var(--line-thickness);
 }

@@ -282,6 +282,38 @@ test("the edge is a border on outlined boxes and padding on the others, around t
   );
 });
 
+test("the elements inside a section sit 8 pixels apart, 4 in running text, where the sections also sit 4 from the text; a gap given wins", () => {
+  const box = css().replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+  const chosen = "var(--box-gap-chosen) * var(--box-gap) + (1 - var(--box-gap-chosen))";
+  // Between the box's own children: its gap when given; nothing by default, but 4 pixels in running text.
+  expect(box).toMatch(
+    new RegExp(
+      `:where\\(\\.box\\) \\{[^}]*gap: ${`calc(${chosen} * var(--box-inline) * var(--inline-element-gap));`.replace(/[()*+]/g, "\\$&")}`,
+    ),
+  );
+  // Between the elements inside the content, a prefix or a suffix (an icon and its words): the box's gap when given,
+  // otherwise 8 pixels, or 4 in running text.
+  expect(box).toContain(
+    `--section-element-gap: calc(${chosen} * (var(--box-inline) * var(--inline-element-gap) + (1 - var(--box-inline)) * var(--element-gap)));`,
+  );
+  expect(box).toMatch(/:where\(\.content\) \{[^}]*gap: var\(--section-element-gap\);/);
+  expect(box).toMatch(/:where\(\.section\) \{[^}]*gap: var\(--section-element-gap\);/);
+  expect(box).not.toMatch(/gap: inherit/);
+});
+
+test("color inherit is an attribute like any color, at every breakpoint", () => {
+  render(
+    <Box variant="filled" color="red">
+      <Box as="span" color={{ base: "inherit", 960: "blue" }}>
+        Inside
+      </Box>
+    </Box>,
+  );
+  const inside = screen.getByText("Inside");
+  expect(inside.getAttribute("data-color")).toBe("inherit");
+  expect(inside.getAttribute("data-color-960")).toBe("blue");
+});
+
 test("the line between a section and the content follows the box's direction, at every breakpoint", () => {
   const box = css();
   // The box passes down the side its direction leads from (set with the direction, per breakpoint, by the style
@@ -401,6 +433,29 @@ test("a field's typed text is never clipped from a gradient (the browser draws i
   expect(css()).toMatch(
     /\.box\[data-field\]\)[^{]*\{[^}]*background-image: none, var\(--box-background-image\);[^}]*-webkit-text-fill-color: currentcolor/,
   );
+});
+
+test("where a background clips to a border's dots and dashes, a gradient color's border and section lines are its gradient in every line style", () => {
+  const sheet = css().replace(/\s+/g, " ");
+  const supported = sheet.split("@supports (background-clip: border-area)").slice(1).join(" ");
+  // Elsewhere only a whole line shows the gradient; dotted and dashed ones keep the flat color.
+  expect(sheet).toMatch(/transparent calc\(var\(--box-border-gradient-weight\) \* var\(--line-solid\)\)/);
+  // The box's flat border hides whole for a gradient color (a flat color's weight is 0%: its native border stays).
+  expect(supported).toMatch(
+    /:where\(\.box\) \{ border-color: color-mix\(in srgb, transparent var\(--box-border-gradient-weight\), var\(--box-border-color\)\); \}/,
+  );
+  // Its ring is drawn in the line style, its gradient clipped to the dots and dashes the browser draws along the
+  // corners, instead of masked to a whole ring.
+  expect(supported).toMatch(
+    /:where\(\.box\)::after \{ border-color: color-mix\(in srgb, transparent 100%, transparent\); background: var\(--ring-paint\) border-box; background-clip: border-area; border-style: var\(--line-style\); mask: none; opacity: 1; \}/,
+  );
+  // The lines between sections take the box's gradient the same way, where it's drawn.
+  expect(sheet).toMatch(/--section-border-paint: var\(--box-border-paint\);/);
+  expect(sheet).toMatch(/--section-border-gradient-weight: var\(--box-border-gradient-weight\);/);
+  for (const section of ["prefix", "suffix"])
+    expect(supported).toContain(
+      `:where(.box) > :where([data-section=${section}]) { border-color: color-mix(in srgb, transparent var(--section-border-gradient-weight), var(--section-border-color)); background: var(--section-border-paint) border-box; background-clip: border-area; }`,
+    );
 });
 
 test("a box without glass never blurs, even where a component glasses its own background", () => {
@@ -624,4 +679,11 @@ test("an undefined caller property is dropped by ownProperties; the piece's own 
   expect("color" in merged).toBe(false);
   expect(merged.corner).toBe("square");
   expect("aria-current" in merged).toBe(true);
+});
+
+test("a box's line height is a factor, so a heading inside follows its own text size", () => {
+  const sheet = compile(join(process.cwd(), "source/box/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.box\) \{[^}]*line-height: var\(--line-height\);/);
 });

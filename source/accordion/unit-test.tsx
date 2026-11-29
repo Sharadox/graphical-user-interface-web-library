@@ -171,3 +171,23 @@ test("the whole, each item and each summary follow the pointer by default; only 
     (container) => container.querySelector('[id$="-0-region"] > * > *')!,
   );
 });
+
+import { join as joinPath } from "node:path";
+import { compile as compileSass } from "sass";
+
+test("a closed item is exactly its size (16, 32 or 48): its summary is the size less the item's edge, padded like a section", () => {
+  const sheet = compileSass(joinPath(process.cwd(), "source/accordion/index.module.scss"), {
+    loadPaths: [joinPath(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(
+    /\.button\) \{[^}]*min-block-size: calc\(var\(--current-minimum-size\) - 2 \* var\(--line-thickness\)\);/,
+  );
+  expect(sheet).toMatch(/\.button\) \{[^}]*padding: 0 var\(--current-section-padding\);/);
+  expect(sheet).not.toMatch(/--large-minimum-size/);
+  // Its line of text fits inside it, so a small item is 16 too.
+  expect(sheet).toMatch(
+    /\.button\) \{[^}]*--box-line-limit: calc\(var\(--current-minimum-size\) - 2 \* var\(--line-thickness\)\);/,
+  );
+  // After its `font: inherit`, which would bring its parent's line height back.
+  expect(sheet).toMatch(/font: inherit;[^}]*line-height: min\(var\(--line-height\) \* 1em, var\(--box-line-limit\)\);/);
+});

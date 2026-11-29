@@ -243,6 +243,24 @@ test("its close button builds on Box (always a button), taking the panel's look 
   expect(close).toHaveBeenCalledOnce();
 });
 
+test("its close button is the dialog's size (medium by default), unless its part sets one", () => {
+  for (const size of [undefined, "small", "large"]) {
+    render(
+      <Dialog open onClose={() => {}} title="T" closeLabel="Close" size={size}>
+        Body
+      </Dialog>,
+    );
+    expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-size")).toBe(size ?? null);
+    cleanup();
+  }
+  render(
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close" size="large" closeButton={{ size: "small" }}>
+      Body
+    </Dialog>,
+  );
+  expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-size")).toBe("small");
+});
+
 test("its close button's own click joins the caller's; a prevented click closes nothing", () => {
   const click = vi.fn();
   const close = vi.fn();

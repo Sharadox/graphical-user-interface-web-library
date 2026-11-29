@@ -13,6 +13,10 @@ import styles from "./index.module.scss";
  * group's color, color style, corner, line, size and glass, then its `checkbox` part's, unless it sets its own.
  * Controlled (`value`) or not (`defaultValue`).
  *
+ * Pressing the chosen radio again unchecks it, leaving none chosen: a click on it or its words, or Space while it has
+ * the focus (Space presses a radio). `onChange` is then told `null`, and a controlled group shows none with
+ * `value={null}`. The arrow keys move the choice as native radios do, never leaving none.
+ *
  * It builds on Box: every base property goes to the group's box (a column) and wins over its defaults. Its parts,
  * each with every base property after the group's look: `labelBox`, `errorBox`, and `checkbox` (every checkbox's
  * properties).
@@ -39,9 +43,9 @@ export function RadioGroup(properties: RadioGroupProperties) {
     ...base
   } = properties;
   const id = useId();
-  const [own, setOwn] = useState(defaultValue);
+  const [own, setOwn] = useState<string | null>(defaultValue ?? null);
   const errorId = `${id}-error`;
-  const choose = (chosen: string) => {
+  const choose = (chosen: string | null) => {
     if (value === undefined) setOwn(chosen);
     onChange?.(chosen);
   };
@@ -68,7 +72,9 @@ export function RadioGroup(properties: RadioGroupProperties) {
       >
         {label}
       </Box>
-      <RadioGroupContext.Provider value={{ name: name ?? id, chosen: value ?? own, choose, disabled, look }}>
+      <RadioGroupContext.Provider
+        value={{ name: name ?? id, chosen: value === undefined ? own : value, choose, disabled, look }}
+      >
         {children}
       </RadioGroupContext.Provider>
       {error !== undefined && (

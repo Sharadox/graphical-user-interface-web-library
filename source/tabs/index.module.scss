@@ -1,10 +1,17 @@
 @use "presence";
 
-// A plain class, to beat the box's corners: the line runs straight.
-.list {
-  padding-block-end: var(--scale-8);
+// The list's defaults, each set only while its own look isn't passed (plain classes, to beat the box's values): a
+// line under it (no variant), running straight (no corner), with room above it (no padding).
+.lined {
   border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+}
+
+.straight {
   border-radius: 0;
+}
+
+.padded {
+  padding-block-end: var(--scale-8);
 }
 
 // A box: its text alignment and layout are its own properties.

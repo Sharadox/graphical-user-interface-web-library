@@ -32,7 +32,7 @@ export function Checkbox({ checked, defaultChecked = false, onChange, value, ...
         name={group.name}
         value={value}
         checked={group.chosen === value}
-        onChange={() => group.choose(value!)}
+        onChange={(next) => group.choose(next ? value! : null)}
       />
     );
   const current = checked ?? own;

@@ -85,11 +85,33 @@ test("the bar spans the screen (its line from edge to edge); its content sits in
   expect(wrapper.contains(screen.getByRole("navigation", { name: "Main" }))).toBe(true);
 });
 
-test("the bar's line runs across the screen, so it has no corners", () => {
+test("the bar's line runs across the screen, so it has no corners: defaults a passed look replaces", () => {
   const sheet = compile(join(process.cwd(), "source/navigation/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/\.bar \{[^}]*border-radius: 0/);
+  // Nothing forced on the bar itself: each default is a class of its own, dropped when its look is passed.
+  expect(sheet).not.toMatch(/\.bar \{[^}]*(border|background:|padding)/);
+  expect(sheet).toMatch(
+    /\.lined \{[^}]*border-block-end: [^}]*background: rgb\(var\(--background-color-rgb\) ?\/ ?80%\)/,
+  );
+  expect(sheet).toMatch(/\.straight \{[^}]*border-radius: 0/);
+  expect(sheet).toMatch(/\.padded \{[^}]*padding-block: var\(--scale-8\)/);
+  expect(sheet).not.toMatch(/\.menu \{[^}]*(background:|padding)/);
+  expect(sheet).toMatch(/\.opaque \{[^}]*background: var\(--background-color\)/);
+  expect(sheet).toMatch(/\.menuPadded \{[^}]*padding: /);
+});
+
+test("a passed variant, corner or padding shows on the bar and the menu, in place of their defaults", () => {
+  const { container, unmount } = render(opened({}));
+  const bar = screen.getByRole("banner");
+  for (const name of ["lined", "straight", "padded"]) expect(bar.className).toMatch(name);
+  for (const name of ["opaque", "menuPadded"]) expect(menuOf(container).className).toMatch(name);
+  unmount();
+  const again = render(
+    opened({ variant: "filled", corner: "circle", padding: 16, menu: { variant: "outlined", padding: 8 } }),
+  );
+  for (const name of ["lined", "straight", "padded"]) expect(screen.getByRole("banner").className).not.toMatch(name);
+  for (const name of ["opaque", "menuPadded"]) expect(menuOf(again.container).className).not.toMatch(name);
 });
 
 const draw = (parts: Partial<NavigationProperties>) => (
@@ -112,6 +134,21 @@ const opened = (parts: Partial<NavigationProperties>) => {
   return <Opened />;
 };
 const menuOf = (container: HTMLElement) => container.querySelector("[data-lenis-prevent]")!;
+
+test("the bar's links, actions and menu button are medium, the phone menu's links large, unless a size is passed", () => {
+  const { container, unmount } = render(opened({}));
+  const navigation = container.querySelector("[data-wrapper] > nav")!;
+  for (const link of navigation.querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("medium");
+  expect(container.querySelector("[data-wrapper] > :nth-child(3)")!.getAttribute("data-size")).toBe("medium");
+  expect(container.querySelector("[data-menu-toggle]")!.getAttribute("data-size")).toBe("medium");
+  for (const link of menuOf(container).querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("large");
+  unmount();
+  const again = render(draw({ size: "small", actionsBox: { size: "large" } }));
+  for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
+    expect(link.getAttribute("data-size")).toBe("small");
+  expect(again.container.querySelector("[data-wrapper] > :nth-child(3)")!.getAttribute("data-size")).toBe("large");
+  expect(again.container.querySelector("[data-menu-toggle]")!.getAttribute("data-size")).toBe("small");
+});
 
 test("it builds on Box: every base property reaches its bar and wins over its defaults", () => {
   buildsOnBox(

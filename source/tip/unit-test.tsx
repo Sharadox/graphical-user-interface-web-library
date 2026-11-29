@@ -161,3 +161,10 @@ test("its button and its bubble follow the pointer by default; only the button h
     (container) => container.querySelector('[role="tooltip"]')!,
   );
 });
+
+test("medium by default, like every piece: its button and its bubble", () => {
+  render(<Tip text="More about it." label="What's this?" />);
+  const button = screen.getByRole("button", { name: "What's this?" });
+  expect(button.getAttribute("data-size")).toBe("medium");
+  expect(document.querySelector("[role=tooltip]")!.getAttribute("data-size")).toBe("medium");
+});
