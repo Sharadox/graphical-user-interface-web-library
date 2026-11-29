@@ -39,12 +39,13 @@ test("shows each notification in the region, then lets it go after its time", ()
   const region = screen.getByRole("region", { name: "Notifications" });
   expect(region.textContent).toContain("Saved.");
   expect(screen.getByRole("status").textContent).toContain("Saved.");
-  // Every tone is an outlined glass card in index, pressed for good (the active look); its icon tells the tone.
+  // Every tone is an outlined glass card in its tone's color, pressed for good (the active look); a notification
+  // given no tone is plain: index, with no icon.
   expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
   expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
   fireEvent.click(screen.getByText("warn"));
-  expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("index");
+  expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("warn");
   act(() => void vi.advanceTimersByTime(1000));
   // Leaving the way it came, then gone.
   expect(screen.getAllByRole("status")[0]!.hasAttribute("data-leaving")).toBe(true);
@@ -58,7 +59,7 @@ test("errors are alerts that stay twice as long; hovering keeps one; the close b
   act(() => void vi.advanceTimersByTime(1500));
   const alert = screen.getByRole("alert");
   expect(alert.textContent).toContain("Broken.");
-  expect(alert.getAttribute("data-color")).toBe("index");
+  expect(alert.getAttribute("data-color")).toBe("error");
   fireEvent.mouseEnter(alert);
   act(() => void vi.advanceTimersByTime(5000));
   expect(screen.queryByRole("alert")).not.toBeNull();
@@ -66,6 +67,39 @@ test("errors are alerts that stay twice as long; hovering keeps one; the close b
   fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
   act(() => void vi.advanceTimersByTime(400));
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("each tone keeps its own color and icon; a plain notification is index, with no icon; a color passed wins", () => {
+  function Tones() {
+    const { notify } = useNotification();
+    useEffect(() => {
+      notify("Done.", "success");
+      notify("Note.", "information");
+      notify("Careful.", "warn");
+      notify("Just so you know.", "plain");
+    }, [notify]);
+    return null;
+  }
+  const { unmount } = render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss">
+      <Tones />
+    </NotificationProvider>,
+  );
+  const shown = screen.getAllByRole("status");
+  expect(shown.map((each) => each.getAttribute("data-color"))).toEqual(["success", "information", "warn", "index"]);
+  expect(shown.map((each) => each.querySelectorAll("svg").length)).toEqual([2, 2, 2, 1]);
+  unmount();
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" color="brand">
+      <Tones />
+    </NotificationProvider>,
+  );
+  expect(screen.getAllByRole("status").map((each) => each.getAttribute("data-color"))).toEqual([
+    "brand",
+    "brand",
+    "brand",
+    "brand",
+  ]);
 });
 
 test("keeps at most four, newest last; without a provider, notifying does nothing", () => {

@@ -7,17 +7,17 @@ import type {
 import type { ReactNode } from "react";
 
 /**
- * A notification after an action, in the interface's color of its tone: `success`, `information` and `warn` are
- * polite, `error` is an alert.
+ * A notification after an action, in the interface's color of its tone (index for `plain`, which has no icon):
+ * `success`, `information`, `warn` and `plain` are polite, `error` is an alert.
  */
 export interface Notification {
   id: number;
   message: string;
-  tone: "success" | "information" | "warn" | "error";
+  tone: "success" | "information" | "warn" | "error" | "plain";
 }
 
 export interface NotificationContextValue {
-  /** Shows a notification for a few seconds (`error`s stay twice as long). */
+  /** Shows a notification for a few seconds (`error`s stay twice as long); `plain` (index, no icon) by default. */
   notify(message: string, tone?: Notification["tone"]): void;
 }
 

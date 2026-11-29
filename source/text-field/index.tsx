@@ -1,7 +1,10 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+"use client";
+import { useState, type InputHTMLAttributes, type MouseEvent, type TextareaHTMLAttributes } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import type { BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import type { BoxProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import { controlAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import type {
@@ -85,17 +88,41 @@ const CONTROL_ATTRIBUTES: ReadonlySet<string> = new Set([
  * box's color, color style, corner, line, size and glass: `container` (the column around everything), `labelBox`
  * (always a `<label>`), `hintBox` and `errorBox`.
  *
+ * A password field (`type="password"`) has a button in its suffix (after any suffix given) that shows the password
+ * and hides it again: named by `showPasswordLabel` and pressed while it shows (`aria-pressed`), it keeps the focus in
+ * the input when pressed. It is a part, `passwordButton`: a square outlined `Button` taking the field box's color,
+ * color style, corner, line, size and glass, then its own.
+ *
  * @example
  * <TextField label="Email" type="email" name="email" error={error} />
  * <TextField label="Price" type="number" prefix="€" />
  * <TextField label="Message" multiline rows={6} />
+ * <TextField label="Password" type="password" showPasswordLabel="Show Password" />
  */
 export function TextField(properties: TextFieldProperties) {
-  const { label, hideLabel, hint, error, id, multiline, container, labelBox, hintBox, errorBox, ...rest } = properties;
+  const {
+    label,
+    hideLabel,
+    hint,
+    error,
+    id,
+    multiline,
+    container,
+    labelBox,
+    hintBox,
+    errorBox,
+    showPasswordLabel = "Show Password",
+    passwordButton,
+    ...rest
+  } = properties;
+  // Whether a password shows as text.
+  const [shown, setShown] = useState(false);
   const control: Record<string, unknown> = {};
   const base: BoxProperties = {};
   for (const [key, value] of Object.entries(rest))
     (CONTROL_ATTRIBUTES.has(key) || key.startsWith("aria-") ? control : base)[key] = value;
+  const password = !multiline && control.type === "password";
+  const color = error === undefined ? "index" : "error";
   return (
     <Field
       {...container}
@@ -110,10 +137,33 @@ export function TextField(properties: TextFieldProperties) {
         <Box
           field
           variant="outlined"
-          color={error === undefined ? "index" : "error"}
+          color={color}
           size="medium"
           state={control.disabled ? "disabled" : undefined}
           {...defined(base)}
+          {...(password && {
+            suffix: (
+              <>
+                {base.suffix}
+                <Button
+                  variant="outlined"
+                  color={color}
+                  size="medium"
+                  square
+                  icon={shown ? "eye-off" : "eye"}
+                  {...(ownProperties(partProperties(base, passwordButton as PartProperties), {
+                    ...(control.disabled === true && { disabled: true }),
+                    "aria-label": showPasswordLabel,
+                    "aria-pressed": shown,
+                    "aria-controls": attributes.id,
+                    // Pressed, it leaves the focus in the input, where the typing goes on.
+                    onMouseDown: (event: MouseEvent) => event.preventDefault(),
+                    onClick: () => setShown(!shown),
+                  }) as Partial<ButtonProperties>)}
+                />
+              </>
+            ),
+          })}
           className={classNames(styles.field, multiline && styles.multiline, base.className)}
           {...(multiline && { "data-multiline": "" })}
         >
@@ -127,6 +177,7 @@ export function TextField(properties: TextFieldProperties) {
             <input
               type="text"
               {...(controlAria(control, attributes) as InputHTMLAttributes<HTMLInputElement>)}
+              {...(password && shown && { type: "text" })}
               className={styles.control}
             />
           )}

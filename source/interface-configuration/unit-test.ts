@@ -38,8 +38,8 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   expect(DEFAULT_INTERFACE.colors.error).toEqual({ of: "red" });
   // The keyboard focus ring is magenta: a color like any other, so a brand points it at another.
   expect(DEFAULT_INTERFACE.colors.focus).toEqual({ of: "magenta" });
-  expect(DEFAULT_INTERFACE.cornerStyles).toEqual({ square: "0px", "rounded-square": "4px", circle: "24px" });
-  expect(DEFAULT_INTERFACE.defaultCornerStyle).toBe("rounded-square");
+  expect(DEFAULT_INTERFACE.cornerStyles).toEqual({ square: "0px", rounded: "4px", circle: "24px" });
+  expect(DEFAULT_INTERFACE.defaultCornerStyle).toBe("rounded");
   expect(DEFAULT_INTERFACE.lineStyles).toEqual({ line: "solid", dotted: "dotted", dashed: "dashed" });
   expect(DEFAULT_INTERFACE.defaultLineStyle).toBe("line");
   expect(DEFAULT_INTERFACE.scale).toEqual([0, 4, 8, 12, 14, 16, 24, 32, 64, 128]);

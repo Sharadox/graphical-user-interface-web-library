@@ -16,10 +16,10 @@ test("the interface's color, corner and line styles as remembered style groups, 
     },
     {
       name: "corner",
-      defaultChoice: "rounded-square",
+      defaultChoice: "rounded",
       options: [
         { name: "square", palette: {} },
-        { name: "rounded-square", palette: {} },
+        { name: "rounded", palette: {} },
         { name: "circle", palette: {} },
       ],
     },

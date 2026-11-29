@@ -42,7 +42,7 @@ test("shared values, the scale, sizes, corners and lines sit once on the root", 
       "--dashed-line-style:dashed",
       "--small-minimum-size:var(--scale-16)",
       "--large-minimum-size:48px",
-      "--corner-radius:var(--rounded-square-corner-radius)",
+      "--corner-radius:var(--rounded-corner-radius)",
       "--line-style:var(--line-line-style)",
       "--current-minimum-size:var(--medium-minimum-size)",
       "--current-font-size:var(--medium-font-size)",
@@ -345,8 +345,30 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-inline:1",
     ]),
   );
-  for (const variant of ["filled", "outlined", "transparent"])
+  for (const variant of ["filled", "outlined", "transparent", "no-background"])
     expect(rule(sheet, `[data-variant="${variant}"]`)).toContain("--box-inline:0");
+  // No background: transparent's look (sizes, text, no border) at rest, hovered and pressed, without a background in
+  // any state, so nothing to glass either.
+  expect(rule(sheet, '[data-variant="no-background"]')).toEqual(rule(sheet, '[data-variant="transparent"]'));
+  const without = (state: string) => [
+    "--box-background:transparent",
+    "--box-background-image:none",
+    `--box-text-color:var(--current-${state}-color)`,
+    "--box-backdrop:none",
+    "--box-border-thickness:0px",
+    "--box-edge-thickness:var(--line-thickness)",
+    "--box-border-paint:none",
+    "--box-text-paint:var(--current-color-gradient, none)",
+  ];
+  const noBackgroundHover = rule(sheet, '[data-interactive][data-state="hover"][data-variant="no-background"]');
+  expect(noBackgroundHover).toEqual(expect.arrayContaining(without("hover")));
+  expect(noBackgroundHover.join(";")).not.toMatch(/transparent-hover-color|blur/);
+  const noBackgroundPressed = rule(
+    sheet,
+    '[data-interactive][data-state="active"][data-variant="no-background"],[data-interactive][data-state="loading"][data-variant="no-background"],[data-interactive][data-state="index"]:is(:active,[data-follow-pressable]:where([data-pressable]:active *))[data-variant="no-background"],[data-interactive][data-state="index"]:where([data-field]):focus-within[data-variant="no-background"]',
+  );
+  expect(noBackgroundPressed).toEqual(expect.arrayContaining(without("active")));
+  expect(noBackgroundPressed.join(";")).not.toMatch(/transparent-active-color|blur/);
   expect(sheet).toContain('@property --box-inline{syntax:"*";inherits:false;initial-value:0}');
   expect(inBreakpoint(960, '[data-interactive][data-state="hover"][data-variant-960="filled"]{')).toBe(true);
 });

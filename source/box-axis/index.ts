@@ -116,7 +116,7 @@ const tinted = (bordered: boolean) => ({
   active: tint("active"),
 });
 
-/** The variants: filled, outlined, transparent and inline (a box that sits in running text, like a link). */
+/** The variants: filled, outlined, transparent, no-background and inline (a box that sits in running text, like a link). */
 export const VARIANT_AXIS: Axis = {
   attribute: "data-variant",
   values: {
@@ -140,6 +140,13 @@ export const VARIANT_AXIS: Axis = {
     },
     outlined: tinted(true),
     transparent: tinted(false),
+    // Transparent without a background in any state: its sizes and text (the hover and active text too), no border,
+    // and nothing to glass.
+    "no-background": {
+      rest: tinted(false).rest,
+      hover: { "box-text-color": "var(--current-hover-color)" },
+      active: { "box-text-color": "var(--current-active-color)" },
+    },
     inline: {
       rest: {
         "box-display": "inline-flex",

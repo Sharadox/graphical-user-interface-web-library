@@ -105,15 +105,20 @@ test("its tip sits on every side and corner of its button, in the top layer, sta
     expect(sheet).toMatch(new RegExp(`\\[data-${attribute}\\][^{]*\\{[^}]*--tip-${axis}: ${value};`));
   area("vertical=start", "y", "y-start");
   area("vertical=top", "y", "y-start");
-  area("vertical=center", "y", "center");
+  // Centered along an axis, it spans the whole row or column of its area (only as wide or tall as its button
+  // otherwise, which it overflows, so the browser would take a fallback far from it), centered on its button.
+  area("vertical=center", "y", "span-all");
   area("vertical=end", "y", "y-end");
   area("vertical=bottom", "y", "y-end");
   area("horizontal=start", "x", "x-start");
-  area("horizontal=center", "x", "center");
+  area("horizontal=center", "x", "span-all");
   area("horizontal=end", "x", "x-end");
   area("horizontal=left", "x", "left");
   area("horizontal=right", "x", "right");
   expect(sheet).not.toMatch(/inset-block-start: calc\(100%/);
+  // Above and centered by default.
+  expect(sheet).toMatch(/:where\(\.tip\) \{[^}]*--tip-x: span-all;[^}]*--tip-y: y-start;/);
+  expect(sheet).not.toMatch(/--tip-[xy]: center;/);
 });
 
 test("its tip fades in and out the same way, in the top layer from the moment it opens until it has faded", () => {

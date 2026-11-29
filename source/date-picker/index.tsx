@@ -408,6 +408,12 @@ export function DatePicker(properties: DatePickerProperties) {
   };
   const typeInto = (text: string) => {
     setTyped(text);
+    // Typing opens the panel (the focus stays in the field), on the chosen day or today until a day is typed.
+    if (!open) {
+      setFocused(chosenDay ?? today);
+      setView("days");
+      setOpen(true);
+    }
     const parts = text.trim() === "" ? {} : read(text);
     if (!parts) return;
     setInvalid(false);
@@ -634,6 +640,11 @@ export function DatePicker(properties: DatePickerProperties) {
                   event.preventDefault();
                   show();
                 } else if (event.key === "Enter") leave();
+                // Open from typing, the panel closes with Escape from the field too.
+                else if (event.key === "Escape" && open) {
+                  event.preventDefault();
+                  setOpen(false);
+                }
               }}
               className={styles.input}
             />

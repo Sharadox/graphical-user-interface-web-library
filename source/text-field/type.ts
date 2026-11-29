@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
 
 /**
@@ -41,14 +42,28 @@ interface TextFieldBase extends Omit<BaseProperties, SharedControlAttribute | "c
 type ControlAttributes<Attributes> = Omit<Attributes, keyof BaseProperties> &
   Pick<Attributes, SharedControlAttribute & keyof Attributes>;
 
+/** A password field's own: the button in its suffix that shows and hides the password. */
+export interface TextFieldPasswordProperties {
+  /**
+   * The name of the button that shows the password (`type="password"`), for screen readers ("Show Password" by
+   * default). It stays the same while the password shows: the button is then pressed (`aria-pressed`).
+   */
+  showPasswordLabel?: string;
+  /** The button that shows and hides the password (a square outlined `Button`): the field box's look first. */
+  passwordButton?: Partial<ButtonProperties>;
+}
+
 /**
  * A text field: one line, or with `multiline` a text area. It builds on Box: every base property goes to its field
  * box and wins; the input's or text area's own attributes (`name`, `type`, `value`, `onChange`…) go to it.
  */
 export type TextFieldProperties =
-  | (TextFieldBase & ControlAttributes<InputHTMLAttributes<HTMLInputElement>> & { multiline?: false })
   | (TextFieldBase &
-      ControlAttributes<TextareaHTMLAttributes<HTMLTextAreaElement>> & {
+      ControlAttributes<InputHTMLAttributes<HTMLInputElement>> &
+      TextFieldPasswordProperties & { multiline?: false })
+  | (TextFieldBase &
+      ControlAttributes<TextareaHTMLAttributes<HTMLTextAreaElement>> &
+      Partial<Record<keyof TextFieldPasswordProperties, never>> & {
         /** Many lines: a text area, `rows` high (3 by default), growing taller by hand. */
         multiline: true;
       });

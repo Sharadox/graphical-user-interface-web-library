@@ -14,7 +14,15 @@ import type {
 import styles from "./index.module.scss";
 
 const NotificationContext = createContext<NotificationContextValue>({ notify: () => {} });
-const ICONS = { success: "check", information: "bell", warn: "warning", error: "warning" } as const;
+const ICONS = { success: "check", information: "bell", warn: "warning", error: "warning", plain: undefined } as const;
+/** Each tone's color, the interface's color of that role: a plain notification is index. */
+const COLORS = {
+  success: "success",
+  information: "information",
+  warn: "warn",
+  error: "error",
+  plain: "index",
+} as const;
 
 /**
  * The notifications shown after each action, from anywhere under `NotificationProvider`.
@@ -57,10 +65,11 @@ function NotificationItem({
     const timer = setTimeout(() => setLeaving(true), notification.tone === "error" ? duration * 2 : duration);
     return () => clearTimeout(timer);
   }, [paused, notification, duration]);
+  const icon = ICONS[notification.tone];
   return (
     <Box
       variant="outlined"
-      color="index"
+      color={COLORS[notification.tone]}
       state="active"
       gap={8}
       justify="start"
@@ -75,7 +84,7 @@ function NotificationItem({
         onMouseLeave: () => setPaused(false),
       })}
     >
-      <Icon name={ICONS[notification.tone]} />
+      {icon && <Icon name={icon} />}
       <p className={styles.message}>{notification.message}</p>
       <Button
         square
@@ -93,9 +102,9 @@ function NotificationItem({
 
 /**
  * Shows a notification after every action, at the end of the top (the right, below the site's bar) or anywhere along
- * each axis (`horizontal`, `vertical`): it goes after a few seconds, or when closed. Each is an outlined card in index,
- * in the active state, its icon telling its tone (success, information, warn, error). At most four at once, newest
- * last.
+ * each axis (`horizontal`, `vertical`): it goes after a few seconds, or when closed. Each is an outlined card in its
+ * tone's color (the interface's `success`, `information`, `warn` or `error`; index for a `plain` one, which has no
+ * icon), in the active state, its icon telling its tone; a color passed wins. At most four at once, newest last.
  *
  * It builds on Box: every base property reaches each notification and wins. Its parts: `region`, the column that
  * holds them, and `closeButton`, each notification's, which wears its notification's color profile (color `inherit`,
@@ -121,7 +130,7 @@ export function NotificationProvider({
   const dismiss = useCallback((id: number) => setNotifications((all) => all.filter((item) => item.id !== id)), []);
   const value = useMemo<NotificationContextValue>(
     () => ({
-      notify: (message, tone = "success") =>
+      notify: (message, tone = "plain") =>
         setNotifications((all) => [...all, { id: ++next.current, message, tone }].slice(-4)),
     }),
     [],

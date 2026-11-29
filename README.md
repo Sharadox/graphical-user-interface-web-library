@@ -82,7 +82,7 @@ everything below it: on the page, in one part of it, or on one piece.
   `top-end`, `bottom-start`, `bottom-end`); a brand adds its own (`positions: { "a-quarter": { inline: 0.25, y: 0 }
 }`).
 - **Styles** switch only sources. `data-style-color` (`white`, `black`, `inherit` for the device's preference),
-  `data-style-corner` (`square` 0, `rounded-square` 4px, `circle` 24px: every size's ends are round) and `data-style-line` (`line`, `dotted`,
+  `data-style-corner` (`square` 0, `rounded` 4px (the default), `circle` 24px: every size's ends are round) and `data-style-line` (`line`, `dotted`,
   `dashed`) work on `<html>` (through `@sharadox/style-web-library`, which remembers the choice) and on any element,
   for it and everything inside.
 - **A piece's color** (`data-color="red"`) points its `--current-*` values at red; they are derived on the piece, so
@@ -151,7 +151,7 @@ everything below it: on the page, in one part of it, or on one piece.
 ```tsx
 <Box
   as="section"
-  variant="outlined" // filled | outlined | transparent | inline; none: plain
+  variant="outlined" // filled | outlined | transparent | no-background | inline; none: plain
   color="brand" // any color; everything inside takes it
   colorStyle="black" // this box and everything inside
   corner="circle"
@@ -183,14 +183,15 @@ variants:
 - **outlined:** the color's text and border, with the transparent color behind it and the hover and active text on
   hover and while pressed; a border parts its sections (prefix, content, suffix);
 - **transparent:** like outlined, with no border;
+- **no-background:** like transparent, but never a background, in any state: only its text turns;
 - **inline:** no padding, no background and no border, inside running text.
 
 Filled and transparent boxes have no border at all: the line's thickness is padding instead, around them and between
 their sections, so every variant is the same size.
 
 States: `index` (the default) leaves a box to the pointer, so it turns when hovered and pressed. Any other state is set
-and stays: `enabled` never turns, `hover` looks hovered, `active` and `loading` look pressed with the default cursor
-(a button then ignores clicks), `disabled` is at 50% opacity. While loading, the spinner replaces the words and keeps
+and stays: `enabled` never turns, `hover` looks hovered, `active` and `loading` look pressed (active keeps the hand cursor; loading
+and disabled show the default one; a button set active ignores clicks), `disabled` is at 50% opacity. While loading, the spinner replaces the words and keeps
 their size.
 
 Each modification is a property of its own, set on any variant and any component: **`glass`** (on by default; `false`
@@ -257,8 +258,8 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
 
 - **Neutral defaults.** Every piece starts the same: outlined, index, medium, the interface's corner and line, glass
   on, no glow; only defaults the owner set differ: code boxes large (any character, `characters="numbers"` for digits
-  only); full-width lines square; switches small; avatars foreground; notifications active (index, their close button
-  in their color); tabs, list options and navigation buttons transparent; number fields' buttons foreground; tips'
+  only); full-width lines square; switches and badges small; notifications active, in their tone's color (plain: index; their
+  close button in their color); tabs, list options and navigation buttons transparent; number fields' buttons foreground, no-background and square; tips'
   bubbles active; a checked mark, a chosen tab, option or day active (no check mark in lists); lists exactly their
   field's width, options 1px apart, wrapping. Every combination of
   every look exists with its natural behavior, even ones that won't be used.

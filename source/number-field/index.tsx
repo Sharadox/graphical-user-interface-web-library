@@ -11,7 +11,7 @@ import styles from "./index.module.scss";
 const decimals = (step: number) => (String(step).split(".")[1] ?? "").length;
 
 /**
- * A number field: a number input between a minus and a plus button (foreground by default), each its own section. The buttons add or take
+ * A number field: a number input between a minus and a plus button (foreground, no background and square by default), each its own section. The buttons add or take
  * away `step` and stop at `min` and `max`; typing sets any number, brought within the limits on leaving the field.
  *
  * It builds on Box: every base property goes to its outlined field box and wins over its defaults, but `prefix` and
@@ -70,7 +70,10 @@ export function NumberField(properties: NumberFieldProperties) {
       (number !== undefined && (direction === 1 ? number >= (max ?? Infinity) : number <= (min ?? -Infinity)));
     return (
       <Button
-        variant="outlined"
+        // No background and square corners by default (the field's own variant and corner don't pass to them; a corner
+        // given to the field does).
+        variant="no-background"
+        corner="square"
         // Foreground by default, the error's color with an error; a color given to the field wins.
         color={error === undefined ? "foreground" : "error"}
         size="medium"
