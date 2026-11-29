@@ -138,3 +138,17 @@ test("its parts take the track's color, and a click the container listens to sti
   expect(click).toHaveBeenCalledOnce();
   expect(control.getAttribute("aria-checked")).toBe("true");
 });
+
+test("a prevented click on its container flips nothing", () => {
+  const change = vi.fn();
+  render(
+    <Switch
+      label="A"
+      onChange={change}
+      container={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("switch"));
+  expect(change).not.toHaveBeenCalled();
+  expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("false");
+});

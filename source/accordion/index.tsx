@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { AccordionProperties } from "@sharadox/graphical-user-interface-web-library/accordion/type";
 import styles from "./index.module.scss";
 
@@ -65,14 +65,15 @@ export function Accordion({
                 justify="space-between"
                 gap={16}
                 textAlign="start"
-                {...partProperties(base, summary)}
-                as="button"
-                type="button"
-                id={`${id}-${index}`}
-                aria-expanded={expanded}
-                aria-controls={`${id}-${index}-region`}
-                onClick={() => toggle(item.value)}
-                className={classNames(styles.button, summary?.className)}
+                {...ownProperties(partProperties(base, summary), {
+                  as: "button",
+                  type: "button",
+                  id: `${id}-${index}`,
+                  "aria-expanded": expanded,
+                  "aria-controls": `${id}-${index}-region`,
+                  onClick: () => toggle(item.value),
+                  className: classNames(styles.button, summary?.className),
+                })}
               >
                 <span>{item.title}</span>
                 <Icon name="chevron-down" className={styles.chevron} />

@@ -1,7 +1,7 @@
 "use client";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { TabsProperties } from "@sharadox/graphical-user-interface-web-library/tabs/type";
 import styles from "./index.module.scss";
@@ -22,7 +22,6 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 }
  */
 export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, panel, ...base }: TabsProperties) {
   const id = useId();
-  const listElement = useRef<HTMLElement>(null);
   const [own, setOwn] = useState(defaultValue ?? tabs[0]!.value);
   const chosen = value ?? own;
   const index = Math.max(
@@ -47,7 +46,10 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
     if (next === undefined) return;
     event.preventDefault();
     choose(next);
-    listElement.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+    (event.currentTarget as HTMLElement)
+      .closest('[role="tablist"]')!
+      .querySelectorAll<HTMLElement>('[role="tab"]')
+      [next]!.focus();
   };
   const tabProperties = partProperties(base, tab);
   return (
@@ -57,7 +59,6 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
         justify="start"
         wrap="wrap"
         {...partProperties(base, list)}
-        ref={listElement}
         role="tablist"
         aria-label={label}
         className={classNames(styles.list, list?.className)}
@@ -67,17 +68,18 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
             key={each.value}
             variant="transparent"
             color="index"
-            {...tabProperties}
-            // The chosen tab shows it is chosen: filled, whatever the others' variant.
-            {...(at === index && { variant: "filled" })}
-            icon={each.icon ?? tab?.icon}
-            id={`${id}-tab-${at}`}
-            role="tab"
-            aria-selected={at === index}
-            aria-controls={`${id}-panel`}
-            tabIndex={at === index ? 0 : -1}
-            onClick={() => choose(at)}
-            onKeyDown={move}
+            {...ownProperties(tabProperties, {
+              // The chosen tab shows it is chosen: filled, whatever the others' variant.
+              ...(at === index && { variant: "filled" as const }),
+              icon: each.icon ?? tab?.icon,
+              id: `${id}-tab-${at}`,
+              role: "tab",
+              "aria-selected": at === index,
+              "aria-controls": `${id}-panel`,
+              tabIndex: at === index ? 0 : -1,
+              onClick: () => choose(at),
+              onKeyDown: move,
+            })}
           >
             {each.label}
           </Button>

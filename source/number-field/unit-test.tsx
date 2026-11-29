@@ -214,3 +214,34 @@ test("a button's own settings never take it past the limits", () => {
   render(<Guests defaultValue={3} max={3} increaseButton={{ disabled: false, onClick: () => {} }} />);
   expect((screen.getByRole("button", { name: "More" }) as HTMLButtonElement).disabled).toBe(true);
 });
+
+test("its buttons' own clicks join the caller's; a prevented click changes nothing", () => {
+  const more = vi.fn();
+  const fewer = vi.fn();
+  const change = vi.fn();
+  const { unmount } = render(
+    <Guests
+      defaultValue={2}
+      onChange={change}
+      increaseButton={{ onClick: more }}
+      decreaseButton={{ onClick: fewer }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  expect(more).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenLastCalledWith(3);
+  fireEvent.click(screen.getByRole("button", { name: "Fewer" }));
+  expect(fewer).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenLastCalledWith(2);
+  unmount();
+  change.mockClear();
+  render(
+    <Guests
+      defaultValue={2}
+      onChange={change}
+      increaseButton={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  expect(change).not.toHaveBeenCalled();
+});

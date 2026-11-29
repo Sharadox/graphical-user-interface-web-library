@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, lookAttributes, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, lookAttributes, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { DialogProperties } from "@sharadox/graphical-user-interface-web-library/dialog/type";
 import styles from "./index.module.scss";
@@ -91,9 +91,7 @@ export function Dialog({
               square
               variant="transparent"
               icon="close"
-              {...partProperties(base, closeButton)}
-              aria-label={closeLabel}
-              onClick={onClose}
+              {...ownProperties(partProperties(base, closeButton), { "aria-label": closeLabel, onClick: onClose })}
             />
           </Box>
           {children}

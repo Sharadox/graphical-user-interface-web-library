@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { useEffect } from "react";
 import { Navigation } from "@sharadox/graphical-user-interface-web-library/navigation";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
@@ -186,4 +186,41 @@ test("the phone menu comes in with a fade and leaves the same way, backwards", (
     compile(join(process.cwd(), "source/navigation/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] })
       .css,
   ).toMatch(/presence-in/);
+});
+
+test("its bar's, menu button's and menu's own handlers join the caller's", () => {
+  const capture = vi.fn();
+  const toggled = vi.fn();
+  const menuCapture = vi.fn();
+  const ended = vi.fn();
+  render(
+    draw({
+      onClickCapture: capture,
+      menuButton: { onClick: toggled },
+      menu: { onClickCapture: menuCapture, onAnimationEnd: ended },
+    }),
+  );
+  const toggle = screen.getByRole("button", { name: "Open the menu" });
+  fireEvent.click(toggle);
+  expect(toggled).toHaveBeenCalledOnce();
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  // A link tapped in the bar: the caller hears it, and the menu still closes.
+  fireEvent.click(screen.getByRole("banner").querySelector("a[href='/en/token']")!);
+  expect(capture).toHaveBeenCalled();
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(toggle);
+  const menu = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  fireEvent.click(menu.querySelector("a")!);
+  expect(menuCapture).toHaveBeenCalledOnce();
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.animationEnd(menu);
+  expect(ended).toHaveBeenCalledOnce();
+  expect(menu.isConnected).toBe(false);
+});
+
+test("a prevented click on its menu button opens nothing", () => {
+  render(draw({ menuButton: { onClick: (event: { preventDefault: () => void }) => event.preventDefault() } }));
+  const toggle = screen.getByRole("button", { name: "Open the menu" });
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
 });

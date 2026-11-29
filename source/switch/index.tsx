@@ -1,7 +1,7 @@
 "use client";
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
 import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-library/switch/type";
 import styles from "./index.module.scss";
@@ -53,19 +53,17 @@ export function Switch(properties: SwitchProperties) {
   return (
     <Box
       gap={8}
-      {...partProperties(base, container)}
-      as="button"
-      type="button"
-      role="switch"
-      aria-checked={current}
-      {...(pending && { "aria-busy": true })}
-      disabled={disabled}
-      onClick={(event: MouseEvent<HTMLElement>) => {
-        container?.onClick?.(event);
-        void toggle();
-      }}
-      className={classNames(styles.switch, container?.className)}
-      data-checked={current || undefined}
+      {...ownProperties(partProperties(base, container), {
+        as: "button",
+        type: "button",
+        role: "switch",
+        "aria-checked": current,
+        ...(pending && { "aria-busy": true }),
+        disabled,
+        onClick: () => void toggle(),
+        className: classNames(styles.switch, container?.className),
+        "data-checked": current || undefined,
+      })}
     >
       <Box
         as="span"

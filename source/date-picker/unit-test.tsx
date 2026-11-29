@@ -250,3 +250,55 @@ test("its calendar comes in with a fade and leaves the same way, backwards", () 
       .css,
   ).toMatch(/presence-in/);
 });
+
+test("its month buttons' and days' own handlers join the caller's; a prevented click does nothing", () => {
+  const previous = vi.fn();
+  const next = vi.fn();
+  const click = vi.fn();
+  const key = vi.fn();
+  const change = vi.fn();
+  const { container, unmount } = render(
+    <DatePicker
+      {...PICKER}
+      onChange={change}
+      previousMonthButton={{ onClick: previous }}
+      nextMonthButton={{ onClick: next }}
+      day={{ onClick: click, onKeyDown: key }}
+    />,
+  );
+  const month = () => container.querySelector('[aria-live="polite"]')!.textContent;
+  const february = opened(DAY)(container) && month();
+  fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+  expect(next).toHaveBeenCalledOnce();
+  expect(month()).not.toBe(february);
+  fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+  expect(previous).toHaveBeenCalledOnce();
+  expect(month()).toBe(february);
+  fireEvent.keyDown(container.querySelector(DAY)!, { key: "ArrowRight" });
+  expect(key).toHaveBeenCalledOnce();
+  fireEvent.click(container.querySelector('[data-day="2026-02-12"]')!);
+  expect(click).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenLastCalledWith("2026-02-12");
+  unmount();
+  change.mockClear();
+  const prevent = (event: { preventDefault: () => void }) => event.preventDefault();
+  const second = render(
+    <DatePicker {...PICKER} onChange={change} nextMonthButton={{ onClick: prevent }} day={{ onClick: prevent }} />,
+  );
+  const shown = opened(DAY)(second.container) && second.container.querySelector('[aria-live="polite"]')!.textContent;
+  fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+  expect(second.container.querySelector('[aria-live="polite"]')!.textContent).toBe(shown);
+  fireEvent.click(second.container.querySelector('[data-day="2026-02-12"]')!);
+  expect(change).not.toHaveBeenCalled();
+});
+
+test("its calendar's own animation end joins the caller's", () => {
+  const ended = vi.fn();
+  render(<DatePicker label="Day" previousLabel="Previous" nextLabel="Next" calendar={{ onAnimationEnd: ended }} />);
+  fireEvent.click(screen.getByRole("button", { name: /Day/ }));
+  const calendar = screen.getByRole("dialog");
+  fireEvent.click(screen.getByRole("button", { name: /Day/ }));
+  fireEvent.animationEnd(calendar);
+  expect(ended).toHaveBeenCalledOnce();
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+});

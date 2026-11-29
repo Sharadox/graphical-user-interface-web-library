@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
@@ -65,13 +65,14 @@ function NotificationItem({
       justify="start"
       textAlign="start"
       padding={8}
-      {...base}
-      {...(presence.leaving && { "data-leaving": "" })}
-      onAnimationEnd={presence.onAnimationEnd}
-      role={notification.tone === "error" ? "alert" : "status"}
-      className={classNames(styles.notification, base.className)}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      {...ownProperties(base, {
+        ...(presence.leaving && { "data-leaving": "" }),
+        onAnimationEnd: presence.onAnimationEnd,
+        role: notification.tone === "error" ? "alert" : "status",
+        className: classNames(styles.notification, base.className),
+        onMouseEnter: () => setPaused(true),
+        onMouseLeave: () => setPaused(false),
+      })}
     >
       <Icon name={ICONS[notification.tone]} />
       <p className={styles.message}>{notification.message}</p>
@@ -81,9 +82,10 @@ function NotificationItem({
         color="index"
         size="small"
         icon="close"
-        {...partProperties(base, closeButton)}
-        aria-label={dismissLabel}
-        onClick={() => setLeaving(true)}
+        {...ownProperties(partProperties(base, closeButton), {
+          "aria-label": dismissLabel,
+          onClick: () => setLeaving(true),
+        })}
       />
     </Box>
   );

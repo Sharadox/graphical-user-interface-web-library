@@ -241,3 +241,31 @@ test("its close button builds on Box (always a button), taking the panel's look 
   fireEvent.click(button);
   expect(close).toHaveBeenCalledOnce();
 });
+
+test("its close button's own click joins the caller's; a prevented click closes nothing", () => {
+  const click = vi.fn();
+  const close = vi.fn();
+  const { unmount } = render(
+    <Dialog open onClose={close} title="Title" closeLabel="Close" closeButton={{ onClick: click }}>
+      <p>Inside</p>
+    </Dialog>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(close).toHaveBeenCalledOnce();
+  unmount();
+  close.mockClear();
+  render(
+    <Dialog
+      open
+      onClose={close}
+      title="Title"
+      closeLabel="Close"
+      closeButton={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    >
+      <p>Inside</p>
+    </Dialog>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(close).not.toHaveBeenCalled();
+});

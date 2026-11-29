@@ -3,7 +3,7 @@ import { useId } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
@@ -68,10 +68,11 @@ export function Navigation({
     <>
       <Box
         as="header"
-        {...base}
-        data-collapse={collapse}
-        className={classNames(styles.bar, className)}
-        {...menu.closer}
+        {...ownProperties(base, {
+          "data-collapse": collapse,
+          className: classNames(styles.bar, className),
+          ...menu.closer,
+        })}
       >
         <Wrapper justify="space-between" gap={16} {...part(wrapper)}>
           <Box justify="start" {...part(brandBox)} className={classNames(styles.brand, brandBox?.className)}>
@@ -103,10 +104,11 @@ export function Navigation({
             variant="transparent"
             color="foreground"
             icon={menu.open ? "close" : "menu"}
-            {...part(menuButton)}
-            {...menu.toggle}
-            aria-label={menu.open ? closeLabel : menuLabel}
-            className={classNames(styles.toggle, menuButton?.className)}
+            {...ownProperties(part(menuButton), {
+              ...menu.toggle,
+              "aria-label": menu.open ? closeLabel : menuLabel,
+              className: classNames(styles.toggle, menuButton?.className),
+            })}
           />
         </Wrapper>
       </Box>
@@ -117,14 +119,15 @@ export function Navigation({
           align="stretch"
           justify="start"
           gap={24}
-          {...part(menuBox)}
-          id={id}
-          {...(shown.leaving && { "data-leaving": "" })}
-          onAnimationEnd={shown.onAnimationEnd}
-          aria-label={label}
-          data-lenis-prevent=""
-          className={classNames(styles.menu, menuBox?.className)}
-          {...menu.closer}
+          {...ownProperties(part(menuBox), {
+            id,
+            ...(shown.leaving && { "data-leaving": "" }),
+            onAnimationEnd: shown.onAnimationEnd,
+            "aria-label": label,
+            "data-lenis-prevent": "",
+            className: classNames(styles.menu, menuBox?.className),
+            ...menu.closer,
+          })}
         >
           <Box direction="top-to-bottom" align="stretch" gap={4} {...part(menuList)}>
             {drawLinks("top-to-bottom")}

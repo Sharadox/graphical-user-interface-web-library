@@ -1,6 +1,6 @@
 "use client";
-import { useRef, type KeyboardEvent } from "react";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import type { KeyboardEvent } from "react";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { ChoiceProperties } from "@sharadox/graphical-user-interface-web-library/choice/type";
 
@@ -19,7 +19,6 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, A
  * <Choice label="Size" options={[{ value: "small", label: "Small" }, …]} value={size} onChange={setSize} />
  */
 export function Choice({ label, options, value, onChange, option: part, ...base }: ChoiceProperties) {
-  const group = useRef<HTMLDivElement>(null);
   const chosen = Math.max(
     0,
     options.findIndex((option) => option.value === value),
@@ -37,24 +36,28 @@ export function Choice({ label, options, value, onChange, option: part, ...base 
     if (next === undefined) return;
     event.preventDefault();
     onChange(options[next]!.value);
-    group.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+    (event.currentTarget as HTMLElement)
+      .closest('[role="radiogroup"]')!
+      .querySelectorAll<HTMLElement>('[role="radio"]')
+      [next]!.focus();
   };
   const button: object = partProperties(base, part as Record<string, unknown>);
   return (
-    <Box gap={4} wrap="wrap" {...base} role="radiogroup" aria-label={label} ref={group}>
+    <Box gap={4} wrap="wrap" {...base} role="radiogroup" aria-label={label}>
       {options.map((option, index) => (
         <Button
           key={option.value}
           variant="transparent"
           color="index"
-          {...button}
-          {...(option.value === value && { variant: "filled" })}
-          {...(option.icon && { icon: option.icon })}
-          role="radio"
-          aria-checked={option.value === value}
-          tabIndex={index === chosen ? 0 : -1}
-          onClick={() => onChange(option.value)}
-          onKeyDown={move}
+          {...ownProperties(button, {
+            ...(option.value === value && { variant: "filled" as const }),
+            ...(option.icon && { icon: option.icon }),
+            role: "radio",
+            "aria-checked": option.value === value,
+            tabIndex: index === chosen ? 0 : -1,
+            onClick: () => onChange(option.value),
+            onKeyDown: move,
+          })}
         >
           {option.label}
         </Button>

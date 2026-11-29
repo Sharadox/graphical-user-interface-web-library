@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
@@ -72,11 +72,12 @@ export function NumberField(properties: NumberFieldProperties) {
         color={color}
         square
         icon={direction === 1 ? "plus" : "minus"}
-        {...(partProperties(base, part as Record<string, unknown>) as object)}
-        aria-label={direction === 1 ? increaseLabel : decreaseLabel}
-        disabled={limited || Boolean(part?.disabled)}
-        onClick={() => by(direction)}
-        className={classNames(styles.button, part?.className)}
+        {...(ownProperties(partProperties(base, part as Record<string, unknown>), {
+          "aria-label": direction === 1 ? increaseLabel : decreaseLabel,
+          disabled: limited || Boolean(part?.disabled),
+          onClick: () => by(direction),
+          className: classNames(styles.button, part?.className),
+        }) as object)}
       />
     );
   };

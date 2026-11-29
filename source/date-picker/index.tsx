@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useRef, useState, type AnimationEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
@@ -238,15 +238,13 @@ export function DatePicker(properties: DatePickerProperties) {
               align="stretch"
               gap={8}
               padding={12}
-              {...panel}
-              role="dialog"
-              aria-labelledby={`${control.id}-label`}
-              {...(calendar.leaving && { "data-leaving": "" })}
-              onAnimationEnd={(event: AnimationEvent<HTMLElement>) => {
-                (panel.onAnimationEnd as ((event: AnimationEvent<HTMLElement>) => void) | undefined)?.(event);
-                calendar.onAnimationEnd(event);
-              }}
-              className={classNames(styles.calendar, panel.className)}
+              {...ownProperties(panel, {
+                role: "dialog",
+                "aria-labelledby": `${control.id}-label`,
+                ...(calendar.leaving && { "data-leaving": "" }),
+                onAnimationEnd: calendar.onAnimationEnd,
+                className: classNames(styles.calendar, panel.className),
+              })}
             >
               <Box justify="space-between" gap={8} {...navigation}>
                 <Button
@@ -254,10 +252,11 @@ export function DatePicker(properties: DatePickerProperties) {
                   variant="transparent"
                   color="index"
                   icon="chevron-left"
-                  {...(partProperties(panel, previousMonthButton as PartProperties) as DatePickerButtonProperties)}
-                  aria-label={previousLabel}
-                  disabled={min !== undefined && lastOfMonth(previousMonth) < min}
-                  onClick={() => setFocused(addMonths(focused, -1))}
+                  {...(ownProperties(partProperties(panel, previousMonthButton as PartProperties), {
+                    "aria-label": previousLabel,
+                    disabled: min !== undefined && lastOfMonth(previousMonth) < min,
+                    onClick: () => setFocused(addMonths(focused, -1)),
+                  }) as DatePickerButtonProperties)}
                 />
                 <span aria-live="polite" className={styles.month}>
                   {write(monthStart, { month: "long", year: "numeric" })}
@@ -267,10 +266,11 @@ export function DatePicker(properties: DatePickerProperties) {
                   variant="transparent"
                   color="index"
                   icon="chevron-right"
-                  {...(partProperties(panel, nextMonthButton as PartProperties) as DatePickerButtonProperties)}
-                  aria-label={nextLabel}
-                  disabled={max !== undefined && nextMonth > max}
-                  onClick={() => setFocused(addMonths(focused, 1))}
+                  {...(ownProperties(partProperties(panel, nextMonthButton as PartProperties), {
+                    "aria-label": nextLabel,
+                    disabled: max !== undefined && nextMonth > max,
+                    onClick: () => setFocused(addMonths(focused, 1)),
+                  }) as DatePickerButtonProperties)}
                 />
               </Box>
               <table role="grid" className={styles.grid}>
@@ -302,14 +302,15 @@ export function DatePicker(properties: DatePickerProperties) {
                             }
                             // Disabled but still focusable, so the arrow keys can pass over it.
                             state={allowed(day) ? undefined : "disabled"}
-                            {...(dayButton as DatePickerButtonProperties)}
-                            data-day={day}
-                            tabIndex={day === focused ? 0 : -1}
-                            aria-label={write(day, { dateStyle: "full" })}
-                            aria-current={day === today ? "date" : undefined}
-                            onClick={() => choose(day)}
-                            onKeyDown={keyDown}
-                            className={classNames(styles.day, dayButton.className)}
+                            {...(ownProperties(dayButton, {
+                              "data-day": day,
+                              tabIndex: day === focused ? 0 : -1,
+                              "aria-label": write(day, { dateStyle: "full" }),
+                              "aria-current": day === today ? ("date" as const) : undefined,
+                              onClick: () => choose(day),
+                              onKeyDown: keyDown,
+                              className: classNames(styles.day, dayButton.className),
+                            }) as DatePickerButtonProperties)}
                           >
                             {parseDay(day)!.day}
                           </Button>

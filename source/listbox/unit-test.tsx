@@ -122,3 +122,46 @@ test("its own animation end handler runs too", () => {
   fireEvent.animationEnd(screen.getByRole("listbox"));
   expect(ended).toHaveBeenCalled();
 });
+
+test("an option's own pointer and click handlers join the caller's; a prevented click chooses nothing", () => {
+  const move = vi.fn();
+  const down = vi.fn();
+  const click = vi.fn();
+  const active = vi.fn();
+  const choose = vi.fn();
+  const { unmount } = render(
+    <Listbox
+      {...LIST}
+      onActive={active}
+      onChoose={choose}
+      option={{ onPointerMove: move, onPointerDown: down, onClick: click }}
+    />,
+  );
+  const option = screen.getAllByRole("option")[1]!;
+  fireEvent.pointerMove(option);
+  expect(fireEvent.pointerDown(option)).toBe(false);
+  fireEvent.click(option);
+  expect([move, down, click].map((handler) => handler.mock.calls.length)).toEqual([1, 1, 1]);
+  expect(active).toHaveBeenLastCalledWith(1);
+  expect(choose).toHaveBeenLastCalledWith(1);
+  unmount();
+  choose.mockClear();
+  render(
+    <Listbox
+      {...LIST}
+      onChoose={choose}
+      option={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    />,
+  );
+  fireEvent.click(screen.getAllByRole("option")[1]!);
+  expect(choose).not.toHaveBeenCalled();
+});
+
+test("the list's own animation end joins the caller's", () => {
+  const ended = vi.fn();
+  const { rerender } = render(<Listbox {...LIST} onAnimationEnd={ended} />);
+  rerender(<Listbox {...LIST} open={false} onAnimationEnd={ended} />);
+  fireEvent.animationEnd(screen.getByRole("listbox"));
+  expect(ended).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("listbox")).toBeNull();
+});

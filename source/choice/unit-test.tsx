@@ -112,3 +112,37 @@ test("its options are a part, each with every base property", () => {
     { without: ["as"] },
   );
 });
+
+test("an option's own click and key handlers join the caller's; a prevented click chooses nothing", () => {
+  const click = vi.fn();
+  const key = vi.fn();
+  const change = vi.fn();
+  const { unmount } = render(
+    <Choice
+      label="Size"
+      options={OPTIONS}
+      value="small"
+      onChange={change}
+      option={{ onClick: click, onKeyDown: key }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("radio", { name: "Large" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenLastCalledWith("large");
+  fireEvent.keyDown(screen.getByRole("radio", { name: "Small" }), { key: "End" });
+  expect(key).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenCalledTimes(2);
+  unmount();
+  change.mockClear();
+  render(
+    <Choice
+      label="Size"
+      options={OPTIONS}
+      value="small"
+      onChange={change}
+      option={{ onClick: (event: { preventDefault: () => void }) => event.preventDefault() }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("radio", { name: "Large" }));
+  expect(change).not.toHaveBeenCalled();
+});
