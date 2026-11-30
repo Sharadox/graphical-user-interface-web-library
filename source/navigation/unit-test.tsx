@@ -160,22 +160,51 @@ test("the bar floats like other floating pieces: outlined foreground, active, on
   expect(sheet).toMatch(/\.straight \{[^}]*border-radius: 0/);
   expect(sheet).toMatch(/\.padded \{[^}]*padding-block: var\(--scale-8\)/);
   expect(sheet).not.toMatch(/\.menu \{[^}]*(background:|padding)/);
-  expect(sheet).toMatch(/\.opaque \{[^}]*background: var\(--background-color\)/);
-  expect(sheet).toMatch(/\.menuPadded \{[^}]*padding: /);
+  // The phone menu has no background of its own (it wears the bar's look), and no line: it lies under the bar's.
+  expect(sheet).not.toMatch(/\.opaque/);
+  expect(sheet).toMatch(/\.menu \{[^}]*border-width: 0;/);
+  // 16 pixels above and on each side, none below.
+  expect(sheet).toMatch(/\.menuPadded \{\s*padding: var\(--scale-16\) var\(--scale-16\) 0;/);
+});
+
+test("the phone menu wears the bar's normal background: its variant, color, state, background and its color", () => {
+  const { container, unmount } = render(opened({}));
+  const menu = menuOf(container);
+  expect(looksOf(menu)).toEqual(looksOf(screen.getByRole("banner")));
+  expect(looksOf(menu)).toEqual(["outlined", "foreground", "active", "index", "background", null]);
+  expect(menu.className).toMatch("straight");
+  unmount();
+  // The bar's own look reaches it too, and the menu's own wins.
+  const again = render(
+    opened({
+      variant: "filled",
+      color: "brand",
+      state: "enabled",
+      background: "opaque",
+      backgroundColor: "red",
+      glass: false,
+      menu: { color: "blue" },
+    }),
+  );
+  expect(looksOf(menuOf(again.container))).toEqual(["filled", "blue", "enabled", "opaque", "red", "false"]);
+  // On a filled menu, its links take the text on its fill.
+  for (const link of menuOf(again.container).querySelectorAll("a"))
+    expect(link.getAttribute("data-color")).toBe("inherit");
 });
 
 test("a passed variant, corner or padding shows on the bar and the menu, in place of their defaults", () => {
   const { container, unmount } = render(opened({}));
   const bar = screen.getByRole("banner");
   for (const name of ["straight", "padded"]) expect(bar.className).toMatch(name);
-  for (const name of ["opaque", "menuPadded"]) expect(menuOf(container).className).toMatch(name);
+  for (const name of ["straight", "menuPadded"]) expect(menuOf(container).className).toMatch(name);
   unmount();
   const again = render(
     opened({ variant: "filled", corner: "circle", padding: 16, menu: { variant: "outlined", padding: 8 } }),
   );
   for (const name of ["straight", "padded"]) expect(screen.getByRole("banner").className).not.toMatch(name);
   expect(screen.getByRole("banner").getAttribute("data-variant")).toBe("filled");
-  for (const name of ["opaque", "menuPadded"]) expect(menuOf(again.container).className).not.toMatch(name);
+  for (const name of ["straight", "menuPadded"]) expect(menuOf(again.container).className).not.toMatch(name);
+  expect(menuOf(again.container).getAttribute("data-variant")).toBe("outlined");
 });
 
 const draw = (parts: Partial<NavigationProperties>) => (
@@ -198,6 +227,10 @@ const opened = (parts: Partial<NavigationProperties>) => {
   return <Opened />;
 };
 const menuOf = (container: HTMLElement) => container.querySelector("[data-lenis-prevent]")!;
+const looksOf = (element: Element) =>
+  ["data-variant", "data-color", "data-state", "data-background", "data-background-color", "data-glass"].map((name) =>
+    element.getAttribute(name),
+  );
 
 test("the bar's links, actions and menu button are medium, the phone menu's links too, unless a size is passed", () => {
   const { container, unmount } = render(opened({}));
@@ -384,11 +417,14 @@ test("opening the phone menu keeps the page's scrollbar's room, so nothing behin
   Reflect.deleteProperty(root, "clientWidth");
 });
 
-test("the open menu is enabled by default (nothing presses it), without the hand cursor; the layout parts too", () => {
-  followsThePointer(
-    (menu) => opened({ menu }),
-    (container) => menuOf(container),
-  );
+test("the open menu is active by default, like the bar, without the hand cursor; the layout parts are enabled", () => {
+  const { container } = render(opened({}));
+  expect(menuOf(container).getAttribute("data-state")).toBe("active");
+  expect(menuOf(container).hasAttribute("data-pressable")).toBe(false);
+  cleanup();
+  const own = render(opened({ menu: { state: "index" } }));
+  expect(menuOf(own.container).getAttribute("data-state")).toBe("index");
+  cleanup();
   followsThePointer(
     (wrapper) => draw({ wrapper }),
     (container) => container.querySelector("[data-wrapper]")!,
@@ -497,15 +533,19 @@ test("its style: fixed at the top in the top layer, over the browser's popover d
   expect(sheet).toMatch(/\.padded \{[^}]*padding-inline: 0/);
 });
 
-test("on a filled bar, what is drawn on it takes the text on its fill; the phone menu keeps the bar's color", () => {
+test("on a filled bar, what is drawn on it takes the text on its fill; the phone menu is filled alike", () => {
   const { container } = render(opened({ variant: "filled", color: "red" }));
   const bar = container.querySelector("header")!;
   expect(bar.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("inherit");
   expect(bar.querySelector("nav")!.getAttribute("data-color")).toBe("inherit");
   expect(screen.getByRole("button", { name: "Close the menu" }).getAttribute("data-color")).toBe("inherit");
   const menu = menuOf(container);
-  expect(menu.getAttribute("data-color")).toBe("red");
-  expect(menu.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("red");
+  expect([menu.getAttribute("data-variant"), menu.getAttribute("data-color")]).toEqual(["filled", "red"]);
+  expect(menu.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("inherit");
+  cleanup();
+  // A menu of its own variant: what is on it follows the menu, not the bar.
+  const own = render(opened({ variant: "filled", color: "red", menu: { variant: "outlined" } }));
+  expect(menuOf(own.container).querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("red");
 });
 
 const SHEET = () =>

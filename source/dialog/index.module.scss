@@ -17,31 +17,46 @@
   color: var(--foreground-color);
   font-family: var(--font-family);
 
+  // The navigation bar's background: the page's background color's see-through tint, glassed.
   &::backdrop {
-    background: rgb(0 0 0 / 50%);
-    -webkit-backdrop-filter: blur(var(--scale-4));
-    backdrop-filter: blur(var(--scale-4));
-    animation: fade var(--duration) var(--easing);
+    background: var(--background-transparent-active-color);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
   }
 
-  &[open] {
-    animation: rise var(--duration) var(--easing);
-  }
+  // It rises (and its shadow comes) while only its panel fades in: a see-through dialog would cut its glassed panel
+  // off the page behind (no blur until it is whole, then a jump). With reduced motion, none (it closes on its timer).
+  @media (prefers-reduced-motion: no-preference) {
+    &::backdrop,
+    &[open] > .panel {
+      animation: fade var(--duration) var(--easing);
+    }
 
-  // Leaving: the same movement, backwards, through keyframes of its own (a finished animation only turned around
-  // doesn't play again: it would jump to its end and vanish).
-  &[data-closing] {
-    animation: rise-out var(--duration) var(--leaving-easing) forwards;
-  }
+    &[open] {
+      animation: rise var(--duration) var(--easing);
+    }
 
-  &[data-closing]::backdrop {
-    animation: fade-out var(--duration) var(--leaving-easing) forwards;
+    // Leaving: the same movement, backwards, through keyframes of its own (a finished animation only turned around
+    // doesn't play again: it would jump to its end and vanish).
+    &[data-closing] {
+      animation: rise-out var(--duration) var(--leaving-easing) forwards;
+    }
+
+    &[data-closing] > .panel,
+    &[data-closing]::backdrop {
+      animation: fade-out var(--duration) var(--leaving-easing) forwards;
+    }
   }
 }
 
 // The panel draws the dialog's look (its variant, color, line, state and glass).
 :where(.panel) {
   min-block-size: 100%;
+}
+
+// An index panel's running text is middleground (its title keeps its own color); a filled one's, the text on its fill.
+.panel:where([data-color="index"]:not([data-variant="filled"])) {
+  color: var(--middleground-color);
 }
 
 :where(.title) {
@@ -54,8 +69,8 @@
 
 @keyframes rise {
   from {
-    opacity: 0;
     transform: translateY(var(--scale-16)) scale(0.98);
+    box-shadow: 0 var(--scale-24) var(--scale-64) transparent;
   }
 }
 
@@ -67,8 +82,8 @@
 
 @keyframes rise-out {
   to {
-    opacity: 0;
     transform: translateY(var(--scale-16)) scale(0.98);
+    box-shadow: 0 var(--scale-24) var(--scale-64) transparent;
   }
 }
 

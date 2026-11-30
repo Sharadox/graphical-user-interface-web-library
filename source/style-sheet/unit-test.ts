@@ -736,6 +736,17 @@ test("inside a filled box, index (every piece's color by default) is the text on
       `@scope (:where([data-variant-960="filled"])) to (:where([popover],dialog)){:where(:scope) :is([data-color="index"],[data-color-960="index"]){${inheriting}}}`,
     ),
   ).toBe(true);
+  // Inside a box that hands its color down whatever its variant (`data-index-inherits`: a dialog's panel), index is
+  // its color, as `inherit` is, up to a floating piece, at every breakpoint.
+  const handing = `@scope (:where([data-index-inherits])) to (:where([popover],dialog)){:where(:scope) :is([data-color="index"]){${inheriting}}}`;
+  expect(sheet).toContain(handing);
+  expect(sheet.indexOf(handing)).toBeGreaterThan(sheet.indexOf('[data-color="inherit"]{'));
+  expect(
+    inBreakpoint(
+      960,
+      `@scope (:where([data-index-inherits])) to (:where([popover],dialog)){:where(:scope) :is([data-color="index"],[data-color-960="index"]){${inheriting}}}`,
+    ),
+  ).toBe(true);
   // An opaque background mixes its tint over what it sits on: the page's background, or a fill it is inside.
   expect(rule(sheet, SCOPE)).toContain("--surface-color-rgb:var(--background-color-rgb)");
   expect(rule(sheet, ':where([data-variant="filled"])')).toContain(

@@ -331,6 +331,13 @@ function attributeRules(configuration: InterfaceConfiguration, breakpoint?: numb
       INHERITING,
     )}}`,
   );
+  // Likewise inside a box that hands its color down whatever its variant (`data-index-inherits`: a dialog's panel).
+  rules.push(
+    `@scope (:where([data-index-inherits])) to (:where([popover],dialog)){${block(
+      `:where(:scope) :is(${indexes.join(",")})`,
+      INHERITING,
+    )}}`,
+  );
   // Each variant hands down its color at no weight (an inheriting child's own `inherit` wins): a filled one the text
   // on its fill, the others their color again, so one set at a breakpoint replaces a filled one.
   for (const name of Object.keys(VARIANT_AXIS.values))
