@@ -1,3 +1,4 @@
+import { ICON_PATHS } from "@sharadox/icon-web-library/icon-path";
 import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -92,9 +93,13 @@ test("sortable columns: a button in their header; a press sorts ascending, then 
   expect(within(city!).queryByRole("button")).toBeNull();
   const sortAge = within(age!).getByRole("button", { name: "Age" });
   expect(sortAge.getAttribute("data-variant")).toBe("transparent");
+  const drawn = () => [...sortAge.querySelectorAll("path")].map((path) => path.getAttribute("d"));
+  // Not sorted yet: both arrows; sorted: the one way it goes.
+  expect(drawn()).toContain(ICON_PATHS.sort.rounded);
   fireEvent.click(sortAge);
   expect(change).toHaveBeenLastCalledWith({ column: "age", direction: "ascending" });
   expect(age!.getAttribute("aria-sort")).toBe("ascending");
+  expect(drawn()).toContain(ICON_PATHS["chevron-up"].rounded);
   expect(column(0)).toEqual(["Rui", "Eva", "Ana"]);
   fireEvent.click(sortAge);
   expect(age!.getAttribute("aria-sort")).toBe("descending");

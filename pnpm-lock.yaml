@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@sharadox/icon-web-library':
-        specifier: 0.8.0-development.48
-        version: 0.8.0-development.48(react@19.3.1)
+        specifier: 0.9.0-development.51
+        version: 0.9.0-development.51(react@19.3.1)
       '@sharadox/menu-web-library':
         specifier: ^0.1.3
         version: 0.1.3(react@19.3.1)
@@ -705,8 +705,8 @@ packages:
       eslint-config-next:
         optional: true
 
-  '@sharadox/icon-web-library@0.8.0-development.48':
-    resolution: {integrity: sha512-d/xd+3yKG1xIr8G56GS1ly7mMowifTZFMDnegx5R7lJSpU4tmmEtV7ByvuGaKNtpXKfadmaYWI1CWZePwVh9jw==}
+  '@sharadox/icon-web-library@0.9.0-development.51':
+    resolution: {integrity: sha512-e+M5AF1XYCC3In9ffT3RRqXZ4ES2POO/Q/S0bgAjdiD3S04BZUDo2/6fAeIIqDr6YCu5u0mR4Wbtnl3G7AatVw==}
     engines: {node: '>=26'}
     peerDependencies:
       react: '>=19'
@@ -2354,7 +2354,7 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@sharadox/icon-web-library@0.8.0-development.48(react@19.3.1)':
+  '@sharadox/icon-web-library@0.9.0-development.51(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 

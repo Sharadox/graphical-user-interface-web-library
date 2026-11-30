@@ -178,8 +178,7 @@ export function SearchField(properties: SearchFieldProperties) {
             size="medium"
             state={disabled ? "disabled" : undefined}
             // A search icon only shows what the field is: in the main section, at its start.
-            // ICON NEEDED: search
-            icon="zoom-in"
+            icon="search"
             {...defined(base)}
             {...(text !== "" &&
               !disabled && {

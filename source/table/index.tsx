@@ -217,9 +217,15 @@ export function Table<Row>(properties: TableProperties<Row>) {
                       onClick={() => sortBy(column.key)}
                     >
                       {column.header}
-                      {/* ICON NEEDED: sort (both chevrons, for a column not sorted yet) */}
+                      {/* Not sorted yet: both arrows; sorted: the one way it goes. */}
                       <Icon
-                        name={sortedHere === "ascending" ? "chevron-up" : "chevron-down"}
+                        name={
+                          sortedHere === "ascending"
+                            ? "chevron-up"
+                            : sortedHere === "descending"
+                              ? "chevron-down"
+                              : "sort"
+                        }
                         className={classNames(styles.sortIcon, !sortedHere && styles.unsorted)}
                       />
                     </Button>

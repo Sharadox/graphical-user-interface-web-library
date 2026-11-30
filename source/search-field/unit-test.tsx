@@ -34,6 +34,9 @@ test("a search input in a search landmark (a form), a search icon in its main se
   expect(field.querySelector('[data-section="prefix"]')).toBeNull();
   const content = field.querySelector('[data-section="content"]')!;
   expect(content.firstElementChild!.tagName.toLowerCase()).toBe("svg");
+  expect([...content.firstElementChild!.querySelectorAll("path")].map((path) => path.getAttribute("d"))).toContain(
+    ICON_PATHS.search.rounded,
+  );
   // Nothing to clear yet.
   expect(screen.queryByRole("button")).toBeNull();
 });
