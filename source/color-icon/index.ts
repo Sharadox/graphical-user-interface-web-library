@@ -2,21 +2,21 @@ import type { IconName } from "@sharadox/icon-web-library/icon/type";
 
 /** The role colors' icons: any other color has none. */
 const ICONS = new Map<string, IconName>([
-  ["success", "check"],
-  ["information", "bell"],
+  ["success", "success"],
+  ["information", "information"],
   ["warn", "warning"],
-  ["error", "warning"],
+  ["error", "error"],
 ]);
 
 /** The colors whose message can't wait: read out at once, interrupting. */
 const URGENT = new Set(["warn", "error"]);
 
 /**
- * The icon a message in a color shows (a notification, an alert): the role colors keep theirs (`success` a check,
- * `information` a bell, `warn` and `error` a warning); any other color, and none (index), shows none.
+ * The icon a message in a color shows (a notification, an alert): the role colors keep theirs (`success`,
+ * `information` and `error` the icons of their names, `warn` a warning); any other color, and none (index), shows none.
  *
  * @example
- * colorIcon("success"); // "check"
+ * colorIcon("success"); // "success"
  * colorIcon("brand"); // undefined
  */
 export function colorIcon(color: string | undefined): IconName | undefined {

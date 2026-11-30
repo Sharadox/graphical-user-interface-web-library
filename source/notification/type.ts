@@ -8,8 +8,8 @@ import type { ReactNode } from "react";
 
 /**
  * A notification after an action, in any of the interface's colors (`red`, `brand`, `rainbow`, a brand's own…), or
- * index when it has none. The role colors keep their icon (`success` a check, `information` a bell, `warn` and
- * `error` a warning); any other color, and none, shows no icon. All are polite, but `error`, an alert.
+ * index when it has none. The role colors keep their icon (`success`, `information`, `warn` a warning and
+ * `error` each its own); any other color, and none, shows no icon. All are polite, but `error`, an alert.
  */
 export interface Notification {
   id: number;

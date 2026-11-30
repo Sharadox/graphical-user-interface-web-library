@@ -2,10 +2,10 @@ import { expect, test } from "vitest";
 import { colorIcon, colorRole } from "@sharadox/graphical-user-interface-web-library/color-icon";
 
 test("the role colors have their icons; any other color, and none, has none", () => {
-  expect(colorIcon("success")).toBe("check");
-  expect(colorIcon("information")).toBe("bell");
+  expect(colorIcon("success")).toBe("success");
+  expect(colorIcon("information")).toBe("information");
   expect(colorIcon("warn")).toBe("warning");
-  expect(colorIcon("error")).toBe("warning");
+  expect(colorIcon("error")).toBe("error");
   expect(colorIcon("red")).toBeUndefined();
   expect(colorIcon("index")).toBeUndefined();
   expect(colorIcon(undefined)).toBeUndefined();

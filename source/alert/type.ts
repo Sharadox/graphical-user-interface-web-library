@@ -16,6 +16,8 @@ export interface AlertProperties extends Omit<BaseProperties, "title"> {
   closeLabel?: string;
   /** Spans its container's width (a page's top message), with square corners unless given others. */
   banner?: boolean;
+  /** The box holding its body and actions (a row, `gap` 8, wrapping its actions under the body when narrow). */
+  contentBox?: PartProperties;
   /** The box holding its title and text (a column from the start). */
   body?: PartProperties;
   /** The box holding its actions (`gap` 8, wrapping). */
