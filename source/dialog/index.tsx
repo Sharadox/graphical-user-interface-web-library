@@ -20,8 +20,8 @@ const LEAVING_MILLISECONDS = 300;
  * inert), named by its title, closed by Escape, its close button or a click on the backdrop. It leaves the way it
  * came: the panel and its backdrop fade away backwards, still on top of the page, before it closes.
  *
- * It builds on Box: every base property reaches its panel (outlined, index and active by default, like every floating
- * panel: its variant's active look, glassed like any box; a column) and wins. Its parts, `header` (the row holding the
+ * It builds on Box: every base property reaches its panel (outlined, index, enabled and opaque by default, like every
+ * floating panel: its see-through tint made whole, glassed like any box; a column) and wins. Its parts, `header` (the row holding the
  * title and the close button) and `closeButton` (transparent by default), take the panel's color, color style,
  * corner, line, size and glass, then their own.
  *
@@ -82,7 +82,8 @@ export function Dialog({
         <Box
           variant="outlined"
           color="index"
-          state="active"
+          state="enabled"
+          background="opaque"
           direction="top-to-bottom"
           align="stretch"
           textAlign="start"

@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
+import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
@@ -232,13 +233,15 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("the list is active by default (a state passed stays), with no hand; each option follows the pointer with it", () => {
+test("the list is enabled and opaque by default (a state or background passed stays), with no hand; each option follows the pointer with it", () => {
   const { rerender } = render(<Listbox {...LIST} />);
   const list = screen.getByRole("listbox");
-  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-state")).toBe("enabled");
+  expect(background(list)).toBe("opaque");
   expect(list.hasAttribute("data-pressable")).toBe(false);
-  rerender(<Listbox {...LIST} state="index" />);
+  rerender(<Listbox {...LIST} state="index" {...backgroundProperty("index")} />);
   expect(list.getAttribute("data-state")).toBe("index");
+  expect(background(list)).toBe("index");
   cleanup();
   followsThePointer(
     (option) => <Listbox {...LIST} option={option} />,
@@ -248,14 +251,14 @@ test("the list is active by default (a state passed stays), with no hand; each o
   );
 });
 
-test("no background or blur of its own: the variant's looks, active by default (a passed state wins), glass as usual", () => {
+test("no background or blur of its own: the variant's looks, enabled by default (a passed state wins), glass as usual", () => {
   const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).not.toMatch(/\.list \{[^}]*background:/);
   expect(sheet).not.toMatch(/backdrop-filter/);
   expect(sheet).not.toMatch(/frosted/);
-  const list = (look: { variant?: "filled"; state?: "enabled" } = {}) =>
+  const list = (look: { variant?: "filled"; state?: "active" } = {}) =>
     render(
       <Listbox
         open
@@ -270,12 +273,12 @@ test("no background or blur of its own: the variant's looks, active by default (
       />,
     );
   list();
-  expect(screen.getByRole("listbox").getAttribute("data-state")).toBe("active");
+  expect(screen.getByRole("listbox").getAttribute("data-state")).toBe("enabled");
   expect(screen.getByRole("listbox").className).not.toMatch("frosted");
   cleanup();
-  list({ variant: "filled", state: "enabled" });
+  list({ variant: "filled", state: "active" });
   expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("filled");
-  expect(screen.getByRole("listbox").getAttribute("data-state")).toBe("enabled");
+  expect(screen.getByRole("listbox").getAttribute("data-state")).toBe("active");
 });
 
 test("a long option wraps and grows taller: options never shrink in a list that scrolls", () => {
