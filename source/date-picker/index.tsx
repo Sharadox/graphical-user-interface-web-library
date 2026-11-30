@@ -213,11 +213,13 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * `aria-describedby` joining the hint's, the error's and the zone's) and wins over its defaults (outlined, index or
  * the error color); its suffix is the button that opens the panel, and a press anywhere else on it focuses the
  * field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
- * color, color style, corner, line, size and glass) and is in the index state; inside a filled one everything takes
+ * color, color style, corner, line, size and glass) and is active, like every floating panel (its variant's active
+ * look, glassed like any box; a `panel` state wins); inside a filled one everything takes
  * the fill's text color. Its parts, each taking the look of the box it sits in first: `openButton` (a square
  * `Button` with no background, index or the error's color, in the index state); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
- * active); `timeBox`; `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a `Switch`); and
+ * active); `timeBox` (its columns and switch centered); `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a small
+ * `Switch`, whatever the picker's size, unless its part says); and
  * `timeZoneCombobox` (a `Combobox`).
  *
  * @example
@@ -688,7 +690,7 @@ export function DatePicker(properties: DatePickerProperties) {
               variant="outlined"
               color="index"
               size="medium"
-              state="index"
+              state="active"
               direction="top-to-bottom"
               align="stretch"
               gap={12}
@@ -701,7 +703,7 @@ export function DatePicker(properties: DatePickerProperties) {
                 ...(presence.leaving && { "data-leaving": "" }),
                 onAnimationEnd: presence.onAnimationEnd,
                 onKeyDown: panelKey,
-                className: classNames(styles.panel, !filled && styles.frosted, panel.className),
+                className: classNames(styles.panel, panel.className),
               })}
             >
               {(dateShown || timeShown) && (
@@ -953,12 +955,17 @@ export function DatePicker(properties: DatePickerProperties) {
                   {timeShown && (
                     <Box
                       direction="top-to-bottom"
-                      align="stretch"
+                      align="center"
                       justify="start"
                       gap={8}
-                      {...ownProperties(time, { role: "group", "aria-label": timeLabel })}
+                      {...ownProperties(time, {
+                        role: "group",
+                        "aria-label": timeLabel,
+                        className: classNames(styles.time, time.className),
+                      })}
                     >
-                      <Box justify="start" align="stretch" gap={4} className={styles.columns}>
+                      {/* Centered where the time box has room to spare, like the switch under them. */}
+                      <Box justify="center" align="stretch" gap={4} className={styles.columns}>
                         <TimeColumn
                           label={hourLabel}
                           options={hours}
@@ -1006,14 +1013,17 @@ export function DatePicker(properties: DatePickerProperties) {
                       </Box>
                       <Switch
                         label={twelveHourLabel}
-                        {...ownProperties(partProperties(time, hourCycleSwitch as PartProperties), {
-                          checked: cycle === 12,
-                          onChange: (twelve: boolean) => {
-                            const next = twelve ? 12 : 24;
-                            if (hourCycle === undefined) setOwnCycle(next);
-                            onHourCycleChange?.(next);
+                        {...ownProperties(
+                          partProperties({ ...time, size: "small" }, hourCycleSwitch as PartProperties),
+                          {
+                            checked: cycle === 12,
+                            onChange: (twelve: boolean) => {
+                              const next = twelve ? 12 : 24;
+                              if (hourCycle === undefined) setOwnCycle(next);
+                              onHourCycleChange?.(next);
+                            },
                           },
-                        })}
+                        )}
                       />
                     </Box>
                   )}
