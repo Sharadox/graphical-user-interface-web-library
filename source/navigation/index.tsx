@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
@@ -36,6 +36,32 @@ function useKeptScrollbar(open: boolean): void {
   }, [open]);
 }
 
+/**
+ * Puts the bar in the browser's top layer, above every floating panel (lists, the date picker's panel, tips), which
+ * live there too: z-index can't order the top layer, so each panel shown later brings the bar back above it (it is
+ * marked `data-above-floating`, see `useTopLayer`), and a modal dialog, opened later still, stays above it. Out of the
+ * page's flow there, its room stays: an empty box as tall as it, after it. Where the browser has no Popover API, the
+ * bar stays sticky in the page.
+ */
+function useBarAboveFloating(bar: RefObject<HTMLElement | null>, room: RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const element = bar.current!;
+    if (!element.showPopover) return;
+    const space = room.current!;
+    element.showPopover();
+    element.setAttribute("data-above-floating", "");
+    const measure = () => space.style.setProperty("block-size", `${element.offsetHeight}px`);
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(element);
+    return () => {
+      resized.disconnect();
+      element.removeAttribute("data-above-floating");
+      if (element.isConnected) element.hidePopover();
+    };
+  }, [bar, room]);
+}
+
 /** The buttons among the actions: transparent, like the bar's links, unless they say otherwise. */
 const ACTION_DEFAULT = { variant: "transparent" } as const;
 
@@ -50,9 +76,10 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
  * actions (their box, which the actions inside take), the menu button and the phone menu's links are medium, unless
  * the bar or a part is given a size.
  *
- * The bar is a box like any other, outlined in foreground and active (the active tint under the glass blur) by
+ * The bar is a box like any other, outlined in foreground, enabled and opaque (its see-through tint made whole) by
  * default, but its line runs only along its edge on the page (the bottom), from edge to edge of the screen, whatever its
- * variant.
+ * variant. It stays above every floating panel (in the browser's top layer, raised again after each), under a modal
+ * dialog.
  *
  * It builds on Box: every base property reaches the bar (a `header`) and wins: its variant, color and state, its
  * square corners to a corner, its padding to a padding (the menu's background and padding, likewise, to its own). Its parts take the bar's color, color
@@ -86,6 +113,9 @@ export function Navigation({
   const menu = useMenu({ wide: `(min-width: ${collapse}px)`, id });
   useKeptScrollbar(menu.open);
   const shown = usePresence(menu.open);
+  const bar = useRef<HTMLElement>(null);
+  const room = useRef<HTMLDivElement>(null);
+  useBarAboveFloating(bar, room);
   const part = (own: typeof list) => partProperties(base, own);
   const linkProperties = part(linkBox);
   const drawLinks = (direction: "left-to-right" | "top-to-bottom") =>
@@ -109,8 +139,10 @@ export function Navigation({
         as="header"
         variant="outlined"
         color="foreground"
-        state="active"
+        state="enabled"
+        background="opaque"
         {...ownProperties(base, {
+          popover: "manual",
           "data-collapse": collapse,
           className: classNames(
             styles.bar,
@@ -120,6 +152,7 @@ export function Navigation({
           ),
           ...menu.closer,
         })}
+        ref={bar}
       >
         <Wrapper
           justify="space-between"
@@ -166,6 +199,7 @@ export function Navigation({
           />
         </Wrapper>
       </Box>
+      <div ref={room} aria-hidden="true" className={styles.room} />
       {shown.present && (
         <Box
           as="nav"

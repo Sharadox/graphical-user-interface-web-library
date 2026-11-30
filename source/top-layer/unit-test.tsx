@@ -141,3 +141,69 @@ test("its style: fixed in the top layer, over the browser's popover defaults, fl
   // Never thrown to an edge of the screen, away from its anchor: when nothing fits, it stays where it was placed.
   expect(sheet).not.toMatch(/@position-try/);
 });
+
+test("shown, a panel goes under what stays above floating panels (the bar), raised again after it, focus kept", () => {
+  const { show, hide } = stubPopover();
+  // Hidden, a popover loses the focus inside it, as a browser's would.
+  hide.mockImplementation(function (this: HTMLElement) {
+    this.removeAttribute("data-popover-open");
+    if (this.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+  });
+  const page = (shown: boolean) => (
+    <>
+      <header data-above-floating="" data-testid="bar">
+        <a href="/en">Home</a>
+      </header>
+      <Panel shown={shown} />
+    </>
+  );
+  const { rerender } = render(page(false));
+  const bar = screen.getByTestId("bar");
+  const home = screen.getByRole("link", { name: "Home" });
+  home.focus();
+  rerender(page(true));
+  // The panel first, then the bar again: last in the top layer, above it.
+  expect(show.mock.contexts).toEqual([screen.getByTestId("panel"), bar]);
+  expect(hide.mock.contexts).toEqual([bar]);
+  expect(document.activeElement).toBe(home);
+});
+
+test("a panel inside what stays above (a select in the bar), or in a dialog, raises nothing", () => {
+  const { show, hide } = stubPopover();
+  render(
+    <header data-above-floating="">
+      <Panel shown />
+    </header>,
+  );
+  expect(show).toHaveBeenCalledTimes(1);
+  cleanup();
+  show.mockClear();
+  hide.mockClear();
+  // A modal dialog stays above everything: a panel in it never brings the bar above it.
+  render(
+    <>
+      <header data-above-floating="" />
+      <dialog open>
+        <Panel shown />
+      </dialog>
+    </>,
+  );
+  expect(show).toHaveBeenCalledTimes(1);
+  expect(hide).not.toHaveBeenCalled();
+});
+
+test("with no focus to keep, or the focus outside, raising moves none", () => {
+  const { show } = stubPopover();
+  const outside = document.createElement("button");
+  document.body.append(outside);
+  outside.focus();
+  render(
+    <>
+      <header data-above-floating="" />
+      <Panel shown />
+    </>,
+  );
+  expect(show).toHaveBeenCalledTimes(2);
+  expect(document.activeElement).toBe(outside);
+  outside.remove();
+});

@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { DatePicker } from "@sharadox/graphical-user-interface-web-library/date-picker";
+import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
@@ -870,7 +871,7 @@ test("its open button builds on Box, with the field box's look first", () => {
   expect(opener().closest('[data-section="suffix"]')).not.toBeNull();
 });
 
-test("the panel follows its field's look; the field is active while it is open; the panel is active too", () => {
+test("the panel follows its field's look; the field is active while it is open; the panel is enabled and opaque", () => {
   render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} variant="filled" color="red" {...WORDS} {...TIME} />);
   const box = fieldBox();
   expect(box.getAttribute("data-state")).toBe("index");
@@ -879,7 +880,8 @@ test("the panel follows its field's look; the field is active while it is open; 
   const panel = screen.getByRole("dialog");
   expect(panel.getAttribute("data-variant")).toBe("filled");
   expect(panel.getAttribute("data-color")).toBe("red");
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(background(panel)).toBe("opaque");
   // Inside a fill, everything takes the fill's text color, so it shows.
   for (const button of [
     screen.getByRole("button", { name: "Previous month" }),
@@ -894,13 +896,20 @@ test("the panel follows its field's look; the field is active while it is open; 
 
 test("the panel's own properties win over its button's look", () => {
   render(
-    <DatePicker label="Visit" variant="filled" color="red" panel={{ variant: "outlined", color: "blue" }} {...WORDS} />,
+    <DatePicker
+      label="Visit"
+      variant="filled"
+      color="red"
+      panel={{ variant: "outlined", color: "blue", state: "active", background: "index" }}
+      {...WORDS}
+    />,
   );
   open();
   const panel = screen.getByRole("dialog");
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("blue");
   expect(panel.getAttribute("data-state")).toBe("active");
+  expect(background(panel)).toBe("index");
   expect(screen.getByRole("button", { name: "Next month" }).getAttribute("data-color")).toBe("blue");
 });
 
@@ -918,7 +927,7 @@ test("by default everything is outlined, index and medium; the days, month arrow
   const box = fieldBox();
   open();
   const panel = screen.getByRole("dialog");
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
   const chosen = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
   expect(chosen.getAttribute("data-state")).toBe("active");
   const days = screen.getAllByRole("gridcell").map((cell) => cell.querySelector("button")!);
@@ -1304,11 +1313,26 @@ test("the time's columns and its switch are centered in the time box; the switch
   expect(track().getAttribute("data-size")).toBe("large");
 });
 
-test("the time zone list is active like every floating list, in the panel's look", () => {
+test("the time zone list is enabled and opaque like every floating list, in the panel's look", () => {
   deviceZone("Europe/Lisbon");
   render(<DatePicker label="Visit" date={false} {...ZONE} />);
   open();
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-variant")).toBe("outlined");
-  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-state")).toBe("enabled");
+  expect(background(list)).toBe("opaque");
+});
+
+test("an inline field, or a transparent one with no background, opens an outlined panel: never bare text", () => {
+  const { rerender } = render(<DatePicker label="Visit" variant="inline" {...WORDS} />);
+  open();
+  const panel = screen.getByRole("dialog");
+  expect(panel.getAttribute("data-variant")).toBe("outlined");
+  rerender(<DatePicker label="Visit" variant="transparent" {...backgroundProperty("none")} {...WORDS} />);
+  expect(panel.getAttribute("data-variant")).toBe("outlined");
+  rerender(<DatePicker label="Visit" variant="transparent" {...WORDS} />);
+  expect(panel.getAttribute("data-variant")).toBe("transparent");
+  // The panel's own variant still wins.
+  rerender(<DatePicker label="Visit" variant="inline" panel={{ variant: "filled" }} {...WORDS} />);
+  expect(panel.getAttribute("data-variant")).toBe("filled");
 });

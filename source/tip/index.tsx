@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import type { TipProperties } from "@sharadox/graphical-user-interface-web-library/tip/type";
@@ -10,9 +11,6 @@ import styles from "./index.module.scss";
 
 /** How long the tip waits after the pointer leaves its button or bubble, so the pointer can cross between them. */
 const HIDE_DELAY = 200;
-
-/** The variants without a box: a bubble in one of them would be bare text by its button, so it is outlined. */
-const BOXLESS: ReadonlySet<unknown> = new Set(["inline", "no-background"]);
 
 /**
  * A question mark beside a label that shows a tip on hover, on keyboard focus, or on a tap (phones). The pointer
@@ -23,8 +21,9 @@ const BOXLESS: ReadonlySet<unknown> = new Set(["inline", "no-background"]);
  *
  * It builds on Box: every base property reaches its trigger (a medium, outlined index, square button with the question
  * icon by default; always a button, active while the tip is open, still taking a press) and wins. Its part, `bubble`, takes the trigger's variant (outlined for an
- * inline or no-background trigger, as a bubble without a box would be bare text), active (a state of its own still
- * applies), and its color, color style, corner, line, size and glass, then its own.
+ * inline trigger or a transparent one with no background, as a bubble without a box would be bare text), enabled and
+ * opaque like every floating panel (a state or background of its own still applies), and its color, color style,
+ * corner, line, size and glass, then its own.
  *
  * @example
  * <label>Identifier <Tip label="What's this?" text="Like a username…" /></label>
@@ -80,14 +79,15 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
       />
       <Box
         as="span"
-        // Its button's variant, active: outlined for a button without a box (inline in running text, or with no
-        // background), whose bubble would otherwise float as bare text.
-        variant={base.variant === undefined || BOXLESS.has(base.variant) ? "outlined" : base.variant}
+        // Its button's variant, enabled and opaque: outlined for a button without a box (inline in running text, or
+        // transparent with no background), whose bubble would otherwise float as bare text.
+        variant={floatingVariant(base) ?? "outlined"}
         color="index"
         size="medium"
         padding={8}
         textAlign="start"
-        state="active"
+        state="enabled"
+        background="opaque"
         {...partProperties(base, bubble)}
         ref={bubbleElement}
         id={id}

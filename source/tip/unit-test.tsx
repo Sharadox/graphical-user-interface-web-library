@@ -4,6 +4,7 @@ import { compile } from "sass";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Tip } from "@sharadox/graphical-user-interface-web-library/tip";
+import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
@@ -225,28 +226,38 @@ test("its button follows the pointer by default, with the hand cursor", () => {
   );
 });
 
-test("its bubble is its button's variant, active, unless the bubble sets its own", () => {
+test("its bubble is its button's variant and color, enabled and opaque, unless the bubble sets its own", () => {
   const { rerender } = render(<Tip label="Help" text="A tip." />);
   const bubble = () => screen.getByRole("tooltip", { hidden: true });
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   expect(bubble().getAttribute("data-color")).toBe("index");
-  expect(bubble().getAttribute("data-state")).toBe("active");
+  expect(bubble().getAttribute("data-state")).toBe("enabled");
+  expect(background(bubble())).toBe("opaque");
   expect(bubble().hasAttribute("data-pressable")).toBe(false);
-  rerender(<Tip label="Help" text="A tip." variant="transparent" />);
+  rerender(<Tip label="Help" text="A tip." variant="transparent" color="red" />);
   expect(bubble().getAttribute("data-variant")).toBe("transparent");
-  expect(bubble().getAttribute("data-state")).toBe("active");
-  rerender(<Tip label="Help" text="A tip." variant="filled" bubble={{ variant: "outlined", state: "hover" }} />);
+  expect(bubble().getAttribute("data-color")).toBe("red");
+  expect(bubble().getAttribute("data-state")).toBe("enabled");
+  rerender(
+    <Tip
+      label="Help"
+      text="A tip."
+      variant="filled"
+      bubble={{ variant: "outlined", state: "hover", background: "index" }}
+    />,
+  );
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   expect(bubble().getAttribute("data-state")).toBe("hover");
+  expect(background(bubble())).toBe("index");
 });
 
-test("an inline button's bubble (or one with no background) is outlined: it floats by the text, never in it", () => {
+test("an inline button's bubble (or a transparent one's with no background) is outlined: it floats by the text, never in it", () => {
   const { rerender } = render(<Tip label="Help" text="A tip." variant="inline" />);
   const bubble = () => screen.getByRole("tooltip", { hidden: true });
   expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("inline");
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
-  expect(bubble().getAttribute("data-state")).toBe("active");
-  rerender(<Tip label="Help" text="A tip." variant="no-background" />);
+  expect(bubble().getAttribute("data-state")).toBe("enabled");
+  rerender(<Tip label="Help" text="A tip." variant="transparent" {...backgroundProperty("none")} />);
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   // A bubble's own variant still wins.
   rerender(<Tip label="Help" text="A tip." variant="inline" bubble={{ variant: "filled" }} />);

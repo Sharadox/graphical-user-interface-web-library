@@ -4,6 +4,7 @@ import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
+import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Combobox } from "@sharadox/graphical-user-interface-web-library/combobox";
@@ -213,8 +214,9 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * `aria-describedby` joining the hint's, the error's and the zone's) and wins over its defaults (outlined, index or
  * the error color); its suffix is the button that opens the panel, and a press anywhere else on it focuses the
  * field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
- * color, color style, corner, line, size and glass) and is active, like every floating panel (its variant's active
- * look, glassed like any box; a `panel` state wins); inside a filled one everything takes
+ * outlined for an inline field or a transparent one with no background; color, color style, corner, line, size and
+ * glass) and is enabled and opaque, like every floating panel (a `panel` state or background wins); inside a filled
+ * one everything takes
  * the fill's text color. Its parts, each taking the look of the box it sits in first: `openButton` (a square
  * `Button` with no background, index or the error's color, in the index state); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
@@ -290,8 +292,9 @@ export function DatePicker(properties: DatePickerProperties) {
   } = properties;
   // Aria attributes go to the button, which a screen reader reads; everything else to the field box.
   const { aria, rest: base } = splitAria(given);
-  // The panel follows the field box's look, its variant too; inside a fill, everything takes the fill's text color.
-  const panel = partProperties(base, { variant: base.variant, ...defined(panelPart ?? {}) });
+  // The panel follows the field box's look, its variant too (outlined for a field without a box); inside a fill,
+  // everything takes the fill's text color.
+  const panel = partProperties(base, { variant: floatingVariant(base), ...defined(panelPart ?? {}) });
   const filled = isFilled(panel.variant);
   const inside: PartProperties = filled ? { ...panel, color: "inherit" } : panel;
   const calendar = partProperties(inside, calendarPart);
@@ -690,7 +693,8 @@ export function DatePicker(properties: DatePickerProperties) {
               variant="outlined"
               color="index"
               size="medium"
-              state="active"
+              state="enabled"
+              background="opaque"
               direction="top-to-bottom"
               align="stretch"
               gap={12}

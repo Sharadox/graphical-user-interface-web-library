@@ -172,7 +172,8 @@ function NotificationItem({
     <Box
       variant="outlined"
       color={notification.color ?? "index"}
-      state="active"
+      state="enabled"
+      background="opaque"
       gap={8}
       justify="start"
       textAlign="start"
@@ -212,7 +213,7 @@ function NotificationItem({
  * Shows a notification after every action, at the end of the top (the right, 16 below the site's bar) or anywhere
  * along each axis (`horizontal`, `vertical`), 16 from the page's edges: it goes after a few seconds, or when closed.
  * Each is an outlined card in its color, any of the interface's (`notify("Saved.", "success")`, `"red"`, `"brand"`…;
- * index when none is given), in the active state, with the active tint of every outlined piece under the glass blur.
+ * index when none is given), enabled and opaque like every floating piece (its see-through tint made whole).
  * The role colors show their icon (`success`, `information`, `warn`, `error`); any other color, and none, shows none.
  * At most five at once in each stack, whatever their colors and providers (a sixth sends the oldest away), 8 apart, by
  * time: a new one comes first at the top and the center, pushing the others down, and last at the bottom, pushing them

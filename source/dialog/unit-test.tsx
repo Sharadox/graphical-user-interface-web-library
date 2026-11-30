@@ -4,6 +4,7 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { Dialog } from "@sharadox/graphical-user-interface-web-library/dialog";
+import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
@@ -256,7 +257,8 @@ test("its panel is outlined, index and active by default; its close button trans
   const panel = document.querySelector("dialog > *")!;
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("index");
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(background(panel)).toBe("opaque");
   // What is passed wins: the panel's variant and state, the close button's own variant.
   rerender(
     <Dialog
@@ -265,14 +267,16 @@ test("its panel is outlined, index and active by default; its close button trans
       title="T"
       closeLabel="Close"
       variant="filled"
-      state="enabled"
+      state="active"
+      {...backgroundProperty("index")}
       closeButton={{ variant: "outlined" }}
     >
       Body
     </Dialog>,
   );
   expect(panel.getAttribute("data-variant")).toBe("filled");
-  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(background(panel)).toBe("index");
   expect(button.getAttribute("data-variant")).toBe("outlined");
 });
 
@@ -339,14 +343,14 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByText("Inside").closest("[data-padding]")!.getAttribute("data-padding")).toBe("24");
 });
 
-test("its panel is active by default (a state passed stays), without the hand cursor; its header enabled", () => {
+test("its panel is enabled by default (a state passed stays), without the hand cursor; its header enabled", () => {
   const { rerender } = render(
     <Dialog open onClose={() => {}} title="T" closeLabel="Close">
       Body
     </Dialog>,
   );
   const panel = document.querySelector("dialog > *")!;
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
   expect(panel.hasAttribute("data-pressable")).toBe(false);
   rerender(
     <Dialog open onClose={() => {}} title="T" closeLabel="Close" state="index">
