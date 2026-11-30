@@ -1,3 +1,5 @@
+@use "visually-hidden";
+
 // Every digit as wide as the others, so the time never shifts as it changes.
 :where(.countdown) {
   font-variant-numeric: tabular-nums;
@@ -6,10 +8,5 @@
 
 // Heard, not seen: the time left at its checkpoints.
 :where(.status) {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  @include visually-hidden.visually-hidden;
 }

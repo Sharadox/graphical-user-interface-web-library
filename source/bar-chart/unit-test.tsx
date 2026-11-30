@@ -25,6 +25,17 @@ const rightToLeft = () =>
     () => ({ direction: "rtl", fontSize: "14px", getPropertyValue: () => "" }) as unknown as CSSStyleDeclaration,
   );
 
+test("on its fill, the first series is the text on it (never the fill's own color), then the palette", () => {
+  const { container } = render(
+    <BarChart label="Sales" labels={labels} series={series} variant="filled" color="blue" />,
+  );
+  expect(
+    bars(container)
+      .map((bar) => bar.getAttribute("data-color"))
+      .slice(0, 2),
+  ).toEqual(["inherit", "green"]);
+});
+
 test("a bar per category and series, standing up, each series in its color, its height its value's", () => {
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} />);
   expect(screen.getByRole("img", { name: "Sales" })).toBeTruthy();
@@ -166,7 +177,7 @@ test("the frame and each bar build on Box", () => {
 
 test("its style: bars drawn like boxes with the corner style, growing in only where motion is welcome", () => {
   const sheet = compiledStyle("bar-chart");
-  expect(sheet).toMatch(/fill: var\(--box-background\)/);
+  expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
   expect(sheet).toMatch(/rx: var\(--corner-radius\)/);
   expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
 });

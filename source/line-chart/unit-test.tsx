@@ -1,10 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { LineChart } from "@sharadox/graphical-user-interface-web-library/line-chart";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const labels = ["Mon", "Tue", "Wed"];
 const series = [
@@ -14,6 +17,45 @@ const series = [
 
 const points = (container: HTMLElement) => [...container.querySelectorAll("[data-chart-item]")];
 const number = (element: Element, name: string) => Number(element.getAttribute(name));
+
+test("a gradient color paints its line (and its points) with its gradient", () => {
+  const gradient = "linear-gradient(90deg, rgb(220 38 38 / 100%), rgb(37 99 235 / 100%))";
+  vi.stubGlobal(
+    "getComputedStyle",
+    (element: Element) =>
+      ({
+        direction: "ltr",
+        fontSize: "14px",
+        getPropertyValue: (name: string) =>
+          element.getAttribute("data-color") === "rainbow" && name === "--current-color-gradient" ? gradient : "",
+      }) as unknown as CSSStyleDeclaration,
+  );
+  const { container } = render(
+    <LineChart label="Traffic" labels={labels} series={[{ ...series[0]!, color: "rainbow" }, series[1]!]} />,
+  );
+  const [rainbow, plain] = [...container.querySelectorAll<SVGElement>("[data-series]")];
+  expect(rainbow!.style.getPropertyValue("--chart-line-paint")).toMatch(/^url\(#[\w-]+\)$/);
+  expect(plain!.style.getPropertyValue("--chart-line-paint")).toBe("");
+  // Its points read the box's own paint first, else the color's.
+  expect(points(container)[0]!.getAttribute("style")).toMatch(/--chart-mark-paint: url\(#[\w-]+\)/);
+  expect(compiledStyle("line-chart")).toMatch(
+    /\.line \{[^}]*stroke: var\(--chart-line-paint, var\(--current-background-color\)\)/,
+  );
+});
+
+test("on its fill, the first series is the text on it (never the fill's own color), then the palette", () => {
+  const { container } = render(
+    <LineChart
+      label="Traffic"
+      labels={labels}
+      series={[series[0]!, { ...series[1]!, color: undefined }]}
+      variant="filled"
+      color="green"
+    />,
+  );
+  const groups = [...container.querySelectorAll("[data-series]")];
+  expect(groups.map((group) => group.getAttribute("data-color"))).toEqual(["inherit", "blue"]);
+});
 
 test("a line per series through a point on each value, each series in its color", () => {
   const { container } = render(<LineChart label="Traffic" labels={labels} series={series} />);
@@ -82,9 +124,9 @@ test("the frame and each point build on Box", () => {
 
 test("its style: lines in their color, areas in its tint, drawn in only where motion is welcome", () => {
   const sheet = compiledStyle("line-chart");
-  expect(sheet).toMatch(/stroke: var\(--current-background-color\)/);
+  expect(sheet).toMatch(/stroke: var\(--chart-line-paint, var\(--current-background-color\)\)/);
   expect(sheet).toMatch(/fill: var\(--current-transparent-color\)/);
-  expect(sheet).toMatch(/fill: var\(--box-background\)/);
+  expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
   expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
 });
 

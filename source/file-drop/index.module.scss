@@ -1,3 +1,5 @@
+@use "visually-hidden";
+
 :where(.zone) {
   max-inline-size: 100%;
 }
@@ -10,12 +12,8 @@
 
 // The real file input, reached only through the choose button (and drops): out of sight, still in the page.
 .input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  @include visually-hidden.visually-hidden;
+
   opacity: 0;
 }
 

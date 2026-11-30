@@ -56,6 +56,53 @@ test("the numbers as a table for screen readers: each slice's value and share", 
   expect(empty.querySelector("tbody td:last-child")!.textContent).toBe("0%");
 });
 
+const RAINBOW = "linear-gradient(90deg, rgb(220 38 38 / 100%), rgb(202 138 4 / 100%), rgb(37 99 235 / 100%))";
+
+test("a gradient color paints its slices with its gradient (an SVG gradient from its computed stops)", () => {
+  vi.stubGlobal(
+    "getComputedStyle",
+    (element: Element) =>
+      ({
+        direction: "ltr",
+        fontSize: "14px",
+        getPropertyValue: (name: string) =>
+          element.getAttribute("data-color") === "rainbow" &&
+          ["--current-color-gradient", "--box-background-image"].includes(name)
+            ? RAINBOW
+            : "",
+      }) as unknown as CSSStyleDeclaration,
+  );
+  const { container } = render(
+    <PieChart label="Spending" data={[{ label: "Rent", value: 50, color: "rainbow" }, ...data.slice(1)]} />,
+  );
+  const [rainbow, plain] = slices(container);
+  const paint = (rainbow as SVGElement).style.getPropertyValue("--chart-mark-paint");
+  expect(paint).toMatch(/^url\(#[\w-]+\)$/);
+  const gradient = container.querySelector(`linearGradient${paint.slice(4, -1)}`)!;
+  expect(gradient.getAttribute("gradientUnits")).toBe("userSpaceOnUse");
+  expect([...gradient.querySelectorAll("stop")].map((stop) => stop.getAttribute("offset"))).toEqual(["0", "0.5", "1"]);
+  expect(gradient.querySelector("stop")!.getAttribute("stop-color")).toBe("rgb(220 38 38 / 100%)");
+  expect((plain as SVGElement).style.getPropertyValue("--chart-mark-paint")).toBe("");
+  expect(container.querySelectorAll("linearGradient")).toHaveLength(1);
+  expect(compiledStyle("pie-chart")).toMatch(/\.slice \{[^}]*fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
+});
+
+test("its table is heard, not seen, even in a gradient color (whose text paint would draw any words inside it)", () => {
+  for (const name of ["chart-frame", "copy-button", "countdown", "field", "file-drop", "table"])
+    expect(compiledStyle(name)).toMatch(/\{[^}]*clip-path: inset\(50%\);[^}]*contain: strict/);
+});
+
+test("on its fill, the first slice (and its swatch) is the text on it, never the fill's own color", () => {
+  const { container } = render(<PieChart label="Spending" data={data} variant="filled" color="red" />);
+  expect(slices(container).map((slice) => slice.getAttribute("data-color"))).toEqual(["inherit", "blue", "brand"]);
+  const swatches = [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
+  expect(swatches.map((swatch) => swatch.getAttribute("data-color"))).toEqual(["inherit", "blue", "brand"]);
+  // The legend is drawn on the fill: its words, and an inheriting swatch, take the text on it.
+  const legend = container.querySelector("[data-legend]")!;
+  expect(legend.getAttribute("data-color")).toBe("inherit");
+  expect(legend.firstElementChild!.getAttribute("data-color")).toBe("inherit");
+});
+
 test("a legend below with each slice, unless turned off; anywhere around the drawing", () => {
   const { container, rerender } = render(<PieChart label="Spending" data={data} color="red" />);
   const legend = () => container.querySelector("[data-legend]");
@@ -69,6 +116,18 @@ test("a legend below with each slice, unless turned off; anywhere around the dra
   rerender(<PieChart label="Spending" data={data} legendPosition="start" />);
   expect(legend()!.nextElementSibling!.hasAttribute("data-plot")).toBe(true);
   expect(container.querySelector("[data-chart]")!.getAttribute("data-direction")).toBe("left-to-right");
+  // Beside it: a column of entries in the middle, going under the drawing (or over it) once there is no room beside.
+  expect(container.querySelector("[data-chart]")!.getAttribute("data-wrap")).toBe("wrap");
+  expect(legend()!.getAttribute("data-direction")).toBe("top-to-bottom");
+  expect(legend()!.getAttribute("data-justify")).toBe("center");
+  expect(legend()!.getAttribute("data-align")).toBe("start");
+  // The drawing keeps at least four times the size's height beside it, all the room left under it.
+  expect(compiledStyle("chart-frame")).toMatch(
+    /\.beside > \.plot \{[^}]*flex: 1 1 calc\(4 \* var\(--current-minimum-size\)\);[^}]*min-inline-size: min\(100%, 4 \* var\(--current-minimum-size\)\)/,
+  );
+  rerender(<PieChart label="Spending" data={data} />);
+  expect(container.querySelector("[data-chart]")!.hasAttribute("data-wrap")).toBe(false);
+  expect(legend()!.getAttribute("data-direction")).toBe("left-to-right");
   rerender(<PieChart label="Spending" data={data} legend={false} />);
   expect(legend()).toBeNull();
 });
@@ -220,6 +279,6 @@ test("its parts build on Box: each slice, the legend, each entry and the tip's b
 
 test("its style: every slice is drawn like a box, and comes in only where motion is welcome", () => {
   const sheet = compiledStyle("pie-chart");
-  expect(sheet).toMatch(/fill: var\(--box-background\)/);
+  expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
   expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
 });

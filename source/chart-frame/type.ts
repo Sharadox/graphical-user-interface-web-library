@@ -71,8 +71,16 @@ export interface ChartCanvas {
   /** The text's size in pixels, to make room for labels. */
   fontSize: number;
   rightToLeft: boolean;
-  /** A mark's own properties: its place in the keyboard's order, its hover and its state. */
+  /**
+   * A mark's own properties: its place in the keyboard's order, its hover and its state, and in a gradient color its
+   * gradient (`--chart-mark-paint`, an SVG paint its fill takes).
+   */
   item: (index: number) => Record<string, unknown>;
+  /**
+   * What any other element drawn in a color needs to paint a gradient color with its gradient: give it these
+   * properties, under a name of its own, and read the custom property named (an SVG paint) for its fill or stroke.
+   */
+  paint: (name: string, property: `--${string}`) => Record<string, unknown>;
 }
 
 /** What a chart drew: its marks, and the point each item's tip shows at. */

@@ -1,6 +1,6 @@
 "use client";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, isFilled, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { ChartFrame, markProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame";
 import type { ChartCanvas, ChartPoint } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
 import { chartColors } from "@sharadox/graphical-user-interface-web-library/chart-palette";
@@ -47,6 +47,7 @@ export function PieChart({
   const colors = chartColors(
     mark?.color ?? base.color,
     data.map((slice) => slice.color),
+    { filled: mark?.color === undefined && isFilled(base.variant) },
   );
   const value = (each: number) => formatValue(each, valueFormat);
   const share = (each: number) => formatShare(total > 0 ? Math.max(0, each) / total : 0, valueFormat);

@@ -1,6 +1,6 @@
 "use client";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, isFilled, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BarChartProperties } from "@sharadox/graphical-user-interface-web-library/bar-chart/type";
 import { chartAxes } from "@sharadox/graphical-user-interface-web-library/chart-axis";
 import { ChartFrame, markProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame";
@@ -48,6 +48,7 @@ export function BarChart({
   const colors = chartColors(
     mark?.color ?? base.color,
     series.map((each) => each.color),
+    { filled: mark?.color === undefined && isFilled(base.variant) },
   );
   const at = (category: number, index: number) => seriesValue(series[index]!, category);
   // Category by category, series by series: the keyboard's order.

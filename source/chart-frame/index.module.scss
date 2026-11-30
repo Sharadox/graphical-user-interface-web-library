@@ -1,4 +1,5 @@
 @use "top-layer";
+@use "visually-hidden";
 
 // A chart's figure: no browser margins; its text the size's. Plain classes, so these beat the box's own zero-weight
 // values whichever style sheet loads last; nothing here is a look a property sets.
@@ -15,6 +16,18 @@
   flex: 1 1 auto;
   min-inline-size: 0;
   block-size: var(--chart-height, calc(8 * var(--current-minimum-size)));
+}
+
+// With the legend beside it, the drawing keeps at least four times the size's height across (or all the frame has):
+// with less room, the legend goes under it (or over it), and the drawing takes the whole width.
+.beside > .plot {
+  flex: 1 1 calc(4 * var(--current-minimum-size));
+  min-inline-size: min(100%, calc(4 * var(--current-minimum-size)));
+}
+
+// Beside it, the legend never grows past its entries.
+.beside > .legend {
+  flex: 0 1 auto;
 }
 
 .drawing {
@@ -73,13 +86,5 @@
 
 // Read by screen readers only.
 .table {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  @include visually-hidden.visually-hidden;
 }

@@ -23,3 +23,16 @@ test("series take their own color, else the palette from the piece's color on, c
   expect(chartColors({ base: "red", 960: "blue" }, [undefined])).toEqual(["index"]);
   expect(chartColors(undefined, [undefined, undefined])).toEqual(["index", "blue"]);
 });
+
+test("on the piece's fill, the first series is the text on it, then the palette without the fill's color or index", () => {
+  expect(chartColors("red", Array(7).fill(undefined), { filled: true })).toEqual([
+    "inherit",
+    "blue",
+    "green",
+    "yellow",
+    "magenta",
+    "cyan",
+    "inherit",
+  ]);
+  expect(chartColors("index", [undefined, "red", undefined], { filled: true })).toEqual(["inherit", "red", "green"]);
+});

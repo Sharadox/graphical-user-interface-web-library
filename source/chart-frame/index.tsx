@@ -8,9 +8,17 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import {
+  Box,
+  defined,
+  insidePartProperties,
+  ownProperties,
+  partProperties,
+} from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
+import type { ChartGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint/type";
 import {
   floatingBackgroundColor,
   floatingVariant,
@@ -31,7 +39,26 @@ const FALLBACK = { width: 480, height: 256, fontSize: 14, rightToLeft: false };
  */
 export function markProperties(item: Record<string, unknown>, part: PartProperties): PartProperties {
   const { state, ...own } = item;
-  return { variant: "filled", state, ...ownProperties(part, own) } as PartProperties;
+  const style = own.style !== undefined && {
+    style: { ...(part.style as CSSProperties), ...(own.style as CSSProperties) },
+  };
+  return { variant: "filled", state, ...ownProperties(part, own), ...style } as PartProperties;
+}
+
+/**
+ * The gradient each element drawn in a gradient color paints with (`data-chart-paint` names it), read from the
+ * browser: the box's own paint in its variant (`--box-background-image`), else its color's (`--current-color-gradient`).
+ */
+function readPaints(drawing: SVGSVGElement): Record<string, ChartGradient> {
+  const paints: Record<string, ChartGradient> = {};
+  for (const element of drawing.querySelectorAll("[data-chart-paint]")) {
+    const style = getComputedStyle(element);
+    const color = parseGradient(style.getPropertyValue("--current-color-gradient"));
+    if (!color) continue;
+    paints[element.getAttribute("data-chart-paint")!] =
+      parseGradient(style.getPropertyValue("--box-background-image")) ?? color;
+  }
+  return paints;
 }
 
 /**
@@ -89,16 +116,31 @@ export function ChartFrame(properties: ChartFrameProperties) {
     measure();
     return () => observer.disconnect();
   }, []);
+  // Gradient colors: SVG can't paint with a CSS gradient, so each one drawn is read back from the browser after every
+  // drawing (its variant, color or state may have changed it) and drawn again as an SVG gradient.
+  const drawingElement = useRef<SVGSVGElement>(null);
+  const [paints, setPaints] = useState<Record<string, ChartGradient>>({});
+  useLayoutEffect(() => {
+    const next = readPaints(drawingElement.current!);
+    setPaints((previous) => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next));
+  }, [properties, size, active]);
+  const paintId = (name: string) => `${id.replace(/[^\w-]/g, "")}-paint-${name}`;
+  const paint = (name: string, property: `--${string}`) => ({
+    "data-chart-paint": name,
+    ...(paints[name] && { style: { [property]: `url(#${paintId(name)})` } as CSSProperties }),
+  });
   const open = active !== undefined;
   useTopLayer(bubbleElement, open, { placement: { horizontal: "center", vertical: "start" } });
   const drawing = draw({
     ...size,
     item: (index) => ({
       "data-chart-item": index,
+      ...paint(`item-${index}`, "--chart-mark-paint"),
       state: active === index ? "hover" : "index",
       onPointerEnter: () => setActive(index),
       onPointerLeave: () => setActive(undefined),
     }),
+    paint,
   });
   const keys = (event: ReactKeyboardEvent<SVGSVGElement>) => {
     const last = tips.length - 1;
@@ -120,12 +162,16 @@ export function ChartFrame(properties: ChartFrameProperties) {
   };
   const anchor = open ? drawing.anchors[active] : undefined;
   const bubbleLook = { variant: floatingVariant(base) ?? "outlined", ...partProperties(base, bubble) };
+  // Beside the drawing, the legend is a column in the middle, and goes under it (or over it) once there's no room.
+  const beside = legendPosition === "start" || legendPosition === "end";
   const legend = entries && (
     <Box
       as="ul"
       wrap="wrap"
       gap={8}
-      {...partProperties(base, legendBox)}
+      direction={beside ? "top-to-bottom" : "left-to-right"}
+      {...(beside && { justify: "center" as const, align: "start" as const })}
+      {...insidePartProperties(base, legendBox)}
       data-legend=""
       className={classNames(styles.legend, legendBox?.className)}
     >
@@ -134,7 +180,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
           as="li"
           key={index}
           gap={4}
-          {...partProperties(base, legendItem)}
+          {...insidePartProperties(base, legendItem)}
           className={classNames(styles.entry, legendItem?.className)}
         >
           <Box as="span" variant="filled" color={entry.color} aria-hidden="true" className={styles.swatch} />
@@ -152,11 +198,12 @@ export function ChartFrame(properties: ChartFrameProperties) {
       size="medium"
       padding={16}
       gap={16}
-      direction={legendPosition === "start" || legendPosition === "end" ? "left-to-right" : "top-to-bottom"}
+      direction={beside ? "left-to-right" : "top-to-bottom"}
+      {...(beside && { wrap: "wrap" as const })}
       align="stretch"
       {...defined(base)}
       data-chart=""
-      className={classNames(styles.frame, base.className)}
+      className={classNames(styles.frame, beside && styles.beside, base.className)}
     >
       {first && legend}
       <div
@@ -175,9 +222,26 @@ export function ChartFrame(properties: ChartFrameProperties) {
           onKeyDown={keys}
           onFocus={() => !focusedByPointer() && setActive((current) => current ?? 0)}
           onBlur={() => setActive(undefined)}
+          ref={drawingElement}
         >
           <title id={`${id}-title`}>{label}</title>
           {description !== undefined && <desc id={`${id}-description`}>{description}</desc>}
+          {Object.keys(paints).length > 0 && (
+            <defs>
+              {Object.entries(paints).map(([name, { angle, stops }]) => (
+                <linearGradient
+                  key={name}
+                  id={paintId(name)}
+                  gradientUnits="userSpaceOnUse"
+                  {...gradientLine(angle, size.width, size.height)}
+                >
+                  {stops.map(({ color, offset }, index) => (
+                    <stop key={index} offset={String(offset)} stopColor={color} />
+                  ))}
+                </linearGradient>
+              ))}
+            </defs>
+          )}
           {drawing.content}
         </svg>
         {anchor && (

@@ -1,8 +1,9 @@
 // A chart's mark (a slice, a bar, a point) is a box drawn in SVG: its fill is the box's background in its variant,
 // color and state (a filled mark's color, an outlined one's tint, turning when hovered as any box does), its stroke the
-// box's border. Nothing blurs behind it.
+// box's border. Nothing blurs behind it. In a gradient color, its fill is its gradient (`--chart-mark-paint`, an SVG
+// gradient the frame draws from the box's own).
 @mixin mark {
-  fill: var(--box-background);
+  fill: var(--chart-mark-paint, var(--box-background));
   stroke: var(--box-border-color);
   stroke-width: var(--box-border-thickness);
   -webkit-backdrop-filter: none;

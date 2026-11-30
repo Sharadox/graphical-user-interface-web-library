@@ -3,7 +3,7 @@
 // A line in its series' fill color (a filled mark's), twice the line's thickness, round where it turns.
 .line {
   fill: none;
-  stroke: var(--current-background-color);
+  stroke: var(--chart-line-paint, var(--current-background-color));
   stroke-width: calc(2 * var(--line-thickness));
   stroke-linejoin: round;
   stroke-linecap: round;

@@ -1,6 +1,6 @@
 "use client";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, isFilled, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { chartAxes } from "@sharadox/graphical-user-interface-web-library/chart-axis";
 import { ChartFrame, markProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame";
 import type { ChartCanvas, ChartPoint } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
@@ -52,6 +52,7 @@ export function LineChart({
   const colors = chartColors(
     mark?.color ?? base.color,
     series.map((each) => each.color),
+    { filled: mark?.color === undefined && isFilled(base.variant) },
   );
   const values = series.flatMap((each) => labels.map((_, category) => seriesValue(each, category)));
 
@@ -79,7 +80,13 @@ export function LineChart({
       const first = places[0]!;
       const last = places[places.length - 1]!;
       return (
-        <g key={order} data-series="" data-color={colors[order]} className={styles.series}>
+        <g
+          key={order}
+          data-series=""
+          data-color={colors[order]}
+          {...canvas.paint(`series-${order}`, "--chart-line-paint")}
+          className={styles.series}
+        >
           {area && places.length > 0 && (
             <path
               data-area=""
