@@ -16,3 +16,9 @@
   color: var(--current-color);
   font-size: var(--current-font-size);
 }
+
+// A real list (its role kept for screen readers that drop it without markers), an item per line.
+:where(.errors) {
+  padding: 0;
+  list-style: none;
+}

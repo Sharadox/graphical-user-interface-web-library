@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { NumberField } from "@sharadox/graphical-user-interface-web-library/number-field";
 import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
 
 afterEach(cleanup);
 
@@ -310,4 +311,32 @@ test("its buttons' own clicks join the caller's; a prevented click changes nothi
 test("a property passed as undefined keeps its default: an error keeps its color", () => {
   const { container } = render(<Guests error="Wrong." color={undefined} />);
   expect(container.querySelector("[data-field]")!.getAttribute("data-color")).toBe("error");
+});
+
+test("its rules show under it once a number was typed and it was left, live from then on", () => {
+  checksRules(
+    (value, rules) => (
+      <NumberField label="Guests" value={value} rules={rules} decreaseLabel="Fewer" increaseLabel="More" />
+    ),
+    { values: [undefined, 20, 4], right: (value) => value === undefined || value <= 12 },
+  );
+  render(
+    <NumberField
+      label="Guests"
+      defaultValue={2}
+      rules={[{ test: (value) => value !== undefined && value <= 3, message: "At most 3." }]}
+      decreaseLabel="Fewer"
+      increaseLabel="More"
+    />,
+  );
+  const input = screen.getByRole("spinbutton", { name: "Guests" });
+  fireEvent.change(input, { target: { value: "5" } });
+  fireEvent.blur(input);
+  expect(screen.getByText("At most 3.").tagName).toBe("LI");
+  fireEvent.click(screen.getByRole("button", { name: "Fewer" }));
+  expect(screen.getByText("At most 3.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Fewer" }));
+  expect(screen.queryByText("At most 3.")).toBeNull();
+  fireEvent.change(input, { target: { value: "" } });
+  expect(screen.getByText("At most 3.")).toBeTruthy();
 });

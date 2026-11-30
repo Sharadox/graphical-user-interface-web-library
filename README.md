@@ -113,7 +113,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/choice`                  | `Choice({ label, options (value, label, icon?), value, onChange, …look })`                                                           | A segmented choice: a radio group, one tab stop, arrow keys                                                                                                                                                    |
 | `…/interface-styles`        | `interfaceStyles(configuration)`                                                                                                     | The color, corner and line styles as remembered `style-web-library` groups                                                                                                                                     |
 | `…/style-switch`            | `StyleSwitch({ configuration, group, label, labels? })`                                                                              | A `Choice` that switches a style group for the whole page                                                                                                                                                      |
-| `…/field`                   | `Field({ label, hideLabel?, hint?, error?, id?, children: (control) => … })`                                                         | A control's label, hint and error, linked for assistive technology                                                                                                                                             |
+| `…/field`                   | `Field({ label, hideLabel?, hint?, error?, rules?, value?, id?, children: (control) => … })`, `fieldErrors`, `useFieldCheck`         | A control's label, hint and live error list, linked for assistive technology                                                                                                                                   |
 | `…/text-field`              | `TextField({ label, hint?, error?, prefix?, suffix?, multiline?, …input })`                                                          | A text field (or with `multiline` a text area) in an outlined field box                                                                                                                                        |
 | `…/toggle-mark`             | `ToggleMark({ type, label, checked, onChange })`                                                                                     | A drawn mark that follows the pointer (and its words), a native checkbox or radio inside (used by the two below)                                                                                               |
 | `…/checkbox`                | `Checkbox({ label, value?, checked?, defaultChecked?, onChange?, …look })`                                                           | Any variant, kept when checked (only the check shows); a radio inside a `RadioGroup`                                                                                                                           |
@@ -129,7 +129,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/combobox`                | `Combobox({ label, options, … , empty? })`, `matches(label, typed)`                                                                  | A text field that filters its options as you type                                                                                                                                                              |
 | `…/number-field`            | `NumberField({ label, value?, min?, max?, step?, decreaseLabel, increaseLabel })`                                                    | A number between a minus and a plus section                                                                                                                                                                    |
 | `…/search-field`            | `SearchField({ label, value?, defaultValue?, onChange?, onDebouncedChange?, debounceDelay?, onSearch?, suggestions? })`              | A search input in a search landmark: a clear button, Escape clears, Enter searches, optional suggestions                                                                                                       |
-| `…/phone-field`             | `PhoneField({ label, value? (E.164), defaultValue?, onChange?(value, parts), defaultCountry?, countries?, locale?, name? })`         | A national number and a country button (flag and code) opening a searchable country list; E.164 value                                                                                                          |
+| `…/phone-field`             | `PhoneField({ label, value? (E.164), defaultValue?, onChange?(value, parts), fallbackCountry?, countries?, locale?, name? })`        | A national number and a country button (flag and code) opening a searchable country list; E.164 value                                                                                                          |
 | `…/phone-number`            | `DIAL_CODES`, `internationalPhoneNumber(country, national)`, `readPhoneNumber(text, preferred?)`                                     | Every country's calling code (a compact table), E.164 numbers, and reading international ones                                                                                                                  |
 | `…/tag-input`               | `TagInput({ label, value?, defaultValue?, onChange?, name?, maxTags?, allowDuplicates?, validate?, onReject?, suggestions? })`       | Tags as small badges before an input: Enter or a comma adds, Backspace removes, paste splits, the arrows move                                                                                                  |
 | `…/dialog`                  | `Dialog({ open, onClose, title, closeLabel, children, …look })`                                                                      | A modal in the middle of the screen that leaves the way it came                                                                                                                                                |
@@ -333,6 +333,10 @@ The skip link goes straight to the main content and shows only when the keyboard
 
 ```tsx
 <TextField label="Email" type="email" name="email" hint="We never share it." error={error} />
+<TextField label="Password" type="password" rules={[
+  { test: (value) => value.length >= 8, message: "At least 8 characters." },
+  { test: (value) => /\d/.test(value), message: "At least one digit." },
+]} />
 <TextField label="Price" type="number" prefix="€" suffix=".00" />
 <TextField label="Message" multiline rows={6} />
 <Checkbox label="Remember me" name="remember" />
@@ -351,6 +355,18 @@ never closing (what is chosen stays shown; Escape only leaves the months or the 
 `group` named by the label and described by the hint and error, outlined, index, enabled and medium by default, and
 takes every base property, then `panel`'s; `value`, `defaultValue`, `onChange` and `name` (hidden fields) work the
 same.
+
+**Errors.** Every field built on `Field` (text, number, phone, search and tag fields, selects, comboboxes, date
+pickers) lists what is wrong under it: a `ul` in the error color, one item per problem, describing the control
+(`aria-describedby`) and marking it invalid (`aria-invalid`, the field box in the error color). It holds the `error`
+passed (it always shows, first), then the message of every `rules` entry (`{ test: (value) => boolean, message }`,
+`test` true when the value passes) the field's value breaks: a text, a number (or `undefined`), the E.164 number, the
+tags, the chosen value, the date's parts. Nothing shows while a field is only focused and left empty: the rules are
+checked once something was typed (or the value changed) and the field is left, or once its form's submit is attempted
+(or the browser finds a control in it invalid); from then on on every change, so a solved problem leaves the list and a
+new one joins it, and the list goes once nothing is wrong. A submit isn't stopped: check the form with
+`fieldErrors(value, rules)` (the same messages) before sending it. `useFieldCheck` gives a piece of your own the same
+check before it draws (pass it to `Field` as `check`).
 
 A field box (`Box field`) is interactive with a text cursor and the field's font weight. It is active while its control has focus (typing
 shows it), its keyboard ring circles the whole field, and a line parts each prefix and suffix from the input. Text fields are outlined index by default, and
@@ -375,7 +391,7 @@ jumps. In your own pieces: `usePresence(open)` keeps one on the page while it le
 
 ```tsx
 <SearchField label="Search" hideLabel name="query" onSearch={search} onDebouncedChange={suggest} suggestions={found} />
-<PhoneField label="Phone" name="phone" defaultCountry="PT" countryLabel="Country" />
+<PhoneField label="Phone" name="phone" fallbackCountry="PT" countryLabel="Country" />
 <TagInput label="Skills" name="skill" maxTags={5} suggestions={skills} onReject={(tag, reason) => say(reason)} />
 ```
 
@@ -395,13 +411,20 @@ flag and code: a name or a code finds one, choosing it puts the focus back in th
 leaving close it. A full international number typed, pasted or filled in (`+44 7911…`, `0044…`) picks its country.
 The value is E.164 (`+351912345678`, a trunk zero dropped where it isn't dialled), given with its parts
 (`onChange(value, { country, dialCode, nationalNumber })`) and in a hidden input named `name`. The country at first is
-`defaultCountry`, else the locale's region, else the United States. No phone library: `…/phone-number` is a compact
+guessed: the first of the browser's languages naming a region (`en-GB`), else the region of `locale` or the page's
+language (`pt-PT`); a language alone (`pt`) names none. Without a guess (on the server too), `fallbackCountry` (a local
+company's own, `"PT"`), else none: the button shows a phone and no code, the value is `""` until a country is picked or
+a full international number typed, and `country` is `undefined` in its parts. `defaultCountry` forces one over any
+guess. No phone library: `…/phone-number` is a compact
 table of the 245 calling codes. Parts: `container`, `labelBox`, `hintBox`, `errorBox`, `countryButton`, `countryPanel`,
 `countryCombobox`.
 
-A **tag input** shows its tags as small outlined `Badge`s in a list, then an input, wrapping in its field box. Enter
+A **tag input** shows its tags as outlined `Badge`s in a list (a size under the field's, small at the least, per
+breakpoint), then an input, wrapping in its field box's main section, padded like every field's and spaced by the
+section's element gap (the field's `gap` when given). Enter
 or a comma adds the typed words (trimmed), a paste with commas, semicolons, tabs or lines adds each piece, Backspace in
-the empty input removes the last tag. Each tag's remove button sits in its suffix, out of the tab order: from the start
+the empty input removes the last tag. Each tag's remove button (the tag's size) sits in its suffix, each its own tab
+stop; from the start
 of the input the arrow toward the start (or Up) reaches the last tag; the arrows (following the reading direction),
 Home and End move between tags and back; Backspace or Delete removes the focused one. Duplicates (ignoring case and
 accents, unless `allowDuplicates`), tags `validate` refuses and tags past `maxTags` are rejected through

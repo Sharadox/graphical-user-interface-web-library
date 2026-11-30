@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
 import type { ListboxOption, ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
 
 /**
@@ -11,6 +12,8 @@ export interface SelectProperties extends Omit<BaseProperties, "id" | "defaultVa
   hideLabel?: boolean;
   hint?: ReactNode;
   error?: ReactNode;
+  /** What the chosen value must be, each broken rule an item of the error list (see `Field`). */
+  rules?: FieldParts["rules"];
   options: readonly ListboxOption[];
   /** Controlled: the chosen value. */
   value?: string;

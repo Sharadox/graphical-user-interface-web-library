@@ -7,7 +7,8 @@ import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/
 
 /** A phone number's parts: its country, that country's calling code (digits) and the national number as typed. */
 export interface PhoneNumberParts {
-  country: FlagCountry;
+  /** None while no country is chosen (no guess, no fallback): the value is then `""`. */
+  country: FlagCountry | undefined;
   dialCode: string;
   nationalNumber: string;
 }
@@ -25,10 +26,16 @@ export interface PhoneFieldProperties
   /** The number in E.164 (`""` without digits) and its parts, at every change of the number or the country. */
   onChange?: (value: string, parts: PhoneNumberParts) => void;
   /**
-   * The country at first (its ISO 3166-1 alpha-2 code), when the value doesn't say: by default the region of
-   * `locale` (or of the page's language), else the United States.
+   * The country at first (its ISO 3166-1 alpha-2 code), when the value doesn't say, over any guess. Without it, the
+   * country is guessed: the first of the browser's languages naming a region (`en-GB`), else the region of `locale`
+   * (or of the page's language, `pt-PT`); else `fallbackCountry`; else none, and the person picks one.
    */
   defaultCountry?: FlagCountry;
+  /**
+   * The country when none can be guessed (a language alone, `pt`, names none): for a local company's site, its own
+   * (`"PT"`). Without it, no country: the person picks one (or types a full international number).
+   */
+  fallbackCountry?: FlagCountry;
   /** The countries to choose from (every one with a calling code by default); listed by name either way. */
   countries?: readonly FlagCountry[];
   /** The language the countries are named in (`pt-PT`): the page's (`<html lang>`) by default. */
