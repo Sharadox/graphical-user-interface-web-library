@@ -2,6 +2,12 @@
 
 ## 0.2.0
 
+- Sections hold only real action buttons: a select's and combobox's chevron sits at the end of the main section, the
+  date picker shows its icon there and its field is the combobox (`openLabel` and `openButton` are gone). Tips are
+  small. The keyboard ring is cyan. The page always shows its scrollbar, with up/down buttons and the thumb 4px in.
+- Dialogs lock the page's scroll (`useScrollLock`), give their color to their index-colored children, write index
+  running text in middleground, have the bar's backdrop and leave smoothly. The phone menu wears the bar's look,
+  padded 16 above and a side.
 - A `backgroundColor` property on every box: its background's color (outlined, transparent: that color's 15% tint,
   at rest too; filled: the fill). Floating pieces are back to 15%: active, on the `background` color's tint when
   outlined or transparent (`floatingBackgroundColor`); `background="opaque"` stays available. A field with an error

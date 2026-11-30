@@ -74,7 +74,7 @@ everything below it: on the page, in one part of it, or on one piece.
   `background` and `border` (its background color by default), each another color's name.
 - **The focus ring** shows only for the keyboard (`:focus-visible`; a field's only when its control was reached by
   the keyboard, `…/focus-source`): outside the piece, 4px away (`--focus-offset`), twice a line thick
-  (`--focus-thickness`), in the `focus` color (magenta by default, `colors: { focus: { of: "blue" } }` to change it),
+  (`--focus-thickness`), in the `focus` color (cyan by default, `colors: { focus: { of: "blue" } }` to change it),
   following the piece's corners. Scrolling lists leave room for it inside them.
 - **Positions:** every place something can sit on a box, from 0 to 1 of its width and height. Physical (`center`,
   `top`, `bottom`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) and logical, following
@@ -262,10 +262,11 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
 - **Neutral defaults.** Every piece starts the same: outlined, index, medium, the interface's corner and line, glass
   on, no glow; only defaults the owner set differ: code boxes large (any character, `characters="numbers"` for digits
   only); full-width lines square; switches and badges small; notifications active, in the color they're given (any color; index without one), padded 8, 8 apart, 16 from the
-  page's edges and the bar, one stack per position whatever the provider, their close button transparent; tabs, list options and navigation buttons transparent; the controls in a field's sections (number fields' minus and plus, square; the password's eye; the date picker's
-  open button) transparent with no background, index; tips'
-  bubbles active; a checked mark, a chosen tab, option or day active (no check mark in lists); lists exactly their
-  field's width, options 4px apart, wrapping. Every combination of
+  page's edges and the bar, one stack per position whatever the provider, their close button transparent; tabs, list options and navigation buttons transparent; the controls in a field's sections (number fields' minus and plus, square; the password's eye) transparent with no
+  background, index; tips small, their bubbles active; a checked mark, a chosen tab, option or day active (no check mark in lists); lists exactly their
+  field's width, options 4px apart, wrapping. Sections (prefix, suffix) hold only real action buttons; an icon that only
+  shows what a piece does sits in its main section (a select's chevron at the end, space-between; a copy button's icon
+  beside its words). Every combination of
   every look exists with its natural behavior, even ones that won't be used.
 - **States everywhere.** A pressable box (a button, link, label, control, field, something with `onClick` or a
   pressable role) follows the pointer by default (`state="index"`: outlined, transparent and inline turn on hover and
@@ -294,6 +295,12 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
 - **Floating panels** (lists, the date picker's panel, tips) open in the browser's top layer, so nothing that scrolls
   or clips can cut them; they sit beside their field and flip where there is no room (CSS anchor positioning, a script
   where it's unsupported). Your own floating pieces can use `useTopLayer` and the `top-layer` mixin.
+- **Dialogs** lock the page's scroll while open (`…/scroll-lock`, `useScrollLock`, counted, keeping the scrollbar's
+  room), take their color down to their index-colored children (`data-index-inherits`), write running text in
+  middleground when index, sit over a backdrop like the bar's (the background's 15% tint and the glass blur) and leave
+  as they came (only the panel and backdrop fade). The phone menu wears the bar's look, padded 16 above and a side.
+- **Scrollbars:** the page always shows its scrollbar (track line and up/down buttons), the thumb 4px from the line and
+  the edge.
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.
