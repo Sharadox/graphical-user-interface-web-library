@@ -243,19 +243,45 @@ test("its close button builds on Box (always a button), taking the panel's look 
   expect(close).toHaveBeenCalledOnce();
 });
 
-test("its panel and its close button are outlined and index by default, the close button following the pointer", () => {
-  render(
+test("its panel is outlined, index and active by default; its close button transparent, following the pointer", () => {
+  const { rerender } = render(
     <Dialog open onClose={() => {}} title="T" closeLabel="Close">
       Body
     </Dialog>,
   );
   const button = screen.getByRole("button", { name: "Close" });
-  expect(button.getAttribute("data-variant")).toBe("outlined");
+  expect(button.getAttribute("data-variant")).toBe("transparent");
   expect(button.getAttribute("data-color")).toBe("index");
   expect(button.getAttribute("data-state")).toBe("index");
   const panel = document.querySelector("dialog > *")!;
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("index");
+  expect(panel.getAttribute("data-state")).toBe("active");
+  // What is passed wins: the panel's variant and state, the close button's own variant.
+  rerender(
+    <Dialog
+      open
+      onClose={() => {}}
+      title="T"
+      closeLabel="Close"
+      variant="filled"
+      state="enabled"
+      closeButton={{ variant: "outlined" }}
+    >
+      Body
+    </Dialog>,
+  );
+  expect(panel.getAttribute("data-variant")).toBe("filled");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(button.getAttribute("data-variant")).toBe("outlined");
+});
+
+test("no background of its own: the panel's variant draws it, glassed like every box", () => {
+  const sheet = compile(join(process.cwd(), "source/dialog/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.dialog\) \{[^}]*background: transparent;/);
+  expect(sheet).not.toMatch(/background: var\(--background-color\)/);
 });
 
 test("its close button is the dialog's size (medium by default), unless its part sets one", () => {
@@ -313,15 +339,22 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByText("Inside").closest("[data-padding]")!.getAttribute("data-padding")).toBe("24");
 });
 
-test("its panel is enabled by default (nothing presses it), without the hand cursor; its header too", () => {
-  followsThePointer(
-    (base) => (
-      <Dialog open onClose={() => {}} title="T" closeLabel="Close" {...base}>
-        Body
-      </Dialog>
-    ),
-    (container) => container.querySelector("dialog > *")!,
+test("its panel is active by default (a state passed stays), without the hand cursor; its header enabled", () => {
+  const { rerender } = render(
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close">
+      Body
+    </Dialog>,
   );
+  const panel = document.querySelector("dialog > *")!;
+  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.hasAttribute("data-pressable")).toBe(false);
+  rerender(
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close" state="index">
+      Body
+    </Dialog>,
+  );
+  expect(panel.getAttribute("data-state")).toBe("index");
+  cleanup();
   followsThePointer(
     (header) => (
       <Dialog open onClose={() => {}} title="T" closeLabel="Close" header={header}>

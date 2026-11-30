@@ -11,7 +11,8 @@
   overflow: auto;
   border: 0;
   border-radius: var(--corner-radius);
-  background: var(--background-color);
+  // No background of its own: its panel's variant draws it (active and glassed by default).
+  background: transparent;
   box-shadow: 0 var(--scale-24) var(--scale-64) rgb(0 0 0 / 25%);
   color: var(--foreground-color);
   font-family: var(--font-family);
@@ -38,7 +39,7 @@
   }
 }
 
-// The panel draws the dialog's look (its variant, color and line) over the background.
+// The panel draws the dialog's look (its variant, color, line, state and glass).
 :where(.panel) {
   min-block-size: 100%;
 }

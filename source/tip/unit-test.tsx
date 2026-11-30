@@ -320,3 +320,19 @@ test("the pointer can go from its button to its bubble: leaving waits a moment, 
     /\.bubble::before \{[^}]*content: "";[^}]*position: absolute;[^}]*inset: calc\(-1 \* var\(--scale-8\)\)/,
   );
 });
+
+test("while the tip is open its button is active, still taking a press (which closes it); closed, its state again", () => {
+  const { rerender } = render(<Tip label="Help" text="A tip." />);
+  const button = screen.getByRole("button", { name: "Help" });
+  expect(button.getAttribute("data-state")).toBe("index");
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-expanded")).toBe("true");
+  expect(button.getAttribute("data-state")).toBe("active");
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-expanded")).toBe("false");
+  expect(button.getAttribute("data-state")).toBe("index");
+  rerender(<Tip label="Help" text="A tip." state="hover" />);
+  expect(button.getAttribute("data-state")).toBe("hover");
+  fireEvent.click(button);
+  expect(button.getAttribute("data-state")).toBe("active");
+});

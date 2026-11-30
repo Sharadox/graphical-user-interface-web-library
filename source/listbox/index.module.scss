@@ -1,7 +1,8 @@
 @use "presence";
 @use "top-layer";
 
-// Under its field (above it without room below), in the top layer, exactly as wide as it (long options wrap), glass.
+// Under its field (above it without room below), in the top layer, exactly as wide as it (long options wrap). Its
+// background and glass are its variant's, in its state (active by default), like every box's.
 .list {
   @include top-layer.panel;
 
@@ -10,8 +11,6 @@
   margin-block: var(--scale-4);
   overflow-y: auto;
   list-style: none;
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
   overscroll-behavior: contain;
   --presence-translate: 0 calc(-1 * var(--scale-4));
 
@@ -23,14 +22,11 @@
   gap: var(--scale-4);
 }
 
-// By default (no variant passed) a nearly opaque background behind the glass, so options read.
-.frosted {
-  background: rgb(var(--background-color-rgb) / 85%);
-}
-
 // An option is a box: its justification and gap are the box's (space between, 8), so a passed one wins.
 :where(.option) {
   display: flex;
+  // A long option grows taller with its lines: never squeezed when the list scrolls.
+  flex-shrink: 0;
   min-block-size: var(--current-minimum-size);
   border-radius: var(--corner-radius);
   cursor: pointer;

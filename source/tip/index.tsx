@@ -22,7 +22,7 @@ const BOXLESS: ReadonlySet<unknown> = new Set(["inline", "no-background"]);
  * out), so no ancestor that scrolls or clips can cut it, flipping to the other side when there is no room.
  *
  * It builds on Box: every base property reaches its trigger (a medium, outlined index, square button with the question
- * icon by default; always a button) and wins. Its part, `bubble`, takes the trigger's variant (outlined for an
+ * icon by default; always a button, active while the tip is open, still taking a press) and wins. Its part, `bubble`, takes the trigger's variant (outlined for an
  * inline or no-background trigger, as a bubble without a box would be bare text), active (a state of its own still
  * applies), and its color, color style, corner, line, size and glass, then its own.
  *
@@ -68,6 +68,8 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
           "aria-label": label,
           "aria-describedby": id,
           "aria-expanded": open,
+          // Pressed while its tip shows; a press still closes it.
+          chosen: open,
           onClick: () => setOpen(!open),
           onFocus: () => setOpen(true),
           onBlur: () => setOpen(false),

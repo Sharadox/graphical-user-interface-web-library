@@ -186,12 +186,12 @@ test("its list follows its field's look by default (a filled red one opens a fil
   const field = input.closest("[data-field]")!;
   expect(field.getAttribute("data-state")).toBe("index");
   fireEvent.focus(input);
-  // While its list is open, the field looks pressed; the list follows the pointer.
+  // While its list is open, the field looks pressed, and so does the list (active).
   expect(field.getAttribute("data-state")).toBe("active");
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-variant")).toBe("filled");
   expect(list.getAttribute("data-color")).toBe("red");
-  expect(list.getAttribute("data-state")).toBe("index");
+  expect(list.getAttribute("data-state")).toBe("active");
   // Its options keep their transparent look, in the text on the list's fill, so they show on it.
   for (const option of screen.getAllByRole("option")) {
     expect(option.getAttribute("data-variant")).toBe("transparent");
