@@ -10,11 +10,13 @@
   color: inherit;
 }
 
-// The real file input, reached only through the choose button (and drops): out of sight, still in the page.
+// The real file input, reached only through the choose button (and drops): out of sight, still in the page. Hidden,
+// not only transparent: a gradient color paints its text with a background clipped to every word in the box, and the
+// input's own words ("No file chosen", in the browser's parts, which no containment reaches) would show in it.
 .input {
   @include visually-hidden.visually-hidden;
 
-  opacity: 0;
+  visibility: hidden;
 }
 
 :where(.list, .messages) {
