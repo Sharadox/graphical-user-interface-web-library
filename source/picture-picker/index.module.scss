@@ -1,0 +1,42 @@
+:where(.picker) {
+  max-inline-size: 100%;
+}
+
+// The frame shows only its part of the picture, which moves inside it; the pointer drags it (no page scroll on touch).
+.frame {
+  position: relative;
+  overflow: hidden;
+  inline-size: min(320px, 100%);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.frame:active {
+  cursor: grabbing;
+}
+
+.frame[data-shape="circle"] {
+  border-radius: 50%;
+}
+
+// Placed by its own style (size and offset as shares of the frame).
+.image {
+  position: absolute;
+  max-inline-size: none;
+  pointer-events: none;
+}
+
+:where(.zoom) {
+  font-size: var(--current-font-size);
+}
+
+// A native range for now, in the piece's color; a slider piece will take its place.
+:where(.range) {
+  inline-size: 160px;
+  accent-color: var(--current-active-color);
+}
+
+:where(.actions) {
+  justify-content: center;
+}
