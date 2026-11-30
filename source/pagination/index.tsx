@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
@@ -46,11 +45,13 @@ export function paginationRange(
 
 /**
  * Pages: previous, the page buttons (the first and last, the current one's neighbors, an ellipsis between) and next,
- * with first and last buttons (double chevrons) when their labels are given, in a `nav` landmark named by `label`. The
+ * with first and last buttons (a chevron to a line; shown by default, `firstAndLast={false}` takes them away), in a
+ * `nav` landmark named by `label`. The
  * current page is active and `aria-current="page"` (on a fill, where active looks the same, also underlined); previous and next are disabled at the ends. Controlled (`page`) or not
  * (`defaultPage`). In link mode (`href`) every page is a link to its address (next/link's `Link`, or `link`); otherwise
  * a button. Compact on phones by default (below 640 pixels: previous, `3 / 10`, next), `always` or `never`. A row, or a
- * column (`orientation="vertical"`, previous up, next down); across, the chevrons turn with the reading direction.
+ * column (`orientation="vertical"`, previous and first up, next and last down); across, the chevrons turn with the
+ * reading direction.
  *
  * It builds on Box: every base property reaches its `nav` and wins over its defaults. Its parts take its color (on a
  * filled one, the text on its fill), color style, corner, line, size and glass, then their own: `list` (a `ul`, gap 4),
@@ -71,6 +72,7 @@ export function Pagination(properties: PaginationProperties) {
     link,
     previousLabel,
     nextLabel,
+    firstAndLast = true,
     firstLabel,
     lastLabel,
     pageLabel,
@@ -110,24 +112,13 @@ export function Pagination(properties: PaginationProperties) {
   const step = (
     target: number,
     disabled: boolean,
-    name: string,
+    name: string | undefined,
     look: PartProperties | undefined,
-    icon: "chevron-left" | "chevron-right" | "chevron-up" | "chevron-down",
+    icon: "chevron-left" | "chevron-right" | "chevron-up" | "chevron-down" | "chevron-first" | "chevron-last",
     extra: string,
-    double = false,
   ) => (
     <li className={styles.item}>
-      {double ? (
-        // ICON NEEDED: chevron-first and chevron-last; until then, two chevrons overlapping.
-        <Button square {...part(look, extra)} {...to(target, disabled)} aria-label={name}>
-          <span data-double-chevron="" className={styles.double}>
-            <Icon name={icon} />
-            <Icon name={icon} />
-          </span>
-        </Button>
-      ) : (
-        <Button square icon={icon} {...part(look, extra)} {...to(target, disabled)} aria-label={name} />
-      )}
+      <Button square icon={icon} {...part(look, extra)} {...to(target, disabled)} aria-label={name} />
     </li>
   );
   const backward = vertical ? "chevron-up" : "chevron-left";
@@ -143,7 +134,7 @@ export function Pagination(properties: PaginationProperties) {
       className={classNames(styles.pagination, className)}
     >
       <Box as="ul" direction={vertical ? "top-to-bottom" : "left-to-right"} gap={4} wrap="wrap" {...part(list, "list")}>
-        {firstLabel !== undefined && step(1, current <= 1, firstLabel, firstButton, backward, "first", true)}
+        {firstAndLast && step(1, current <= 1, firstLabel, firstButton, "chevron-first", "first")}
         {step(current - 1, current <= 1, previousLabel, previousButton, backward, "previous")}
         {paginationRange(current, count, { siblings, boundaries }).map((item, index) => (
           <li key={index} className={classNames(styles.item, styles.page)}>
@@ -170,7 +161,7 @@ export function Pagination(properties: PaginationProperties) {
           </Box>
         </li>
         {step(current + 1, current >= count, nextLabel, nextButton, forward, "next")}
-        {lastLabel !== undefined && step(count, current >= count, lastLabel, lastButton, forward, "last", true)}
+        {firstAndLast && step(count, current >= count, lastLabel, lastButton, "chevron-last", "last")}
       </Box>
     </Box>
   );

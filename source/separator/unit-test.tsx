@@ -57,7 +57,8 @@ test("it builds on Box: every base property reaches it and wins over its default
   buildsOnBox(
     (base) => <Separator {...base} />,
     (container) => container.querySelector("[role=separator]")!,
-    { without: ["prefix", "suffix", "icon", "glow"] },
+    // A line (an hr) holds nothing, not even an indicator.
+    { without: ["prefix", "suffix", "icon", "glow", "indicator"] },
   );
   const { container } = render(<Separator glow />);
   expect(container.querySelector("hr + [data-glow]")).not.toBeNull();

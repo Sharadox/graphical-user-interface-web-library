@@ -15,20 +15,16 @@
   @include presence.presence;
 }
 
-:where(.bar) {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: calc(50% - 0.0625em);
-  inline-size: 0.125em;
-  block-size: 0.3em;
-  border-radius: 0.0625em;
-  background: currentcolor;
-  transform: rotate(calc(var(--spinner-bar) * 45deg));
-  transform-origin: 50% 0.5em;
+:where(.spinner) svg {
+  display: block;
+}
+
+// Each bar (a path of the spinner icon, numbered by `--icon-part`) starts one bar's share of the turn after the one
+// before it: the light runs clockwise and leaves a trail.
+:where(.spinner) path {
   opacity: 0.15;
-  // Each bar starts one eighth of the turn after the one before it: the light runs clockwise and leaves a trail.
   animation: trail var(--spinner-duration) linear infinite;
-  animation-delay: calc(var(--spinner-bar) * var(--spinner-duration) / 8 - var(--spinner-duration));
+  animation-delay: calc(var(--icon-part) * var(--spinner-duration) / var(--icon-parts) - var(--spinner-duration));
 }
 
 @keyframes trail {
@@ -42,7 +38,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(.bar) {
+  :where(.spinner) path {
     // Still moving (it means "busy"), but slower.
     animation-duration: calc(var(--spinner-duration) * 2);
   }
