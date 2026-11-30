@@ -4,9 +4,23 @@
 // thumbs and the value inside are placed from its own size. Plain classes, so these beat the box's own zero-weight
 // size and padding whichever style sheet loads last; nothing here is a look a property sets.
 
-// A vertical bar is only as wide as it needs to be.
+@use "visually-hidden";
+
+// A vertical bar is only as wide as it needs to be, its label's row too.
+.column[data-orientation="vertical"],
 .container[data-orientation="vertical"] {
   display: inline-flex;
+}
+
+// The label's row, like a field's label: the size's text and weight, the label at the start, the value at the end.
+.label {
+  font-size: var(--current-font-size);
+  font-weight: var(--current-font-weight);
+}
+
+// Hidden from sight (the label still names the bar for screen readers).
+.header[data-hidden] {
+  @include visually-hidden.visually-hidden;
 }
 
 // Horizontal: as tall as its size, growing along the line, never shorter than four times its height.

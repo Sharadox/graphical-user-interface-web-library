@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { TrackOrientation } from "@sharadox/graphical-user-interface-web-library/track-value/type";
 import type { ValueFormat } from "@sharadox/graphical-user-interface-web-library/value-format/type";
@@ -10,8 +11,13 @@ export type TrackValuePosition = "start" | "end" | "above" | "below" | "inside";
 
 /** What a progress bar and a range share: their range, orientation, value and parts. */
 export interface TrackLook extends ValueFormat {
-  /** The accessible name of the bar (a progress bar's, a slider's, a range's group). */
-  label: string;
+  /**
+   * The bar's label, shown above it like a field's (the value at the end of its row): it names the bar (a progress
+   * bar's, a slider's, a range's group).
+   */
+  label: ReactNode;
+  /** Hides the label's row from sight; screen readers still read the label. */
+  hideLabel?: boolean;
   /** The lowest value (0 by default). */
   minimum?: number;
   /** The highest value (100 by default). */
@@ -26,6 +32,14 @@ export interface TrackLook extends ValueFormat {
   valuePosition?: TrackValuePosition;
   /** A thumb refuses the pointer and the keyboard, and the whole is faded. */
   disabled?: boolean;
+  /** The column around everything: the label's row, then the bar. */
+  column?: PartProperties;
+  /** The label's row: the label at the start, the value at the end. */
+  header?: PartProperties;
+  /** The label in its row (a `span`, the size's text and weight): the bar's look first, like a field's label. */
+  labelBox?: PartProperties;
+  /** The value at the end of the label's row (shown unless indeterminate). */
+  headerValueBox?: PartProperties;
   /** The box around the bar and its value (and its hidden inputs). */
   container?: PartProperties;
   /** The fill: filled in the bar's color by default. */

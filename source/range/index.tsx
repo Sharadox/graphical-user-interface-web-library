@@ -8,10 +8,11 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
  * an adjustable `Progress` with two thumbs, sharing all of it: a press on the track moves the nearest thumb there and
  * a drag follows it, the keyboard moves the focused one (arrows by `step`, Page Up and Page Down by a tenth, Home and
  * End), and neither passes the other. `value` or `defaultValue` (the whole range by default), `onChange`, and hidden
- * inputs `<name>-low` and `<name>-high` for forms; `showValue` shows "low – high" in any format, anywhere.
+ * inputs `<name>-low` and `<name>-high` for forms. Its label shows above it like a field's, with "low – high" at the
+ * end of its row (`hideLabel` hides the row from sight); `showValue` shows it beside or inside the track too.
  *
  * It builds on Box: every base property goes to the track and wins over its defaults, but `prefix`, `suffix` and `icon`;
- * every `aria-*` goes to both sliders. Parts as `Progress`'s: `container`, `fill`, `thumb` (each of the two),
+ * every `aria-*` goes to both sliders. Parts as `Progress`'s: `column`, `header`, `labelBox`, `headerValueBox`, `container`, `fill`, `thumb` (each of the two),
  * `valueBox`.
  *
  * @example
