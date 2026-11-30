@@ -17,8 +17,10 @@ const KEPT: Record<CodeCharacters, (typed: string) => string[]> = {
 
 /**
  * A one-time code typed into one box per character (any character by default: letters, digits, symbols; with
- * `characters="numbers"` digits only, and the phone's number keyboard): each character moves on to the next box, Backspace or Delete clears the
- * box it is on (on an empty box, Backspace clears the one before), the arrows move back and forth, and pasting the
+ * `characters="numbers"` digits only, and the phone's number keyboard): each character moves on to the next box, and
+ * one typed on a filled box replaces its character and moves on too. Backspace clears the box it is on (on an empty
+ * box, the one before, going back to it); Delete removes the next box's character like a text editor (the ones after
+ * it move back one box, the focus stays). The arrows move back and forth, and pasting the
  * code (or the phone filling it in from a message) fills every box at once. The whole code is in one hidden field for
  * forms; `onComplete` fires once every box has its character. It builds on Box: every base property works on the group
  * (a row of its boxes spread over its width, `gap` 8) and wins over its defaults; its part `digit` (each digit's
@@ -65,15 +67,26 @@ export function CodeBoxes({
   const change = (index: number, value: string) => {
     const typed = KEPT[characters](value);
     if (typed.length === 0) return;
-    // One new character typed over an old one: keep the new one (the last typed).
-    fill(index, typed.length === 2 && digits[index] ? typed.slice(-1) : typed);
+    // One new character typed beside an old one (the caret before or after it): keep the new one.
+    const old = digits[index];
+    fill(index, typed.length === 2 && old ? [typed[typed.lastIndexOf(old) === 0 ? 1 : 0]!] : typed);
   };
 
   /** Empties box `index`. */
   const clear = (index: number) => setDigits(digits.map((digit, at) => (at === index ? "" : digit)));
 
   const keyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if ((event.key === "Backspace" || event.key === "Delete") && digits[index]) {
+    const typed = !event.ctrlKey && !event.metaKey && !event.altKey && Array.from(event.key).length === 1;
+    if (typed && digits[index]) {
+      // A character on a filled box: it replaces the box's character and moves on (one the code can't take, nothing).
+      event.preventDefault();
+      const kept = KEPT[characters](event.key);
+      if (kept.length > 0) fill(index, kept);
+    } else if (event.key === "Delete") {
+      // Like a text editor: the next box's character goes, the ones after it move back, the focus stays.
+      event.preventDefault();
+      if (index < length - 1) setDigits([...digits.slice(0, index + 1), ...digits.slice(index + 2), ""]);
+    } else if (event.key === "Backspace" && digits[index]) {
       // A filled box: clear it, wherever it is, and stay on it.
       event.preventDefault();
       clear(index);

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { CodeBoxes } from "@sharadox/graphical-user-interface-web-library/code-boxes";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -91,18 +91,94 @@ test("without a name there is no hidden field; disabled boxes can't be typed in"
   expect((screen.getAllByRole("textbox")[0] as HTMLInputElement).disabled).toBe(true);
 });
 
-test("Backspace or Delete on a filled box clears that box and stays on it", () => {
+test("Backspace on a filled box clears that box and stays on it", () => {
   render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" />);
   fireEvent.paste(boxes()[0]!, { clipboardData: { getData: () => "123456" } });
   boxes()[2]!.focus();
   fireEvent.keyDown(boxes()[2]!, { key: "Backspace" });
   expect(boxes()[2]!.value).toBe("");
   expect(document.activeElement).toBe(boxes()[2]);
-  fireEvent.keyDown(boxes()[4]!, { key: "Delete" });
-  expect(boxes()[4]!.value).toBe("");
-  fireEvent.keyDown(boxes()[4]!, { key: "Delete" });
-  expect(hidden().value).toBe("1246");
-  expect(boxes().map(({ value }) => value)).toEqual(["1", "2", "", "4", "", "6"]);
+  expect(hidden().value).toBe("12456");
+});
+
+test("Delete removes the next box's character, like a text editor: the ones after it move back, the focus stays", () => {
+  const complete = vi.fn();
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" onComplete={complete} />);
+  fireEvent.paste(boxes()[0]!, { clipboardData: { getData: () => "123456" } });
+  complete.mockClear();
+  boxes()[2]!.focus();
+  const event = new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true });
+  act(() => void boxes()[2]!.dispatchEvent(event));
+  expect(event.defaultPrevented).toBe(true);
+  expect(boxes().map(({ value }) => value)).toEqual(["1", "2", "3", "5", "6", ""]);
+  expect(document.activeElement).toBe(boxes()[2]);
+  // On an empty box too: what follows moves back.
+  fireEvent.keyDown(boxes()[5]!, { key: "Backspace" });
+  fireEvent.keyDown(boxes()[0]!, { key: "Backspace" });
+  fireEvent.keyDown(boxes()[0]!, { key: "Delete" });
+  expect(boxes().map(({ value }) => value)).toEqual(["", "3", "5", "", "", ""]);
+  // The last box has nothing after it: nothing changes.
+  fireEvent.paste(boxes()[0]!, { clipboardData: { getData: () => "123456" } });
+  complete.mockClear();
+  boxes()[5]!.focus();
+  fireEvent.keyDown(boxes()[5]!, { key: "Delete" });
+  expect(hidden().value).toBe("123456");
+  expect(document.activeElement).toBe(boxes()[5]);
+  expect(complete).not.toHaveBeenCalled();
+});
+
+test("a character typed on a filled box replaces it and moves on, the same character too", () => {
+  const complete = vi.fn();
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" onComplete={complete} />);
+  fireEvent.paste(boxes()[0]!, { clipboardData: { getData: () => "123456" } });
+  boxes()[2]!.focus();
+  const event = new KeyboardEvent("keydown", { key: "9", bubbles: true, cancelable: true });
+  act(() => void boxes()[2]!.dispatchEvent(event));
+  expect(event.defaultPrevented).toBe(true);
+  expect(boxes().map(({ value }) => value)).toEqual(["1", "2", "9", "4", "5", "6"]);
+  expect(document.activeElement).toBe(boxes()[3]);
+  expect(complete).toHaveBeenLastCalledWith("129456");
+  fireEvent.keyDown(boxes()[3]!, { key: "4" });
+  expect(hidden().value).toBe("129456");
+  expect(document.activeElement).toBe(boxes()[4]);
+  // A space is never part of a code: nothing changes, nothing moves.
+  fireEvent.keyDown(boxes()[4]!, { key: " " });
+  expect(hidden().value).toBe("129456");
+  // Shortcuts and named keys are left alone.
+  const paste = new KeyboardEvent("keydown", { key: "v", ctrlKey: true, bubbles: true, cancelable: true });
+  boxes()[4]!.dispatchEvent(paste);
+  expect(paste.defaultPrevented).toBe(false);
+  for (const modifier of ["metaKey", "altKey"]) {
+    const shortcut = new KeyboardEvent("keydown", { key: "v", [modifier]: true, bubbles: true, cancelable: true });
+    boxes()[4]!.dispatchEvent(shortcut);
+    expect(shortcut.defaultPrevented).toBe(false);
+  }
+  const tab = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+  boxes()[4]!.dispatchEvent(tab);
+  expect(tab.defaultPrevented).toBe(false);
+  // An empty box takes what is typed the usual way.
+  fireEvent.keyDown(boxes()[4]!, { key: "Backspace" });
+  const typed = new KeyboardEvent("keydown", { key: "8", bubbles: true, cancelable: true });
+  boxes()[4]!.dispatchEvent(typed);
+  expect(typed.defaultPrevented).toBe(false);
+});
+
+test("numbers only: a letter typed on a filled box changes nothing", () => {
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" characters="numbers" />);
+  fireEvent.paste(boxes()[0]!, { clipboardData: { getData: () => "123456" } });
+  boxes()[1]!.focus();
+  fireEvent.keyDown(boxes()[1]!, { key: "x" });
+  expect(hidden().value).toBe("123456");
+  expect(document.activeElement).toBe(boxes()[1]);
+});
+
+test("a character typed on a filled box where the caret sits before its character keeps the new one", () => {
+  render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" name="code" />);
+  fireEvent.change(boxes()[0]!, { target: { value: "3" } });
+  fireEvent.change(boxes()[0]!, { target: { value: "93" } });
+  expect(boxes()[0]!.value).toBe("9");
+  fireEvent.change(boxes()[0]!, { target: { value: "99" } });
+  expect(boxes()[0]!.value).toBe("9");
 });
 
 test("a box typed into after one is cleared fills just that box", () => {
