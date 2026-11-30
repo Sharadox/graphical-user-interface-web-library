@@ -1,0 +1,49 @@
+@use "presence";
+@use "visually-hidden";
+
+// A logical place (start, end) follows the reading direction.
+:where(.indicator) {
+  --indicator-inline-origin: 0;
+  --indicator-inline-direction: 1;
+}
+
+:where(.indicator:dir(rtl)) {
+  --indicator-inline-origin: 1;
+  --indicator-inline-direction: -1;
+}
+
+// Plain classes, to beat the box's own (zero-weight) display and padding. Centered on its place over its host (any
+// position along each axis, from 0 to 1 of it), above the host's content; one line, as tall as its size.
+.indicator {
+  position: absolute;
+  top: calc(var(--indicator-y) * 100%);
+  left: calc(var(--indicator-x) * 100%);
+  translate: -50% -50%;
+  z-index: 1;
+  display: inline-flex;
+  white-space: nowrap;
+  line-height: min(calc(var(--line-height) * 1em), var(--box-line-limit));
+  // It pops in from its place: the presence animation fades and grows it, keeping it centered.
+  --presence-translate: -50% -50%;
+  --presence-scale: 0.5;
+
+  @include presence.presence;
+}
+
+// Its padding along the line, while none is passed.
+.padded {
+  padding-inline: var(--scale-4);
+}
+
+// With nothing inside, a dot half its size's height.
+.dot {
+  inline-size: calc(var(--current-minimum-size) / 2);
+  block-size: calc(var(--current-minimum-size) / 2);
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+}
+
+.label {
+  @include visually-hidden.visually-hidden;
+}

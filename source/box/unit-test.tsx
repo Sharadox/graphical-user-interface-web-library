@@ -289,6 +289,52 @@ test("a glow inside the box is its first child, under its sections; at the curso
   expect(sections.map((section) => section.getAttribute("data-section"))).toEqual(["prefix", "content"]);
 });
 
+test("an indicator is the box's last child, a dot by default, in its own defaults with the box's corner, line, color style and glass", () => {
+  const { container, rerender } = render(
+    <Box as="button" color="red" size="large" corner="square" line="dashed" colorStyle="black" glass={false} indicator>
+      Inbox
+    </Box>,
+  );
+  const box = container.firstElementChild!;
+  const indicator = box.lastElementChild!;
+  expect(indicator.getAttribute("data-indicator")).toBe("");
+  expect(indicator.hasAttribute("data-dot")).toBe(true);
+  // Its own color and size (brand, small), not the box's; the box's corner, line, color style and glass.
+  expect(indicator.getAttribute("data-color")).toBe("brand");
+  expect(indicator.getAttribute("data-size")).toBe("small");
+  expect(indicator.getAttribute("data-style-corner")).toBe("square");
+  expect(indicator.getAttribute("data-style-line")).toBe("dashed");
+  expect(indicator.getAttribute("data-style-color")).toBe("black");
+  expect(indicator.getAttribute("data-glass")).toBe("false");
+  // Its own properties win; with sections, it stays outside them.
+  rerender(
+    <Box interactive corner="square" prefix="€" indicator={{ count: 3, corner: "circle", horizontal: "start" }}>
+      Inbox
+    </Box>,
+  );
+  const sectioned = container.firstElementChild!;
+  expect([...sectioned.children].map((child) => child.getAttribute("data-section") ?? "indicator")).toEqual([
+    "prefix",
+    "content",
+    "indicator",
+  ]);
+  expect(sectioned.lastElementChild!.textContent).toBe("3");
+  expect(sectioned.lastElementChild!.getAttribute("data-style-corner")).toBe("circle");
+  expect(sectioned.lastElementChild!.getAttribute("data-indicator-horizontal")).toBe("start");
+  // false (or nothing) draws none.
+  rerender(<Box indicator={false}>Inbox</Box>);
+  expect(container.querySelector("[data-indicator]")).toBeNull();
+  // A box holding nothing else still holds its indicator.
+  rerender(<Box indicator />);
+  expect(container.firstElementChild!.firstElementChild!.getAttribute("data-indicator")).toBe("");
+});
+
+test("a void element holds nothing, not even an indicator", () => {
+  const { container } = render(<Box as="hr" indicator />);
+  expect(container.querySelector("[data-indicator]")).toBeNull();
+  expect(container.firstElementChild!.tagName).toBe("HR");
+});
+
 const css = () =>
   compile(join(process.cwd(), "source/box/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css;
 

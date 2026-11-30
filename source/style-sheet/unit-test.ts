@@ -643,6 +643,14 @@ test("direction, alignment, gap and padding are values of the box too", () => {
   const quarter = interfaceStyleSheet(defineInterface({ positions: { horizontal: { "a-quarter": { x: 0.25 } } } }));
   expect(rule(quarter, '[data-glow-horizontal="a-quarter"]')).toEqual(["--glow-x:0.25"]);
   expect(sheet).not.toContain("data-glow-position");
+  // An indicator takes every position the same way, on each axis apart.
+  expect(rule(sheet, '[data-indicator-horizontal="right"]')).toEqual(["--indicator-x:1"]);
+  expect(rule(sheet, '[data-indicator-horizontal="end"]')).toEqual([
+    "--indicator-x:calc(var(--indicator-inline-origin) + var(--indicator-inline-direction) * 1)",
+  ]);
+  expect(rule(sheet, '[data-indicator-vertical="center"]')).toEqual(["--indicator-y:0.5"]);
+  expect(inBreakpoint(960, '[data-indicator-vertical-960="start"]{--indicator-y:0}')).toBe(true);
+  expect(rule(quarter, '[data-indicator-horizontal="a-quarter"]')).toEqual(["--indicator-x:0.25"]);
   expect(inBreakpoint(640, '[data-gap-640="8"]{--box-gap:var(--scale-8);--box-gap-chosen:1}')).toBe(true);
 });
 

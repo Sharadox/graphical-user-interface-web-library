@@ -328,11 +328,22 @@ const spaced = (attribute: string, property: string, scale: readonly number[]) =
  * direction through the glow's `--glow-inline-origin` and `--glow-inline-direction`.
  */
 export function glowHorizontal(position: HorizontalPosition): AxisDeclarations {
+  return placeAcross("glow", position);
+}
+
+/**
+ * A horizontal position's place for a piece placed over a box (`--<name>-x`, from 0 to 1 of the box); a logical one
+ * follows the reading direction through the piece's `--<name>-inline-origin` and `--<name>-inline-direction`.
+ *
+ * @example
+ * placeAcross("indicator", { inline: 1 }); // { "indicator-x": "calc(var(--indicator-inline-origin) + var(--indicator-inline-direction) * 1)" }
+ */
+export function placeAcross(name: string, position: HorizontalPosition): AxisDeclarations {
   return {
-    "glow-x":
+    [`${name}-x`]:
       "x" in position
         ? String(position.x)
-        : `calc(var(--glow-inline-origin) + var(--glow-inline-direction) * ${position.inline})`,
+        : `calc(var(--${name}-inline-origin) + var(--${name}-inline-direction) * ${position.inline})`,
   };
 }
 
@@ -356,8 +367,37 @@ export const glowAxes = (positions: Positions): Axis[] => [
 ];
 
 /**
+ * Where an indicator sits over its host, along each axis apart: every position of the interface
+ * (`--indicator-x`, `--indicator-y`, from 0 to 1 of the host).
+ *
+ * @example
+ * indicatorAxes(DEFAULT_INTERFACE.positions).map((axis) => axis.attribute); // ["data-indicator-horizontal", "data-indicator-vertical"]
+ */
+export const indicatorAxes = (positions: Positions): Axis[] => [
+  {
+    attribute: "data-indicator-horizontal",
+    values: Object.fromEntries(
+      Object.entries(positions.horizontal).map(([name, position]) => [
+        name,
+        { rest: placeAcross("indicator", position) },
+      ]),
+    ),
+  },
+  {
+    attribute: "data-indicator-vertical",
+    values: Object.fromEntries(
+      Object.entries(positions.vertical).map(([name, position]) => [
+        name,
+        { rest: { "indicator-y": String(position) } },
+      ]),
+    ),
+  },
+];
+
+/**
  * Every axis of a box, in the order their rules are written: variant, background, direction, justify, align, text align, and the
- * gap and padding from the scale, and where a glow rests along each axis (every position of the interface).
+ * gap and padding from the scale, where a glow rests along each axis and where an indicator sits (every position of the
+ * interface).
  *
  * @example
  * boxAxes(DEFAULT_INTERFACE.scale).map((axis) => axis.attribute); // ["data-variant", "data-background", "data-direction", …]
@@ -380,5 +420,6 @@ export function boxAxes(scale: readonly number[], positions: Positions = DEFAULT
     },
     spaced("data-padding", "box-padding", scale),
     ...glowAxes(positions),
+    ...indicatorAxes(positions),
   ];
 }

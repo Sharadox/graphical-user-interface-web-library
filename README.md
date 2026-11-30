@@ -123,6 +123,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/card`                    | `Card({ title?, headingLevel?, description?, action?, children })`                                                                   | One thing: content on one side, its actions centered on the other                                                                                                                                              |
 | `…/separator`               | `Separator({ orientation?, color?, line? })`                                                                                         | A horizontal (or vertical) line in the line style; a gradient color's is its gradient on whole lines                                                                                                           |
 | `…/badge`                   | `Badge(box)`                                                                                                                         | A short label in running text                                                                                                                                                                                  |
+| `…/indicator`               | `Indicator({ count?, maximum?, label?, horizontal?, vertical?, …base })`, `indicatorText`                                            | A mark over any corner or edge of a piece: a dot, a count (99+) or short content; any box's `indicator`                                                                                                        |
 | `…/avatar`                  | `Avatar({ name?, picture?, text?, swatch?, gradient?, icon?, label?, …base })`, `initial(name)`                                      | A small square showing one thing: a picture, a CSS gradient, any text (else the name's first character), an icon, children, or its color alone (`swatch`, rainbow too); with nothing, the user icon            |
 | `…/listbox`                 | `Listbox({ id, labelledBy, options, chosen, active, onActive, onChoose, empty? })`                                                   | The list a select or combobox opens: a glass panel, the chosen one checked                                                                                                                                     |
 | `…/select`                  | `Select({ label, options, value?, defaultValue?, onChange?, name?, placeholder? })`                                                  | A select drawn by the interface, with a native select's keyboard                                                                                                                                               |
@@ -178,6 +179,7 @@ everything below it: on the page, in one part of it, or on one piece.
   icon="plus" // first in the content
   glass={false} // on by default
   glow={{ horizontal: "end", vertical: "start", boundary: "inside" }} // or just glow; cursor: true follows the pointer
+  indicator={{ count: 3 }} // or just indicator (a dot); any place, content, label and look
 >
   …
 </Box>
@@ -212,10 +214,27 @@ and swells while the box is pressed. With `cursor: true` it shows only while the
 positioning); `inside` clips it to the box, over its fill (in its text's color) and under its content. It costs nothing
 off screen (`followPointerPosition` from `@sharadox/pointer-web-library`) and keeps still for reduced motion.
 
+**`indicator`** puts a little mark over any corner or edge of a box (and so of every piece): `indicator` alone is a
+dot, `{ count }` a number (shown up to its `maximum`, 99 by default, then "99+"), `{ children }` any short content.
+It sits centered on its place, any `horizontal` and `vertical` position of the interface (logical ones follow the
+reading direction; per breakpoint too), `end` and `end` by default (the bottom corner at the end of the line). It is a
+box itself: small, filled, brand and active by default, taking the host's color style, corner, line and glass, and any
+look you give it. A dot is half its size's height (8 when small). It pops in (not for reduced motion). Its drawn
+content is never heard: give it a `label` ("3 unread"), visually hidden inside the host, so a host named by its
+content announces it; a host named by `aria-label` says it there instead. A void element (`hr`, `img`) holds none, and
+a host that clips its overflow clips it. `Indicator` (`…/indicator`) is the same piece on its own, for any positioned
+element.
+
+```tsx
+<Button square icon="mail" aria-label="Inbox, 3 unread" indicator={{ count: 3 }} />
+<Avatar name="Ana" indicator={{ color: "success", label: "Online", vertical: "start" }} />
+<Button indicator={{ count: 120, label: "120 unread", horizontal: "start" }}>Inbox</Button>
+```
+
 ### Every piece builds on Box
 
 Box is the one place every look and behavior is written: each component takes **all of Box's properties** (variant,
-color, color style, corner, line, size, state, glass, glow, prefix, suffix, icon, direction, justify, align, text
+color, color style, corner, line, size, state, glass, glow, indicator, prefix, suffix, icon, direction, justify, align, text
 alignment, wrap, gap, padding, `as`, and any attribute) plus its own, and passes them down. So whatever a box can do,
 every piece can, and a new piece built on another inherits everything the one below it does.
 
@@ -568,15 +587,15 @@ uploading.
 | `…/notification-bell` | `NotificationBell({ label, notifications (id, message, color?, time, read?), emptyLabel, unreadLabel, onRead?, onReadAll?, onClear?, … })`, `relativeTime`, `unreadCount` | A bell with the unread count that opens the latest notifications in a panel beside it                                               |
 | `…/color-icon`        | `colorIcon(color)`, `colorRole(color)`                                                                                                                                    | The role colors' icons (success, information, warn, error) and roles (alert for warn and error), shared by notifications and alerts |
 
-| Piece            | Main box (takes the base properties) | Parts                                                                                    |
-| ---------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Alert            | the message                          | `contentBox`, `body`, `actionsBox`, `closeButton`                                        |
-| Countdown        | the `time`                           | —                                                                                        |
-| DescriptionList  | the `dl`                             | `row`, `labelBox` (`dt`), `valueBox` (`dd`), `actionBox`                                 |
-| FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                         |
-| PicturePicker    | its column                           | `dropZone`, `frame`, `zoomBox`, `preview`, `saveButton`, `cancelButton`                  |
-| SideMenu         | the `nav`                            | `list`, `item`                                                                           |
-| NotificationBell | the bell button                      | `panel`, `header`, `badge`, `list`, `item`, `readButton`, `readAllButton`, `clearButton` |
+| Piece            | Main box (takes the base properties) | Parts                                                                                        |
+| ---------------- | ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Alert            | the message                          | `contentBox`, `body`, `actionsBox`, `closeButton`                                            |
+| Countdown        | the `time`                           | —                                                                                            |
+| DescriptionList  | the `dl`                             | `row`, `labelBox` (`dt`), `valueBox` (`dd`), `actionBox`                                     |
+| FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                             |
+| PicturePicker    | its column                           | `dropZone`, `frame`, `zoomBox`, `preview`, `saveButton`, `cancelButton`                      |
+| SideMenu         | the `nav`                            | `list`, `item`                                                                               |
+| NotificationBell | the bell button                      | `panel`, `header`, `indicator`, `list`, `item`, `readButton`, `readAllButton`, `clearButton` |
 
 ```tsx
 <Alert color="error" title="Couldn't Save" actions={<Button>Try Again</Button>} onClose={hide} closeLabel="Dismiss">
@@ -640,9 +659,10 @@ uploading.
   Choosing glides there (or jumps for reduced motion), marks it at once and keeps it marked (where it lands, the
   section before may still show above it) until the person scrolls themselves (wheel, touch, keys, pointer), writes the address's hash and moves the focus to the section (`tabindex="-1"` when
   it has none). Give the sections a `scroll-margin-top` that clears the bar.
-- **NotificationBell:** the bell button (outlined, index, medium; square while nothing is unread; active while open)
-  holds the unread count in a small Badge (99+) at any size (its `badge` part can change it), the bell exactly its
-  size. Its panel is a non-modal `dialog` in the top layer below it, at its end, 16 clear of the screen's edge, in the
+- **NotificationBell:** a square icon button like any other (outlined, index, medium, following the pointer, any look;
+  active while open; not square with a prefix or a suffix). While any is unread, its `indicator` holds the count (99+)
+  over its corner (an `Indicator`: small, filled, brand, active, at the end of the end; its `indicator` part takes any
+  place, maximum and look); the bell's name says the count, so the drawn one isn't heard. Its panel is a non-modal `dialog` in the top layer below it, at its end, 16 clear of the screen's edge, in the
   bell's variant (outlined for an inline one), active, on the background's tint; it takes the focus as it opens.
   Escape closes it and gives the focus back to the bell; a press outside or the focus leaving both closes it. When an
   action removes the focused button (marking read, all read, clearing), the focus goes to the next item's read button

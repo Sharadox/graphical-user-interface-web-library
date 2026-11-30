@@ -22,6 +22,7 @@ export const BASE_PROPERTIES = {
   padding: 12,
   glass: false,
   glow: { horizontal: "left", vertical: "top", boundary: "inside", cursor: true },
+  indicator: { count: 7, horizontal: "left", vertical: "top" },
   className: "passed-class",
   "data-passed": "yes",
   "aria-describedby": "passed-description",
@@ -97,6 +98,10 @@ export function buildsOnBox(
   if (!skipped.has("className")) expect(box.classList).toContain("passed-class");
   if (!skipped.has("glow"))
     expect(box.querySelector(":scope > [data-glow]")?.hasAttribute("data-glow-cursor")).toBe(true);
+  if (!skipped.has("indicator")) {
+    const indicator = box.querySelector(':scope > [data-indicator][data-indicator-horizontal="left"]');
+    expect(indicator?.textContent).toBe("7");
+  }
   for (const name of ["prefix", "suffix"] as const)
     if (!skipped.has(name))
       expect(box.querySelector(`:scope > [data-section="${name}"] > [data-passed-section="${name}"]`)).not.toBeNull();
