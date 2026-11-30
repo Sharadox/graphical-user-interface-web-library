@@ -356,6 +356,75 @@ changes cross-fades: `<CrossFade shown={key} items={{ … }} />` keeps every con
 jumps. In your own pieces: `usePresence(open)` keeps one on the page while it leaves (`data-leaving`,
 `onAnimationEnd`), and `@include presence.presence` (with `--presence-translate`, `--presence-scale`) draws it.
 
+### Data and navigation
+
+```tsx
+<Table
+  caption="Members"
+  columns={[
+    { key: "name", header: "Name", rowHeader: true, sortable: true },
+    { key: "age", header: "Age", sortable: true, align: "end" },
+    { key: "role", header: "Role", cell: (member) => <Badge>{member.role}</Badge> },
+  ]}
+  rows={members}
+  selectable
+  selectAllLabel="Select All"
+  selectRowLabel={(member) => `Select ${member.name}`}
+  onSelectionChange={setSelected}
+  empty={<EmptyState icon="users" title="No Members Yet" text="Invite someone to start." />}
+  loading={pending}
+  loadingLabel="Loading members…"
+/>
+<Pagination label="Pages" count={12} previousLabel="Previous Page" nextLabel="Next Page" href={(page) => `/en/articles?page=${page}`} />
+<EmptyState icon="users" title="No Members Yet" text="Invite someone to start." actions={<Button>Invite</Button>} />
+<Breadcrumb label="Breadcrumb" moreLabel="Show Every Page" items={[{ label: "Home", href: "/en" }, { label: "Account", href: "/en/account" }, { label: "Devices" }]} />
+<Menu items={[{ label: "Edit", icon: "pencil", onSelect: edit }, { type: "separator" }, { label: "Delete", icon: "trash", destructive: true, onSelect: remove }]}>Actions</Menu>
+<Steps label="Checkout" doneLabel="Done" steps={[{ label: "Account" }, { label: "Address" }, { label: "Payment" }]} current={1} onStepClick={setStep} />
+```
+
+- **`Table<Row>`** (`…/table`): `caption` (names it; `hideCaption` reads it aloud only), `columns` (`{ key, header,
+cell?(row, index), value?(row), sortable?, compare?(first, second), align?: start | center | end, rowHeader?,
+footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (its `id`, or its index), `sort`,
+  `defaultSort`, `onSortChange?(sort | null)` (`{ column, direction: ascending | descending }`; a press sorts
+  ascending, then descending, then as given; `aria-sort` on the header), `selectable`, `selected`, `defaultSelected`,
+  `onSelectionChange?(keys)`, `selectAllLabel`, `selectRowLabel?(row)` (selected rows are active), `stickyHeader` (on
+  by default; give the box a height), `zebra`, `empty`, `loading`, `loadingRows` (3), `loadingLabel`.
+  `compareValues(first, second)` is its default comparison: numbers and dates by size, words with their numbers in
+  order, missing values last (either way). A semantic table (`caption`, `thead`, `tbody`, `tfoot`, `th scope`) in an
+  outlined index box that scrolls across on narrow screens; rows parted by lines in the line style; cells as tall as
+  the size and padded like a section, so the size sets the density.
+- **`Pagination`** (`…/pagination`): `label` (the `nav`'s name), `count`, `page` / `defaultPage` (1) / `onChange?(page)`,
+  `href?(page)` (link mode; `link` for the link component) or buttons, `previousLabel`, `nextLabel`, `firstLabel?` and
+  `lastLabel?` (with them, first and last buttons), `pageLabel?(page)`, `siblings` (1), `boundaries` (1), `compact`:
+  `phone` (below 640 pixels, the default) | `always` | `never` (previous, `status?(page, count)` (`3 / 10`), next),
+  `orientation`. The current page is active and `aria-current="page"`; previous and next are disabled at the ends.
+  `paginationRange(page, count, { siblings, boundaries })` gives the pages shown (`number | "ellipsis"`).
+- **`EmptyState`** (`…/empty-state`): `title` (a heading, `headingLevel` 2), `text`, `actions`, `illustration` (or
+  the `icon`, drawn large); a centered outlined column, padding 32, gap 16.
+- **`Breadcrumb`** (`…/breadcrumb`): `label`, `items` (`{ label, href?, icon? }`, the last the current page:
+  `aria-current="page"`, active), `maxItems` (4: beyond it the middle ones collapse into a `…` menu of their links),
+  `moreLabel` (that menu's button's name), `link`, `orientation`. A `nav` around an `ol` of inline links, a chevron
+  between them pointing along the reading direction (down in a column).
+- **`Menu`** (`…/menu`): its content is the button's (`children`, or `square` with an `icon` and an `aria-label`);
+  `items`: `{ label, icon?, onSelect?, href?, disabled?, destructive?, checked?, onCheckedChange?, items? (a submenu) }`,
+  `{ type: "separator" }`, `{ type: "group", label, items }`; `horizontal` (`aligned`, the default, start, center,
+  end, left, right), `vertical` (`end`, the default, start, center), `onOpenChange?(open)`, `disabled`, `link`. The
+  WAI-ARIA menu button: the arrows, Home and End, typeahead, Enter and Space, the arrow toward the end opening a
+  submenu and the one back closing it, Escape (the focus going back), Tab, a press outside. In the top layer like
+  every floating panel.
+- **`Steps`** (`…/steps`): `label`, `steps` (`{ label, description? }`), `current` (its index), `doneLabel` (what a
+  done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation`. An `ol`, the current step
+  `aria-current="step"` and active, done ones a check, connectors in the line style.
+
+| Piece      | Main box (takes the base properties) | Parts                                                                                                                                                     |
+| ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Table      | the box around the table             | `table`, `captionBox`, `head`, `headerRow`, `headerCell`, `sortButton`, `body`, `row`, `cell`, `foot`, `footerRow`, `footerCell`, `emptyCell`, `checkbox` |
+| Pagination | the `nav`                            | `list`, `pageButton`, `previousButton`, `nextButton`, `firstButton`, `lastButton`, `ellipsisBox`, `statusBox`                                             |
+| EmptyState | the column                           | `illustrationBox`, `titleBox`, `textBox`, `actionsBox`                                                                                                    |
+| Breadcrumb | the `nav`                            | `list`, `item`, `separator`, `crumb`, `current`, `moreButton` (the `…` menu's properties)                                                                 |
+| Menu       | the button                           | `panel` (every level), `item`, `groupLabel`, `separator`                                                                                                  |
+| Steps      | the `ol`                             | `step`, `stepContent`, `stepButton`, `marker`, `labelBox`, `descriptionBox`, `connector`                                                                  |
+
 ## Develop
 
 `pnpm verify` runs formatting, lint, type-check, tests with 100% coverage, benchmarks and the build. Branches follow

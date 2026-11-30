@@ -1,0 +1,22 @@
+:where(.breadcrumb) {
+  max-inline-size: 100%;
+}
+
+:where(.list) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.item) {
+  min-inline-size: 0;
+}
+
+:where(.separator) {
+  flex: none;
+}
+
+// Across, its chevrons point along the reading direction.
+:where(.breadcrumb[data-orientation="horizontal"]) :where(.separator):dir(rtl) {
+  transform: scaleX(-1);
+}
