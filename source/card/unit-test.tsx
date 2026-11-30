@@ -123,3 +123,15 @@ test("its description is the size's text size; its title stays a step above, a h
   expect(fontSizes(compiledStyle("card"), ".description")).toEqual(["var(--current-font-size)"]);
   expect(fontSizes(compiledStyle("card"), ".title")).toEqual(["var(--scale-16)"]);
 });
+
+test("on a filled card its body and action box take the text on its fill, so what is inside shows on it", () => {
+  const { container } = render(
+    <Card variant="filled" color="red" title="Filled" action={<span>Action</span>}>
+      Content
+    </Card>,
+  );
+  for (const part of container.firstElementChild!.children) expect(part.getAttribute("data-color")).toBe("inherit");
+  cleanup();
+  const outlined = render(<Card color="red" title="Outlined" action={<span>Action</span>} />).container;
+  for (const part of outlined.firstElementChild!.children) expect(part.getAttribute("data-color")).toBe("red");
+});

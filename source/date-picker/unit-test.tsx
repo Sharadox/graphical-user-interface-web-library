@@ -3,7 +3,6 @@ import { compile } from "sass";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { DatePicker } from "@sharadox/graphical-user-interface-web-library/date-picker";
-import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
@@ -642,6 +641,14 @@ test("in English the month comes first; a time is typed after the date on either
   expect(field().value).toMatch(/^11\/27\/2026, 2:45\sPM$/);
 });
 
+test("an invalid entry on a filled field turns the fill the error's color, and its button the text on it", () => {
+  render(<DatePicker label="Visit" locale="pt-PT" variant="filled" invalidError="Not a day." {...WORDS} />);
+  type("31/02/2026");
+  fireEvent.blur(field());
+  expect(fieldBox().getAttribute("data-color")).toBe("error");
+  expect(opener().getAttribute("data-color")).toBe("inherit");
+});
+
 test("an invalid entry keeps its text, marks the field invalid once left, and doesn't change the value", () => {
   const change = vi.fn();
   render(
@@ -664,6 +671,7 @@ test("an invalid entry keeps its text, marks the field invalid once left, and do
   expect(field().value).toBe("31/02/2026");
   expect(field().getAttribute("aria-invalid")).toBe("true");
   expect(fieldBox().getAttribute("data-color")).toBe("error");
+  expect(opener().getAttribute("data-color")).toBe("error");
   expect(screen.getByText("Not a day.")).toBeDefined();
   expect(field().getAttribute("aria-describedby")).toMatch(/-error$/);
   expect(change).not.toHaveBeenCalled();
@@ -865,7 +873,8 @@ test("its open button builds on Box, with the field box's look first", () => {
   cleanup();
   render(<DatePicker label="Visit" {...WORDS} />);
   // By default with no background, index and in the index state, like every control in a section.
-  expect(opener().getAttribute("data-variant")).toBe("no-background");
+  expect(opener().getAttribute("data-variant")).toBe("transparent");
+  expect(opener().getAttribute("data-background")).toBe("none");
   expect(opener().getAttribute("data-color")).toBe("index");
   expect(opener().getAttribute("data-state")).toBe("index");
   expect(opener().closest('[data-section="suffix"]')).not.toBeNull();
@@ -881,7 +890,7 @@ test("the panel follows its field's look; the field is active while it is open; 
   expect(panel.getAttribute("data-variant")).toBe("filled");
   expect(panel.getAttribute("data-color")).toBe("red");
   expect(panel.getAttribute("data-state")).toBe("enabled");
-  expect(background(panel)).toBe("opaque");
+  expect(panel.getAttribute("data-background")).toBe("opaque");
   // Inside a fill, everything takes the fill's text color, so it shows.
   for (const button of [
     screen.getByRole("button", { name: "Previous month" }),
@@ -890,6 +899,8 @@ test("the panel follows its field's look; the field is active while it is open; 
     screen.getAllByRole("option")[0]!,
   ])
     expect(button.getAttribute("data-color")).toBe("inherit");
+  // So does the button on the filled field.
+  expect(opener().getAttribute("data-color")).toBe("inherit");
   open();
   expect(box.getAttribute("data-state")).toBe("index");
 });
@@ -909,7 +920,7 @@ test("the panel's own properties win over its button's look", () => {
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("blue");
   expect(panel.getAttribute("data-state")).toBe("active");
-  expect(background(panel)).toBe("index");
+  expect(panel.getAttribute("data-background")).toBe("index");
   expect(screen.getByRole("button", { name: "Next month" }).getAttribute("data-color")).toBe("blue");
 });
 
@@ -1320,7 +1331,7 @@ test("the time zone list is enabled and opaque like every floating list, in the 
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-variant")).toBe("outlined");
   expect(list.getAttribute("data-state")).toBe("enabled");
-  expect(background(list)).toBe("opaque");
+  expect(list.getAttribute("data-background")).toBe("opaque");
 });
 
 test("an inline field, or a transparent one with no background, opens an outlined panel: never bare text", () => {
@@ -1328,7 +1339,7 @@ test("an inline field, or a transparent one with no background, opens an outline
   open();
   const panel = screen.getByRole("dialog");
   expect(panel.getAttribute("data-variant")).toBe("outlined");
-  rerender(<DatePicker label="Visit" variant="transparent" {...backgroundProperty("none")} {...WORDS} />);
+  rerender(<DatePicker label="Visit" variant="transparent" background="none" {...WORDS} />);
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   rerender(<DatePicker label="Visit" variant="transparent" {...WORDS} />);
   expect(panel.getAttribute("data-variant")).toBe("transparent");

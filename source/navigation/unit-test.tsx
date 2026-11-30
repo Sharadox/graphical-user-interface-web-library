@@ -6,7 +6,6 @@ import { useEffect } from "react";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Navigation } from "@sharadox/graphical-user-interface-web-library/navigation";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
-import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
@@ -144,7 +143,7 @@ test("the bar is a box like any other: outlined foreground, enabled, opaque, its
   expect(bar.getAttribute("data-variant")).toBe("outlined");
   expect(bar.getAttribute("data-color")).toBe("foreground");
   expect(bar.getAttribute("data-state")).toBe("enabled");
-  expect(background(bar)).toBe("opaque");
+  expect(bar.getAttribute("data-background")).toBe("opaque");
   // Its parts keep their own defaults: the bar's color is only its own.
   for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("index");
@@ -337,14 +336,14 @@ test("the bar is enabled by default without the hand cursor (a state, color or b
   expect(bar.getAttribute("data-interactive")).toBe("");
   expect(bar.hasAttribute("data-pressable")).toBe(false);
   cleanup();
-  render(draw({ state: "active", color: "brand", variant: "transparent", ...backgroundProperty("index") }));
+  render(draw({ state: "active", color: "brand", variant: "transparent", background: "index" }));
   const own = screen.getByRole("banner");
   expect([own.getAttribute("data-state"), own.getAttribute("data-color"), own.getAttribute("data-variant")]).toEqual([
     "active",
     "brand",
     "transparent",
   ]);
-  expect(background(own)).toBe("index");
+  expect(own.getAttribute("data-background")).toBe("index");
 });
 
 test("opening the phone menu keeps the page's scrollbar's room, so nothing behind it moves", () => {
@@ -490,4 +489,15 @@ test("its style: fixed at the top in the top layer, over the browser's popover d
   expect(sheet).toMatch(/\.bar:popover-open \+ \.room \{[^}]*display: block;/);
   // Unpadded inline (the wrapper pads it), not the browser's popover padding.
   expect(sheet).toMatch(/\.padded \{[^}]*padding-inline: 0/);
+});
+
+test("on a filled bar, what is drawn on it takes the text on its fill; the phone menu keeps the bar's color", () => {
+  const { container } = render(opened({ variant: "filled", color: "red" }));
+  const bar = container.querySelector("header")!;
+  expect(bar.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("inherit");
+  expect(bar.querySelector("nav")!.getAttribute("data-color")).toBe("inherit");
+  expect(screen.getByRole("button", { name: "Close the menu" }).getAttribute("data-color")).toBe("inherit");
+  const menu = menuOf(container);
+  expect(menu.getAttribute("data-color")).toBe("red");
+  expect(menu.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("red");
 });

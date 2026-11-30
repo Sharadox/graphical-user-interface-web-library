@@ -1,6 +1,6 @@
 "use client";
 import type { KeyboardEvent } from "react";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { ChoiceProperties } from "@sharadox/graphical-user-interface-web-library/choice/type";
 
@@ -42,7 +42,7 @@ export function Choice({ label, options, value, onChange, option: part, ...base 
       .querySelectorAll<HTMLElement>('[role="radio"]')
       [next]!.focus();
   };
-  const button: object = partProperties(base, part as Record<string, unknown>);
+  const button: object = insidePartProperties(base, part as Record<string, unknown>);
   return (
     <Box gap={4} wrap="wrap" {...defined(base)} role="radiogroup" aria-label={label}>
       {options.map((option, index) => (

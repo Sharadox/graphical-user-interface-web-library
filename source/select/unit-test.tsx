@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Select } from "@sharadox/graphical-user-interface-web-library/select";
-import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
@@ -194,7 +193,7 @@ test("its list follows its field's look by default (a filled red select opens a 
   expect(list.getAttribute("data-variant")).toBe("filled");
   expect(list.getAttribute("data-color")).toBe("red");
   expect(list.getAttribute("data-state")).toBe("enabled");
-  expect(background(list)).toBe("opaque");
+  expect(list.getAttribute("data-background")).toBe("opaque");
   // Its options keep their transparent look, in the text on the list's fill, so they show on it.
   for (const option of screen.getAllByRole("option")) {
     expect(option.getAttribute("data-variant")).toBe("transparent");
@@ -206,14 +205,14 @@ test("its list follows its field's look by default (a filled red select opens a 
       options={MONTHS}
       variant="filled"
       color="red"
-      listbox={{ variant: "transparent", color: "blue", state: "active", ...backgroundProperty("index") }}
+      listbox={{ variant: "transparent", color: "blue", state: "active", background: "index" }}
       option={{ color: "green" }}
     />,
   );
   expect(list.getAttribute("data-variant")).toBe("transparent");
   expect(list.getAttribute("data-color")).toBe("blue");
   expect(list.getAttribute("data-state")).toBe("active");
-  expect(background(list)).toBe("index");
+  expect(list.getAttribute("data-background")).toBe("index");
   expect(screen.getAllByRole("option")[0]!.getAttribute("data-color")).toBe("green");
   // A state given to the field stays, open or not; closed, the field is left to the pointer again.
   rerender(<Select label="Month" options={MONTHS} state="hover" />);
@@ -262,7 +261,7 @@ test("an inline field, or a transparent one with no background, opens an outline
   fireEvent.click(screen.getByRole("combobox", { name: "Month" }));
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-variant")).toBe("outlined");
-  rerender(<Select label="Month" options={MONTHS} variant="transparent" {...backgroundProperty("none")} />);
+  rerender(<Select label="Month" options={MONTHS} variant="transparent" background="none" />);
   expect(list.getAttribute("data-variant")).toBe("outlined");
   rerender(<Select label="Month" options={MONTHS} variant="transparent" />);
   expect(list.getAttribute("data-variant")).toBe("transparent");

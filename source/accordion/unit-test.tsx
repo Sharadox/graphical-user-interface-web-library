@@ -211,3 +211,28 @@ test("a closed item is exactly its size (16, 32 or 48): its summary is the size 
   // After its `font: inherit`, which would bring its parent's line height back.
   expect(sheet).toMatch(/font: inherit;[^}]*line-height: min\(var\(--line-height\) \* 1em, var\(--box-line-limit\)\);/);
 });
+
+test("on a filled accordion, or a filled item, what is drawn on the fill takes the text on it", () => {
+  const parts = (container: HTMLElement) => {
+    const item = container.firstElementChild!.firstElementChild!;
+    const heading = item.firstElementChild!;
+    return {
+      item,
+      inside: [
+        heading,
+        heading.firstElementChild!,
+        item.querySelector('[role="region"]')!.firstElementChild!.firstElementChild!,
+      ],
+    };
+  };
+  const whole = render(<Accordion items={ITEMS} variant="filled" color="red" />).container;
+  expect(parts(whole).item.getAttribute("data-color")).toBe("inherit");
+  for (const part of parts(whole).inside) expect(part.getAttribute("data-color")).toBe("inherit");
+  cleanup();
+  const item = render(<Accordion items={ITEMS} color="red" item={{ variant: "filled" }} />).container;
+  expect(parts(item).item.getAttribute("data-color")).toBe("red");
+  for (const part of parts(item).inside) expect(part.getAttribute("data-color")).toBe("inherit");
+  cleanup();
+  const outlined = render(<Accordion items={ITEMS} color="red" />).container;
+  for (const part of parts(outlined).inside) expect(part.getAttribute("data-color")).toBe("red");
+});

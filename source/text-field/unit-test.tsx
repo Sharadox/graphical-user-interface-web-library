@@ -201,7 +201,8 @@ test("a password field has a button in its suffix showing and hiding the passwor
   // In the field box's suffix: a square button with no background, index and in the index state, of the field's size.
   expect(button.closest('[data-section="suffix"]')!.parentElement).toBe(box(input));
   expect(button.hasAttribute("data-square")).toBe(true);
-  expect(button.getAttribute("data-variant")).toBe("no-background");
+  expect(button.getAttribute("data-variant")).toBe("transparent");
+  expect(button.getAttribute("data-background")).toBe("none");
   expect(button.getAttribute("data-color")).toBe("index");
   expect(button.getAttribute("data-state")).toBe("index");
   expect(button.getAttribute("data-size")).toBe("medium");
@@ -243,6 +244,10 @@ test("the password's button is named in English by default, takes the field's lo
   cleanup();
   render(<TextField label="Password" type="password" error="Too short." />);
   expect(screen.getByRole("button", { name: "Show Password" }).getAttribute("data-color")).toBe("error");
+  cleanup();
+  // On a filled field (with an error too), the text on its fill, so it shows on it.
+  render(<TextField label="Password" type="password" variant="filled" color="green" error="Too short." />);
+  expect(screen.getByRole("button", { name: "Show Password" }).getAttribute("data-color")).toBe("inherit");
   cleanup();
   render(<TextField label="Name" type="text" />);
   expect(screen.queryByRole("button")).toBeNull();

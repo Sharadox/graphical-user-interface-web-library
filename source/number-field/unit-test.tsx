@@ -39,7 +39,7 @@ test("a number input between a minus and a plus button, each its own section", (
   expect(input.value).toBe("3");
 });
 
-test("by default the field box is outlined and its buttons no-background and square, all index, medium and in the index state, in the interface's line", () => {
+test("by default the field box is outlined and its buttons transparent with no background and square, all index, medium and in the index state, in the interface's line", () => {
   render(<NumberField label="Guests" decreaseLabel="Fewer" increaseLabel="More" />);
   const field = screen.getByRole("spinbutton", { name: "Guests" }).closest("[data-field]")!;
   for (const box of [
@@ -47,7 +47,8 @@ test("by default the field box is outlined and its buttons no-background and squ
     screen.getByRole("button", { name: "Fewer" }),
     screen.getByRole("button", { name: "More" }),
   ]) {
-    expect(box.getAttribute("data-variant")).toBe(box === field ? "outlined" : "no-background");
+    expect(box.getAttribute("data-variant")).toBe(box === field ? "outlined" : "transparent");
+    expect(box.getAttribute("data-background")).toBe(box === field ? null : "none");
     expect(box.getAttribute("data-color")).toBe("index");
     expect(box.getAttribute("data-size")).toBe("medium");
     expect(box.getAttribute("data-state")).toBe("index");
@@ -130,9 +131,10 @@ test("without limits the buttons never stop; an error colors it; leaving inside 
   );
   const input = screen.getByRole("spinbutton", { name: "Score" }) as HTMLInputElement;
   expect(input.closest("[data-field]")!.getAttribute("data-color")).toBe("error");
-  // A filled field's buttons keep no background unless given their own variant.
-  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-variant")).toBe("no-background");
-  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-color")).toBe("error");
+  // A filled field's buttons keep no background unless given their own, in the text on its fill (so they show on it).
+  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-variant")).toBe("transparent");
+  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-background")).toBe("none");
+  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-color")).toBe("inherit");
   fireEvent.click(screen.getByRole("button", { name: "Less" }));
   expect(input.value).toBe("-1");
   expect((screen.getByRole("button", { name: "Less" }) as HTMLButtonElement).disabled).toBe(false);
@@ -144,6 +146,20 @@ test("without limits the buttons never stop; an error colors it; leaving inside 
 test("the field's buttons take its color when one is given", () => {
   render(<NumberField label="N" color="blue" decreaseLabel="Less" increaseLabel="More" />);
   expect(screen.getByRole("button", { name: "More" }).getAttribute("data-color")).toBe("blue");
+  cleanup();
+  // On a filled field, the text on its fill, unless the button has a color of its own.
+  render(
+    <NumberField
+      label="N"
+      variant="filled"
+      color="blue"
+      decreaseLabel="Less"
+      increaseLabel="More"
+      increaseButton={{ color: "red" }}
+    />,
+  );
+  expect(screen.getByRole("button", { name: "Less" }).getAttribute("data-color")).toBe("inherit");
+  expect(screen.getByRole("button", { name: "More" }).getAttribute("data-color")).toBe("red");
 });
 
 test("works with no one listening, and typing in a controlled field asks the owner", () => {

@@ -12,6 +12,7 @@ import styles from "./index.module.scss";
 /** Each look and the attribute that carries it to the interface's style sheet. */
 const LOOK_ATTRIBUTES: ReadonlyArray<[keyof BoxLook, string]> = [
   ["variant", "data-variant"],
+  ["background", "data-background"],
   ["color", "data-color"],
   ["colorStyle", "data-style-color"],
   ["corner", "data-style-corner"],
@@ -157,6 +158,43 @@ export function partProperties(piece: PartProperties, part: PartProperties | und
   return { ...inherited, ...defined(part ?? {}) };
 }
 
+/**
+ * Whether a variant is filled, for every width or at any breakpoint.
+ *
+ * @example
+ * isFilled({ base: "outlined", 960: "filled" }); // true
+ */
+export function isFilled(variant: unknown): boolean {
+  return (
+    variant === "filled" ||
+    (typeof variant === "object" && variant !== null && Object.values(variant).includes("filled"))
+  );
+}
+
+/**
+ * A part drawn on its piece, inside it (a dialog's close button, a card's body, a number field's minus): its piece's
+ * look like `partProperties`, but on a filled piece (at any breakpoint) the text on its fill (`color="inherit"`) in
+ * place of the piece's color, so it shows on the fill; inherit follows the piece's look at each breakpoint. A color of
+ * the part's own wins. A part floating beside its piece (a list, a tip's bubble) takes `partProperties`.
+ *
+ * @example
+ * <Button variant="transparent" {...insidePartProperties(base, closeButton)} />
+ */
+export function insidePartProperties(piece: PartProperties, part: PartProperties | undefined): PartProperties {
+  return partProperties(insideLook(piece), part);
+}
+
+/**
+ * The look a piece hands what is drawn inside it: its own, but on its fill (filled at any breakpoint) the text on it
+ * (`color="inherit"`) in place of its color.
+ *
+ * @example
+ * fieldParts(insideLook(base), parts);
+ */
+export function insideLook<Piece extends PartProperties>(piece: Piece): Piece {
+  return isFilled(piece.variant) ? { ...piece, color: "inherit" } : piece;
+}
+
 type Handler = (event: { defaultPrevented?: boolean } | undefined, ...rest: unknown[]) => unknown;
 
 /**
@@ -182,7 +220,7 @@ export function ownProperties<Caller extends object, Own extends object>(caller:
 
 /**
  * The base of every piece: a flex box, centered on both axes and in its text unless told otherwise, wearing any
- * variant, color, color style, corner, line and size, each for every width or per breakpoint, with an optional
+ * variant (and background), color, color style, corner, line and size, each for every width or per breakpoint, with an optional
  * prefix and suffix section (at least square). A box a click does something on follows the pointer (the hover and
  * pressed looks, in every variant) and any other is enabled, unless a `state` is set; only the first shows the hand
  * cursor; `interactive` also

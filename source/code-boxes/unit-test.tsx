@@ -238,3 +238,8 @@ test("by default any character goes in a box, one per box; pasting fills them al
   expect(hidden().value).toBe("AB-123");
   expect(complete).toHaveBeenLastCalledWith("AB-123");
 });
+
+test("a filled group's digits take the text on its fill", () => {
+  render(<CodeBoxes label="Code" digitLabel="Digit" ofLabel="of" variant="filled" color="red" />);
+  for (const box of boxes()) expect(box.closest("[data-color]")!.getAttribute("data-color")).toBe("inherit");
+});

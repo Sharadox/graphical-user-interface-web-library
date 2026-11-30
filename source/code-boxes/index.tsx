@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import styles from "./index.module.scss";
 import type {
   CodeBoxesProperties,
@@ -46,7 +46,7 @@ export function CodeBoxes({
 }: CodeBoxesProperties) {
   // Large by default: the group and, through it, each digit.
   const look = { size: "large", ...defined(base) };
-  const part = partProperties(look, digitBox);
+  const part = insidePartProperties(look, digitBox);
   const [digits, setDigits] = useState<string[]>(() => Array.from({ length }, () => ""));
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const focus = (index: number) => boxes.current[Math.max(0, Math.min(length - 1, index))]?.focus();

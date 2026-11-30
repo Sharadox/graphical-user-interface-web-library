@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { TabsProperties } from "@sharadox/graphical-user-interface-web-library/tabs/type";
 import styles from "./index.module.scss";
@@ -51,14 +51,14 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
       .querySelectorAll<HTMLElement>('[role="tab"]')
       [next]!.focus();
   };
-  const tabProperties = partProperties(base, tab);
+  const tabProperties = insidePartProperties(base, tab);
   return (
     <Box direction="top-to-bottom" align="stretch" gap={16} {...defined(base)}>
       <Box
         gap={4}
         justify="start"
         wrap="wrap"
-        {...partProperties(base, list)}
+        {...insidePartProperties(base, list)}
         role="tablist"
         aria-label={label}
         className={classNames(
@@ -95,7 +95,7 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
         direction="top-to-bottom"
         align="stretch"
         textAlign="start"
-        {...partProperties(base, panel)}
+        {...insidePartProperties(base, panel)}
         key={index}
         id={`${id}-panel`}
         role="tabpanel"

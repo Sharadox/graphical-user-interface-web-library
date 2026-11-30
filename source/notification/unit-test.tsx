@@ -6,7 +6,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { StrictMode, useEffect } from "react";
 import { renderToString } from "react-dom/server";
 import { NotificationProvider, useNotification } from "@sharadox/graphical-user-interface-web-library/notification";
-import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
@@ -46,7 +45,7 @@ test("shows each notification in the region, then lets it go after its time", ()
   expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
   expect(screen.getByRole("status").getAttribute("data-state")).toBe("enabled");
-  expect(background(screen.getByRole("status"))).toBe("opaque");
+  expect(screen.getByRole("status").getAttribute("data-background")).toBe("opaque");
   fireEvent.click(screen.getByText("warn"));
   expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("warn");
   act(() => void vi.advanceTimersByTime(1000));
@@ -645,12 +644,12 @@ test("each notification is enabled and opaque by default, without the hand curso
   expect(notification.hasAttribute("data-pressable")).toBe(false);
   cleanup();
   render(
-    <NotificationProvider label="Notifications" dismissLabel="Dismiss" state="active" {...backgroundProperty("index")}>
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" state="active" background="index">
       <Notify />
     </NotificationProvider>,
   );
   expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
-  expect(background(screen.getByRole("status"))).toBe("index");
+  expect(screen.getByRole("status").getAttribute("data-background")).toBe("index");
   cleanup();
   followsThePointer(
     (region) => (
@@ -665,4 +664,14 @@ test("each notification is enabled and opaque by default, without the hand curso
 test("its message is the size's text size, like its icon, in the notification's own text color", () => {
   expect(fontSizes(compiledStyle("notification"), ".message")).toEqual(["var(--current-font-size)"]);
   expect(compiledStyle("notification")).toMatch(/\.message\) \{[^}]*color: inherit/);
+});
+
+test("a filled notification's close button takes the text on its fill, even with the provider's color", () => {
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" variant="filled" color="red">
+      <Trigger />
+    </NotificationProvider>,
+  );
+  fireEvent.click(screen.getByText("save"));
+  expect(screen.getByRole("button", { name: "Dismiss" }).getAttribute("data-color")).toBe("inherit");
 });

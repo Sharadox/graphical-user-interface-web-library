@@ -4,7 +4,6 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { Dialog } from "@sharadox/graphical-user-interface-web-library/dialog";
-import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
@@ -258,7 +257,7 @@ test("its panel is outlined, index and active by default; its close button trans
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("index");
   expect(panel.getAttribute("data-state")).toBe("enabled");
-  expect(background(panel)).toBe("opaque");
+  expect(panel.getAttribute("data-background")).toBe("opaque");
   // What is passed wins: the panel's variant and state, the close button's own variant.
   rerender(
     <Dialog
@@ -268,7 +267,7 @@ test("its panel is outlined, index and active by default; its close button trans
       closeLabel="Close"
       variant="filled"
       state="active"
-      {...backgroundProperty("index")}
+      background="index"
       closeButton={{ variant: "outlined" }}
     >
       Body
@@ -276,7 +275,7 @@ test("its panel is outlined, index and active by default; its close button trans
   );
   expect(panel.getAttribute("data-variant")).toBe("filled");
   expect(panel.getAttribute("data-state")).toBe("active");
-  expect(background(panel)).toBe("index");
+  expect(panel.getAttribute("data-background")).toBe("index");
   expect(button.getAttribute("data-variant")).toBe("outlined");
 });
 
@@ -367,4 +366,30 @@ test("its panel is enabled by default (a state passed stays), without the hand c
     ),
     (container) => container.querySelector("dialog > * > *")!,
   );
+});
+
+test("on a filled dialog its header and close button take the text on its fill, unless given a color of their own", () => {
+  const { unmount } = render(
+    <Dialog open onClose={() => {}} title="Filled" closeLabel="Close" variant="filled" color="red">
+      <p>Inside</p>
+    </Dialog>,
+  );
+  const close = screen.getByRole("button", { name: "Close" });
+  expect(close.getAttribute("data-color")).toBe("inherit");
+  expect(close.parentElement!.getAttribute("data-color")).toBe("inherit");
+  unmount();
+  render(
+    <Dialog
+      open
+      onClose={() => {}}
+      title="Filled"
+      closeLabel="Close"
+      variant="filled"
+      color="red"
+      closeButton={{ color: "blue" }}
+    >
+      <p>Inside</p>
+    </Dialog>,
+  );
+  expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-color")).toBe("blue");
 });

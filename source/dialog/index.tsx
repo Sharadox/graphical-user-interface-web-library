@@ -4,9 +4,9 @@ import { classNames } from "@sharadox/web-library/class-name";
 import {
   Box,
   defined,
+  insidePartProperties,
   lookAttributes,
   ownProperties,
-  partProperties,
 } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { DialogProperties } from "@sharadox/graphical-user-interface-web-library/dialog/type";
@@ -21,9 +21,9 @@ const LEAVING_MILLISECONDS = 300;
  * came: the panel and its backdrop fade away backwards, still on top of the page, before it closes.
  *
  * It builds on Box: every base property reaches its panel (outlined, index, enabled and opaque by default, like every
- * floating panel: its see-through tint made whole, glassed like any box; a column) and wins. Its parts, `header` (the row holding the
- * title and the close button) and `closeButton` (transparent by default), take the panel's color, color style,
- * corner, line, size and glass, then their own.
+ * floating panel: its see-through tint made whole, glassed like any box; a column) and wins. Its parts, `header` (the
+ * row holding the title and the close button) and `closeButton` (transparent by default), take the panel's color (on a
+ * filled panel, the text on its fill: `inherit`), color style, corner, line, size and glass, then their own.
  *
  * @example
  * <Dialog open={asking} onClose={() => setAsking(false)} title="Check Your Email" closeLabel="Close">…</Dialog>
@@ -92,14 +92,14 @@ export function Dialog({
           {...defined(base)}
           className={classNames(styles.panel, className)}
         >
-          <Box justify="space-between" align="start" gap={16} {...partProperties(base, header)}>
+          <Box justify="space-between" align="start" gap={16} {...insidePartProperties(base, header)}>
             <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
             <Button
               square
               icon="close"
-              {...ownProperties(partProperties(base, { variant: "transparent", ...defined(closeButton ?? {}) }), {
+              {...ownProperties(insidePartProperties(base, { variant: "transparent", ...defined(closeButton ?? {}) }), {
                 "aria-label": closeLabel,
                 onClick: onClose,
               })}

@@ -2,8 +2,14 @@ import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 
-/** Filled, outlined, transparent, no-background (transparent without any background), or inline (sitting in running text, like a link). */
-export type BoxVariant = "filled" | "outlined" | "transparent" | "no-background" | "inline";
+/** Filled, outlined, transparent, or inline (sitting in running text, like a link). */
+export type BoxVariant = "filled" | "outlined" | "transparent" | "inline";
+/**
+ * A box's background, with any variant: `index` (the variant's own: its fill, or its see-through tints while hovered
+ * and pressed), `none` (none in any state, no fill either: only its text and border show), or `opaque` (its tints at
+ * 100% less their alpha in every state, at rest too, inline too; a fill stays as it is).
+ */
+export type BoxBackground = "index" | "none" | "opaque";
 export type BoxDirection = "left-to-right" | "right-to-left" | "top-to-bottom" | "bottom-to-top";
 export type BoxJustify = "start" | "center" | "end" | "left" | "right" | "space-between";
 export type BoxAlign = "start" | "center" | "end" | "stretch" | "baseline";
@@ -52,6 +58,8 @@ export interface BoxModifications {
 /** Every look a box can take, each for every width or per breakpoint. */
 export interface BoxLook {
   variant?: Responsive<BoxVariant>;
+  /** Its background with its variant: `index` (the variant's own, the default), `none` or `opaque`. */
+  background?: Responsive<BoxBackground>;
   /**
    * Any color of the interface (`brand`, `red`, a brand's own…); the box and everything inside take it. `inherit`
    * follows the parent: its current color, or the text on its fill inside a filled parent, so it always shows. Pieces

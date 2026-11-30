@@ -243,3 +243,13 @@ test("Space on the chosen radio unchecks it too (a browser presses nothing there
   expect(change).toHaveBeenLastCalledWith(null);
   expect(email!.checked).toBe(false);
 });
+
+test("a filled group's label and choices take the text on its fill", () => {
+  render(
+    <RadioGroup label="Contact" variant="filled" color="red">
+      <Checkbox value="email" label="Email" />
+    </RadioGroup>,
+  );
+  expect(screen.getByText("Contact").getAttribute("data-color")).toBe("inherit");
+  expect(mark(screen.getByRole("radio", { name: "Email" })).getAttribute("data-color")).toBe("inherit");
+});

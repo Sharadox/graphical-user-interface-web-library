@@ -1,7 +1,14 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import {
+  Box,
+  defined,
+  insidePartProperties,
+  isFilled,
+  ownProperties,
+  partProperties,
+} from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
@@ -51,10 +58,6 @@ const deviceToday = () => {
   const now = new Date();
   return toIsoDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() })!;
 };
-
-/** Whether a variant (one, or one per breakpoint) is filled at its base. */
-const isFilled = (variant: unknown) =>
-  variant === "filled" || (typeof variant === "object" && (variant as { base?: unknown }).base === "filled");
 
 /** A part's properties as a button's. */
 const buttonPart = (piece: PartProperties, part: DatePickerButtonProperties | undefined) =>
@@ -220,7 +223,7 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * the fill's text color. A large picker's calendar (its days, arrows, months and years) is medium below 640 pixels
  * wide, where the panel is a sheet across the screen, so a whole week fits; large from 640 (a size its parts give
  * wins). Its parts, each taking the look of the box it sits in first: `openButton` (a square
- * `Button` with no background, index or the error's color, in the index state); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
+ * transparent `Button` with no background, index or the error's color (the text on a filled field's fill), in the index state); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
  * active); `timeBox` (its columns and switch centered); `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a small
  * `Switch`, whatever the picker's size, unless its part says); and
@@ -630,14 +633,16 @@ export function DatePicker(properties: DatePickerProperties) {
             // The button beside the field opens the panel (a press elsewhere on the box focuses the field).
             suffix={
               <Button
-                variant="no-background"
+                variant="transparent"
+                background="none"
                 color={marked ? "error" : "index"}
                 size="medium"
                 state="index"
                 square
                 icon={dateShown ? "calendar" : "clock"}
-                {...(ownProperties(buttonPart(base, openButton), {
-                  ...(invalid && { color: "error" }),
+                // On a filled field, the text on its fill (the error's color included), so it shows on it.
+                {...(ownProperties(insidePartProperties(base, openButton as PartProperties), {
+                  ...(invalid && !isFilled(base.variant) && { color: "error" }),
                   ...(disabled && { disabled: true }),
                   "aria-label": openLabel,
                   "aria-haspopup": "dialog",

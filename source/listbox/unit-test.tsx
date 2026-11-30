@@ -3,7 +3,6 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
-import { background, backgroundProperty } from "@sharadox/graphical-user-interface-web-library/test-fixture/background";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
@@ -237,11 +236,11 @@ test("the list is enabled and opaque by default (a state or background passed st
   const { rerender } = render(<Listbox {...LIST} />);
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-state")).toBe("enabled");
-  expect(background(list)).toBe("opaque");
+  expect(list.getAttribute("data-background")).toBe("opaque");
   expect(list.hasAttribute("data-pressable")).toBe(false);
-  rerender(<Listbox {...LIST} state="index" {...backgroundProperty("index")} />);
+  rerender(<Listbox {...LIST} state="index" background="index" />);
   expect(list.getAttribute("data-state")).toBe("index");
-  expect(background(list)).toBe("index");
+  expect(list.getAttribute("data-background")).toBe("index");
   cleanup();
   followsThePointer(
     (option) => <Listbox {...LIST} option={option} />,
@@ -377,4 +376,12 @@ test("its options sit 4px apart unless the list is given a gap", () => {
   expect(sheet).toMatch(/\.list:where\(:not\(\[data-gap\]\)\) \{[^}]*gap: var\(--scale-4\)/);
   render(<Listbox {...LIST} gap={8} />);
   expect(screen.getByRole("listbox").getAttribute("data-gap")).toBe("8");
+});
+
+test("an empty list's words are in the list's text color, the text on its fill when filled", () => {
+  const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.empty\)? ?\{[^}]*color: inherit/);
+  expect(sheet).not.toContain("--middleground-color");
 });

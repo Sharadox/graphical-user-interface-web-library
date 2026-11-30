@@ -2,7 +2,7 @@ import type { BoxVariant } from "@sharadox/graphical-user-interface-web-library/
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 
 /** The variants that draw no box at all: a panel in one of them would float as bare text. */
-const BOXLESS: ReadonlySet<unknown> = new Set(["inline", "no-background"]);
+const BOXLESS: ReadonlySet<unknown> = new Set(["inline"]);
 
 /**
  * The variant a floating panel (a list, a date picker's panel, a tip's bubble) takes from its main piece (the field or
