@@ -130,6 +130,8 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-backdrop": "none",
   "box-glow-paint": "none",
   "box-title-color": "currentcolor",
+  // Whether the box is filled (1), so what it draws in colors of its own (code's tokens) takes its fill's text instead.
+  "box-on-fill": "0",
   // What the background axis gives the variants (none until a box has a variant): a filled box's fill, and the tints
   // of the others (outlined and transparent, and inline apart) at rest, hovered and pressed.
   "box-fill-color": "transparent",
@@ -146,6 +148,7 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
 const SIZED: AxisDeclarations = {
   "box-display": "flex",
   "box-inline": "0",
+  "box-on-fill": "0",
   "box-section-padding": "var(--current-section-padding)",
   "box-minimum-size": "var(--current-minimum-size)",
   "box-edge-thickness": "var(--line-thickness)",
@@ -229,6 +232,7 @@ export const VARIANT_AXIS: Axis = {
     filled: {
       rest: {
         ...SIZED,
+        "box-on-fill": "1",
         "box-border-thickness": "0px",
         // Its inner glow is drawn on its fill.
         "box-glow-paint": "linear-gradient(var(--current-on-color), var(--current-on-color))",
@@ -255,6 +259,7 @@ export const VARIANT_AXIS: Axis = {
       rest: {
         "box-display": "inline-flex",
         "box-inline": "1",
+        "box-on-fill": "0",
         "box-section-padding": "0px",
         "box-minimum-size": "0px",
         "box-border-thickness": "0px",

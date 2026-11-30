@@ -1,0 +1,136 @@
+@use "sass:list";
+
+// Code: whether it is filled (its box's own `--box-on-fill`, at every breakpoint), handed down to its tokens, and the
+// line its sections are parted by (its border on outlined, its text on filled, none on the others).
+.code {
+  --code-on-fill: var(--box-on-fill);
+  --code-line-color: var(--box-separator-color);
+}
+
+:where(.figure) {
+  margin: 0;
+}
+
+// A block's own part filled (at any breakpoint) is what its tokens sit on.
+:where(.block[data-variant]) {
+  --code-on-fill: var(--box-on-fill);
+}
+
+// The header: its title, a line under it.
+:where(.header) {
+  border-block-end: var(--line-thickness) var(--line-style) var(--code-line-color);
+}
+
+:where(.title) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--current-font-size);
+  font-weight: var(--interactive-font-weight);
+  color: var(--title-color, var(--current-active-color));
+}
+
+// The lines: monospace in the size's text, scrolling sideways (or wrapping), each a block.
+:where(.block) {
+  display: block;
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--monospace-font-family);
+  font-size: var(--current-font-size);
+  white-space: pre;
+}
+
+:where(.block[data-wrap-lines]) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+:where(.block) > :where(.tokens) {
+  display: block;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+:where(.tokens > [data-line]) {
+  display: block;
+  // An empty line keeps its height.
+  min-block-size: calc(var(--line-height) * 1em);
+}
+
+// Line numbers: a counter (never selected, never copied), as wide as the last number, at the start of each line; a
+// wrapped line goes on after them.
+:where(.tokens[data-line-numbers]) {
+  counter-reset: code-line;
+}
+
+:where(.tokens[data-line-numbers] > [data-line]) {
+  counter-increment: code-line;
+  padding-inline-start: calc(var(--code-number-width) + var(--scale-16));
+  text-indent: calc(-1 * (var(--code-number-width) + var(--scale-16)));
+}
+
+:where(.tokens[data-line-numbers] > [data-line])::before {
+  content: counter(code-line);
+  display: inline-block;
+  inline-size: var(--code-number-width);
+  margin-inline-end: var(--scale-16);
+  text-align: end;
+  text-indent: 0;
+  user-select: none;
+  color: color-mix(
+    in srgb,
+    var(--code-comment-color) calc((1 - var(--code-on-fill, 0)) * 100%),
+    color-mix(in srgb, currentcolor 60%, transparent)
+  );
+}
+
+// A token's color: the interface's for it (from the palette), or on a fill the fill's text at an opacity, so every
+// token shows on any variant.
+@mixin token($tokens, $color, $fill-opacity) {
+  $selectors: ();
+  @each $token in $tokens {
+    $selectors: list.append($selectors, '.tokens [data-token~="#{$token}"]', comma);
+  }
+  :where(#{$selectors}) {
+    color: color-mix(
+      in srgb,
+      var(--code-#{$color}-color) calc((1 - var(--code-on-fill, 0)) * 100%),
+      color-mix(in srgb, currentcolor $fill-opacity, transparent)
+    );
+    // A gradient color's text shows its own color here.
+    -webkit-text-fill-color: currentcolor;
+  }
+}
+
+@include token(("comment", "quote", "meta"), "comment", 60%);
+@include token(("keyword", "selector-tag", "doctag"), "keyword", 100%);
+@include token(("string", "regexp", "char", "link"), "string", 80%);
+@include token(("number", "literal", "symbol", "bullet"), "number", 80%);
+@include token(("title", "section", "function"), "title", 100%);
+@include token(
+  (
+    "attr",
+    "attribute",
+    "property",
+    "variable",
+    "template-variable",
+    "selector-class",
+    "selector-id",
+    "selector-attr",
+    "selector-pseudo"
+  ),
+  "attribute",
+  80%
+);
+// After titles: a class's name ("title class") is a type.
+@include token(("type", "built_in", "class"), "type", 100%);
+@include token(("name"), "tag", 100%);
+@include token(("addition"), "addition", 100%);
+@include token(("deletion"), "deletion", 100%);
+
+:where(.tokens [data-token~="comment"], .tokens [data-token~="quote"], .tokens [data-token~="emphasis"]) {
+  font-style: italic;
+}
+
+:where(.tokens [data-token~="strong"]) {
+  font-weight: 600;
+}

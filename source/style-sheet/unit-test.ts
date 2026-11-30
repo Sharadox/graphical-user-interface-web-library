@@ -826,3 +826,11 @@ test("a brand's own corner style shows the rounded icons", () => {
     expect.arrayContaining(["--icon-corner-square:none", "--icon-corner-rounded:inline", "--icon-corner-circle:none"]),
   );
 });
+
+test("a box says whether it is filled (`--box-on-fill`), at every breakpoint, so what it draws stays legible on its fill", () => {
+  expect(sheet).toContain('@property --box-on-fill{syntax:"*";inherits:false;initial-value:0}');
+  expect(rule(sheet, '[data-variant="filled"]')).toContain("--box-on-fill:1");
+  for (const variant of ["outlined", "transparent", "inline"])
+    expect(rule(sheet, `[data-variant="${variant}"]`)).toContain("--box-on-fill:0");
+  expect(inBreakpoint(960, '[data-variant-960="filled"]{')).toBe(true);
+});

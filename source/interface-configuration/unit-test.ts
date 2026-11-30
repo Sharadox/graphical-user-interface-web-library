@@ -81,6 +81,20 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
     "inline-element-gap": "var(--scale-4)",
   });
   expect(DEFAULT_INTERFACE.values).not.toHaveProperty("glow-start-angle");
+  // Code's font and its tokens' colors, each from the palette (so each color style has its own).
+  expect(DEFAULT_INTERFACE.values).toMatchObject({
+    "monospace-font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+    "code-comment-color": "var(--middleground-color)",
+    "code-keyword-color": "var(--magenta-color)",
+    "code-string-color": "var(--green-color)",
+    "code-number-color": "var(--yellow-color)",
+    "code-title-color": "var(--blue-color)",
+    "code-type-color": "var(--cyan-color)",
+    "code-attribute-color": "var(--cyan-color)",
+    "code-tag-color": "var(--red-color)",
+    "code-addition-color": "var(--green-color)",
+    "code-deletion-color": "var(--red-color)",
+  });
   // Positions along each axis apart, so any horizontal one goes with any vertical one: logical (start and end follow
   // the reading direction) and physical, from 0 to 1 of each side.
   expect(DEFAULT_INTERFACE.positions).toEqual({

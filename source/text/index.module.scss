@@ -1,0 +1,147 @@
+@use "sass:list";
+
+// Text: every kind's look, each a default (`:where`), so a passed class wins. Sizes are a factor of the piece's size
+// (`--current-font-size`: 12, 14 or 16), so `size` changes every kind; running text without a size of its own is a
+// factor of the text around it (`.relative`).
+:where(.text) {
+  --text-scale: 1;
+  margin: 0;
+  font-size: calc(var(--current-font-size) * var(--text-scale));
+}
+
+// Text keeps its flow (a flex box would break running text into pieces): a block, or inline in running text. With
+// sections (a prefix, a suffix, an icon) it is a flex box again, its words one block in its content.
+:where(.text[data-flow="block"]) {
+  display: block;
+  font-weight: 400;
+}
+
+:where(.text[data-flow="inline"]) {
+  display: inline;
+}
+
+:where(.text[data-flow="block"]:has(> [data-section])) {
+  display: flex;
+}
+
+:where(.text[data-flow="inline"]:has(> [data-section])) {
+  display: inline-flex;
+}
+
+.text > [data-section="content"] {
+  display: block;
+}
+
+:where(.relative) {
+  font-size: calc(1em * var(--text-scale));
+}
+
+// Until a text alignment is given, the text's container's.
+.follows-alignment {
+  text-align: inherit;
+}
+
+// Titles: in the title color (the color's active color, foreground on index; the text on a fill when filled).
+@mixin titled($scale, $weight) {
+  --text-scale: #{$scale};
+  font-weight: $weight;
+  color: var(--title-color, var(--current-active-color));
+}
+
+:where(.text[data-text-kind="title"]) {
+  @include titled(2.25, 700);
+}
+
+$heading-scales: (2, 1.75, 1.5, 1.25, 1.125, 1);
+
+@for $level from 1 through 6 {
+  :where(.text[data-text-kind="heading-#{$level}"]) {
+    @include titled(list.nth($heading-scales, $level), 600);
+  }
+}
+
+:where(.text[data-text-kind="subtitle"]) {
+  --text-scale: 1.25;
+}
+
+:where(.text[data-text-kind="lead"]) {
+  --text-scale: 1.125;
+}
+
+:where(.text[data-text-kind="label"]) {
+  font-weight: var(--interactive-font-weight);
+}
+
+:where(.text[data-text-kind="caption"], .text[data-text-kind="small-print"]) {
+  --text-scale: 0.875;
+}
+
+// A quote: a line in its color's border color at its start.
+:where(.text[data-text-kind="quote"]) {
+  border-inline-start: var(--line-thickness) var(--line-style) var(--current-border-color);
+}
+
+:where(.text[data-text-kind="address"]) {
+  font-style: normal;
+}
+
+:where(
+  .text[data-text-kind="emphasis"],
+  .text[data-text-kind="citation"],
+  .text[data-text-kind="definition"],
+  .text[data-text-kind="variable"]
+) {
+  font-style: italic;
+}
+
+:where(.text[data-text-kind="strong"]) {
+  font-weight: 600;
+  color: var(--title-color, var(--current-active-color));
+}
+
+:where(.text[data-text-kind="abbreviation"]) {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+// Code, keys and samples: monospace, a little smaller (monospace letters look larger), on their color's opaque tint.
+:where(.text[data-text-kind="code"], .text[data-text-kind="keyboard"], .text[data-text-kind="sample"]) {
+  --text-scale: 0.875;
+  font-family: var(--monospace-font-family);
+}
+
+// A key: outlined in its color's border color too.
+:where(.text[data-text-kind="keyboard"]) {
+  border: var(--line-thickness) var(--line-style) var(--current-border-color);
+}
+
+:where(.text[data-text-kind="deleted"]) {
+  text-decoration: line-through;
+}
+
+:where(.text[data-text-kind="inserted"]) {
+  text-decoration: underline;
+}
+
+:where(.text[data-text-kind="subscript"], .text[data-text-kind="superscript"]) {
+  --text-scale: 0.75;
+  line-height: 0;
+}
+
+:where(.text[data-text-kind="subscript"]) {
+  vertical-align: sub;
+}
+
+:where(.text[data-text-kind="superscript"]) {
+  vertical-align: super;
+}
+
+// Its own padding while none is passed: a plain class, to beat the box's own (zero-weight) padding. A quote's sits
+// after its line.
+.padded {
+  padding-inline: var(--scale-4);
+}
+
+.padded[data-text-kind="quote"] {
+  padding-inline: var(--scale-16) 0;
+}
