@@ -15,8 +15,8 @@ import styles from "./index.module.scss";
 /** A row on phones, a column from 640. */
 const PHONE_ROW: Responsive<SideMenuOrientation> = { base: "horizontal", 640: "vertical" };
 
-/** How long a glide may take before reading marks sections again, where the browser has no `scrollend`. */
-const GLIDE_MILLISECONDS = 1000;
+/** What a person scrolls with themselves: after any, reading marks sections again. */
+const BY_HAND = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
 
 /** Each orientation's direction, for every width or per breakpoint. */
 function directionOf(orientation: Responsive<SideMenuOrientation>): Responsive<BoxDirection> {
@@ -28,8 +28,8 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 
 /**
  * An application area's side menu: a sticky list of links to the sections on its page. Choosing one glides there
- * (smoothly, even mid-scroll, or at once for reduced motion), marks it at once and moves the keyboard's focus to the
- * section; while reading, the menu marks the first section in the top half of the screen (IntersectionObserver; the
+ * (smoothly, even mid-scroll, or at once for reduced motion), marks it at once (until the person scrolls themselves)
+ * and moves the keyboard's focus to the section; while reading, the menu marks the first section in the top half of the screen (IntersectionObserver; the
  * last one at the very bottom of the page), as the active state and `aria-current="location"`. A column beside the
  * page (`vertical`) or a row that scrolls across it (`horizontal`, keeping the current item in view): a row on phones
  * and a column from 640 by default, any orientation per breakpoint. Give the sections a `scroll-margin-top` clearing the
@@ -56,8 +56,7 @@ export function SideMenu({
   const [current, setCurrent] = useState(items[0]?.id);
   // What the handlers and the observer share, changed outside rendering only.
   const shared = useRef({
-    gliding: false,
-    timer: undefined as ReturnType<typeof setTimeout> | undefined,
+    held: false,
     current: items[0]?.id,
     onCurrentChange,
   });
@@ -70,7 +69,7 @@ export function SideMenu({
     const order = ids.split(" ");
     const memory = shared.current;
     const mark = (id: string) => {
-      if (memory.gliding || id === memory.current) return;
+      if (memory.held || id === memory.current) return;
       memory.current = id;
       setCurrent(id);
       memory.onCurrentChange?.(id);
@@ -92,17 +91,16 @@ export function SideMenu({
     const bottom = () => {
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 1) mark(order.at(-1)!);
     };
-    const stopped = () => {
-      clearTimeout(memory.timer);
-      memory.gliding = false;
-    };
+    // A chosen section stays marked (gliding past the others, and where it lands, where the section before may still
+    // show above it) until the person scrolls themselves.
+    const release = () => (memory.held = false);
     addEventListener("scroll", bottom, { passive: true });
-    addEventListener("scrollend", stopped);
+    for (const type of BY_HAND) addEventListener(type, release, { passive: true, capture: true });
     return () => {
       observer.disconnect();
       removeEventListener("scroll", bottom);
-      removeEventListener("scrollend", stopped);
-      stopped();
+      for (const type of BY_HAND) removeEventListener(type, release, { capture: true });
+      release();
     };
   }, [ids, rootMargin]);
   // In a row, the current item scrolls into the row's view.
@@ -119,15 +117,13 @@ export function SideMenu({
   const glide = (event: MouseEvent<HTMLElement>, id: string) => {
     event.preventDefault();
     const memory = shared.current;
-    clearTimeout(memory.timer);
-    memory.gliding = false;
+    memory.held = false;
     memory.current = id;
     setCurrent(id);
     memory.onCurrentChange?.(id);
     const section = document.getElementById(id);
     if (!section) return;
-    memory.gliding = true;
-    memory.timer = setTimeout(() => (memory.gliding = false), GLIDE_MILLISECONDS);
+    memory.held = true;
     section.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
     history.replaceState(history.state, "", `#${id}`);
     // The keyboard goes on from the section, as after a skip link.

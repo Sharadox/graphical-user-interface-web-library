@@ -150,10 +150,14 @@ test("choosing an item glides to its section (even mid-scroll), marks it at once
   expect(replaceState).toHaveBeenCalledWith(history.state, "", "#picture");
   expect(document.activeElement).toBe(picture);
   expect(picture.getAttribute("tabindex")).toBe("-1");
-  // Gliding past the others doesn't mark them; once it stops, reading marks again.
+  // Gliding past the others doesn't mark them, nor does where it lands (the section before may still show above it):
+  // the chosen one stays marked until the person scrolls themselves.
   reading("email");
   expect(link("Picture").getAttribute("aria-current")).toBe("location");
   act(() => window.dispatchEvent(new Event("scrollend")));
+  reading("email", "picture");
+  expect(link("Picture").getAttribute("aria-current")).toBe("location");
+  act(() => window.dispatchEvent(new Event("wheel")));
   reading("email");
   expect(link("Email").getAttribute("aria-current")).toBe("location");
   // Chosen again mid-glide, it goes to the new one.
@@ -174,22 +178,28 @@ test("a section that takes focus already keeps its own tabindex", () => {
   expect(name.getAttribute("tabindex")).toBe("0");
 });
 
-test("without scrollend, the glide is over after a second", () => {
-  vi.useFakeTimers();
+test("scrolling by hand in any way (wheel, touch, keys, pointer) gives the marking back to reading", () => {
   render(<SideMenu label="On This Page" items={ITEMS} />);
-  fireEvent.click(link("Picture"));
-  reading("email");
-  expect(link("Picture").getAttribute("aria-current")).toBe("location");
-  act(() => vi.advanceTimersByTime(1000));
-  reading("email");
-  expect(link("Email").getAttribute("aria-current")).toBe("location");
+  for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) {
+    fireEvent.click(link("Picture"));
+    reading("email");
+    expect(link("Picture").getAttribute("aria-current")).toBe("location");
+    act(() => window.dispatchEvent(new Event(type)));
+    reading("email");
+    expect(link("Email").getAttribute("aria-current")).toBe("location");
+  }
 });
 
-test("with reduced motion it jumps instead of gliding", () => {
+test("with reduced motion it jumps instead of gliding, and the chosen one is marked at once and stays", () => {
   reduced = true;
   render(<SideMenu label="On This Page" items={ITEMS} />);
   fireEvent.click(link("Email"));
   expect(document.getElementById("email")!.scrollIntoView).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+  expect(link("Email").getAttribute("aria-current")).toBe("location");
+  // The jump ends at once; the section before it, still showing above it, is reported after.
+  act(() => window.dispatchEvent(new Event("scrollend")));
+  reading("name", "email");
+  expect(link("Email").getAttribute("aria-current")).toBe("location");
 });
 
 test("an item whose section is missing does nothing but mark it", () => {

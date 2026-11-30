@@ -290,6 +290,12 @@ test("cells: as tall as the size, padded like a section, parted by lines in the 
     /\[data-zebra\][^{]*\.row[^{]*:nth-child\(even\)[^{]*\{[^}]*background: var\(--current-transparent-color\)/,
   );
   expect(sheet).toMatch(/\[data-sticky-header\][^{]*\.head[^{]*\{[^}]*position: sticky/);
+  // The sticky header covers the rows in the table's own background: its fill on a filled table (where the header's
+  // text is the fill's text), the page's otherwise; never a foreign one.
+  expect(sheet).toMatch(
+    /\.whole\) \{[^}]*--table-background: color-mix\(\s*in srgb,\s*var\(--box-background\) calc\(var\(--box-on-fill, 0\) \* 100%\),\s*var\(--background-color\)\s*\)/,
+  );
+  expect(sheet).toMatch(/\[data-sticky-header\][^{]*\.head[^{]*\{[^}]*background: var\(--table-background\)/);
   expect(sheet).toMatch(/\.table \{[^}]*display: table/);
   expect(sheet).toMatch(/\.whole[^{]*\{[^}]*overflow: auto/);
 });

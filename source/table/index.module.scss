@@ -6,6 +6,12 @@
   max-inline-size: 100%;
   overflow: auto;
   overscroll-behavior-inline: contain;
+  // Its own background, opaque, for what covers its rows (the sticky header): its fill when filled, else the page's.
+  --table-background: color-mix(
+    in srgb,
+    var(--box-background) calc(var(--box-on-fill, 0) * 100%),
+    var(--background-color)
+  );
 }
 
 // Plain classes for the table's own layout, so the box's flex (zero-weight) never applies to it.
@@ -107,12 +113,12 @@
   background: var(--current-transparent-color);
 }
 
-// The header row stays in view while the box scrolls down, over the rows (on the background).
+// The header row stays in view while the box scrolls down, over the rows (on the table's own background).
 :where(.whole[data-sticky-header]) :where(.head) :where(.headerCell) {
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
-  background: var(--background-color);
+  background: var(--table-background);
 }
 
 // Only read aloud.

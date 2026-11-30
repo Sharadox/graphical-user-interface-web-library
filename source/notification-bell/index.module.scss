@@ -14,6 +14,8 @@
 
   z-index: 30;
   margin-block: var(--scale-8);
+  // 16 clear of the screen's edge it spreads toward.
+  margin-inline-start: var(--scale-16);
   inline-size: min(360px, calc(100vw - 2 * var(--scale-16)));
   max-block-size: min(480px, calc(100dvh - 2 * var(--scale-64)));
   overflow-y: auto;
@@ -77,4 +79,15 @@
 :where(.time) {
   font-size: var(--current-font-size);
   opacity: 0.75;
+}
+
+// Its badge stays small whatever the bell's size (its part can change that); on a small bell (16) it lies over the
+// bell's border, so the bell is never taller than its size.
+:where(.badge) {
+  margin-block: calc(-1 * var(--line-thickness));
+}
+
+// An item's icon: its text's size, never shrinking beside a long message.
+:where(.icon) {
+  flex: none;
 }

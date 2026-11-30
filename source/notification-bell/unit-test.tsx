@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
@@ -243,8 +244,63 @@ test("its times stay fresh while it is open", () => {
   expect(panel().querySelector("time")!.textContent).toBe("7 minutes ago");
 });
 
-test("its panel sits below, at the bell's end, flipping where there is no room", () => {
+test("its panel sits below, at the bell's end, flipping where there is no room, 16 clear of the screen's edge", () => {
   expect(compiledStyle("notification-bell")).toMatch(/\.panel \{[^}]*position-area: y-end span-x-start/);
+  expect(compiledStyle("notification-bell")).toMatch(/\.panel \{[^}]*margin-inline-start: var\(--scale-16\)/);
+});
+
+test("its badge stays small whatever the bell's size (its own part can change it), so the bell is exactly its size", () => {
+  const { rerender } = render(<Bell size="large" />);
+  expect(bell().getAttribute("data-size")).toBe("large");
+  expect(bell().querySelector("[data-badge]")!.getAttribute("data-size")).toBe("small");
+  rerender(<Bell size="medium" badge={{ size: "medium" }} />);
+  expect(bell().querySelector("[data-badge]")!.getAttribute("data-size")).toBe("medium");
+  // A small bell (16) holds its 16 badge over its border, so the badge never makes it taller.
+  expect(compiledStyle("notification-bell")).toMatch(
+    /\.badge\) \{[^}]*margin-block: calc\(-1 \* var\(--line-thickness\)\)/,
+  );
+});
+
+test("an item's icon is its text's size and never shrinks", () => {
+  render(<Bell />);
+  fireEvent.click(bell());
+  expect(panel().querySelector("[data-bell-item] svg")!.getAttribute("class")).toBeTruthy();
+  expect(compiledStyle("notification-bell")).toMatch(/\.icon\) \{[^}]*flex: none/);
+});
+
+test("an action removing the focused button keeps the focus in the panel: on the next item's button, else the panel", () => {
+  function Live() {
+    const [shown, setShown] = useState<BellNotification[]>(NOTIFICATIONS);
+    return (
+      <Bell
+        notifications={shown}
+        onRead={(id) => setShown((all) => all.map((each) => (each.id === id ? { ...each, read: true } : each)))}
+        readLabel="Mark as Read"
+        onReadAll={() => setShown((all) => all.map((each) => ({ ...each, read: true })))}
+        readAllLabel="Mark All as Read"
+        onClear={() => setShown([])}
+        clearLabel="Clear"
+      />
+    );
+  }
+  render(<Live />);
+  fireEvent.click(bell());
+  const [first] = screen.getAllByRole("button", { name: "Mark as Read" });
+  first!.focus();
+  fireEvent.click(first!);
+  // The first item's button is gone: the next unread one's takes the focus.
+  const [next] = screen.getAllByRole("button", { name: "Mark as Read" });
+  expect(document.activeElement).toBe(next);
+  fireEvent.click(next!);
+  // None left: the panel itself, so Escape still closes it.
+  expect(document.activeElement).toBe(panel());
+  fireEvent.keyDown(panel(), { key: "Escape" });
+  expect(panel().hasAttribute("data-open")).toBe(false);
+  fireEvent.click(bell());
+  const clear = screen.getByRole("button", { name: "Clear" });
+  clear.focus();
+  fireEvent.click(clear);
+  expect(document.activeElement).toBe(panel());
 });
 
 test("it builds on its button (and so on Box): every base property reaches it and wins", () => {

@@ -6,6 +6,12 @@
   white-space: nowrap;
 }
 
+// Its one line fits inside its size (the box's line limit), so a small one is exactly 16: a plain class, to beat the
+// box's own (zero-weight) line height.
+.countdown {
+  line-height: min(calc(var(--line-height) * 1em), var(--box-line-limit));
+}
+
 // Heard, not seen: the time left at its checkpoints.
 :where(.status) {
   @include visually-hidden.visually-hidden;

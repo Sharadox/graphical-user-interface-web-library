@@ -8,6 +8,7 @@ import {
   isCheckpoint,
 } from "@sharadox/graphical-user-interface-web-library/countdown";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 const START = new Date("2026-11-30T12:00:00.000Z").getTime();
@@ -131,6 +132,12 @@ test("an outlined index medium box by default, the locale's digits", () => {
   expect(time().getAttribute("data-variant")).toBe("outlined");
   expect(time().getAttribute("data-color")).toBe("index");
   expect(time().getAttribute("data-size")).toBe("medium");
+});
+
+test("its one line fits inside its size (the box's line limit), so it is exactly 16, 32 or 48 tall", () => {
+  expect(compiledStyle("countdown")).toMatch(
+    /\.countdown \{[^}]*line-height: min\(var\(--line-height\) \* 1em, var\(--box-line-limit\)\)/,
+  );
 });
 
 test("it builds on Box: every base property reaches it and wins over its defaults", () => {

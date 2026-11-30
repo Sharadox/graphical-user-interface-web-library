@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
@@ -129,6 +129,24 @@ export function NotificationBell({
       document.removeEventListener("pointerdown", outside);
     };
   }, [open]);
+  // An action that removed the button the focus was on (marking one read, all read, clearing) loses the focus to the
+  // page: it goes to the next item's read button (else the one before), or to the panel, so the keyboard keeps working
+  // (Escape still closes it). Where the focus last was in the panel: the item it was in (-1 outside any item).
+  const focusedItem = useRef<number | undefined>(undefined);
+  const noteFocus = (event: FocusEvent<HTMLElement>) => {
+    const items = [...event.currentTarget.querySelectorAll("[data-bell-item]")];
+    focusedItem.current = items.findIndex((each) => each.contains(event.target));
+  };
+  useLayoutEffect(() => {
+    const from = focusedItem.current;
+    const lost = document.activeElement === null || document.activeElement === document.body;
+    if (!open || from === undefined || !lost) return;
+    focusedItem.current = undefined;
+    const panelNode = panelElement.current!;
+    const buttons = [...panelNode.querySelectorAll("[data-bell-item]")].map((each) => each.querySelector("button"));
+    const next = from < 0 ? undefined : (buttons.slice(from).find(Boolean) ?? buttons.slice(0, from).findLast(Boolean));
+    (next ?? panelNode).focus({ preventScroll: true });
+  });
   // Escape closes it, giving the focus back to the bell.
   const escape = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== "Escape") return;
@@ -167,7 +185,12 @@ export function NotificationBell({
         })}
       >
         {count > 0 && (
-          <Badge {...partProperties(base, badge)} aria-hidden="true">
+          <Badge
+            {...partProperties(base, badge)}
+            size={badge?.size ?? "small"}
+            aria-hidden="true"
+            className={classNames(styles.badge, badge?.className)}
+          >
             {count > MOST_SHOWN ? `${MOST_SHOWN}+` : count}
           </Badge>
         )}
@@ -193,6 +216,7 @@ export function NotificationBell({
         {...(open && { "data-open": "" })}
         className={classNames(styles.panel, panel?.className)}
         onKeyDown={escape}
+        onFocus={noteFocus}
         onBlur={leave}
       >
         <Box
@@ -250,7 +274,7 @@ export function NotificationBell({
                   {...(!notification.read && { "data-unread": "" })}
                   className={classNames(styles.item, itemPart.className)}
                 >
-                  {icon && <Icon name={icon} />}
+                  {icon && <Icon name={icon} className={styles.icon} />}
                   <span className={styles.body}>
                     <span className={styles.message}>{notification.message}</span>
                     <time className={styles.time} dateTime={new Date(notification.time).toISOString()}>
