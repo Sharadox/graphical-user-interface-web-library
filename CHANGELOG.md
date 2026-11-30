@@ -2,6 +2,16 @@
 
 ## 0.2.0
 
+- Text, code and QR codes. `Text` draws any kind of text (`kind`: title, headings, subtitle, lead, paragraph, label,
+  caption, quote, address, and running text: emphasis, strong, code, keyboard, mark, time…) in the element that means
+  it, with that kind's look (`as` picks another element); inline variant, following its container's alignment. `Code`
+  shows highlighted code (highlight.js core and 13 common languages, synchronous on the server), as a block (a title,
+  a copy button, line numbers, scrolling or wrapping lines) or inline; its token colors are interface values
+  (`--code-*-color`, from the palette) and take the fill's text on a fill. `QrCode` draws any value as SVG in the
+  piece's color, its modules shaped by the corner style, with any error correction, quiet zone and a center logo.
+  New interface values: `monospace-font-family` and the code colors; a box's `--box-on-fill` says whether it is
+  filled. New dependencies: `highlight.js`, `uqr`.
+
 - Icons (`@sharadox/icon-web-library` 0.8) come in three corner versions; each corner style shows its own
   (`--icon-corner-*`), a brand's own corner style the rounded one.
 - Sections hold only real action buttons: a select's and combobox's chevron sits at the end of the main section, the

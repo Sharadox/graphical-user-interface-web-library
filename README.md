@@ -356,6 +356,70 @@ changes cross-fades: `<CrossFade shown={key} items={{ … }} />` keeps every con
 jumps. In your own pieces: `usePresence(open)` keeps one on the page while it leaves (`data-leaving`,
 `onAnimationEnd`), and `@include presence.presence` (with `--presence-translate`, `--presence-scale`) draws it.
 
+### Text, code and QR codes
+
+| Import             | Export                                                                                          | Description                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `…/text`           | `Text({ kind?, level?, dateTime?, cite?, htmlFor?, …base })`, `TEXT_KINDS`                      | Any kind of text, in the element that means it, with that kind's look  |
+| `…/code`           | `Code({ children, language?, detect?, inline?, lineNumbers?, wrapLines?, title?, copyable? })`  | Highlighted code: a block (title, copy button, line numbers) or inline |
+| `…/code-highlight` | `highlightCode(code, { language?, detect? })`, `parseHighlight`, `splitLines`, `CODE_LANGUAGES` | Code as lines of tokens, synchronously (on the server too)             |
+| `…/qr-code`        | `QrCode({ value, label, errorCorrection?, quietZone?, center?, centerBox?, …base })`            | A QR code as SVG, in the piece's color, shaped by the corner style     |
+| `…/qr-code-matrix` | `qrMatrix(value, level?)`, `centerHole(size)`, `qrPaths(matrix, hole?)`, `parseRuns`            | A QR code's modules, and the paths that draw them                      |
+
+```tsx
+<Text kind="title">Account</Text>
+<Text kind="heading" level={3}>Email</Text>
+<Text>Press <Text kind="keyboard">Enter</Text> to <Text kind="strong">save</Text>.</Text>
+<Text kind="caption" as="figcaption">The shop in 1998.</Text>
+<Code language="tsx" title="page.tsx" lineNumbers copyable copyLabel="Copy" copiedLabel="Copied.">{source}</Code>
+<Text>Run <Code inline language="sh">pnpm verify</Code> first.</Text>
+<QrCode value="https://sharadox.com" label="Our site" center={<Icon name="bolt" />} />
+```
+
+**Text.** Say what the text is and it picks the element; `as` picks another. Every kind has a look, and every base
+property overrides it.
+
+| Kind                                             | Element                             | Look                                                                      |
+| ------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------- |
+| `title`                                          | `h1`                                | 2.25 × the size's text, bold, in the title color (foreground on index)    |
+| `heading` (`level`, 2 by default)                | `h1`…`h6`                           | like `heading-<level>`                                                    |
+| `heading-1` … `heading-6`                        | `h1` … `h6`                         | 2, 1.75, 1.5, 1.25, 1.125, 1 × the size's text, semibold, title color     |
+| `subtitle`, `lead`                               | `p`                                 | 1.25 and 1.125 × the size's text, in the color (middleground on index)    |
+| `paragraph` (default)                            | `p`                                 | the size's text, in the color                                             |
+| `label`                                          | `span` (`label` with `htmlFor`)     | the size's text, the interactive weight                                   |
+| `caption`                                        | `p` (`as="figcaption"` in a figure) | 0.875 × the size's text                                                   |
+| `quote`                                          | `blockquote`                        | a line at its start in the border color, 16 after it                      |
+| `address`                                        | `address`                           | not italic                                                                |
+| `text`                                           | `span`                              | running text: the color and size of the text around it                    |
+| `emphasis`, `citation`, `definition`, `variable` | `em`, `cite`, `dfn`, `var`          | italic                                                                    |
+| `strong`                                         | `strong`                            | semibold, in the title color                                              |
+| `inline-quote`                                   | `q`                                 | the browser's quotation marks                                             |
+| `abbreviation` (with `title`)                    | `abbr`                              | dotted underline                                                          |
+| `time` (with `dateTime`)                         | `time`                              | as the text around it                                                     |
+| `code`, `keyboard`, `sample`                     | `code`, `kbd`, `samp`               | monospace, 0.875 ×, on the color's opaque tint, 4 a side (a key outlined) |
+| `mark`                                           | `mark`                              | on the color's opaque tint, 4 a side                                      |
+| `deleted`, `inserted`                            | `del`, `ins`                        | struck through, underlined                                                |
+| `small-print`                                    | `small`                             | 0.875 ×                                                                   |
+| `subscript`, `superscript`                       | `sub`, `sup`                        | 0.75 ×, below or above the line                                           |
+
+Text is the inline variant (no border, no padding, no minimum size), keeps its flow (a block, or inline in running
+text: a flex box would break running text apart) and follows its container's alignment until `textAlign` is given.
+Text on its own is index and medium; running text inherits the color and size around it until given its own.
+
+**Code.** Highlighted on the server with highlight.js (core and 13 languages: TypeScript and TSX, JavaScript and JSX,
+JSON, HTML and XML, CSS, SCSS, Bash, shell sessions, SQL, Markdown, YAML, Python, diffs; about 31 kB gzipped in all),
+drawn as elements (never HTML). `language` takes a name or an alias; `detect` guesses among them (off by default).
+Tokens take the interface's code colors (`--code-keyword-color`… from the palette, so each color style has its own;
+`--monospace-font-family`), and on a fill (`--box-on-fill`) the fill's text at 100, 80 or 60%, so they always show.
+A block is a `figure`: a header (its `title` in a `figcaption`, the copy button), then the lines in a `pre` that
+scrolls sideways and takes the keyboard's focus (or wraps with `wrapLines`). Line numbers are drawn by the style sheet
+and never copied. Parts: `header`, `block`, `copyButton`.
+
+**QR code.** Any value (UTF-8) as SVG, crisp at any size: an outlined index box eight times its size's height wide
+(128, 256, 384), its modules in its color on its background inside a 4-module quiet zone. The corner style shapes the
+modules: square, rounded (each row's runs with round ends) or circles. A `center` sits over a hole in the middle and
+raises the error correction to `high` unless one is given. One image to screen readers, named by `label`.
+
 ## Develop
 
 `pnpm verify` runs formatting, lint, type-check, tests with 100% coverage, benchmarks and the build. Branches follow
