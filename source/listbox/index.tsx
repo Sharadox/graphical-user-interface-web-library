@@ -96,7 +96,7 @@ export function Listbox({
             className: classNames(styles.option, option.className),
           })}
         >
-          {each.label}
+          {each.content ?? each.label}
         </Box>
       ))}
       {children}

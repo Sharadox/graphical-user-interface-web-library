@@ -2,6 +2,13 @@
 
 ## 0.2.0
 
+- A `SearchField` (a search input in a search landmark, a clear button in its suffix, Escape clears, Enter searches,
+  a debounced change, optional suggestions), a `PhoneField` (a country button with flag and calling code opening a
+  searchable list named in the page's language, E.164 value and parts, a pasted international number picks its
+  country; `phone-number` holds the compact table of calling codes) and a `TagInput` (badges with remove buttons,
+  Enter or comma adds, paste splits, Backspace removes, arrow keys between tags, maximum, duplicates, validation,
+  suggestions, hidden inputs). A listbox option may show `content` beside its label; a field box's click handler that
+  prevents the default keeps the press its own.
 - Icons (`@sharadox/icon-web-library` 0.8) come in three corner versions; each corner style shows its own
   (`--icon-corner-*`), a brand's own corner style the rounded one.
 - Sections hold only real action buttons: a select's and combobox's chevron sits at the end of the main section, the

@@ -393,3 +393,15 @@ test("an empty list's words are in the list's text color, the text on its fill w
   expect(sheet).toMatch(/\.empty\)? ?\{[^}]*color: inherit/);
   expect(sheet).not.toContain("--middleground-color");
 });
+
+test("an option can show more than its words (a flag beside a name): its content, in its main section", () => {
+  render(
+    <Listbox
+      {...LIST}
+      options={[{ value: "pt", label: "Portugal", content: <b data-flag="">PT Portugal</b> }, ...OPTIONS]}
+    />,
+  );
+  const [first, second] = screen.getAllByRole("option");
+  expect(first!.querySelector("[data-flag]")!.textContent).toBe("PT Portugal");
+  expect(second!.textContent).toBe("Alpha");
+});

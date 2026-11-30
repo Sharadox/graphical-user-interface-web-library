@@ -5,6 +5,11 @@ import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-in
 export interface ListboxOption {
   value: string;
   label: string;
+  /**
+   * What the option shows in place of its label (a flag beside a country's name), in its main section; its label is
+   * still what typing matches and what a field shows once it is chosen.
+   */
+  content?: ReactNode;
 }
 
 /**
