@@ -560,7 +560,6 @@ uploading.
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `…/alert`             | `Alert({ title?, actions?, onClose?, closeLabel?, banner?, children, …look })`                                                                                            | A message in the page (not floating): any color, the role colors' icons; warn and error are alerts, the others statuses             |
 | `…/countdown`         | `Countdown({ to, locale?, onEnd?, announce?, endLabel?, …look })`, `formatCountdown`, `countdownDuration`, `countdownAnnouncement`, `isCheckpoint`                        | Counts down to a time in a `time` element, `mm:ss` or `h:mm:ss`; heard only at checkpoints                                          |
-| `…/description-list`  | `DescriptionList({ items (id, label, value?, loading?, skeletonWidth?, action?), orientation?, loadingLabel?, …base })`                                                   | Read-only rows of a label and its value in a `dl`; a skeleton for a value on its way; an action per row                             |
 | `…/file-drop`         | `FileDrop({ label, description?, accept?, multiple?, maxSize?, maxFiles?, onFiles, onReject?, errors?, showFiles?, … })`, `acceptsFile`, `sortFiles`, `formatFileSize`    | A drop zone with a real file input behind its choose button; active while files are over it; messages for files turned away         |
 | `…/crop-rectangle`    | `cropRectangle(picture, aspectRatio, zoom, center)`, `roundRectangle(rectangle, picture)`                                                                                 | The part of a picture a crop frame shows, held inside it                                                                            |
 | `…/picture-picker`    | `PicturePicker({ name, chooseLabel, frameLabel, zoomLabel, saveLabel, cancelLabel, shape?, aspectRatio?, outputWidth?, type?, onCrop, … })`                               | Picks a picture (a FileDrop), crops it in a frame (drag, pinch, wheel, range, keys), previews it in an Avatar, hands out a Blob     |
@@ -572,7 +571,6 @@ uploading.
 | ---------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
 | Alert            | the message                          | `contentBox`, `body`, `actionsBox`, `closeButton`                                        |
 | Countdown        | the `time`                           | —                                                                                        |
-| DescriptionList  | the `dl`                             | `row`, `labelBox` (`dt`), `valueBox` (`dd`), `actionBox`                                 |
 | FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                         |
 | PicturePicker    | its column                           | `dropZone`, `frame`, `zoomBox`, `preview`, `saveButton`, `cancelButton`                  |
 | SideMenu         | the `nav`                            | `list`, `item`                                                                           |
@@ -585,15 +583,6 @@ uploading.
 <Alert banner color="information">The service is under maintenance tonight.</Alert>
 
 <Countdown to={code.expiresAt} locale="pt" endLabel="O código expirou." onEnd={() => setExpired(true)} />
-
-<DescriptionList
-  loadingLabel="Loading…"
-  items={[
-    { id: "name", label: "Name", value: account?.name, loading: !account },
-    { id: "id", label: "Identifier", value: id, action: <CopyButton value={id} label="Copy" copiedLabel="Copied." /> },
-  ]}
-  orientation={{ base: "vertical", 640: "horizontal" }}
-/>
 
 <FileDrop label="Choose Files" description="Drop files here, or" accept="image/*,.pdf" multiple maxFiles={3}
   maxSize={5_000_000} errors={{ type: "Only pictures and PDFs.", size: "Up to 5 MB.", count: "Up to 3 files." }}
@@ -619,9 +608,6 @@ uploading.
 - **Countdown:** outlined, index, medium, exactly the size's height; tabular digits in the locale's numbering. It redraws on each second's boundary,
   only its end while the page is hidden; `onEnd` runs once. Its polite live region speaks at each whole minute, at 30
   and 10 seconds (`Intl.DurationFormat`, or `announce(seconds)`), and says `endLabel` at the end.
-- **DescriptionList:** a plain index `dl` (no box of its own; give it a variant if it needs one), its rows 4 apart.
-  Horizontal: the labels in one column as wide as the widest (a subgrid), the values beside, the actions at the end;
-  vertical: each label above its value, the action beside both. Values are in their color's active color, 600.
 - **FileDrop:** outlined, index, medium, padded 24, a column 8 apart, enabled; active while files are dragged over it
   (text and links change nothing), disabled with `disabled`. One file unless `multiple` (`maxFiles` 1). The input is
   out of sight and out of the tab order: the button is what the keyboard reaches. Messages (one per reason, passed in)
