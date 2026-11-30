@@ -256,7 +256,8 @@ test("its panel is outlined, index and active by default; its close button trans
   const panel = document.querySelector("dialog > *")!;
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("index");
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(panel.getAttribute("data-background")).toBe("opaque");
   // What is passed wins: the panel's variant and state, the close button's own variant.
   rerender(
     <Dialog
@@ -265,14 +266,16 @@ test("its panel is outlined, index and active by default; its close button trans
       title="T"
       closeLabel="Close"
       variant="filled"
-      state="enabled"
+      state="active"
+      background="index"
       closeButton={{ variant: "outlined" }}
     >
       Body
     </Dialog>,
   );
   expect(panel.getAttribute("data-variant")).toBe("filled");
-  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-background")).toBe("index");
   expect(button.getAttribute("data-variant")).toBe("outlined");
 });
 
@@ -339,14 +342,14 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByText("Inside").closest("[data-padding]")!.getAttribute("data-padding")).toBe("24");
 });
 
-test("its panel is active by default (a state passed stays), without the hand cursor; its header enabled", () => {
+test("its panel is enabled by default (a state passed stays), without the hand cursor; its header enabled", () => {
   const { rerender } = render(
     <Dialog open onClose={() => {}} title="T" closeLabel="Close">
       Body
     </Dialog>,
   );
   const panel = document.querySelector("dialog > *")!;
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
   expect(panel.hasAttribute("data-pressable")).toBe(false);
   rerender(
     <Dialog open onClose={() => {}} title="T" closeLabel="Close" state="index">
@@ -363,4 +366,30 @@ test("its panel is active by default (a state passed stays), without the hand cu
     ),
     (container) => container.querySelector("dialog > * > *")!,
   );
+});
+
+test("on a filled dialog its header and close button take the text on its fill, unless given a color of their own", () => {
+  const { unmount } = render(
+    <Dialog open onClose={() => {}} title="Filled" closeLabel="Close" variant="filled" color="red">
+      <p>Inside</p>
+    </Dialog>,
+  );
+  const close = screen.getByRole("button", { name: "Close" });
+  expect(close.getAttribute("data-color")).toBe("inherit");
+  expect(close.parentElement!.getAttribute("data-color")).toBe("inherit");
+  unmount();
+  render(
+    <Dialog
+      open
+      onClose={() => {}}
+      title="Filled"
+      closeLabel="Close"
+      variant="filled"
+      color="red"
+      closeButton={{ color: "blue" }}
+    >
+      <p>Inside</p>
+    </Dialog>,
+  );
+  expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-color")).toBe("blue");
 });

@@ -187,12 +187,13 @@ test("its list follows its field's look by default (a filled red select opens a 
   const field = select.closest("[data-field]")!;
   expect(field.getAttribute("data-state")).toBe("index");
   fireEvent.click(select);
-  // While its list is open, the field looks pressed, and so does the list (active).
+  // While its list is open, the field looks pressed; the list is at rest (enabled) and opaque, like every floating panel.
   expect(field.getAttribute("data-state")).toBe("active");
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-variant")).toBe("filled");
   expect(list.getAttribute("data-color")).toBe("red");
-  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-state")).toBe("enabled");
+  expect(list.getAttribute("data-background")).toBe("opaque");
   // Its options keep their transparent look, in the text on the list's fill, so they show on it.
   for (const option of screen.getAllByRole("option")) {
     expect(option.getAttribute("data-variant")).toBe("transparent");
@@ -204,13 +205,14 @@ test("its list follows its field's look by default (a filled red select opens a 
       options={MONTHS}
       variant="filled"
       color="red"
-      listbox={{ variant: "transparent", color: "blue", state: "enabled" }}
+      listbox={{ variant: "transparent", color: "blue", state: "active", background: "index" }}
       option={{ color: "green" }}
     />,
   );
   expect(list.getAttribute("data-variant")).toBe("transparent");
   expect(list.getAttribute("data-color")).toBe("blue");
-  expect(list.getAttribute("data-state")).toBe("enabled");
+  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-background")).toBe("index");
   expect(screen.getAllByRole("option")[0]!.getAttribute("data-color")).toBe("green");
   // A state given to the field stays, open or not; closed, the field is left to the pointer again.
   rerender(<Select label="Month" options={MONTHS} state="hover" />);
@@ -252,4 +254,18 @@ test("its button fills the field box to its edge: no padding of its own to beat 
   }).css;
   expect(sheet).toMatch(/\.button\) \{/);
   expect(sheet).not.toMatch(/\.button\) \{[^}]*padding/);
+});
+
+test("an inline field, or a transparent one with no background, opens an outlined list: never bare text", () => {
+  const { rerender } = render(<Select label="Month" options={MONTHS} variant="inline" />);
+  fireEvent.click(screen.getByRole("combobox", { name: "Month" }));
+  const list = screen.getByRole("listbox");
+  expect(list.getAttribute("data-variant")).toBe("outlined");
+  rerender(<Select label="Month" options={MONTHS} variant="transparent" background="none" />);
+  expect(list.getAttribute("data-variant")).toBe("outlined");
+  rerender(<Select label="Month" options={MONTHS} variant="transparent" />);
+  expect(list.getAttribute("data-variant")).toBe("transparent");
+  // The list's own variant still wins.
+  rerender(<Select label="Month" options={MONTHS} variant="inline" listbox={{ variant: "filled" }} />);
+  expect(list.getAttribute("data-variant")).toBe("filled");
 });

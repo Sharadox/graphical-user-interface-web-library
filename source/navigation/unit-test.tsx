@@ -137,12 +137,13 @@ test("the bar spans the screen (its line from edge to edge); its content sits in
   expect(wrapper.contains(screen.getByRole("navigation", { name: "Main" }))).toBe(true);
 });
 
-test("the bar is a box like any other: outlined foreground, active, its line only where it meets the page", () => {
+test("the bar is a box like any other: outlined foreground, enabled, opaque, its line only where it meets the page", () => {
   setUp();
   const bar = screen.getByRole("banner");
   expect(bar.getAttribute("data-variant")).toBe("outlined");
   expect(bar.getAttribute("data-color")).toBe("foreground");
-  expect(bar.getAttribute("data-state")).toBe("active");
+  expect(bar.getAttribute("data-state")).toBe("enabled");
+  expect(bar.getAttribute("data-background")).toBe("opaque");
   // Its parts keep their own defaults: the bar's color is only its own.
   for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("index");
@@ -329,19 +330,20 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("banner").tagName).toBe("HEADER");
 });
 
-test("the bar is active by default without the hand cursor (a state or color passed wins)", () => {
+test("the bar is enabled by default without the hand cursor (a state, color or background passed wins)", () => {
   render(draw({}));
   const bar = screen.getByRole("banner");
   expect(bar.getAttribute("data-interactive")).toBe("");
   expect(bar.hasAttribute("data-pressable")).toBe(false);
   cleanup();
-  render(draw({ state: "enabled", color: "brand", variant: "transparent" }));
+  render(draw({ state: "active", color: "brand", variant: "transparent", background: "index" }));
   const own = screen.getByRole("banner");
   expect([own.getAttribute("data-state"), own.getAttribute("data-color"), own.getAttribute("data-variant")]).toEqual([
-    "enabled",
+    "active",
     "brand",
     "transparent",
   ]);
+  expect(own.getAttribute("data-background")).toBe("index");
 });
 
 test("opening the phone menu keeps the page's scrollbar's room, so nothing behind it moves", () => {
@@ -409,4 +411,93 @@ test("the open menu is enabled by default (nothing presses it), without the hand
     (menuActionsBox) => opened({ menuActionsBox }),
     (container) => container.querySelector("[data-menu-actions]")!,
   );
+});
+
+/** happy-dom has no popover: shown and hidden as a browser would, counted. */
+function stubPopover() {
+  const show = vi.fn(function (this: HTMLElement) {
+    this.setAttribute("data-popover-open", "");
+  });
+  const hide = vi.fn(function (this: HTMLElement) {
+    this.removeAttribute("data-popover-open");
+  });
+  HTMLElement.prototype.showPopover = show;
+  HTMLElement.prototype.hidePopover = hide;
+  return { show, hide };
+}
+
+test("the bar sits in the top layer above every floating panel, its room in the page kept for it", () => {
+  const { show, hide } = stubPopover();
+  let height = 72;
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(() => height);
+  const observers: ResizeObserverCallback[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        observers.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  try {
+    const { unmount } = setUp();
+    const bar = screen.getByRole("banner");
+    expect(bar.getAttribute("popover")).toBe("manual");
+    expect(show.mock.contexts).toEqual([bar]);
+    // Floating panels opened after it bring it back above them.
+    expect(bar.hasAttribute("data-above-floating")).toBe(true);
+    // Out of the page's flow in the top layer, its room stays, hidden from assistive technology, as tall as it.
+    const room = bar.nextElementSibling as HTMLElement;
+    expect(room.getAttribute("aria-hidden")).toBe("true");
+    expect(room.style.blockSize).toBe("72px");
+    height = 96;
+    observers[0]!([], {} as ResizeObserver);
+    expect(room.style.blockSize).toBe("96px");
+    unmount();
+    expect(hide.mock.contexts).toEqual([bar]);
+    expect(bar.hasAttribute("data-above-floating")).toBe(false);
+    // A bar already gone from the page isn't hidden again.
+    const again = setUp();
+    Object.defineProperty(screen.getByRole("banner"), "isConnected", { configurable: true, get: () => false });
+    again.unmount();
+    expect(hide).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
+    delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
+  }
+});
+
+test("without the Popover API, the bar stays sticky in the page, raised by nothing", () => {
+  const { unmount } = setUp();
+  const bar = screen.getByRole("banner");
+  expect(bar.hasAttribute("data-above-floating")).toBe(false);
+  expect((bar.nextElementSibling as HTMLElement).style.blockSize).toBe("");
+  unmount();
+});
+
+test("its style: fixed at the top in the top layer, over the browser's popover defaults; its room only then", () => {
+  const sheet = compile(join(process.cwd(), "source/navigation/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.bar:popover-open \{[^}]*position: fixed;[^}]*inset: 0 0 auto;[^}]*margin: 0;/);
+  expect(sheet).toMatch(/\.bar:popover-open \{[^}]*overflow: visible;/);
+  expect(sheet).toMatch(/\.room \{[^}]*display: none;/);
+  expect(sheet).toMatch(/\.bar:popover-open \+ \.room \{[^}]*display: block;/);
+  // Unpadded inline (the wrapper pads it), not the browser's popover padding.
+  expect(sheet).toMatch(/\.padded \{[^}]*padding-inline: 0/);
+});
+
+test("on a filled bar, what is drawn on it takes the text on its fill; the phone menu keeps the bar's color", () => {
+  const { container } = render(opened({ variant: "filled", color: "red" }));
+  const bar = container.querySelector("header")!;
+  expect(bar.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("inherit");
+  expect(bar.querySelector("nav")!.getAttribute("data-color")).toBe("inherit");
+  expect(screen.getByRole("button", { name: "Close the menu" }).getAttribute("data-color")).toBe("inherit");
+  const menu = menuOf(container);
+  expect(menu.getAttribute("data-color")).toBe("red");
+  expect(menu.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("red");
 });

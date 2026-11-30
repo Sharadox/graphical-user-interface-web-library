@@ -3,10 +3,11 @@
  * it.
  *
  * @example
- * BUTTON_AXES.variant; // ["filled", "outlined", "transparent", "no-background", "inline"]
+ * BUTTON_AXES.variant; // ["filled", "outlined", "transparent", "inline"]
  */
 export const BUTTON_AXES = {
-  variant: ["filled", "outlined", "transparent", "no-background", "inline"],
+  variant: ["filled", "outlined", "transparent", "inline"],
+  background: ["index", "none", "opaque"],
   state: ["index", "enabled", "hover", "active", "loading", "disabled"],
   size: ["small", "medium", "large"],
 } as const;

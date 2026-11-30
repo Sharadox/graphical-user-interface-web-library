@@ -13,6 +13,25 @@
   border-inline-width: 0;
 }
 
+// In the top layer (above every floating panel): fixed at the top, as the top layer has no sticky, over the browser's
+// popover defaults (centered, fit to its content, scrolling). Its room in the page is kept by the box after it.
+.bar:popover-open {
+  position: fixed;
+  inset: 0 0 auto;
+  margin: 0;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+}
+
+.room {
+  display: none;
+}
+
+.bar:popover-open + .room {
+  display: block;
+}
+
 // Its defaults, each set only while its look isn't passed, so a passed one shows: no corners, as its line runs across
 // the whole screen (no corner), and room above and below (no padding).
 .straight {
@@ -21,6 +40,8 @@
 
 .padded {
   padding-block: var(--scale-8);
+  // Its wrapper pads its sides (never the browser's popover padding).
+  padding-inline: 0;
 }
 
 // Its wrapper keeps the page's room on each side but none above and below (the bar pads itself), while none is

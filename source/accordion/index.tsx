@@ -2,7 +2,15 @@
 import { useId, useState } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import {
+  Box,
+  defined,
+  insideLook,
+  insidePartProperties,
+  isFilled,
+  ownProperties,
+  partProperties,
+} from "@sharadox/graphical-user-interface-web-library/box";
 import type { AccordionProperties } from "@sharadox/graphical-user-interface-web-library/accordion/type";
 import styles from "./index.module.scss";
 
@@ -13,7 +21,8 @@ import styles from "./index.module.scss";
  *
  * It builds on Box: every base property reaches the whole accordion (a column) and wins. Its parts take its color,
  * color style, corner, line, size and glass, then their own: `item` (each item's box, outlined index by default),
- * `heading`, `summary` (the button that opens an item) and `contentBox`.
+ * `heading`, `summary` (the button that opens an item) and `contentBox`; on a filled accordion, or a filled item, those
+ * drawn on the fill take the text on it (`inherit`).
  *
  * @example
  * <Accordion items={[{ value: "price", title: "How much is it?", content: <p>…</p> }]} />
@@ -34,6 +43,8 @@ export function Accordion({
   const id = useId();
   const [own, setOwn] = useState<readonly string[]>(defaultOpen);
   const current = open ?? own;
+  // What is drawn on each item: on a filled accordion, or a filled item, the text on the fill.
+  const onItem = isFilled(itemBox?.variant) ? { ...base, color: "inherit" } : insideLook(base);
   const toggle = (value: string) => {
     const next = current.includes(value)
       ? current.filter((entry) => entry !== value)
@@ -55,18 +66,18 @@ export function Accordion({
             size="medium"
             direction="top-to-bottom"
             align="stretch"
-            {...partProperties(base, itemBox)}
+            {...insidePartProperties(base, itemBox)}
           >
             <Box
               as={`h${headingLevel}`}
-              {...partProperties(base, heading)}
+              {...partProperties(onItem, heading)}
               className={classNames(styles.heading, heading?.className)}
             >
               <Box
                 justify="space-between"
                 gap={16}
                 textAlign="start"
-                {...ownProperties(partProperties(base, summary), {
+                {...ownProperties(partProperties(onItem, summary), {
                   as: "button",
                   type: "button",
                   id: `${id}-${index}`,
@@ -92,7 +103,7 @@ export function Accordion({
                   direction="top-to-bottom"
                   align="stretch"
                   textAlign="start"
-                  {...partProperties(base, contentBox)}
+                  {...partProperties(onItem, contentBox)}
                   className={classNames(styles.content, contentBox?.className)}
                 >
                   {item.content}

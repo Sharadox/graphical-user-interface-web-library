@@ -641,6 +641,14 @@ test("in English the month comes first; a time is typed after the date on either
   expect(field().value).toMatch(/^11\/27\/2026, 2:45\sPM$/);
 });
 
+test("an invalid entry on a filled field turns the fill the error's color, and its button the text on it", () => {
+  render(<DatePicker label="Visit" locale="pt-PT" variant="filled" invalidError="Not a day." {...WORDS} />);
+  type("31/02/2026");
+  fireEvent.blur(field());
+  expect(fieldBox().getAttribute("data-color")).toBe("error");
+  expect(opener().getAttribute("data-color")).toBe("inherit");
+});
+
 test("an invalid entry keeps its text, marks the field invalid once left, and doesn't change the value", () => {
   const change = vi.fn();
   render(
@@ -663,6 +671,7 @@ test("an invalid entry keeps its text, marks the field invalid once left, and do
   expect(field().value).toBe("31/02/2026");
   expect(field().getAttribute("aria-invalid")).toBe("true");
   expect(fieldBox().getAttribute("data-color")).toBe("error");
+  expect(opener().getAttribute("data-color")).toBe("error");
   expect(screen.getByText("Not a day.")).toBeDefined();
   expect(field().getAttribute("aria-describedby")).toMatch(/-error$/);
   expect(change).not.toHaveBeenCalled();
@@ -864,13 +873,14 @@ test("its open button builds on Box, with the field box's look first", () => {
   cleanup();
   render(<DatePicker label="Visit" {...WORDS} />);
   // By default with no background, index and in the index state, like every control in a section.
-  expect(opener().getAttribute("data-variant")).toBe("no-background");
+  expect(opener().getAttribute("data-variant")).toBe("transparent");
+  expect(opener().getAttribute("data-background")).toBe("none");
   expect(opener().getAttribute("data-color")).toBe("index");
   expect(opener().getAttribute("data-state")).toBe("index");
   expect(opener().closest('[data-section="suffix"]')).not.toBeNull();
 });
 
-test("the panel follows its field's look; the field is active while it is open; the panel is active too", () => {
+test("the panel follows its field's look; the field is active while it is open; the panel is enabled and opaque", () => {
   render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} variant="filled" color="red" {...WORDS} {...TIME} />);
   const box = fieldBox();
   expect(box.getAttribute("data-state")).toBe("index");
@@ -879,7 +889,8 @@ test("the panel follows its field's look; the field is active while it is open; 
   const panel = screen.getByRole("dialog");
   expect(panel.getAttribute("data-variant")).toBe("filled");
   expect(panel.getAttribute("data-color")).toBe("red");
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(panel.getAttribute("data-background")).toBe("opaque");
   // Inside a fill, everything takes the fill's text color, so it shows.
   for (const button of [
     screen.getByRole("button", { name: "Previous month" }),
@@ -888,19 +899,28 @@ test("the panel follows its field's look; the field is active while it is open; 
     screen.getAllByRole("option")[0]!,
   ])
     expect(button.getAttribute("data-color")).toBe("inherit");
+  // So does the button on the filled field.
+  expect(opener().getAttribute("data-color")).toBe("inherit");
   open();
   expect(box.getAttribute("data-state")).toBe("index");
 });
 
 test("the panel's own properties win over its button's look", () => {
   render(
-    <DatePicker label="Visit" variant="filled" color="red" panel={{ variant: "outlined", color: "blue" }} {...WORDS} />,
+    <DatePicker
+      label="Visit"
+      variant="filled"
+      color="red"
+      panel={{ variant: "outlined", color: "blue", state: "active", background: "index" }}
+      {...WORDS}
+    />,
   );
   open();
   const panel = screen.getByRole("dialog");
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("blue");
   expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-background")).toBe("index");
   expect(screen.getByRole("button", { name: "Next month" }).getAttribute("data-color")).toBe("blue");
 });
 
@@ -918,7 +938,7 @@ test("by default everything is outlined, index and medium; the days, month arrow
   const box = fieldBox();
   open();
   const panel = screen.getByRole("dialog");
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
   const chosen = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
   expect(chosen.getAttribute("data-state")).toBe("active");
   const days = screen.getAllByRole("gridcell").map((cell) => cell.querySelector("button")!);
@@ -1304,11 +1324,57 @@ test("the time's columns and its switch are centered in the time box; the switch
   expect(track().getAttribute("data-size")).toBe("large");
 });
 
-test("the time zone list is active like every floating list, in the panel's look", () => {
+test("the time zone list is enabled and opaque like every floating list, in the panel's look", () => {
   deviceZone("Europe/Lisbon");
   render(<DatePicker label="Visit" date={false} {...ZONE} />);
   open();
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-variant")).toBe("outlined");
-  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-state")).toBe("enabled");
+  expect(list.getAttribute("data-background")).toBe("opaque");
+});
+
+test("an inline field, or a transparent one with no background, opens an outlined panel: never bare text", () => {
+  const { rerender } = render(<DatePicker label="Visit" variant="inline" {...WORDS} />);
+  open();
+  const panel = screen.getByRole("dialog");
+  expect(panel.getAttribute("data-variant")).toBe("outlined");
+  rerender(<DatePicker label="Visit" variant="transparent" background="none" {...WORDS} />);
+  expect(panel.getAttribute("data-variant")).toBe("outlined");
+  rerender(<DatePicker label="Visit" variant="transparent" {...WORDS} />);
+  expect(panel.getAttribute("data-variant")).toBe("transparent");
+  // The panel's own variant still wins.
+  rerender(<DatePicker label="Visit" variant="inline" panel={{ variant: "filled" }} {...WORDS} />);
+  expect(panel.getAttribute("data-variant")).toBe("filled");
+});
+
+test("a large picker's calendar is medium on a phone (its sheet), so a week fits, and large from 640; parts win", () => {
+  render(<DatePicker label="Visit" size="large" defaultValue={FEBRUARY_10} {...WORDS} {...TIME} />);
+  open();
+  const calendar = screen.getByRole("dialog").querySelector("[data-calendar]")!;
+  const day = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
+  const phoneThenLarge = (each: Element) => [each.getAttribute("data-size"), each.getAttribute("data-size-640")];
+  // The calendar, its days and its arrows: medium below 640 pixels wide, large from there.
+  for (const each of [calendar, day, screen.getByRole("button", { name: "Previous month" })])
+    expect(phoneThenLarge(each)).toEqual(["medium", "large"]);
+  // The months and the years too.
+  fireEvent.click(screen.getByRole("button", { name: /Choose a Month/ }));
+  const month = within(screen.getByRole("grid", { name: "Choose a Month" })).getAllByRole("button")[0]!;
+  expect(phoneThenLarge(month)).toEqual(["medium", "large"]);
+  // The field, the panel and the time (it fits) stay large at every width.
+  for (const each of [fieldBox(), screen.getByRole("dialog"), screen.getAllByRole("option")[0]!])
+    expect(phoneThenLarge(each)).toEqual(["large", null]);
+  cleanup();
+  // A size given to the calendar or its days wins; a picker that isn't large keeps its size everywhere.
+  render(<DatePicker label="Visit" size="large" calendar={{ size: "large" }} {...WORDS} />);
+  open();
+  expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["large", null]);
+  cleanup();
+  render(<DatePicker label="Visit" size="large" day={{ size: "small" }} {...WORDS} />);
+  open();
+  expect(phoneThenLarge(screen.getAllByRole("gridcell")[0]!.querySelector("button")!)).toEqual(["small", null]);
+  cleanup();
+  render(<DatePicker label="Visit" size="small" {...WORDS} />);
+  open();
+  expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["small", null]);
 });

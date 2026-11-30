@@ -1,9 +1,14 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import {
+  Box,
+  insidePartProperties,
+  ownProperties,
+  partProperties,
+} from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
@@ -36,6 +41,32 @@ function useKeptScrollbar(open: boolean): void {
   }, [open]);
 }
 
+/**
+ * Puts the bar in the browser's top layer, above every floating panel (lists, the date picker's panel, tips), which
+ * live there too: z-index can't order the top layer, so each panel shown later brings the bar back above it (it is
+ * marked `data-above-floating`, see `useTopLayer`), and a modal dialog, opened later still, stays above it. Out of the
+ * page's flow there, its room stays: an empty box as tall as it, after it. Where the browser has no Popover API, the
+ * bar stays sticky in the page.
+ */
+function useBarAboveFloating(bar: RefObject<HTMLElement | null>, room: RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const element = bar.current!;
+    if (!element.showPopover) return;
+    const space = room.current!;
+    element.showPopover();
+    element.setAttribute("data-above-floating", "");
+    const measure = () => space.style.setProperty("block-size", `${element.offsetHeight}px`);
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(element);
+    return () => {
+      resized.disconnect();
+      element.removeAttribute("data-above-floating");
+      if (element.isConnected) element.hidePopover();
+    };
+  }, [bar, room]);
+}
+
 /** The buttons among the actions: transparent, like the bar's links, unless they say otherwise. */
 const ACTION_DEFAULT = { variant: "transparent" } as const;
 
@@ -50,9 +81,10 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
  * actions (their box, which the actions inside take), the menu button and the phone menu's links are medium, unless
  * the bar or a part is given a size.
  *
- * The bar is a box like any other, outlined in foreground and active (the active tint under the glass blur) by
+ * The bar is a box like any other, outlined in foreground, enabled and opaque (its see-through tint made whole) by
  * default, but its line runs only along its edge on the page (the bottom), from edge to edge of the screen, whatever its
- * variant.
+ * variant. It stays above every floating panel (in the browser's top layer, raised again after each), under a modal
+ * dialog.
  *
  * It builds on Box: every base property reaches the bar (a `header`) and wins: its variant, color and state, its
  * square corners to a corner, its padding to a padding (the menu's background and padding, likewise, to its own). Its parts take the bar's color, color
@@ -86,15 +118,19 @@ export function Navigation({
   const menu = useMenu({ wide: `(min-width: ${collapse}px)`, id });
   useKeptScrollbar(menu.open);
   const shown = usePresence(menu.open);
+  const bar = useRef<HTMLElement>(null);
+  const room = useRef<HTMLDivElement>(null);
+  useBarAboveFloating(bar, room);
   const part = (own: typeof list) => partProperties(base, own);
-  const linkProperties = part(linkBox);
+  // What is drawn on the bar (the phone menu sits apart): on a filled bar, the text on its fill.
+  const onBar = (own: typeof list) => insidePartProperties(base, own);
   const drawLinks = (direction: "left-to-right" | "top-to-bottom") =>
     links.map((link) => (
       <Button
         key={link.href}
         variant="transparent"
         size="medium"
-        {...linkProperties}
+        {...(direction === "left-to-right" ? onBar(linkBox) : part(linkBox))}
         chosen={link.current}
         href={link.href}
         aria-current={link.current ? "page" : undefined}
@@ -109,8 +145,10 @@ export function Navigation({
         as="header"
         variant="outlined"
         color="foreground"
-        state="active"
+        state="enabled"
+        background="opaque"
         {...ownProperties(base, {
+          popover: "manual",
           "data-collapse": collapse,
           className: classNames(
             styles.bar,
@@ -120,22 +158,23 @@ export function Navigation({
           ),
           ...menu.closer,
         })}
+        ref={bar}
       >
         <Wrapper
           justify="space-between"
           gap={16}
-          {...part(wrapper)}
+          {...onBar(wrapper)}
           // The page's room on each side, none above and below: the bar pads itself.
           className={classNames(wrapper?.padding === undefined && styles.barWrapper, wrapper?.className)}
         >
-          <Box justify="start" {...part(brandBox)} className={classNames(styles.brand, brandBox?.className)}>
+          <Box justify="start" {...onBar(brandBox)} className={classNames(styles.brand, brandBox?.className)}>
             {brand}
           </Box>
           <Box
             as="nav"
             gap={4}
             wrap="wrap"
-            {...part(list)}
+            {...onBar(list)}
             aria-label={label}
             className={classNames(styles.wide, list?.className)}
           >
@@ -147,7 +186,7 @@ export function Navigation({
               wrap="wrap"
               justify="end"
               size="medium"
-              {...part(actionsBox)}
+              {...onBar(actionsBox)}
               className={classNames(styles.wide, actionsBox?.className)}
             >
               <ButtonDefault.Provider value={ACTION_DEFAULT}>{actions}</ButtonDefault.Provider>
@@ -158,7 +197,7 @@ export function Navigation({
             variant="transparent"
             size="medium"
             icon={menu.open ? "close" : "menu"}
-            {...ownProperties(part(menuButton), {
+            {...ownProperties(onBar(menuButton), {
               ...menu.toggle,
               "aria-label": menu.open ? closeLabel : menuLabel,
               className: classNames(styles.toggle, menuButton?.className),
@@ -166,6 +205,7 @@ export function Navigation({
           />
         </Wrapper>
       </Box>
+      <div ref={room} aria-hidden="true" className={styles.room} />
       {shown.present && (
         <Box
           as="nav"

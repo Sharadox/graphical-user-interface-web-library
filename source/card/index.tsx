@@ -1,5 +1,5 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { CardProperties } from "@sharadox/graphical-user-interface-web-library/card/type";
 import styles from "./index.module.scss";
 
@@ -8,7 +8,8 @@ import styles from "./index.module.scss";
  * its action buttons on the other, centered on the card's height; they wrap under it when there is no room. It
  * builds on Box: every base property works and wins over its defaults (an outlined index `article`, its title in the
  * active color, glass once it has a background). Its parts, `body` (the title, description and content) and
- * `actionBox` (the action), take the card's color, color style, corner, line, size and glass, then their own.
+ * `actionBox` (the action), take the card's color (on a filled card, the text on its fill: `inherit`), color style,
+ * corner, line, size and glass, then their own.
  *
  * @example
  * <Card title="Email" description="Where sign-in codes go." action={<Button variant="outlined">Edit</Button>}>ana@example.com</Card>
@@ -16,8 +17,8 @@ import styles from "./index.module.scss";
 export function Card(properties: CardProperties) {
   const { title, headingLevel = 2, description, action, body, actionBox, children, className, ...base } = properties;
   const Heading = `h${headingLevel}` as const;
-  const bodyBox = partProperties(base, body);
-  const actionPart = partProperties(base, actionBox);
+  const bodyBox = insidePartProperties(base, body);
+  const actionPart = insidePartProperties(base, actionBox);
   return (
     <Box
       as="article"

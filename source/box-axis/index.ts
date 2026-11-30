@@ -5,6 +5,80 @@ import type {
   Positions,
 } from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
 
+const GLASS = "blur(var(--glass-blur))";
+
+/** One state's tint: its color, its image (a gradient color's gradient) and its glass. */
+type Tint = readonly [color: string, image: string, backdrop: string];
+
+/** No tint: nothing behind the box, so nothing to glass. */
+const NO_TINT: Tint = ["transparent", "none", "none"];
+
+/**
+ * A tint in one of the current color's tint colors (`transparent-hover`, `opaque`…), or its gradient (whose flat color
+ * then hides), glassed.
+ */
+const tintOf = (name: string): Tint => [
+  `color-mix(in srgb, transparent var(--current-color-gradient-weight), var(--current-${name}-color))`,
+  `var(--current-${name}-color-gradient, none)`,
+  GLASS,
+];
+
+/** The values of a set of tints (`box-tint`, `box-inline-tint`) at rest, hovered and pressed. */
+const tints = (prefix: string, rest: Tint, hover: Tint, active: Tint): AxisDeclarations =>
+  Object.fromEntries(
+    Object.entries({ rest, hover, active }).flatMap(([state, [color, image, backdrop]]) => [
+      [`${prefix}-${state}-color`, color],
+      [`${prefix}-${state}-image`, image],
+      [`${prefix}-${state}-backdrop`, backdrop],
+    ]),
+  );
+
+/** A filled box's fill: its color's fill, or its gradient. */
+const FILL: AxisDeclarations = {
+  "box-fill-color": "var(--current-background-color)",
+  "box-fill-image": "var(--current-color-gradient, none)",
+};
+
+/** The opaque tints, in every state. */
+const OPAQUE: Tint[] = [tintOf("opaque"), tintOf("opaque-hover"), tintOf("opaque-active")];
+
+/**
+ * A box's background, composing with its variant, each value for every width or per breakpoint (the variants read
+ * what it sets, so each stays one source):
+ * - `index` (the default): the variant's own, its fill, or its see-through tints while hovered and pressed (none at
+ *   rest, and none at all inline);
+ * - `none`: no background in any state, no fill either; the variant's text and border stay;
+ * - `opaque`: the tints as they look on the page's background at 100% less their alpha (15% → 85%), in every state,
+ *   at rest and inline too, so a floating piece always has a background; a fill stays as it is. Glassed.
+ */
+export const BACKGROUND_AXIS: Axis = {
+  attribute: "data-background",
+  values: {
+    index: {
+      rest: {
+        ...FILL,
+        ...tints("box-tint", NO_TINT, tintOf("transparent-hover"), tintOf("transparent-active")),
+        ...tints("box-inline-tint", NO_TINT, NO_TINT, NO_TINT),
+      },
+    },
+    none: {
+      rest: {
+        "box-fill-color": "transparent",
+        "box-fill-image": "none",
+        ...tints("box-tint", NO_TINT, NO_TINT, NO_TINT),
+        ...tints("box-inline-tint", NO_TINT, NO_TINT, NO_TINT),
+      },
+    },
+    opaque: {
+      rest: {
+        ...FILL,
+        ...tints("box-tint", ...(OPAQUE as [Tint, Tint, Tint])),
+        ...tints("box-inline-tint", ...(OPAQUE as [Tint, Tint, Tint])),
+      },
+    },
+  },
+};
+
 /** Where every box value starts: a plain, centered flex box with nothing around it. */
 export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-display": "flex",
@@ -47,6 +121,12 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-backdrop": "none",
   "box-glow-paint": "none",
   "box-title-color": "currentcolor",
+  // What the background axis gives the variants (none until a box has a variant): a filled box's fill, and the tints
+  // of the others (outlined and transparent, and inline apart) at rest, hovered and pressed.
+  "box-fill-color": "transparent",
+  "box-fill-image": "none",
+  ...tints("box-tint", NO_TINT, NO_TINT, NO_TINT),
+  ...tints("box-inline-tint", NO_TINT, NO_TINT, NO_TINT),
 };
 
 /**
@@ -68,7 +148,6 @@ const SEE_THROUGH: AxisDeclarations = {
   "box-glow-paint": "var(--current-color-paint)",
   "box-title-color": "var(--current-active-color)",
 };
-const GLASS = "blur(var(--glass-blur))";
 /** Text in the color, painted with its gradient where it has one. */
 const PAINTED_TEXT: AxisDeclarations = {
   "box-text-color": "var(--current-color)",
@@ -91,28 +170,25 @@ const UNSEPARATED: AxisDeclarations = {
   "box-separator-gradient-weight": "0%",
 };
 /**
- * A background in a transparent color, or its gradient (whose flat color then hides), and the state's text; with a
- * background now, it is glass.
+ * The background a set of tints (`box-tint`, `box-inline-tint`) gives one state, as the background axis set it: its
+ * color, its gradient and its glass.
  */
-const tint = (state: "hover" | "active") => ({
-  "box-background": `color-mix(in srgb, transparent var(--current-color-gradient-weight), var(--current-transparent-${state}-color))`,
-  "box-background-image": `var(--current-transparent-${state}-color-gradient, none)`,
-  "box-text-color": `var(--current-${state}-color)`,
-  "box-backdrop": GLASS,
+const background = (prefix: string, state: "rest" | "hover" | "active"): AxisDeclarations => ({
+  "box-background": `var(--${prefix}-${state}-color)`,
+  "box-background-image": `var(--${prefix}-${state}-image)`,
+  "box-backdrop": `var(--${prefix}-${state}-backdrop)`,
 });
 /**
- * Outlined and transparent: the color's transparent background (or gradient) and its hover and active text while
- * hovered and pressed. Outlined's border is the color's border color, a gradient on whole lines; transparent has none.
- * At rest their background is wholly transparent, so there is nothing to glass: nothing behind them shows through a
- * blur until they have a background.
+ * Outlined and transparent: the color's text, and its hover and active text while hovered and pressed, on the tints
+ * the background axis gives them (by default none at rest, so nothing to glass: nothing behind them shows through a
+ * blur until they have a background; the see-through tints while hovered and pressed). Outlined's border is the
+ * color's border color, a gradient on whole lines; transparent has none.
  */
 const tinted = (bordered: boolean) => ({
   rest: {
     ...SIZED,
     ...SEE_THROUGH,
     "box-border-thickness": bordered ? "var(--line-thickness)" : "0px",
-    "box-background": "transparent",
-    "box-background-image": "none",
     ...PAINTED_TEXT,
     ...(bordered
       ? {
@@ -127,13 +203,17 @@ const tinted = (bordered: boolean) => ({
           "box-separator-gradient-weight": "var(--current-color-gradient-weight)",
         }
       : { ...UNBORDERED, ...UNSEPARATED }),
-    "box-backdrop": "none",
+    ...background("box-tint", "rest"),
   },
-  hover: tint("hover"),
-  active: tint("active"),
+  hover: { ...background("box-tint", "hover"), "box-text-color": "var(--current-hover-color)" },
+  active: { ...background("box-tint", "active"), "box-text-color": "var(--current-active-color)" },
 });
 
-/** The variants: filled, outlined, transparent, no-background and inline (a box that sits in running text, like a link). */
+/**
+ * The variants: filled, outlined, transparent and inline (a box that sits in running text, like a link). Their
+ * backgrounds are the background axis's (`BACKGROUND_AXIS`): transparent with no background is
+ * `variant="transparent" background="none"`.
+ */
 export const VARIANT_AXIS: Axis = {
   attribute: "data-variant",
   values: {
@@ -144,8 +224,8 @@ export const VARIANT_AXIS: Axis = {
         // Its inner glow is drawn on its fill.
         "box-glow-paint": "linear-gradient(var(--current-on-color), var(--current-on-color))",
         "box-title-color": "var(--current-on-color)",
-        "box-background": "var(--current-background-color)",
-        "box-background-image": "var(--current-color-gradient, none)",
+        "box-background": "var(--box-fill-color)",
+        "box-background-image": "var(--box-fill-image)",
         "box-text-color": "var(--current-on-color)",
         "box-text-paint": "none",
         "box-text-fill": "currentcolor",
@@ -162,13 +242,6 @@ export const VARIANT_AXIS: Axis = {
     },
     outlined: tinted(true),
     transparent: tinted(false),
-    // Transparent without a background in any state: its sizes and text (the hover and active text too), no border,
-    // and nothing to glass.
-    "no-background": {
-      rest: tinted(false).rest,
-      hover: { "box-text-color": "var(--current-hover-color)" },
-      active: { "box-text-color": "var(--current-active-color)" },
-    },
     inline: {
       rest: {
         "box-display": "inline-flex",
@@ -179,15 +252,13 @@ export const VARIANT_AXIS: Axis = {
         "box-edge-thickness": "0px",
         "box-line-limit": "10000px",
         ...SEE_THROUGH,
-        "box-background": "transparent",
-        "box-background-image": "none",
         ...PAINTED_TEXT,
         ...UNBORDERED,
         ...UNSEPARATED,
-        "box-backdrop": "none",
+        ...background("box-inline-tint", "rest"),
       },
-      hover: { "box-text-color": "var(--current-hover-color)" },
-      active: { "box-text-color": "var(--current-active-color)" },
+      hover: { ...background("box-inline-tint", "hover"), "box-text-color": "var(--current-hover-color)" },
+      active: { ...background("box-inline-tint", "active"), "box-text-color": "var(--current-active-color)" },
     },
   },
 };
@@ -283,15 +354,16 @@ export const glowAxes = (positions: Positions): Axis[] => [
 ];
 
 /**
- * Every axis of a box, in the order their rules are written: variant, direction, justify, align, text align, and the
+ * Every axis of a box, in the order their rules are written: variant, background, direction, justify, align, text align, and the
  * gap and padding from the scale, and where a glow rests along each axis (every position of the interface).
  *
  * @example
- * boxAxes(DEFAULT_INTERFACE.scale).map((axis) => axis.attribute); // ["data-variant", "data-direction", …]
+ * boxAxes(DEFAULT_INTERFACE.scale).map((axis) => axis.attribute); // ["data-variant", "data-background", "data-direction", …]
  */
 export function boxAxes(scale: readonly number[], positions: Positions = DEFAULT_INTERFACE.positions): Axis[] {
   return [
     VARIANT_AXIS,
+    BACKGROUND_AXIS,
     DIRECTION_AXIS,
     JUSTIFY_AXIS,
     ALIGN_AXIS,

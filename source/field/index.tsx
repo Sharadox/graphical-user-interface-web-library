@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insideLook, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type {
   FieldControl,
@@ -62,7 +62,8 @@ export function Field({
     ...(describedBy && { "aria-describedby": describedBy }),
     ...(error !== undefined && { "aria-invalid": true }),
   };
-  const parts = fieldParts(base, { labelBox, hintBox, errorBox });
+  // Its label and hint sit inside it: on its fill, they take the text on it.
+  const parts = fieldParts(insideLook(base), { labelBox, hintBox, errorBox });
   return (
     <Box direction="top-to-bottom" align="stretch" textAlign="start" gap={8} {...defined(base)}>
       <Box

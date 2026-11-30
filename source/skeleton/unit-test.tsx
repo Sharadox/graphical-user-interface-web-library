@@ -92,3 +92,13 @@ test("it and each card are enabled by default (nothing presses them), without th
     (container) => container.querySelector("[data-part=card]")!,
   );
 });
+
+test("every shape wears its box's color (inherit): the text on a filled skeleton's or card's fill", () => {
+  const { container } = render(<Skeleton label="Loading" variant="filled" color="red" />);
+  const shapes = container.querySelectorAll('[data-part="line"]');
+  expect(shapes.length).toBe(3);
+  for (const shape of shapes) expect(shape.getAttribute("data-color")).toBe("inherit");
+  cleanup();
+  const card = render(<Skeleton label="Loading" shape="card" variant="filled" color="red" />).container;
+  expect(card.querySelector('[data-part="card"]')!.getAttribute("data-color")).toBe("inherit");
+});
