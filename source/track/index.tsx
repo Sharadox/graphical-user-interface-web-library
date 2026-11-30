@@ -5,6 +5,7 @@ import { clamp } from "@sharadox/web-library/math/clamp";
 import {
   Box,
   insidePartProperties,
+  isFilled,
   ownProperties,
   partProperties,
 } from "@sharadox/graphical-user-interface-web-library/box";
@@ -115,15 +116,27 @@ export function Track(properties: TrackProperties) {
 
   const release = () => setDragging(undefined);
 
-  const fillLook: PartProperties = { variant: "filled", ...partProperties(base, fill) };
-  const valueWords = (over: boolean) => (
+  // What is drawn on the track (the fill, the value inside) takes the text on its fill when it is filled; what is
+  // drawn on the fill (the thumbs, the value over it), the text on the fill.
+  const trackLook: PartProperties = { variant: "outlined", ...base };
+  const fillLook: PartProperties = { variant: "filled", ...insidePartProperties(trackLook, fill) };
+  // A thumb on the fill takes the text on it; on a fill that is itself the text on a filled track, the track's color.
+  const thumbLook = isFilled(trackLook.variant)
+    ? { color: base.color ?? "index", ...partProperties(base, thumb) }
+    : insidePartProperties(fillLook, thumb);
+  const places = {
+    beside: { look: partProperties(base, valueBox), className: undefined },
+    under: { look: insidePartProperties(trackLook, valueBox), className: styles.under },
+    over: { look: insidePartProperties(fillLook, valueBox), className: styles.over },
+  };
+  const valueWords = (place: keyof typeof places) => (
     <Box
       as="span"
-      {...(over ? insidePartProperties(fillLook, valueBox) : partProperties(base, valueBox))}
+      {...places[place].look}
       aria-hidden="true"
       data-value=""
-      {...(over && { "data-over-fill": "" })}
-      className={classNames(styles.value, over ? styles.over : styles.under, valueBox?.className)}
+      {...(place === "over" && { "data-over-fill": "" })}
+      className={classNames(styles.value, places[place].className, valueBox?.className)}
     >
       {shown}
     </Box>
@@ -172,9 +185,9 @@ export function Track(properties: TrackProperties) {
       })}
     >
       <span className={styles.rail} data-rail="">
-        {insideValue && valueWords(false)}
+        {insideValue && valueWords("under")}
         <Box as="span" {...fillLook} data-fill="" className={classNames(styles.fill, fill?.className)}>
-          {insideValue && valueWords(true)}
+          {insideValue && valueWords("over")}
           {adjustable &&
             current.map((each, index) => (
               <Box
@@ -182,7 +195,7 @@ export function Track(properties: TrackProperties) {
                 as="span"
                 variant="filled"
                 state={disabled ? "disabled" : dragging === index ? "active" : "index"}
-                {...insidePartProperties(fillLook, thumb)}
+                {...thumbLook}
                 role="slider"
                 {...(!disabled && { tabIndex: 0 })}
                 aria-label={thumbLabels[index] ?? label}
@@ -225,9 +238,9 @@ export function Track(properties: TrackProperties) {
       data-orientation={orientation}
       className={classNames(styles.container, container?.className)}
     >
-      {besideValue && first && valueWords(false)}
+      {besideValue && first && valueWords("beside")}
       {trackBox}
-      {besideValue && !first && valueWords(false)}
+      {besideValue && !first && valueWords("beside")}
       {names.map(
         (name, index) =>
           name && <input key={name} type="hidden" name={name} value={current[index]} disabled={disabled} />,

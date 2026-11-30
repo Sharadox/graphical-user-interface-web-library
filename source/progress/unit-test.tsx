@@ -84,6 +84,24 @@ test("the parts take the track's look; the thumb, on the fill, its text", () => 
   expect(thumb.parentElement).toBe(fill(container));
 });
 
+test("on a filled track, the fill and the value inside it take the text on the track's fill", () => {
+  const { container } = render(
+    <Progress label="Volume" adjustable showValue valuePosition="inside" value={40} variant="filled" color="blue" />,
+  );
+  expect(fill(container).getAttribute("data-color")).toBe("inherit");
+  expect(fill(container).getAttribute("data-variant")).toBe("filled");
+  expect(container.querySelector("[data-rail] > [data-value]")!.getAttribute("data-color")).toBe("inherit");
+  // The thumb, on a fill in the track's text, is in the track's color again, so it shows on it.
+  expect(container.querySelector("[data-thumb]")!.getAttribute("data-color")).toBe("blue");
+  cleanup();
+  const { container: index } = render(<Progress label="Volume" adjustable value={40} variant="filled" />);
+  expect(index.querySelector("[data-thumb]")!.getAttribute("data-color")).toBe("index");
+  cleanup();
+  // A value beside a filled track keeps the track's color.
+  const { container: beside } = render(<Progress label="Volume" showValue value={40} variant="filled" color="blue" />);
+  expect(beside.querySelector("[data-value]")!.getAttribute("data-color")).toBe("blue");
+});
+
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Progress label="Upload" value={40} color={undefined} variant={undefined} />);
   expect(track(container).getAttribute("data-color")).toBe("index");
@@ -103,6 +121,9 @@ test("the value shows as a percent, a currency, a unit or a format of its own, i
   const value = () => container.querySelector("[data-value]")!;
   expect(value().textContent).toBe("40%");
   expect(value().getAttribute("aria-hidden")).toBe("true");
+  // Beside the track, it takes its place in the line, not a place over the track.
+  expect(value().classList).not.toContain("under");
+  expect(value().classList).not.toContain("over");
   rerender(<Progress label="Raised" value={1250} maximum={5000} showValue currency="EUR" locale="pt-PT" />);
   expect(value().textContent).toBe("1250,00 €");
   expect(track(container).getAttribute("aria-valuetext")).toBe("1250,00 €");

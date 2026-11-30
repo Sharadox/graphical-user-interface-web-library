@@ -1,0 +1,23 @@
+@use "chart-mark";
+
+// Plain classes, so these beat the box's own zero-weight values whichever style sheet loads last.
+.slice {
+  @include chart-mark.mark;
+}
+
+// The pie comes in turning a little and growing from its center, where motion is welcome.
+@media (prefers-reduced-motion: no-preference) {
+  .pie {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: come-in calc(2 * var(--duration)) var(--easing) both;
+  }
+}
+
+@keyframes come-in {
+  from {
+    opacity: 0;
+    rotate: -30deg;
+    scale: 0.9;
+  }
+}

@@ -1,0 +1,56 @@
+@use "chart-mark";
+
+// A line in its series' fill color (a filled mark's), twice the line's thickness, round where it turns.
+.line {
+  fill: none;
+  stroke: var(--current-background-color);
+  stroke-width: calc(2 * var(--line-thickness));
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+// The area under it in its see-through tint.
+.area {
+  fill: var(--current-transparent-color);
+  stroke: none;
+}
+
+// A point is a box drawn in SVG. A plain class, so this beats the box's own zero-weight values whichever style sheet
+// loads last.
+.point {
+  @include chart-mark.mark;
+}
+
+// Without points, a point shows only while it is hovered or reached by the keyboard.
+.point[data-quiet]:not(:hover, [data-state="hover"]) {
+  opacity: 0;
+}
+
+// Each line draws itself in, its area and points fading in, where motion is welcome.
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    stroke-dasharray: 1;
+    animation: draw calc(4 * var(--duration)) var(--easing) both;
+  }
+
+  .area,
+  .point {
+    animation: fade calc(4 * var(--duration)) var(--easing) both;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
