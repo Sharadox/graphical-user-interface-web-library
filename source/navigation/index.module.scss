@@ -88,6 +88,8 @@
   max-block-size: calc(100dvh - var(--bar-block-size, var(--bar-height, 64px)));
   overflow-y: auto;
   overscroll-behavior: contain;
+  // No line of its own, whatever its variant: the bar's runs between them.
+  border-width: 0;
   --presence-translate: 0 calc(-1 * var(--scale-8));
 
   @include presence.presence;
@@ -104,14 +106,9 @@
   --presence-translate: 0 var(--scale-8);
 }
 
-// Its defaults, set only while its own variant and padding aren't passed: the page's background, and the page's
-// room on each side.
-.opaque {
-  background: var(--background-color);
-}
-
+// Its padding, set only while its own isn't passed: 16 pixels above and on each side, none below.
 .menuPadded {
-  padding: var(--scale-16) var(--wrapper-padding) var(--scale-32);
+  padding: var(--scale-16) var(--scale-16) 0;
 }
 
 .menuLink {

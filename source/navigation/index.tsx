@@ -1,10 +1,12 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef, type RefObject } from "react";
+import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
+import { useScrollLock } from "@sharadox/graphical-user-interface-web-library/scroll-lock";
 import {
   Box,
+  defined,
   insidePartProperties,
   ownProperties,
   partProperties,
@@ -18,31 +20,14 @@ import type {
 } from "@sharadox/graphical-user-interface-web-library/navigation/type";
 import styles from "./index.module.scss";
 
-/**
- * While the phone menu holds the page still (its scrollbar hidden), the room the scrollbar took stays, so nothing
- * behind the menu moves sideways: measured before the page is held (a layout effect runs before the menu's own), given
- * back after it is let go (an effect cleans up after the menu's own). A page whose scrollbar takes no room (none, or
- * one drawn over it) or that keeps its gutter itself is left as it is.
- */
-function useKeptScrollbar(open: boolean): void {
-  const kept = useRef(false);
-  useLayoutEffect(() => {
-    if (!open) return;
-    const root = document.documentElement;
-    const gutter = getComputedStyle(root).getPropertyValue("scrollbar-gutter");
-    if (innerWidth <= root.clientWidth || (gutter !== "" && gutter !== "auto")) return;
-    root.style.setProperty("scrollbar-gutter", "stable");
-    kept.current = true;
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    return () => {
-      if (!kept.current) return;
-      kept.current = false;
-      document.documentElement.style.removeProperty("scrollbar-gutter");
-    };
-  }, [open]);
-}
+/** The bar's background look, which its phone menu wears too: outlined foreground, active, on the page's background. */
+const BAR_LOOK = {
+  variant: "outlined",
+  color: "foreground",
+  state: "active",
+  background: "index",
+  backgroundColor: "background",
+} as const;
 
 /**
  * Puts the bar in the browser's top layer, above every floating panel (lists, the date picker's panel, tips), which
@@ -107,7 +92,10 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
  * The bar is a box like any other and floats like the other floating pieces: outlined in foreground, active, on the
  * page's background color (`backgroundColor="background"`) by default, but its line runs only along its edge on the
  * page, from edge to edge of the screen, whatever its variant. It stays above every floating panel (in the browser's
- * top layer, raised again after each), under a modal dialog.
+ * top layer, raised again after each), under a modal dialog. Its phone menu wears the same background (the bar's
+ * variant, color, state, background and background color, glassed alike), square, without a line (the bar's is above
+ * it), padded 16 pixels above and on each side, none below; on a filled menu, what is drawn on it takes the text on
+ * its fill.
  *
  * It sits at the top, or at any edge (`position`: `top`, `bottom`, `left`, `right`, or following the page's writing,
  * `vertical-start`, `vertical-end`, `horizontal-start`, `horizontal-end`). At the bottom its line is on its top edge
@@ -148,21 +136,37 @@ export function Navigation({
 }: NavigationProperties) {
   const id = useId();
   const menu = useMenu({ wide: `(min-width: ${collapse}px)`, id });
-  useKeptScrollbar(menu.open);
+  // The page behind the phone menu holds still, its scrollbar's room kept, so nothing moves sideways.
+  useScrollLock(menu.open);
   const shown = usePresence(menu.open);
   const bar = useRef<HTMLElement>(null);
   const room = useRef<HTMLDivElement>(null);
   useBarAboveFloating(bar, room);
   const part = (own: typeof list) => partProperties(base, own);
-  // What is drawn on the bar (the phone menu sits apart): on a filled bar, the text on its fill.
+  // What is drawn on the bar: on a filled bar, the text on its fill.
   const onBar = (own: typeof list) => insidePartProperties(base, own);
+  // The bar's background look, which the phone menu wears too (its own look wins there).
+  const barLook = {
+    ...BAR_LOOK,
+    ...defined({
+      variant: base.variant,
+      color: base.color,
+      state: base.state,
+      background: base.background,
+      backgroundColor: base.backgroundColor,
+    }),
+  };
+  const menuPart = part(menuBox);
+  // What is drawn on the phone menu: on a filled menu, the text on its fill.
+  const onMenu = (own: typeof list) =>
+    insidePartProperties({ ...base, ...defined({ variant: menuBox?.variant }) }, own);
   const drawLinks = (direction: "left-to-right" | "top-to-bottom") =>
     links.map((link) => (
       <Button
         key={link.href}
         variant="transparent"
         size="medium"
-        {...(direction === "left-to-right" ? onBar(linkBox) : part(linkBox))}
+        {...(direction === "left-to-right" ? onBar(linkBox) : onMenu(linkBox))}
         chosen={link.current}
         href={link.href}
         aria-current={link.current ? "page" : undefined}
@@ -175,11 +179,7 @@ export function Navigation({
     <>
       <Box
         as="header"
-        variant="outlined"
-        color="foreground"
-        state="active"
-        background="index"
-        backgroundColor="background"
+        {...BAR_LOOK}
         {...ownProperties(base, {
           popover: "manual",
           "data-collapse": collapse,
@@ -248,7 +248,8 @@ export function Navigation({
           align="stretch"
           justify="start"
           gap={24}
-          {...ownProperties(part(menuBox), {
+          {...barLook}
+          {...ownProperties(menuPart, {
             id,
             ...(shown.leaving && { "data-leaving": "" }),
             onAnimationEnd: shown.onAnimationEnd,
@@ -256,18 +257,18 @@ export function Navigation({
             "data-lenis-prevent": "",
             className: classNames(
               styles.menu,
-              menuBox?.variant === undefined && styles.opaque,
+              menuPart.corner === undefined && styles.straight,
               menuBox?.padding === undefined && styles.menuPadded,
               menuBox?.className,
             ),
             ...menu.closer,
           })}
         >
-          <Box direction="top-to-bottom" align="stretch" gap={4} {...part(menuList)}>
+          <Box direction="top-to-bottom" align="stretch" gap={4} {...onMenu(menuList)}>
             {drawLinks("top-to-bottom")}
           </Box>
           {actions !== undefined && (
-            <Box direction="top-to-bottom" align="start" gap={12} {...part(menuActionsBox)} data-menu-actions="">
+            <Box direction="top-to-bottom" align="start" gap={12} {...onMenu(menuActionsBox)} data-menu-actions="">
               <ButtonDefault.Provider value={ACTION_DEFAULT}>{actions}</ButtonDefault.Provider>
             </Box>
           )}

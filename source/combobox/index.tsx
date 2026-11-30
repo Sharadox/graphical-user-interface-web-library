@@ -33,7 +33,8 @@ export function matches(label: string, typed: string): boolean {
  *
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its input, an
  * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
- * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
+ * its defaults (outlined, index or the error color, its content spaced between: the input, then the chevron, which
+ * only shows what it does, so it is no section of its own). Its parts: `listbox`, the options list's own
  * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first: the list its
  * field's variant too (a filled red combobox opens a filled red list; an inline one, or a transparent one with no
  * background, an outlined list), active on the background color's see-through tint like every floating panel, and in the error color while there is an error. The field box
@@ -139,7 +140,8 @@ export function Combobox(properties: ComboboxProperties) {
             size="medium"
             // Pressed while its list is open.
             state={disabled ? "disabled" : open ? "active" : undefined}
-            suffix={<Icon name="chevron-down" />}
+            // Its chevron only shows what it does, so it sits in the content, at the end.
+            justify="space-between"
             {...defined(base)}
             className={className}
           >
@@ -165,6 +167,7 @@ export function Combobox(properties: ComboboxProperties) {
               className={styles.input}
             />
             {children}
+            <Icon name="chevron-down" className={styles.chevron} />
           </Box>
           <Listbox
             // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box, the error color with an error), active on the background color's tint like every floating panel; its own win.

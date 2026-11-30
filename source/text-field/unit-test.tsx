@@ -207,7 +207,9 @@ test("a password field has a button in its suffix showing and hiding the passwor
   expect(button.getAttribute("data-state")).toBe("index");
   expect(button.getAttribute("data-size")).toBe("medium");
   // An eye while hidden (press to show), a crossed eye while shown (press to hide).
-  expect(button.querySelector("path")!.getAttribute("d")).toBe(ICON_PATHS.eye);
+  // Its icon draws every corner version (the corner style picks one): the eye's.
+  const drawn = () => [...button.querySelectorAll("path")].map((path) => path.getAttribute("d"));
+  expect(drawn()).toContain(ICON_PATHS.eye.rounded);
   // A press keeps the focus in the input, where the typing goes on.
   input.focus();
   expect(fireEvent.mouseDown(button)).toBe(false);
@@ -216,7 +218,7 @@ test("a password field has a button in its suffix showing and hiding the passwor
   expect(button.getAttribute("aria-pressed")).toBe("true");
   // Its name stays: pressed says the password shows.
   expect(button.getAttribute("aria-label")).toBe("Mostrar a Palavra-Passe");
-  expect(button.querySelector("path")!.getAttribute("d")).toBe(ICON_PATHS["eye-off"]);
+  expect(drawn()).toContain(ICON_PATHS["eye-off"].rounded);
   expect(input.name).toBe("password");
   fireEvent.click(button);
   expect(input.type).toBe("password");

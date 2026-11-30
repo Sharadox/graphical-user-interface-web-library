@@ -176,17 +176,82 @@ test("takes every look: its panel's variant, color, line and size, its corners a
   expect(panel.getAttribute("data-variant")).toBe("filled");
 });
 
+const dialogSheet = () =>
+  compile(join(process.cwd(), "source/dialog/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css;
+
 test("it leaves through keyframes of its own (a finished animation run backwards wouldn't restart: it would vanish)", () => {
-  const sheet = compile(join(process.cwd(), "source/dialog/index.module.scss"), {
-    loadPaths: [join(process.cwd(), "source")],
-  }).css;
+  const sheet = dialogSheet();
   expect(sheet).toMatch(/\[data-closing\] \{\s*animation: rise-out var\(--duration\) var\(--leaving-easing\) forwards/);
   expect(sheet).toMatch(
     /\[data-closing\]::backdrop \{\s*animation: fade-out var\(--duration\) var\(--leaving-easing\) forwards/,
   );
-  expect(sheet).toMatch(/@keyframes rise-out \{\s*to \{\s*opacity: 0;/);
+  expect(sheet).toMatch(
+    /\[data-closing\] > \.panel,\s*[^{]*\[data-closing\]::backdrop \{\s*animation: fade-out var\(--duration\) var\(--leaving-easing\) forwards/,
+  );
   expect(sheet).toMatch(/@keyframes fade-out \{\s*to \{\s*opacity: 0;/);
   expect(sheet).not.toMatch(/reverse/);
+});
+
+test("only its panel fades: a see-through dialog would cut its glassed panel off the page behind (no blur)", () => {
+  const sheet = dialogSheet();
+  // The dialog itself rises and its shadow fades in; it is never see-through, so the panel's glass keeps blurring the
+  // page all the way in and out, without a jump when it starts or ends.
+  const keyframes = (name: string) => sheet.match(new RegExp(`@keyframes ${name} \\{[^@]*`))![0];
+  for (const name of ["rise", "rise-out"]) {
+    expect(keyframes(name)).toMatch(/transform: translateY\(var\(--scale-16\)\) scale\(0\.98\)/);
+    expect(keyframes(name)).toMatch(/box-shadow: 0 var\(--scale-24\) var\(--scale-64\) transparent/);
+    expect(keyframes(name)).not.toMatch(/opacity/);
+  }
+  expect(sheet).toMatch(/\[open\] > \.panel \{\s*animation: fade var\(--duration\) var\(--easing\)/);
+  // Reduced motion: no movement in or out (the dialog closes on its own timer).
+  const moving = sheet.slice(sheet.indexOf("@media (prefers-reduced-motion: no-preference)"));
+  expect(moving).toMatch(/^@media[^@]*rise var[^@]*rise-out var/);
+  expect(sheet.slice(0, sheet.indexOf("@media"))).not.toMatch(/animation/);
+});
+
+test("its backdrop is the bar's background: the page's background color's see-through tint, glassed", () => {
+  const sheet = dialogSheet();
+  const backdrop = sheet.match(/\.dialog\)::backdrop \{[^}]*\}/)![0];
+  expect(backdrop).toMatch(/background: var\(--background-transparent-active-color\);/);
+  expect(backdrop).toMatch(/backdrop-filter: blur\(var\(--glass-blur\)\);/);
+});
+
+test("an index dialog's running text is middleground (its title stays); a filled one's stays the text on its fill", () => {
+  const sheet = dialogSheet();
+  expect(sheet).toMatch(
+    /\.panel:where\(\[data-color="?index"?\]:not\(\[data-variant="?filled"?\]\)\) \{\s*color: var\(--middleground-color\);/,
+  );
+});
+
+test("while open, and while it leaves, the page behind holds still; it moves again once the dialog closes", () => {
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
+  Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: 1009 });
+  const root = document.documentElement;
+  const draw = (open: boolean) => (
+    <Dialog open={open} onClose={() => {}} title="T" closeLabel="Close">
+      <p>Inside</p>
+    </Dialog>
+  );
+  const { rerender, container } = render(draw(false));
+  expect(root.style.overflow).toBe("");
+  rerender(draw(true));
+  expect(root.style.overflow).toBe("hidden");
+  expect(root.style.getPropertyValue("scrollbar-gutter")).toBe("stable");
+  rerender(draw(false));
+  expect(root.style.overflow).toBe("hidden");
+  fireEvent.animationEnd(container.querySelector("dialog")!);
+  expect(root.style.overflow).toBe("");
+  expect(root.style.getPropertyValue("scrollbar-gutter")).toBe("");
+  Reflect.deleteProperty(document.documentElement, "clientWidth");
+});
+
+test("what is inside takes the dialog's color: index children (outlined, transparent, inline…) follow its panel", () => {
+  render(
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close" color="red">
+      <p>Inside</p>
+    </Dialog>,
+  );
+  expect(document.querySelector("dialog > *")!.hasAttribute("data-index-inherits")).toBe(true);
 });
 
 test("it builds on Box: every base property reaches its panel and wins over its defaults", () => {
@@ -283,9 +348,7 @@ test("its panel is outlined, index and active by default; its close button trans
 });
 
 test("no background of its own: the panel's variant draws it, glassed like every box", () => {
-  const sheet = compile(join(process.cwd(), "source/dialog/index.module.scss"), {
-    loadPaths: [join(process.cwd(), "source")],
-  }).css;
+  const sheet = dialogSheet();
   expect(sheet).toMatch(/\.dialog\) \{[^}]*background: transparent;/);
   expect(sheet).not.toMatch(/background: var\(--background-color\)/);
 });

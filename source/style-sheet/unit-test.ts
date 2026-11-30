@@ -21,13 +21,16 @@ const SCOPE = ":root,[data-style-color],[data-style-color-640],[data-style-color
 
 test("scrollbars, the page's and every scrolling box's: a thumb in the foreground's border color, no background, a line on the inner edge", () => {
   // Chromium and Safari draw the WebKit scrollbar, with its line; only browsers without it take the standard properties
-  // (in Chromium they would switch the WebKit scrollbar off).
+  // (in Chromium they would switch the WebKit scrollbar off). Those can't draw buttons, the line or the gaps.
   expect(sheet).toContain(
     "@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--foreground-border-color) transparent}}",
   );
+  // The page always shows its scrollbar, with its line, even with nothing to scroll (at no weight: a scroll lock wins).
+  expect(rule(sheet, ":where(html)")).toEqual(["overflow-y:scroll"]);
+  // Room for the line, the thumb and a 4px gap on either side of it.
   expect(rule(sheet, "::-webkit-scrollbar")).toEqual([
-    "width:var(--scale-8)",
-    "height:var(--scale-8)",
+    "width:calc(var(--scale-16) + var(--line-thickness))",
+    "height:calc(var(--scale-16) + var(--line-thickness))",
     "background:transparent",
   ]);
   expect(rule(sheet, "::-webkit-scrollbar-track")).toEqual(["background:transparent"]);
@@ -37,9 +40,50 @@ test("scrollbars, the page's and every scrolling box's: a thumb in the foregroun
   expect(rule(sheet, "::-webkit-scrollbar-track:horizontal")).toEqual([
     "border-block-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
   ]);
+  // The thumb keeps 4px from the line, from the page's edge and from the buttons: a see-through border it doesn't paint.
   expect(rule(sheet, "::-webkit-scrollbar-thumb")).toEqual([
     "background:var(--foreground-border-color)",
-    "border-radius:var(--corner-radius)",
+    "background-clip:padding-box",
+    "border:var(--scale-4) solid transparent",
+    "border-radius:calc(var(--corner-radius) + var(--scale-4))",
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-thumb:vertical")).toEqual([
+    "border-inline-start-width:calc(var(--scale-4) + var(--line-thickness))",
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-thumb:horizontal")).toEqual([
+    "border-block-start-width:calc(var(--scale-4) + var(--line-thickness))",
+  ]);
+  // One button at each end, square, the line running past it, with a small triangle in the thumb's color.
+  expect(rule(sheet, "::-webkit-scrollbar-button")).toEqual(["display:none"]);
+  expect(rule(sheet, "::-webkit-scrollbar-button:single-button")).toEqual([
+    "display:block",
+    "background-color:transparent",
+    "background-repeat:no-repeat",
+    "background-position:center",
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-button:single-button:vertical")).toEqual([
+    "height:var(--scale-16)",
+    "border-inline-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
+    "background-size:var(--scale-8) var(--scale-4)",
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-button:single-button:horizontal")).toEqual([
+    "width:var(--scale-16)",
+    "border-block-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
+    "background-size:var(--scale-4) var(--scale-8)",
+  ]);
+  const triangle = (from: string, at: string) =>
+    `background-image:conic-gradient(from ${from} at ${at}, var(--foreground-border-color) 90deg, transparent 0)`;
+  expect(rule(sheet, "::-webkit-scrollbar-button:single-button:vertical:decrement")).toEqual([
+    triangle("135deg", "50% 0"),
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-button:single-button:vertical:increment")).toEqual([
+    triangle("-45deg", "50% 100%"),
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-button:single-button:horizontal:decrement")).toEqual([
+    triangle("45deg", "0 50%"),
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-button:single-button:horizontal:increment")).toEqual([
+    triangle("225deg", "100% 50%"),
   ]);
   expect(rule(sheet, "::-webkit-scrollbar-corner")).toEqual(["background:transparent"]);
 });
@@ -149,8 +193,8 @@ test("every scope derives every value of every color from its sources", () => {
       "--red-color-gradient-display:none",
       "--red-text-fill:currentcolor",
       "--red-text-clip:border-box",
-      // The focus ring: a color like any other, magenta by default.
-      "--focus-color-rgb:var(--magenta-color-rgb)",
+      // The focus ring: a color like any other, cyan by default.
+      "--focus-color-rgb:var(--cyan-color-rgb)",
       "--focus-color:rgb(var(--focus-color-rgb) / var(--focus-color-rgb-alpha))",
       // Middleground has no exceptions.
       "--middleground-hover-color-rgb:var(--middleground-color-rgb)",
@@ -243,7 +287,13 @@ test("gradients, corners, lines and sizes switch only their sources, at every br
   expect(rule(gold, SCOPE)).toContain(
     "--gold-color-gradient:linear-gradient(var(--gold-gradient-angle), rgb(var(--gold-color-rgb) / var(--gold-color-rgb-alpha)), rgb(var(--gold-light-color-rgb) / var(--gold-color-rgb-alpha)))",
   );
-  expect(rule(sheet, '[data-style-corner="circle"]')).toEqual(["--corner-radius:var(--circle-corner-radius)"]);
+  // A corner style switches its radius, and the icons' version of the same name.
+  expect(rule(sheet, '[data-style-corner="circle"]')).toEqual([
+    "--corner-radius:var(--circle-corner-radius)",
+    "--icon-corner-square:none",
+    "--icon-corner-rounded:none",
+    "--icon-corner-circle:inline",
+  ]);
   expect(rule(sheet, '[data-style-line="dashed"]')).toEqual([
     "--line-style:var(--dashed-line-style)",
     "--line-solid:var(--dashed-line-solid)",
@@ -256,9 +306,12 @@ test("gradients, corners, lines and sizes switch only their sources, at every br
   );
   expect(inBreakpoint(640, '[data-style-color-640="black"]{color-scheme:dark;')).toBe(true);
   expect(inBreakpoint(960, '[data-color-960="red"]{--current-color-rgb:var(--red-color-rgb);')).toBe(true);
-  expect(inBreakpoint(1280, '[data-style-corner-1280="square"]{--corner-radius:var(--square-corner-radius)}')).toBe(
-    true,
-  );
+  expect(
+    inBreakpoint(
+      1280,
+      '[data-style-corner-1280="square"]{--corner-radius:var(--square-corner-radius);--icon-corner-square:inline;--icon-corner-rounded:none;--icon-corner-circle:none}',
+    ),
+  ).toBe(true);
   expect(inBreakpoint(640, '[data-size-640="large"]{--current-minimum-size:var(--large-minimum-size);')).toBe(true);
   expect(inBreakpoint(640, '[data-size-960="large"]')).toBe(false);
 });
@@ -736,10 +789,40 @@ test("inside a filled box, index (every piece's color by default) is the text on
       `@scope (:where([data-variant-960="filled"])) to (:where([popover],dialog)){:where(:scope) :is([data-color="index"],[data-color-960="index"]){${inheriting}}}`,
     ),
   ).toBe(true);
+  // Inside a box that hands its color down whatever its variant (`data-index-inherits`: a dialog's panel), index is
+  // its color, as `inherit` is, up to a floating piece, at every breakpoint.
+  const handing = `@scope (:where([data-index-inherits])) to (:where([popover],dialog)){:where(:scope) :is([data-color="index"]){${inheriting}}}`;
+  expect(sheet).toContain(handing);
+  expect(sheet.indexOf(handing)).toBeGreaterThan(sheet.indexOf('[data-color="inherit"]{'));
+  expect(
+    inBreakpoint(
+      960,
+      `@scope (:where([data-index-inherits])) to (:where([popover],dialog)){:where(:scope) :is([data-color="index"],[data-color-960="index"]){${inheriting}}}`,
+    ),
+  ).toBe(true);
   // An opaque background mixes its tint over what it sits on: the page's background, or a fill it is inside.
   expect(rule(sheet, SCOPE)).toContain("--surface-color-rgb:var(--background-color-rgb)");
   expect(rule(sheet, ':where([data-variant="filled"])')).toContain(
     "--surface-color-rgb:var(--backing-background-color-rgb)",
   );
   expect(sheet).not.toContain("rgb(var(--background-color-rgb))) r g b");
+});
+
+test("each corner style shows its version of every icon", () => {
+  expect(rule(sheet, '[data-style-corner="square"]')).toEqual(
+    expect.arrayContaining(["--icon-corner-square:inline", "--icon-corner-rounded:none", "--icon-corner-circle:none"]),
+  );
+  expect(rule(sheet, '[data-style-corner="rounded"]')).toEqual(
+    expect.arrayContaining(["--icon-corner-square:none", "--icon-corner-rounded:inline", "--icon-corner-circle:none"]),
+  );
+  expect(rule(sheet, '[data-style-corner="circle"]')).toEqual(
+    expect.arrayContaining(["--icon-corner-square:none", "--icon-corner-rounded:none", "--icon-corner-circle:inline"]),
+  );
+});
+
+test("a brand's own corner style shows the rounded icons", () => {
+  const custom = interfaceStyleSheet(defineInterface({ cornerStyles: { soft: "8px" } }));
+  expect(rule(custom, '[data-style-corner="soft"]')).toEqual(
+    expect.arrayContaining(["--icon-corner-square:none", "--icon-corner-rounded:inline", "--icon-corner-circle:none"]),
+  );
 });

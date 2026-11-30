@@ -553,15 +553,18 @@ test("a field is pressable on its whole surface: anywhere outside its control fo
   (document.activeElement as HTMLElement).blur();
   fireEvent.click(screen.getByLabelText("Clear"));
   expect(document.activeElement).not.toBe(screen.getByLabelText("Price"));
-  // A button as the control (a select's) is pressed.
+  // A button as the control (a select's) is pressed, and takes the focus as a press on it would, so the keyboard goes
+  // on from it (a select's list opened from its chevron closes with Escape).
   const pressed = vi.fn();
   rerender(
     <Box field suffix="▾">
       <button onClick={pressed}>Choose</button>
     </Box>,
   );
+  (document.activeElement as HTMLElement).blur();
   fireEvent.click(box.querySelector('[data-section="suffix"]')!);
   expect(pressed).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Choose" }));
   // Its own click handler still runs; a box with no control does nothing more.
   const clicked = vi.fn();
   rerender(

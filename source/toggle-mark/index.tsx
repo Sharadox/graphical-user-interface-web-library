@@ -95,7 +95,7 @@ export function ToggleMark({
           data-follow-pressable=""
           className={classNames(styles.mark, base.className)}
         >
-          <Icon name="check" strokeWidth={2.5} />
+          <Icon name="check" />
         </Box>
       </span>
       <Box as="span" {...partProperties(base, labelBox)} className={classNames(styles.label, labelBox?.className)}>
