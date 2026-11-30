@@ -1,0 +1,230 @@
+"use client";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import {
+  floatingBackgroundColor,
+  floatingVariant,
+} from "@sharadox/graphical-user-interface-web-library/floating-variant";
+import { focusedByPointer } from "@sharadox/graphical-user-interface-web-library/focus-source";
+import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
+import styles from "./index.module.scss";
+
+/** The drawing's size before it is measured (and wherever it can't be): a medium chart's. */
+const FALLBACK = { width: 480, height: 256, fontSize: 14, rightToLeft: false };
+
+/**
+ * A mark's properties (a slice, a bar, a point): filled, its item's state (hovered while its tip shows, else left to
+ * the pointer), then the mark part's (its look, its state), its item's place and hover joining the part's handlers.
+ *
+ * @example
+ * <Box as="rect" {...markProperties(canvas.item(index), partProperties(base, mark))} color={colors[index]} />
+ */
+export function markProperties(item: Record<string, unknown>, part: PartProperties): PartProperties {
+  const { state, ...own } = item;
+  return { variant: "filled", state, ...ownProperties(part, own) } as PartProperties;
+}
+
+/**
+ * The frame every chart draws in: a figure (an outlined index medium box, padded 16) holding the drawing (an SVG of
+ * role `img`, named by the chart's label and described by its description, as wide as the frame and as tall as its
+ * height, eight times the size's by default, measured so the chart draws in real pixels), its legend, a tip showing
+ * the value of the mark the pointer is on or the keyboard reached (the arrows go from one mark to the next, Home and
+ * End to the first and the last, Escape hides it), and the numbers as a table only screen readers read.
+ *
+ * It builds on Box: every base property goes to the figure and wins over its defaults. Its parts, each with every base
+ * property after the figure's color, color style, corner, line, size and glass: `legendBox`, `legendItem` and
+ * `bubble`.
+ *
+ * @example
+ * <ChartFrame label="Sales" tips={tips} table={table} draw={({ width, height, item }) => ({ content, anchors })} />
+ */
+export function ChartFrame(properties: ChartFrameProperties) {
+  const {
+    label,
+    description,
+    height,
+    legendPosition = "below",
+    legendBox,
+    legendItem,
+    bubble,
+    tips,
+    entries,
+    table,
+    draw,
+    ...base
+  } = properties;
+  const plot = useRef<HTMLDivElement>(null);
+  const bubbleElement = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState(FALLBACK);
+  const [active, setActive] = useState<number | undefined>(undefined);
+  const id = useId();
+  useLayoutEffect(() => {
+    const element = plot.current!;
+    const measure = () => {
+      const style = getComputedStyle(element);
+      const next = {
+        width: element.clientWidth || FALLBACK.width,
+        height: element.clientHeight || FALLBACK.height,
+        fontSize: parseFloat(style.fontSize) || FALLBACK.fontSize,
+        rightToLeft: style.direction === "rtl",
+      };
+      setSize((previous) =>
+        Object.entries(next).every(([key, value]) => previous[key as keyof typeof previous] === value)
+          ? previous
+          : next,
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+  const open = active !== undefined;
+  useTopLayer(bubbleElement, open, { placement: { horizontal: "center", vertical: "start" } });
+  const drawing = draw({
+    ...size,
+    item: (index) => ({
+      "data-chart-item": index,
+      state: active === index ? "hover" : "index",
+      onPointerEnter: () => setActive(index),
+      onPointerLeave: () => setActive(undefined),
+    }),
+  });
+  const keys = (event: ReactKeyboardEvent<SVGSVGElement>) => {
+    const last = tips.length - 1;
+    const turned = size.rightToLeft;
+    const from = active ?? -1;
+    const moves: Record<string, number> = {
+      ArrowRight: turned ? from - 1 : from + 1,
+      ArrowLeft: turned ? from + 1 : from - 1,
+      ArrowDown: from + 1,
+      ArrowUp: from - 1,
+      Home: 0,
+      End: last,
+    };
+    if (event.key === "Escape") return setActive(undefined);
+    const next = moves[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(Math.min(last, Math.max(0, next)));
+  };
+  const anchor = open ? drawing.anchors[active] : undefined;
+  const bubbleLook = { variant: floatingVariant(base) ?? "outlined", ...partProperties(base, bubble) };
+  const legend = entries && (
+    <Box
+      as="ul"
+      wrap="wrap"
+      gap={8}
+      {...partProperties(base, legendBox)}
+      data-legend=""
+      className={classNames(styles.legend, legendBox?.className)}
+    >
+      {entries.map((entry, index) => (
+        <Box
+          as="li"
+          key={index}
+          gap={4}
+          {...partProperties(base, legendItem)}
+          className={classNames(styles.entry, legendItem?.className)}
+        >
+          <Box as="span" variant="filled" color={entry.color} aria-hidden="true" className={styles.swatch} />
+          {entry.label}
+        </Box>
+      ))}
+    </Box>
+  );
+  const first = legendPosition === "above" || legendPosition === "start";
+  return (
+    <Box
+      as="figure"
+      variant="outlined"
+      color="index"
+      size="medium"
+      padding={16}
+      gap={16}
+      direction={legendPosition === "start" || legendPosition === "end" ? "left-to-right" : "top-to-bottom"}
+      align="stretch"
+      {...defined(base)}
+      data-chart=""
+      className={classNames(styles.frame, base.className)}
+    >
+      {first && legend}
+      <div
+        ref={plot}
+        className={styles.plot}
+        data-plot=""
+        style={height === undefined ? undefined : ({ "--chart-height": `${height}px` } as CSSProperties)}
+      >
+        <svg
+          role="img"
+          aria-labelledby={`${id}-title`}
+          {...(description !== undefined && { "aria-describedby": `${id}-description` })}
+          tabIndex={0}
+          viewBox={`0 0 ${size.width} ${size.height}`}
+          className={styles.drawing}
+          onKeyDown={keys}
+          onFocus={() => !focusedByPointer() && setActive((current) => current ?? 0)}
+          onBlur={() => setActive(undefined)}
+        >
+          <title id={`${id}-title`}>{label}</title>
+          {description !== undefined && <desc id={`${id}-description`}>{description}</desc>}
+          {drawing.content}
+        </svg>
+        {anchor && (
+          <span className={styles.anchor} style={{ left: anchor.x, top: anchor.y }}>
+            <Box
+              as="span"
+              color="index"
+              size="small"
+              padding={8}
+              textAlign="start"
+              state="active"
+              backgroundColor={floatingBackgroundColor(bubbleLook)}
+              {...bubbleLook}
+              ref={bubbleElement}
+              role="tooltip"
+              popover="manual"
+              data-open=""
+              className={classNames(styles.bubble, bubble?.className)}
+            >
+              {tips[active!]}
+            </Box>
+          </span>
+        )}
+      </div>
+      {!first && legend}
+      <table className={styles.table}>
+        <caption>{label}</caption>
+        <thead>
+          <tr>
+            {table.head.map((heading, index) => (
+              <th key={index} scope="col">
+                {heading}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map(([heading, ...cells], row) => (
+            <tr key={row}>
+              <th scope="row">{heading}</th>
+              {cells.map((cell, index) => (
+                <td key={index}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Box>
+  );
+}

@@ -37,6 +37,17 @@
   `SideMenu` (the sticky menu that glides to a page's sections and marks the one being read) and `NotificationBell`
   (the unread count on a bell opening the latest notifications in a panel). The role colors' icons and roles are shared
   (`colorIcon`, `colorRole`).
+- `Progress`: a track filled to any value between `minimum` and `maximum` (role `progressbar`, or `indeterminate`),
+  or with `adjustable` a slider (a thumb the pointer drags and the keyboard moves, a hidden input for forms); its value
+  shown at the end, start, above, below or inside, as a percent, a `currency`, a `unit` or a `format` of your own;
+  horizontal (direction-aware) or vertical. `Range`: the same with a low and a high thumb. Shared: `Track`,
+  `track-value`, `value-format`.
+- Charts in their own SVG, no dependency: `PieChart` (and donuts), `BarChart` (vertical or horizontal, grouped or
+  stacked), `LineChart` (areas, points). Each mark is a box drawn in SVG in its series' color (`CHART_PALETTE` order
+  from the chart's color by default); a tip shows a mark's value on hover or from the keyboard; screen readers get an
+  image named by the label and a hidden table; axes, grid and legend; they scale to their width, their height and
+  text follow the size, and they animate in only where motion is welcome.
+
 - Icons (`@sharadox/icon-web-library` 0.8) come in three corner versions; each corner style shows its own
   (`--icon-corner-*`), a brand's own corner style the rounded one.
 - Sections hold only real action buttons: a select's and combobox's chevron sits at the end of the main section, the

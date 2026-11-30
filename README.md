@@ -629,6 +629,60 @@ uploading.
   Each notification is a transparent `li` in its color (the role colors' icons), its message (600 while unread) and a
   `time` saying how long ago (written again every minute while open).
 
+### Progress, range and charts
+
+```tsx
+<Progress label="Upload" value={uploaded} maximum={size} showValue />
+<Progress label="Loading" indeterminate />
+<Progress label="Volume" adjustable name="volume" defaultValue={40} showValue valuePosition="inside" />
+<Progress label="Raised" value={1250} maximum={5000} showValue currency="EUR" locale="pt-PT" color="success" />
+<Progress label="Level" orientation="vertical" adjustable value={level} onChange={setLevel} unit="liter" showValue />
+<Range label="Price" lowLabel="Lowest Price" highLabel="Highest Price" maximum={500} currency="EUR" name="price" showValue />
+<PieChart label="Spending" donut currency="EUR" data={[{ label: "Rent", value: 800 }, { label: "Food", value: 300 }]} />
+<BarChart label="Sales" labels={["Jan", "Feb"]} series={[{ label: "Shop", values: [10, 40] }]} stacked orientation="horizontal" />
+<LineChart label="Visits" labels={["Mon", "Tue"]} series={[{ label: "Visits", values: [120, 180] }]} area />
+```
+
+| Import            | Export                                                                                                                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `…/progress`      | `Progress({ label, value?, defaultValue?, onChange?(value), minimum? (0), maximum? (100), step? (1), adjustable?, indeterminate?, name?, showValue?, valuePosition?, orientation?, disabled?, …format, container?, fill?, thumb?, valueBox?, …base })`   |
+| `…/range`         | `Range({ label, lowLabel, highLabel, value? ([low, high]), defaultValue?, onChange?([low, high]), minimum?, maximum?, step?, name? (<name>-low, <name>-high), showValue?, valuePosition?, orientation?, disabled?, …format, parts as Progress, …base })` |
+| `…/track`         | `Track(…)`: the body Progress and Range share (one or more values, thumbs, fill between)                                                                                                                                                                 |
+| `…/track-value`   | `shareOf(value, minimum, maximum)`, `snap(value, range)`, `keyboardValue(key, value, keys)`, `pointerValue(position, length, thumb, range)`                                                                                                              |
+| `…/value-format`  | `formatValue(value, format, share?)`, `formatShare(share, format?)`; format: `{ locale?, currency?, unit?, unitDisplay?, fractionDigits?, format?(value) }`                                                                                              |
+| `…/pie-chart`     | `PieChart({ label, description?, data ({ label, value, color? }[]), donut?, innerRadius?, legend? (true), legendPosition?, height?, …format, mark?, legendBox?, legendItem?, bubble?, …base })`                                                          |
+| `…/bar-chart`     | `BarChart({ label, description?, labels, series ({ label, values, color? }[]), orientation? (vertical), stacked?, axes? (true), grid? (true), legend? (several series), legendPosition?, height?, …format, parts as PieChart, …base })`                  |
+| `…/line-chart`    | `LineChart({ label, description?, labels, series, area?, points? (true), axes?, grid?, legend?, legendPosition?, height?, …format, parts as PieChart, …base })`                                                                                          |
+| `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part)`: the frame every chart draws in                                                                                                                                                                            |
+| `…/chart-palette` | `CHART_PALETTE` (index, blue, green, yellow, red, magenta, cyan), `chartColors(own, given)`                                                                                                                                                              |
+| `…/chart-scale`   | `niceTicks(lowest, highest, count? (5))`, `scale(domain, range)`                                                                                                                                                                                         |
+| `…/chart-axis`    | `chartAxes(options)`: ticks, bands, grid and the axes' words                                                                                                                                                                                             |
+| `…/chart-series`  | `seriesValue`, `seriesTip`, `seriesTable`                                                                                                                                                                                                                |
+
+**Progress** fills its track (the main box: outlined index medium) with a fill (a part, filled in the track's color; on
+a filled track, in the text on its fill) up to the value's share of `minimum`–`maximum`. It is a `progressbar`, or
+sweeping while `indeterminate` (resting over the whole track, half seen, under reduced motion). `adjustable` makes it a
+slider: a thumb on the fill's end (role `slider`, aria value, minimum, maximum, value text and orientation) that the
+pointer drags (a press anywhere on the track moves it there) and the keyboard moves (arrows by `step`, Page Up and Page
+Down by a tenth, Home and End; right to left, the left arrow raises it), with `value`/`defaultValue`/`onChange` and a
+hidden input named `name`. `showValue` shows the value, a percent of the range by default, or a `currency`, a `unit`
+(any `Intl.NumberFormat` unit) or a `format` of your own, in the `locale`; at the `end` (default horizontal), `start`,
+`above`, `below` (default vertical) or `inside` (in the track's color over the track and the fill's text over the fill).
+`orientation="vertical"` fills upward; horizontal fills from where the text starts. **Range** is the same with two
+thumbs, the fill between them, neither passing the other. `prefix`, `suffix` and `icon` go to the `container` part (the
+track holds only its fill); every `aria-*` goes to the progress bar or the sliders.
+
+**Charts** draw their own SVG (no chart dependency) in a figure (outlined index medium, padded 16, every base property),
+measured so they draw in real pixels at any width; their height is eight times the size's (128, 256, 384) unless
+`height` is given, and their text the size's. Each series or slice takes its own `color`, else the palette in
+`CHART_PALETTE`'s order starting from the chart's color (or the `mark` part's). Each mark (slice, bar, point) is a box
+drawn in SVG: filled by default, any variant, following the hover state. The drawing is an image named by `label` and
+described by `description`; screen readers also get every number in a visually hidden table. Hovering a mark, or
+reaching it with the keyboard (focus the chart, then the arrows, Home, End; Escape hides), shows its value in a tip.
+Values are plain numbers, or a currency, a unit or a format of your own, like Progress's. Bars grow in, lines draw in
+and pies turn in only where motion is welcome. Right to left, bars and points run from the right and pies turn
+counterclockwise.
+
 ## Develop
 
 `pnpm verify` runs formatting, lint, type-check, tests with 100% coverage, benchmarks and the build. Branches follow

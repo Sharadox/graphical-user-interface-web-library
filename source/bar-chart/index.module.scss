@@ -1,0 +1,43 @@
+@use "chart-mark";
+
+// A bar is a box drawn in SVG, its corners the corner style's (never more than half its width or height). A plain
+// class, so this beats the box's own zero-weight values whichever style sheet loads last.
+.bar {
+  @include chart-mark.mark;
+
+  rx: var(--corner-radius);
+}
+
+// Each bar grows in from the baseline where motion is welcome.
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transform-box: fill-box;
+    animation: grow calc(2 * var(--duration)) var(--easing) both;
+  }
+
+  .bar[data-grow="up"] {
+    transform-origin: bottom;
+    --grow-scale: 1 0;
+  }
+
+  .bar[data-grow="down"] {
+    transform-origin: top;
+    --grow-scale: 1 0;
+  }
+
+  .bar[data-grow="right"] {
+    transform-origin: left;
+    --grow-scale: 0 1;
+  }
+
+  .bar[data-grow="left"] {
+    transform-origin: right;
+    --grow-scale: 0 1;
+  }
+}
+
+@keyframes grow {
+  from {
+    scale: var(--grow-scale);
+  }
+}

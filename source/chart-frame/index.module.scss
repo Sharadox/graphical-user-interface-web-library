@@ -1,0 +1,85 @@
+@use "top-layer";
+
+// A chart's figure: no browser margins; its text the size's. Plain classes, so these beat the box's own zero-weight
+// values whichever style sheet loads last; nothing here is a look a property sets.
+.frame {
+  margin: 0;
+  min-inline-size: 0;
+  font-size: var(--current-font-size);
+}
+
+// The drawing takes the frame's width (and what the legend leaves of it beside), eight times the size's height tall
+// unless a height is given; the chart draws in its measured pixels.
+.plot {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: var(--chart-height, calc(8 * var(--current-minimum-size)));
+}
+
+.drawing {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  border-radius: var(--corner-radius);
+  outline: none;
+
+  &:focus-visible {
+    outline: var(--focus-thickness) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+// The point a tip shows at: the tip sits above it, centered, in the top layer.
+.anchor {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+.bubble {
+  @include top-layer.panel(y-start span-all);
+
+  z-index: 30;
+  margin: var(--scale-8);
+  inline-size: max-content;
+  max-inline-size: 240px;
+  font-weight: 400;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  font-size: var(--current-font-size);
+}
+
+// A square of the text's size in the entry's color.
+.swatch {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border-radius: min(var(--corner-radius), 0.25em);
+}
+
+// Read by screen readers only.
+.table {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
