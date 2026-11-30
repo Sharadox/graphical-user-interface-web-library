@@ -71,7 +71,8 @@ everything below it: on the page, in one part of it, or on one piece.
   one flat color is needed (icons, focus rings) it is foreground, and text on its fill is foreground.
 - **A new color** needs only its channels: `defineInterface({ colors: { gold: { rgb: { white, black } } } })`,
   optionally a `gradient` (color names) and its parts: `on`, `hover`, `active` (its hover color by default),
-  `background` and `border` (its background color by default), each another color's name.
+  `background`, `border` and `highlight` (a mark's tint; both its background color by default), each another color's
+  name. Index's highlight is the brand: a mark in index text sits on the brand's 15% tint.
 - **The focus ring** shows only for the keyboard (`:focus-visible`; a field's only when its control was reached by
   the keyboard, `…/focus-source`): outside the piece, 4px away (`--focus-offset`), twice a line thick
   (`--focus-thickness`), in the `focus` color (cyan by default, `colors: { focus: { of: "blue" } }` to change it),
@@ -476,7 +477,7 @@ property overrides it.
 | `abbreviation` (with `title`)                    | `abbr`                              | dotted underline                                                       |
 | `time` (with `dateTime`)                         | `time`                              | as the text around it                                                  |
 | `code`, `keyboard`, `sample`                     | `code`, `kbd`, `samp`               | monospace, 0.875 ×, on the color's 15% tint, 4 a side (a key outlined) |
-| `mark`                                           | `mark`                              | on the color's 15% tint, 4 a side                                      |
+| `mark`                                           | `mark`                              | on the color's highlight (its 15% tint; index: brand's), 4 a side      |
 | `deleted`, `inserted`                            | `del`, `ins`                        | struck through, underlined                                             |
 | `small-print`                                    | `small`                             | 0.875 ×                                                                |
 | `subscript`, `superscript`                       | `sub`, `sup`                        | 0.75 ×, below or above the line                                        |

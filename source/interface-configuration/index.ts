@@ -69,6 +69,8 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
       hover: "foreground",
       background: "foreground",
       border: "foreground",
+      // Its highlight (a mark's tint) mirrors the brand.
+      highlight: "brand",
     },
     rainbow: { of: "foreground", on: "foreground", gradient: ["red", "yellow", "green", "cyan", "blue", "magenta"] },
   },

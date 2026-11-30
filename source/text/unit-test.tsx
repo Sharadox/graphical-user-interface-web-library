@@ -234,4 +234,8 @@ test("each kind's look: sizes from the piece's size (running text from the text 
     /\.text\[data-tinted\]:not\(\[data-background=none\]\)[^{]*\{[^}]*background-color: var\(--current-transparent-color\)/,
   );
   expect(sheet).toMatch(/\[data-text-kind=quote\][^{]*\{[^}]*border-inline-start/);
+  // A mark highlights with its color's highlight: its 15% tint, the brand's for index.
+  expect(sheet).toMatch(
+    /\.text\[data-text-kind=mark\]\[data-tinted\]:not\(\[data-background=none\]\)[^{]*\{[^}]*background-color: var\(--current-highlight-color\)/,
+  );
 });

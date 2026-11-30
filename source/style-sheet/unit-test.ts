@@ -251,6 +251,7 @@ test("a component's color points the current values at that color, and the curre
     "--current-active-color-rgb:var(--red-active-color-rgb)",
     "--current-background-color-rgb:var(--red-background-color-rgb)",
     "--current-border-color-rgb:var(--red-border-color-rgb)",
+    "--current-highlight-color-rgb:var(--red-highlight-color-rgb)",
     "--current-color-gradient:var(--red-color-gradient)",
     "--current-transparent-color-gradient:var(--red-transparent-color-gradient)",
     "--current-transparent-hover-color-gradient:var(--red-transparent-hover-color-gradient)",
@@ -267,6 +268,7 @@ test("a component's color points the current values at that color, and the curre
       "--current-border-color:rgb(var(--current-border-color-rgb) / var(--current-transparent-color-rgb-alpha))",
       "--current-color-paint:var(--current-color-gradient, linear-gradient(var(--current-color), var(--current-color)))",
       "--current-active-color:rgb(var(--current-active-color-rgb) / var(--current-color-rgb-alpha))",
+      "--current-highlight-color:rgb(var(--current-highlight-color-rgb) / var(--current-transparent-color-rgb-alpha))",
     ]),
   );
   // Only formulas there: the flags and parts come from the color.
@@ -510,6 +512,7 @@ test("a box's background color: its background (tints and fill) in another color
     "active-color-rgb",
     "background-color-rgb",
     "border-color-rgb",
+    "highlight-color-rgb",
     "color-gradient",
     "transparent-color-gradient",
     "transparent-hover-color-gradient",
@@ -669,6 +672,7 @@ const SOURCES = [
   "active-color-rgb",
   "background-color-rgb",
   "border-color-rgb",
+  "highlight-color-rgb",
   "color-gradient",
   "transparent-color-gradient",
   "transparent-hover-color-gradient",
@@ -692,6 +696,7 @@ test("color inherit follows the parent: its current color, or the text on its fi
     "--inherited-active-color-rgb:var(--current-on-color-rgb)",
     "--inherited-background-color-rgb:var(--current-on-color-rgb)",
     "--inherited-border-color-rgb:var(--current-on-color-rgb)",
+    "--inherited-highlight-color-rgb:var(--current-on-color-rgb)",
     "--inherited-color-gradient:initial",
     "--inherited-transparent-color-gradient:initial",
     "--inherited-transparent-hover-color-gradient:initial",
@@ -771,4 +776,15 @@ test("a box says whether it is filled (`--box-on-fill`), at every breakpoint, so
   for (const variant of ["outlined", "transparent", "inline"])
     expect(rule(sheet, `[data-variant="${variant}"]`)).toContain("--box-on-fill:0");
   expect(inBreakpoint(960, '[data-variant-960="filled"]{')).toBe(true);
+});
+
+test("a color's highlight (a mark's tint) is its background's, unless it names another: index mirrors the brand", () => {
+  const scope = rule(sheet, SCOPE);
+  expect(scope).toContain("--red-highlight-color-rgb:var(--red-background-color-rgb)");
+  expect(scope).toContain("--index-highlight-color-rgb:var(--brand-color-rgb)");
+  // A reference without its own takes the one of the color it points to.
+  expect(scope).toContain("--error-highlight-color-rgb:var(--red-highlight-color-rgb)");
+  expect(scope).toContain(
+    "--red-highlight-color:rgb(var(--red-highlight-color-rgb) / var(--red-transparent-color-rgb-alpha))",
+  );
 });
