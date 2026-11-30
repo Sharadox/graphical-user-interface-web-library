@@ -5,13 +5,22 @@ import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-int
 import type { BoxDirection, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { responsiveAttributes, responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { StepStatus, StepsProperties } from "@sharadox/graphical-user-interface-web-library/steps/type";
+import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import type {
+  StepStatus,
+  StepsOrientation,
+  StepsProperties,
+} from "@sharadox/graphical-user-interface-web-library/steps/type";
 import styles from "./index.module.scss";
+
+/** A column on phones (each step on its own line, top to bottom), a row from 640 pixels wide. */
+const DEFAULT_ORIENTATION: Responsive<StepsOrientation> = { base: "vertical", 640: "horizontal" };
 
 /**
  * The steps of a multi-step flow, in order: each done (its marker a check), current (its marker active, the item
- * `aria-current="step"`) or upcoming (its number), a line in the line style joining each to the next. A row by default,
- * or a column (`orientation="vertical"`, or per breakpoint: `{ base: "vertical", 640: "horizontal" }`); start and end
+ * `aria-current="step"`) or upcoming (its number), a line in the line style joining each to the next. By default a
+ * column on phones (top to bottom, each step on its own line) and a row from 640 pixels wide; `orientation` sets one
+ * for every width (`"horizontal"`, `"vertical"`) or per breakpoint (`{ base: "vertical", 960: "horizontal" }`); start and end
  * follow the reading direction. Across, a connector takes only the room between its step and the next: a step's words
  * go under its marker once they don't fit beside it, and the next steps go on a new row once the row can't hold them.
  * With `onStepClick`, done steps are buttons, to go back to them.
@@ -31,7 +40,7 @@ export function Steps(properties: StepsProperties) {
     current,
     doneLabel,
     onStepClick,
-    orientation = "horizontal",
+    orientation = DEFAULT_ORIENTATION,
     step,
     stepContent,
     stepButton,

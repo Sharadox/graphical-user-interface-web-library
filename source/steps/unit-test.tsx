@@ -24,8 +24,13 @@ test("an ordered list named by its label; each step done, current or upcoming; t
   render(draw({ current: 2 }));
   const list = screen.getByRole("list", { name: "Checkout" });
   expect(list.tagName).toBe("OL");
-  expect(list.getAttribute("data-orientation")).toBe("horizontal");
-  expect(list.getAttribute("data-direction")).toBe("left-to-right");
+  // A column on phones, a row from 640 pixels wide.
+  expect(list.getAttribute("data-orientation")).toBe("vertical");
+  expect(list.getAttribute("data-orientation-640")).toBe("horizontal");
+  expect(list.getAttribute("data-direction")).toBe("top-to-bottom");
+  expect(list.getAttribute("data-direction-640")).toBe("left-to-right");
+  expect(items()[0]!.getAttribute("data-direction")).toBe("top-to-bottom");
+  expect(items()[0]!.getAttribute("data-direction-640")).toBe("left-to-right");
   expect(items().map((each) => each.getAttribute("data-status"))).toEqual(["done", "done", "current", "upcoming"]);
   expect(items().map((each) => each.getAttribute("aria-current"))).toEqual([null, null, "step", null]);
   const markers = [...list.querySelectorAll("[data-part='marker']")];
@@ -157,4 +162,11 @@ test("its orientation can change per breakpoint, mobile first", () => {
       new RegExp(`min-width: ${width}px\\)[^@]*\\.steps\\[data-orientation-${width}=vertical\\] \\{`),
     );
   }
+});
+
+test("one orientation for every width when given one", () => {
+  render(draw({ orientation: "horizontal" }));
+  const list = screen.getByRole("list");
+  expect(list.getAttribute("data-orientation")).toBe("horizontal");
+  expect(list.hasAttribute("data-orientation-640")).toBe(false);
 });

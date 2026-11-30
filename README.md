@@ -558,8 +558,9 @@ footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (it
   submenu and the one back closing it, Escape (the focus going back), Tab, a press outside. In the top layer like
   every floating panel.
 - **`Steps`** (`…/steps`): `label`, `steps` (`{ label, description? }`), `current` (its index), `doneLabel` (what a
-  done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation` (or per breakpoint:
-  `{ base: "vertical", 640: "horizontal" }`). An `ol`, the current step `aria-current="step"` and active, done ones a
+  done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation` (by default
+  `{ base: "vertical", 640: "horizontal" }`: a column on phones, each step on its own line, a row from 640; one value
+  for every width, or any per breakpoint). An `ol`, the current step `aria-current="step"` and active, done ones a
   check, connectors in the line style. Across, a connector takes only the room between its step and the next (at least
   16, at the marker's middle, never over a marker or words); a step's words go under its marker once they don't fit
   beside it, and the next steps go on a new row once the row can't hold them.
