@@ -1,0 +1,89 @@
+// Each orientation's grid: plain classes with the attribute, to beat the box's own (zero-weight) flex.
+@mixin horizontal {
+  // The labels in one column as wide as the widest, the values in the rest, the actions at the end.
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+
+  > .row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  > .row > .action {
+    grid-column: 3;
+  }
+}
+
+@mixin vertical {
+  // Each label above its value, the action beside both, centered on the row's height.
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  > .row {
+    display: grid;
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  > .row > .label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  > .row > .value {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  > .row > .action {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.list[data-orientation="horizontal"] {
+  @include horizontal;
+}
+
+.list[data-orientation="vertical"] {
+  @include vertical;
+}
+
+// Per breakpoint, mobile first.
+@each $width in (640, 960, 1280) {
+  @media (min-width: #{$width}px) {
+    .list[data-orientation-#{$width}="horizontal"] {
+      @include horizontal;
+    }
+
+    .list[data-orientation-#{$width}="vertical"] {
+      @include vertical;
+    }
+  }
+}
+
+:where(.list) {
+  margin: 0;
+}
+
+// A label in the list's text color; its value in its active color (foreground on index), so the data stands out.
+:where(.label) {
+  margin: 0;
+  font-size: var(--current-font-size);
+}
+
+:where(.value) {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--current-font-size);
+  font-weight: 600;
+  color: var(--current-active-color);
+}
+
+:where(.action) {
+  flex: none;
+}

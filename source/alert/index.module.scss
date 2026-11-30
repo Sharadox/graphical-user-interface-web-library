@@ -1,0 +1,30 @@
+// A plain class, so it spans its container over the box's own (zero-weight) size.
+.banner {
+  inline-size: 100%;
+}
+
+:where(.alert) {
+  max-inline-size: 100%;
+}
+
+:where(.body) {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+// Its title is in its color's active color (foreground on index, the fill's text on a filled alert).
+:where(.title) {
+  margin: 0;
+  font-size: var(--current-font-size);
+  font-weight: 600;
+  color: var(--title-color, var(--current-active-color));
+}
+
+:where(.text) {
+  font-size: var(--current-font-size);
+  color: inherit;
+}
+
+:where(.actions) {
+  flex: none;
+}

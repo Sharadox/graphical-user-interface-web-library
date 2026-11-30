@@ -1,0 +1,80 @@
+@use "top-layer";
+
+// The panel's anchor: the bell and its panel, in the page's flow.
+:where(.bell) {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+// In the top layer below the bell, its end edge on the bell's, spreading toward the start (the bell sits at the end of
+// a bar); flipping where there is no room. As wide as 360, never wider than the screen, scrolling when taller than it.
+.panel {
+  @include top-layer.panel(y-end span-x-start);
+
+  z-index: 30;
+  margin-block: var(--scale-8);
+  inline-size: min(360px, calc(100vw - 2 * var(--scale-16)));
+  max-block-size: min(480px, calc(100dvh - 2 * var(--scale-64)));
+  overflow-y: auto;
+  // Hidden until open, fading in and out the same way.
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration) var(--easing),
+    visibility var(--duration) var(--easing);
+}
+
+.panel[data-open] {
+  opacity: 1;
+  visibility: visible;
+}
+
+// Coming into the top layer as it opens, it starts from hidden, so it fades in.
+@starting-style {
+  .panel[data-open] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+:where(.title) {
+  margin: 0;
+  font-size: var(--current-font-size);
+  font-weight: 600;
+  color: var(--title-color, var(--current-active-color));
+}
+
+:where(.empty) {
+  margin: 0;
+  font-size: var(--current-font-size);
+}
+
+:where(.list) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.body) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+  gap: var(--scale-4);
+}
+
+:where(.message) {
+  overflow-wrap: anywhere;
+  font-size: var(--current-font-size);
+}
+
+// An unread one stands out.
+:where(.item[data-unread]) .message {
+  font-weight: 600;
+}
+
+:where(.time) {
+  font-size: var(--current-font-size);
+  opacity: 0.75;
+}
