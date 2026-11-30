@@ -1,0 +1,248 @@
+// A track filled from where its value starts: along the line from the side the text starts at (logical sides, so the
+// right in right-to-left text), or upward. Its shares come from the component (`--track-start`, `--track-end`, 0 to
+// 1, and `--track-thumb`, 1 with thumbs); the rail inside the track's border is a size container, so the fill, the
+// thumbs and the value inside are placed from its own size. Plain classes, so these beat the box's own zero-weight
+// size and padding whichever style sheet loads last; nothing here is a look a property sets.
+
+// A vertical bar is only as wide as it needs to be.
+.container[data-orientation="vertical"] {
+  display: inline-flex;
+}
+
+// Horizontal: as tall as its size, growing along the line, never shorter than four times its height.
+.track {
+  flex: 1 1 auto;
+  block-size: var(--current-minimum-size);
+  min-inline-size: calc(4 * var(--current-minimum-size));
+}
+
+// Vertical: as wide as its size, 128 tall at least.
+.track[data-orientation="vertical"] {
+  flex: none;
+  inline-size: var(--current-minimum-size);
+  min-inline-size: var(--current-minimum-size);
+  block-size: auto;
+  min-block-size: var(--scale-128);
+}
+
+// Adjustable, a press anywhere on it moves a thumb there: the hand, and the pointer is the track's alone (no scroll).
+.track[data-adjustable] {
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.track[data-adjustable][data-state="disabled"] {
+  cursor: default;
+}
+
+// A sweeping fill stays inside its track.
+.track[data-indeterminate] {
+  overflow: hidden;
+}
+
+.rail {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  border-radius: inherit;
+  // Room for a thumb at each end of the fill: a square as tall as the rail (as wide, vertical), or none.
+  --thumb-room: calc(var(--track-thumb) * 100cqb);
+}
+
+.track[data-orientation="vertical"] .rail {
+  --thumb-room: calc(var(--track-thumb) * 100cqi);
+}
+
+// The fill reaches from the start's share to the end's along what the thumbs leave of the rail, plus the room for the
+// thumb, so a thumb always sits on it.
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--track-start) * (100cqi - var(--thumb-room)));
+  inline-size: calc((var(--track-end) - var(--track-start)) * (100cqi - var(--thumb-room)) + var(--thumb-room));
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border-radius: inherit;
+  transition:
+    inset-inline-start var(--duration) var(--easing),
+    inset-block-end var(--duration) var(--easing),
+    inline-size var(--duration) var(--easing),
+    block-size var(--duration) var(--easing),
+    background-color var(--quick-duration) var(--easing),
+    color var(--quick-duration) var(--easing);
+}
+
+.track[data-orientation="vertical"] .fill {
+  inset-block-start: auto;
+  inset-inline: 0;
+  inset-block-end: calc(var(--track-start) * (100cqb - var(--thumb-room)));
+  inline-size: auto;
+  block-size: calc((var(--track-end) - var(--track-start)) * (100cqb - var(--thumb-room)) + var(--thumb-room));
+}
+
+// A thumb: a square a line inside the fill's end (or its start, a range's low one), grabbed.
+.thumb {
+  position: absolute;
+  inset-block: var(--line-thickness);
+  aspect-ratio: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border-radius: max(0px, calc(var(--corner-radius) - 2 * var(--line-thickness)));
+  cursor: grab;
+  touch-action: none;
+}
+
+.thumb[data-thumb-at="start"] {
+  inset-inline-start: var(--line-thickness);
+}
+
+.thumb[data-thumb-at="end"] {
+  inset-inline-end: var(--line-thickness);
+}
+
+.track[data-orientation="vertical"] .thumb {
+  inset-block: auto;
+  inset-inline: var(--line-thickness);
+}
+
+.track[data-orientation="vertical"] .thumb[data-thumb-at="start"] {
+  inset-block-end: var(--line-thickness);
+}
+
+.track[data-orientation="vertical"] .thumb[data-thumb-at="end"] {
+  inset-block-start: var(--line-thickness);
+}
+
+.thumb[data-state="active"] {
+  cursor: grabbing;
+}
+
+.thumb[data-state="disabled"] {
+  cursor: default;
+}
+
+// While a thumb is dragged the fill follows the pointer at once.
+.track[data-dragging] :is(.fill, .over) {
+  transition: none;
+}
+
+// The value: the size's text, its digits all as wide, on one line.
+.value {
+  font-size: var(--current-font-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Inside, the value is centered on the track twice: in the track's color under the fill, and in the fill's text over
+// it, clipped to the fill, so it reads on both.
+.under,
+.over {
+  position: absolute;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.under {
+  inset: 0;
+}
+
+.over {
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--track-start) * (100cqi - var(--thumb-room)));
+  inline-size: 100cqi;
+  clip-path: inset(
+    0 calc((1 - var(--track-end)) * (100% - var(--thumb-room))) 0 calc(var(--track-start) * (100% - var(--thumb-room)))
+  );
+  transition:
+    inset-inline-start var(--duration) var(--easing),
+    clip-path var(--duration) var(--easing);
+}
+
+.over:dir(rtl) {
+  clip-path: inset(
+    0 calc(var(--track-start) * (100% - var(--thumb-room))) 0 calc((1 - var(--track-end)) * (100% - var(--thumb-room)))
+  );
+}
+
+.track[data-orientation="vertical"] .over {
+  inset-block: auto;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--track-start) * (100cqb - var(--thumb-room)));
+  inline-size: auto;
+  block-size: 100cqb;
+  clip-path: inset(
+    calc((1 - var(--track-end)) * (100% - var(--thumb-room))) 0 calc(var(--track-start) * (100% - var(--thumb-room))) 0
+  );
+}
+
+// Indeterminate: a fill of two fifths sweeps along the track, from where the text starts (or upward), again and again.
+.track[data-indeterminate] .fill {
+  inset-inline-start: 0;
+  inline-size: 40%;
+  animation: sweep calc(6 * var(--duration)) var(--easing) infinite;
+}
+
+.track[data-indeterminate] .fill:dir(rtl) {
+  animation-name: sweep-right-to-left;
+}
+
+.track[data-orientation="vertical"][data-indeterminate] .fill {
+  inset-block-end: 0;
+  inline-size: auto;
+  block-size: 40%;
+  animation-name: sweep-up;
+}
+
+@keyframes sweep {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 250% 0;
+  }
+}
+
+@keyframes sweep-right-to-left {
+  from {
+    translate: 100% 0;
+  }
+
+  to {
+    translate: -250% 0;
+  }
+}
+
+@keyframes sweep-up {
+  from {
+    translate: 0 100%;
+  }
+
+  to {
+    translate: 0 -250%;
+  }
+}
+
+// Without motion: no gliding, and an indeterminate fill rests over the whole track, half seen.
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .over {
+    transition: none;
+  }
+
+  .track[data-indeterminate] .fill {
+    animation: none;
+    inline-size: 100%;
+    opacity: 0.5;
+  }
+
+  .track[data-orientation="vertical"][data-indeterminate] .fill {
+    inline-size: auto;
+    block-size: 100%;
+  }
+}
