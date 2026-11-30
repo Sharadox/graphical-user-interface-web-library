@@ -356,6 +356,101 @@ changes cross-fades: `<CrossFade shown={key} items={{ … }} />` keeps every con
 jumps. In your own pieces: `usePresence(open)` keeps one on the page while it leaves (`data-leaving`,
 `onAnimationEnd`), and `@include presence.presence` (with `--presence-translate`, `--presence-scale`) draws it.
 
+### Application pieces
+
+The pieces the account system (and every application) is made of: sign-in, profile, picture, sessions and
+notifications. Each only shows the data it is given and hands what people do out through callbacks: no fetching, no
+uploading.
+
+| Import                | Export                                                                                                                                                                    | Description                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `…/alert`             | `Alert({ title?, actions?, onClose?, closeLabel?, banner?, children, …look })`                                                                                            | A message in the page (not floating): any color, the role colors' icons; warn and error are alerts, the others statuses             |
+| `…/countdown`         | `Countdown({ to, locale?, onEnd?, announce?, endLabel?, …look })`, `formatCountdown`, `countdownDuration`, `countdownAnnouncement`, `isCheckpoint`                        | Counts down to a time in a `time` element, `mm:ss` or `h:mm:ss`; heard only at checkpoints                                          |
+| `…/description-list`  | `DescriptionList({ items (id, label, value?, loading?, skeletonWidth?, action?), orientation?, loadingLabel?, …base })`                                                   | Read-only rows of a label and its value in a `dl`; a skeleton for a value on its way; an action per row                             |
+| `…/file-drop`         | `FileDrop({ label, description?, accept?, multiple?, maxSize?, maxFiles?, onFiles, onReject?, errors?, showFiles?, … })`, `acceptsFile`, `sortFiles`, `formatFileSize`    | A drop zone with a real file input behind its choose button; active while files are over it; messages for files turned away         |
+| `…/crop-rectangle`    | `cropRectangle(picture, aspectRatio, zoom, center)`, `roundRectangle(rectangle, picture)`                                                                                 | The part of a picture a crop frame shows, held inside it                                                                            |
+| `…/picture-picker`    | `PicturePicker({ name, chooseLabel, frameLabel, zoomLabel, saveLabel, cancelLabel, shape?, aspectRatio?, outputWidth?, type?, onCrop, … })`                               | Picks a picture (a FileDrop), crops it in a frame (drag, pinch, wheel, range, keys), previews it in an Avatar, hands out a Blob     |
+| `…/side-menu`         | `SideMenu({ label, items (id, label, icon?), orientation?, rootMargin?, onCurrentChange?, …base })`                                                                       | The application area's sticky menu: glides to its page's sections, marks the one being read                                         |
+| `…/notification-bell` | `NotificationBell({ label, notifications (id, message, color?, time, read?), emptyLabel, unreadLabel, onRead?, onReadAll?, onClear?, … })`, `relativeTime`, `unreadCount` | A bell with the unread count that opens the latest notifications in a panel beside it                                               |
+| `…/color-icon`        | `colorIcon(color)`, `colorRole(color)`                                                                                                                                    | The role colors' icons (success, information, warn, error) and roles (alert for warn and error), shared by notifications and alerts |
+
+| Piece            | Main box (takes the base properties) | Parts                                                                                    |
+| ---------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Alert            | the message                          | `body`, `actionsBox`, `closeButton`                                                      |
+| Countdown        | the `time`                           | —                                                                                        |
+| DescriptionList  | the `dl`                             | `row`, `labelBox` (`dt`), `valueBox` (`dd`), `actionBox`                                 |
+| FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                         |
+| PicturePicker    | its column                           | `dropZone`, `frame`, `zoomBox`, `preview`, `saveButton`, `cancelButton`                  |
+| SideMenu         | the `nav`                            | `list`, `item`                                                                           |
+| NotificationBell | the bell button                      | `panel`, `header`, `badge`, `list`, `item`, `readButton`, `readAllButton`, `clearButton` |
+
+```tsx
+<Alert color="error" title="Couldn't Save" actions={<Button>Try Again</Button>} onClose={hide} closeLabel="Dismiss">
+  The connection dropped.
+</Alert>
+<Alert banner color="information">The service is under maintenance tonight.</Alert>
+
+<Countdown to={code.expiresAt} locale="pt" endLabel="O código expirou." onEnd={() => setExpired(true)} />
+
+<DescriptionList
+  loadingLabel="Loading…"
+  items={[
+    { id: "name", label: "Name", value: account?.name, loading: !account },
+    { id: "id", label: "Identifier", value: id, action: <CopyButton value={id} label="Copy" copiedLabel="Copied." /> },
+  ]}
+  orientation={{ base: "vertical", 640: "horizontal" }}
+/>
+
+<FileDrop label="Choose Files" description="Drop files here, or" accept="image/*,.pdf" multiple maxFiles={3}
+  maxSize={5_000_000} errors={{ type: "Only pictures and PDFs.", size: "Up to 5 MB.", count: "Up to 3 files." }}
+  showFiles onFiles={setFiles} />
+
+<PicturePicker name={account.name} chooseLabel="Choose a Picture" dropLabel="Drop a picture here, or"
+  frameLabel="Picture: drag or use the arrow keys to move it, + and − to zoom" zoomLabel="Zoom" saveLabel="Save"
+  cancelLabel="Choose Another" shape="circle" onCrop={({ blob }) => savePicture(blob)} />
+
+<SideMenu label="On This Page" items={[{ id: "name", label: "Name", icon: "user" }, { id: "email", label: "Email" }]} />
+
+<NotificationBell label="Notifications" notifications={latest} emptyLabel="Nothing new."
+  unreadLabel={(count) => `${count} unread`} onRead={markRead} readLabel="Mark as Read"
+  onReadAll={markAllRead} readAllLabel="Mark All as Read" onClear={clear} clearLabel="Clear" />
+```
+
+- **Alert:** outlined, index, medium, padded 8, enabled; the role colors (`success`, `information`, `warn`,
+  `error`) show their icon, any other color none. Warn and error are `role="alert"`, every other color
+  `role="status"`. Its close button (with `onClose`) is transparent, square, in the alert's color. `banner` spans its
+  container with square corners unless given others.
+- **Countdown:** outlined, index, medium; tabular digits in the locale's numbering. It redraws on each second's boundary,
+  only its end while the page is hidden; `onEnd` runs once. Its polite live region speaks at each whole minute, at 30
+  and 10 seconds (`Intl.DurationFormat`, or `announce(seconds)`), and says `endLabel` at the end.
+- **DescriptionList:** a plain index `dl` (no box of its own; give it a variant if it needs one), its rows 4 apart.
+  Horizontal: the labels in one column as wide as the widest (a subgrid), the values beside, the actions at the end;
+  vertical: each label above its value, the action beside both. Values are in their color's active color, 600.
+- **FileDrop:** outlined, index, medium, padded 24, a column 8 apart, enabled; active while files are dragged over it
+  (text and links change nothing), disabled with `disabled`. One file unless `multiple` (`maxFiles` 1). The input is
+  out of sight and out of the tab order: the button is what the keyboard reaches. Messages (one per reason, passed in)
+  show in an `alert` in the error color and describe the button.
+- **PicturePicker:** after a picture is chosen, the frame (outlined, 320 wide at most, `aspect-ratio` from
+  `aspectRatio`; `shape="circle"` rounds it) shows the largest part of it that fits. Drag moves the picture (the
+  pointer is captured; no page scroll on touch), two fingers pinch, the wheel zooms without scrolling the page; the
+  frame takes the focus: arrows move the picture by a twentieth of the frame, + (or =) and − zoom by 0.25. The preview
+  is a large Avatar whose background shows exactly the frame's part (round with a circle frame). Save draws the part on
+  a canvas (`outputWidth` wide, `type`, `quality`) and is busy while `onCrop`'s promise runs. The zoom is a native
+  range in the piece's color until a slider piece exists.
+- **SideMenu:** a sticky `nav` 16 under the site's bar (`--bar-inset-block-start`, else `--bar-height`); a row that
+  scrolls across on phones and a column from 640 by default (`orientation`, per breakpoint). Items are transparent links
+  from the start; the current one is active with `aria-current="location"`. A section is being read while it crosses
+  the top half of the screen (`rootMargin`), the first in the menu's order; at the very bottom of the page, the last.
+  Choosing glides there (or jumps for reduced motion), marks it at once (reading marks again once the glide ends:
+  `scrollend`, or after a second), writes the address's hash and moves the focus to the section (`tabindex="-1"` when
+  it has none). Give the sections a `scroll-margin-top` that clears the bar.
+- **NotificationBell:** the bell button (outlined, index, medium; square while nothing is unread; active while open)
+  holds the unread count in a Badge (99+). Its panel is a non-modal `dialog` in the top layer below it, at its end,
+  in the bell's variant (outlined for an inline one), active, on the background's tint; it takes the focus as it
+  opens. Escape closes it and gives the focus back to the bell; a press outside or the focus leaving both closes it.
+  Each notification is a transparent `li` in its color (the role colors' icons), its message (600 while unread) and a
+  `time` saying how long ago (written again every minute while open).
+
 ## Develop
 
 `pnpm verify` runs formatting, lint, type-check, tests with 100% coverage, benchmarks and the build. Branches follow

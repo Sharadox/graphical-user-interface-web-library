@@ -2,6 +2,16 @@
 
 ## 0.2.0
 
+- Application pieces for the account system: `Alert` (an in-page message in any color, the role colors' icons, alert
+  or status by color, a close button, a full-width banner), `Countdown` (to a time, `mm:ss` or `h:mm:ss` in the
+  locale's digits, `onEnd`, heard only at checkpoints, paused while hidden), `DescriptionList` (read-only label and
+  value rows in a `dl`, horizontal or vertical, a value skeleton while loading, an action per row), `FileDrop` (a drop
+  zone with a real file input behind its button: type, size and count checks with messages passed in, the active state
+  while files are over it), `PicturePicker` (chooses a picture, crops it in a square or round frame by dragging,
+  pinching, the wheel, a zoom range or the keyboard, previews it in an Avatar and hands out a Blob; `cropRectangle`),
+  `SideMenu` (the sticky menu that glides to a page's sections and marks the one being read) and `NotificationBell`
+  (the unread count on a bell opening the latest notifications in a panel). The role colors' icons and roles are shared
+  (`colorIcon`, `colorRole`).
 - Icons (`@sharadox/icon-web-library` 0.8) come in three corner versions; each corner style shows its own
   (`--icon-corner-*`), a brand's own corner style the rounded one.
 - Sections hold only real action buttons: a select's and combobox's chevron sits at the end of the main section, the
