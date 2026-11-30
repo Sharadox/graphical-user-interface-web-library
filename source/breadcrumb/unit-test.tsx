@@ -37,6 +37,8 @@ test("a navigation named by its label around an ordered list: links, then the cu
   const separators = list.querySelectorAll("[data-part='separator']");
   expect(separators).toHaveLength(3);
   expect(separators[0]!.getAttribute("aria-hidden")).toBe("true");
+  // Its chevrons are words in its color, like its crumbs.
+  expect(separators[0]!.getAttribute("data-variant")).toBe("inline");
   expect(screen.getAllByRole("listitem")[0]!.querySelector("[data-part='separator']")).toBeNull();
 });
 

@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Pagination, paginationRange } from "@sharadox/graphical-user-interface-web-library/pagination";
 import type { PaginationProperties } from "@sharadox/graphical-user-interface-web-library/pagination/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
@@ -81,6 +82,22 @@ test("first and last buttons with their labels", () => {
   fireEvent.click(screen.getByRole("button", { name: "First Page" }));
   expect(change).toHaveBeenLastCalledWith(1);
   expect(screen.getByRole("button", { name: "First Page" }).hasAttribute("disabled")).toBe(true);
+  // A double chevron, unlike previous and next's single one.
+  for (const name of ["First Page", "Last Page"])
+    expect(screen.getByRole("button", { name }).querySelectorAll("[data-double-chevron] > svg")).toHaveLength(2);
+  for (const name of ["Previous Page", "Next Page"]) {
+    expect(screen.getByRole("button", { name }).querySelectorAll("svg")).toHaveLength(1);
+    expect(screen.getByRole("button", { name }).querySelector("[data-double-chevron]")).toBeNull();
+  }
+  expect(compiledStyle("pagination")).toMatch(
+    /\.double\) \{[^}]*display: flex;[^}]*\}[^]*\.double\) > :where\(svg \+ svg\) \{[^}]*margin-inline-start: -0\.5em/,
+  );
+});
+
+test("on a fill, where the chosen state doesn't change the look, the current page is underlined", () => {
+  expect(compiledStyle("pagination")).toMatch(
+    /\.number\[aria-current\]\) \{[^}]*text-decoration-line: underline;[^}]*text-decoration-color: color-mix\(in srgb, currentcolor calc\(var\(--box-on-fill, 0\) \* 100%\), transparent\)/,
+  );
 });
 
 test("link mode: every page a link to its address; the ends' links lose theirs", () => {

@@ -17,6 +17,24 @@
   min-inline-size: var(--current-minimum-size);
 }
 
+// The current page is active; on a fill, where being active doesn't change the look, it is also underlined (in the
+// fill's text, at the line's thickness).
+:where(.number[aria-current]) {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor calc(var(--box-on-fill, 0) * 100%), transparent);
+  text-decoration-thickness: var(--line-thickness);
+  text-underline-offset: var(--scale-4);
+}
+
+// First and last: two chevrons, overlapping by half.
+:where(.double) {
+  display: flex;
+}
+
+:where(.double) > :where(svg + svg) {
+  margin-inline-start: -0.5em;
+}
+
 :where(.ellipsis) {
   min-inline-size: var(--current-minimum-size);
   min-block-size: var(--current-minimum-size);

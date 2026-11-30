@@ -75,7 +75,7 @@ export function Breadcrumb(properties: BreadcrumbProperties) {
   const entry = (key: string, first: boolean, content: ReactNode) => (
     <Box key={key} as="li" gap={4} {...part(item, "item")}>
       {!first && (
-        <Box as="span" aria-hidden="true" {...part(separator, "separator")}>
+        <Box as="span" variant="inline" aria-hidden="true" {...part(separator, "separator")}>
           <Icon name={vertical ? "chevron-down" : "chevron-right"} />
         </Box>
       )}
