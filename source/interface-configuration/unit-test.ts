@@ -72,7 +72,7 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
     "glow-size": "max(var(--scale-64), calc(60cqw + 60cqh))",
     "glow-opacity": "50%",
     // Outside the box, 1px from its edge, twice as thick as a line.
-    "focus-offset": "1px",
+    "focus-offset": "4px",
     "focus-thickness": "calc(2 * var(--line-thickness))",
     // Leaving mirrors coming: the coming curve turned around, so a piece goes out exactly as it came in, backwards.
     "leaving-easing": "cubic-bezier(0.64, 0, 0.78, 0)",

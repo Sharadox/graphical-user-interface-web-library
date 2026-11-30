@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 afterEach(cleanup);
 import type { ButtonLinkProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 test("without href it is a button: outlined, index, medium, left to the pointer (state index)", () => {
@@ -192,6 +193,31 @@ test("it builds on Box: every base property reaches it and wins over its default
     (container) => container.querySelector("[data-interactive]")!,
     { without: ["as"] },
   );
+});
+
+test("a submit button is filled in brand by default; what it is given, and a ButtonDefault around it, win", () => {
+  const { rerender } = render(<Button type="submit">Send</Button>);
+  const button = () => screen.getByRole("button", { name: "Send" });
+  expect(button().getAttribute("type")).toBe("submit");
+  expect(button().getAttribute("data-variant")).toBe("filled");
+  expect(button().getAttribute("data-color")).toBe("brand");
+  rerender(
+    <Button type="submit" variant="outlined" color="red">
+      Send
+    </Button>,
+  );
+  expect(button().getAttribute("data-variant")).toBe("outlined");
+  expect(button().getAttribute("data-color")).toBe("red");
+  rerender(
+    <ButtonDefault value={{ variant: "transparent" }}>
+      <Button type="submit">Send</Button>
+    </ButtonDefault>,
+  );
+  expect(button().getAttribute("data-variant")).toBe("transparent");
+  expect(button().getAttribute("data-color")).toBe("brand");
+  rerender(<Button type="reset">Send</Button>);
+  expect(button().getAttribute("data-variant")).toBe("outlined");
+  expect(button().getAttribute("data-color")).toBe("index");
 });
 
 test("a property passed as undefined keeps its default", () => {

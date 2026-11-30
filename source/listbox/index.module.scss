@@ -12,8 +12,6 @@
   list-style: none;
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
-  scrollbar-width: thin;
-  scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;
   --presence-translate: 0 calc(-1 * var(--scale-4));
 

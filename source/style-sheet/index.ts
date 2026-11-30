@@ -182,6 +182,27 @@ const INHERITING: Declarations = [
   ...SOURCES.map((source) => `--inherited-${source}:inherit`),
 ];
 
+/** The line a scrollbar's track draws on the edge toward the content, in the foreground's border color. */
+const SCROLLBAR_LINE = "var(--line-thickness) var(--line-style) var(--foreground-border-color)";
+
+/**
+ * The page's scrollbars and every scrolling box's, in one place: thin, no background, the thumb and a line on the
+ * track's inner edge in the foreground's border color, in each scope's color style. Chromium and Safari draw the
+ * WebKit scrollbar (which the standard properties would switch off in Chromium); the others take the standard ones.
+ */
+const SCROLLBAR_RULES = [
+  "@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--foreground-border-color) transparent}}",
+  block("::-webkit-scrollbar", ["width:var(--scale-8)", "height:var(--scale-8)", "background:transparent"]),
+  block("::-webkit-scrollbar-track", ["background:transparent"]),
+  block("::-webkit-scrollbar-track:vertical", [`border-inline-start:${SCROLLBAR_LINE}`]),
+  block("::-webkit-scrollbar-track:horizontal", [`border-block-start:${SCROLLBAR_LINE}`]),
+  block("::-webkit-scrollbar-thumb", [
+    "background:var(--foreground-border-color)",
+    "border-radius:var(--corner-radius)",
+  ]),
+  block("::-webkit-scrollbar-corner", ["background:transparent"]),
+];
+
 const declare = (declarations: AxisDeclarations): Declarations =>
   Object.entries(declarations).map(([name, value]) => `--${name}:${value}`);
 
@@ -352,6 +373,7 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
     block("[data-glow]:not([data-glow-vertical])", declare(glowVertical(configuration.positions.vertical[vertical]!))),
   );
   rules.push(block([":root", "[data-color]", ...styleScopes].join(","), CURRENT));
+  rules.push(...SCROLLBAR_RULES);
   for (const breakpoint of breakpoints)
     rules.push(media(`(min-width:${breakpoint}px)`, attributeRules(configuration, breakpoint)));
   return rules.join("\n");

@@ -15,7 +15,6 @@
   box-shadow: 0 var(--scale-24) var(--scale-64) rgb(0 0 0 / 25%);
   color: var(--foreground-color);
   font-family: var(--font-family);
-  scrollbar-width: thin;
 
   &::backdrop {
     background: rgb(0 0 0 / 50%);

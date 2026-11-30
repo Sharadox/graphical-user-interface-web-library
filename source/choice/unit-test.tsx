@@ -16,7 +16,11 @@ test("a radio group: the chosen option checked, active in the others' variant an
   expect(screen.getByRole("radiogroup", { name: "Size" })).toBeDefined();
   const radios = screen.getAllByRole("radio");
   expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
-  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual(["outlined", "outlined", "outlined"]);
+  expect(radios.map((radio) => radio.getAttribute("data-variant"))).toEqual([
+    "transparent",
+    "transparent",
+    "transparent",
+  ]);
   expect(radios.map((radio) => radio.getAttribute("data-size"))).toEqual(["medium", "medium", "medium"]);
   expect(radios[0]!.hasAttribute("data-style-corner")).toBe(false);
   expect(radios[0]!.hasAttribute("data-style-line")).toBe(false);

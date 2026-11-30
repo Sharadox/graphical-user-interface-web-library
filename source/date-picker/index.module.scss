@@ -140,8 +140,6 @@
   overflow-y: auto;
   // Room for the keyboard's ring, drawn outside the focused year, which the scrolling would cut.
   padding: calc(var(--focus-offset) + var(--focus-thickness));
-  scrollbar-width: thin;
-  scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;
 }
 
@@ -157,8 +155,6 @@
   overflow-y: auto;
   // Room for the keyboard's ring, drawn outside the focused option, which the scrolling would cut.
   padding: calc(var(--focus-offset) + var(--focus-thickness));
-  scrollbar-width: thin;
-  scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;
 }
 

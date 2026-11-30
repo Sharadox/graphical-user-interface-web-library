@@ -30,7 +30,11 @@ test("a switch named by its label: outlined off and on: only its knob moves", ()
   fireEvent.click(control);
   expect(control.getAttribute("aria-checked")).toBe("true");
   expect(track(control).getAttribute("data-variant")).toBe("outlined");
+  // On, it is active, like a checked mark; off again, it follows the pointer.
+  expect(track(control).getAttribute("data-state")).toBe("active");
   expect(change).toHaveBeenLastCalledWith(true);
+  fireEvent.click(control);
+  expect(track(control).getAttribute("data-state")).toBe("index");
 });
 
 test("flips at once, busy until the change answers, and flips back when refused", async () => {
@@ -69,6 +73,13 @@ test("controlled, starting on, disabled, or any look and forced state", () => {
   cleanup();
   render(<Switch label="C" state="hover" />);
   expect(track(screen.getByRole("switch")).getAttribute("data-state")).toBe("hover");
+  cleanup();
+  // Left to the pointer (`index`) and on: active, like a checked mark; a set state stays even when on.
+  render(<Switch label="D" defaultChecked state="index" />);
+  expect(track(screen.getByRole("switch")).getAttribute("data-state")).toBe("active");
+  cleanup();
+  render(<Switch label="E" defaultChecked state="enabled" />);
+  expect(track(screen.getByRole("switch")).getAttribute("data-state")).toBe("enabled");
 });
 
 test("controlled and answering later, it shows the new value until the owner passes it", async () => {
