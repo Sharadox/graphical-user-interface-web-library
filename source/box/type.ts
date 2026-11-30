@@ -66,6 +66,14 @@ export interface BoxLook {
    * without one wear `index`.
    */
   color?: Responsive<"inherit" | (string & {})>;
+  /**
+   * The color its background is painted in (any color of the interface, `index`, `inherit`), its own color by default;
+   * its text and border keep `color`. Outlined and transparent boxes (and inline ones with a background) take that
+   * color's see-through tint at rest too, and its hover and pressed tints; a filled box is filled with it. It composes
+   * with `background`: `none` still takes the background away, `opaque` makes that color's tints opaque. `inherit`
+   * takes what the parent hands down (its color, or the text on its fill) and passes it on as it is.
+   */
+  backgroundColor?: Responsive<"inherit" | (string & {})>;
   /** A color style for this box and everything inside (`black`, `white`, `inherit`). */
   colorStyle?: Responsive<string>;
   /**

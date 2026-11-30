@@ -232,15 +232,23 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("the list is enabled and opaque by default (a state or background passed stays), with no hand; each option follows the pointer with it", () => {
+test("the list is active by default, in the background color's see-through tint (a state, background or background color passed stays), with no hand; each option follows the pointer with it", () => {
   const { rerender } = render(<Listbox {...LIST} />);
   const list = screen.getByRole("listbox");
-  expect(list.getAttribute("data-state")).toBe("enabled");
-  expect(list.getAttribute("data-background")).toBe("opaque");
+  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-background")).toBeNull();
+  expect(list.getAttribute("data-background-color")).toBe("background");
   expect(list.hasAttribute("data-pressable")).toBe(false);
-  rerender(<Listbox {...LIST} state="index" background="index" />);
+  rerender(<Listbox {...LIST} state="index" background="opaque" backgroundColor="red" />);
   expect(list.getAttribute("data-state")).toBe("index");
-  expect(list.getAttribute("data-background")).toBe("index");
+  expect(list.getAttribute("data-background")).toBe("opaque");
+  expect(list.getAttribute("data-background-color")).toBe("red");
+  // A filled list is filled in its own color; a transparent one takes the tint too.
+  rerender(<Listbox {...LIST} variant="filled" color="green" />);
+  expect(list.getAttribute("data-background-color")).toBeNull();
+  rerender(<Listbox {...LIST} variant={{ base: "transparent", 960: "filled" }} color="green" />);
+  expect(list.getAttribute("data-background-color")).toBe("background");
+  expect(list.getAttribute("data-background-color-960")).toBe("green");
   cleanup();
   followsThePointer(
     (option) => <Listbox {...LIST} option={option} />,
@@ -250,14 +258,14 @@ test("the list is enabled and opaque by default (a state or background passed st
   );
 });
 
-test("no background or blur of its own: the variant's looks, enabled by default (a passed state wins), glass as usual", () => {
+test("no background or blur of its own: the variant's looks, active by default (a passed state wins), glass as usual", () => {
   const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).not.toMatch(/\.list \{[^}]*background:/);
   expect(sheet).not.toMatch(/backdrop-filter/);
   expect(sheet).not.toMatch(/frosted/);
-  const list = (look: { variant?: "filled"; state?: "active" } = {}) =>
+  const list = (look: { variant?: "filled"; state?: "enabled" } = {}) =>
     render(
       <Listbox
         open
@@ -272,12 +280,12 @@ test("no background or blur of its own: the variant's looks, enabled by default 
       />,
     );
   list();
-  expect(screen.getByRole("listbox").getAttribute("data-state")).toBe("enabled");
+  expect(screen.getByRole("listbox").getAttribute("data-state")).toBe("active");
   expect(screen.getByRole("listbox").className).not.toMatch("frosted");
   cleanup();
-  list({ variant: "filled", state: "active" });
+  list({ variant: "filled", state: "enabled" });
   expect(screen.getByRole("listbox").getAttribute("data-variant")).toBe("filled");
-  expect(screen.getByRole("listbox").getAttribute("data-state")).toBe("active");
+  expect(screen.getByRole("listbox").getAttribute("data-state")).toBe("enabled");
 });
 
 test("a long option wraps and grows taller: options never shrink in a list that scrolls", () => {

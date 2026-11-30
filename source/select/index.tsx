@@ -22,7 +22,7 @@ import styles from "./index.module.scss";
  * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
  * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first: the list its
  * field's variant too (a filled red select opens a filled red list; an inline one, or a transparent one with no
- * background, an outlined list), enabled and opaque like every floating panel. The field box
+ * background, an outlined list), active on the background color's see-through tint like every floating panel, and in the error color while there is an error. The field box
  * looks pressed (`active`) while its list is open.
  *
  * @example
@@ -156,9 +156,9 @@ export function Select(properties: SelectProperties) {
             {children}
           </Box>
           <Listbox
-            // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box), enabled and opaque like every floating panel; its own win.
+            // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box, the error color with an error), active on the background color's tint like every floating panel; its own win.
             variant={floatingVariant(base)}
-            {...partProperties(base, listbox)}
+            {...partProperties({ ...(error !== undefined && { color: "error" }), ...defined(base) }, listbox)}
             option={{ ...listbox?.option, ...option }}
             open={open}
             id={`${control.id}-list`}

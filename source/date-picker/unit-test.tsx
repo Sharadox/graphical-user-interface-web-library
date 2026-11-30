@@ -880,7 +880,7 @@ test("its open button builds on Box, with the field box's look first", () => {
   expect(opener().closest('[data-section="suffix"]')).not.toBeNull();
 });
 
-test("the panel follows its field's look; the field is active while it is open; the panel is enabled and opaque", () => {
+test("the panel follows its field's look; the field is active while it is open; the panel is active (a filled one in its own fill)", () => {
   render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} variant="filled" color="red" {...WORDS} {...TIME} />);
   const box = fieldBox();
   expect(box.getAttribute("data-state")).toBe("index");
@@ -889,8 +889,9 @@ test("the panel follows its field's look; the field is active while it is open; 
   const panel = screen.getByRole("dialog");
   expect(panel.getAttribute("data-variant")).toBe("filled");
   expect(panel.getAttribute("data-color")).toBe("red");
-  expect(panel.getAttribute("data-state")).toBe("enabled");
-  expect(panel.getAttribute("data-background")).toBe("opaque");
+  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-background")).toBeNull();
+  expect(panel.getAttribute("data-background-color")).toBeNull();
   // Inside a fill, everything takes the fill's text color, so it shows.
   for (const button of [
     screen.getByRole("button", { name: "Previous month" }),
@@ -911,7 +912,7 @@ test("the panel's own properties win over its button's look", () => {
       label="Visit"
       variant="filled"
       color="red"
-      panel={{ variant: "outlined", color: "blue", state: "active", background: "index" }}
+      panel={{ variant: "outlined", color: "blue", state: "enabled", background: "index" }}
       {...WORDS}
     />,
   );
@@ -919,8 +920,10 @@ test("the panel's own properties win over its button's look", () => {
   const panel = screen.getByRole("dialog");
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("blue");
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
   expect(panel.getAttribute("data-background")).toBe("index");
+  // Outlined, it sits on the background color's see-through tint.
+  expect(panel.getAttribute("data-background-color")).toBe("background");
   expect(screen.getByRole("button", { name: "Next month" }).getAttribute("data-color")).toBe("blue");
 });
 
@@ -938,7 +941,7 @@ test("by default everything is outlined, index and medium; the days, month arrow
   const box = fieldBox();
   open();
   const panel = screen.getByRole("dialog");
-  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(panel.getAttribute("data-state")).toBe("active");
   const chosen = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
   expect(chosen.getAttribute("data-state")).toBe("active");
   const days = screen.getAllByRole("gridcell").map((cell) => cell.querySelector("button")!);
@@ -1057,10 +1060,22 @@ test("a second press on the button closes it; an error alone turns it to the err
   render(<DatePicker label="Visit" error="Pick a day." today="2026-02-20" {...WORDS} />);
   expect(field().closest("[data-field]")!.getAttribute("data-color")).toBe("error");
   open();
-  // The panel doesn't take the error's color.
-  expect(screen.getByRole("dialog").getAttribute("data-color")).toBe("index");
+  // The panel opens in the error's color too, and what is inside it.
+  expect(screen.getByRole("dialog").getAttribute("data-color")).toBe("error");
+  expect(screen.getByRole("button", { name: "Next month" }).getAttribute("data-color")).toBe("error");
   open();
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
+});
+
+test("its panel takes a color given over the error's, but an invalid entry's error color over any", () => {
+  render(<DatePicker label="Visit" locale="pt-PT" error="Pick a day." color="blue" {...WORDS} />);
+  open();
+  expect(screen.getByRole("dialog").getAttribute("data-color")).toBe("blue");
+  open();
+  type("31/02/2026");
+  fireEvent.blur(field());
+  open();
+  expect(screen.getByRole("dialog").getAttribute("data-color")).toBe("error");
 });
 
 test("a state passed stays while it is closed", () => {
@@ -1324,14 +1339,15 @@ test("the time's columns and its switch are centered in the time box; the switch
   expect(track().getAttribute("data-size")).toBe("large");
 });
 
-test("the time zone list is enabled and opaque like every floating list, in the panel's look", () => {
+test("the time zone list is active on the background color's tint like every floating list, in the panel's look", () => {
   deviceZone("Europe/Lisbon");
   render(<DatePicker label="Visit" date={false} {...ZONE} />);
   open();
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-variant")).toBe("outlined");
-  expect(list.getAttribute("data-state")).toBe("enabled");
-  expect(list.getAttribute("data-background")).toBe("opaque");
+  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-background")).toBeNull();
+  expect(list.getAttribute("data-background-color")).toBe("background");
 });
 
 test("an inline field, or a transparent one with no background, opens an outlined panel: never bare text", () => {

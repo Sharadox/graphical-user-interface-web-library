@@ -11,7 +11,10 @@ import {
 } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
+import {
+  floatingBackgroundColor,
+  floatingVariant,
+} from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Combobox } from "@sharadox/graphical-user-interface-web-library/combobox";
@@ -217,8 +220,9 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * `aria-describedby` joining the hint's, the error's and the zone's) and wins over its defaults (outlined, index or
  * the error color); its suffix is the button that opens the panel, and a press anywhere else on it focuses the
  * field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
- * outlined for an inline field or a transparent one with no background; color, color style, corner, line, size and
- * glass) and is enabled and opaque, like every floating panel (a `panel` state or background wins); inside a filled
+ * outlined for an inline field or a transparent one with no background; color (the error's with an error), color style, corner, line, size and
+ * glass) and is active on the `background` color's see-through tint, like every floating panel (a `panel` state, background or
+ * background color wins); inside a filled
  * one everything takes
  * the fill's text color. A large picker's calendar (its days, arrows, months and years) is medium below 640 pixels
  * wide, where the panel is a sheet across the screen, so a whole week fits; large from 640 (a size its parts give
@@ -297,21 +301,6 @@ export function DatePicker(properties: DatePickerProperties) {
   } = properties;
   // Aria attributes go to the button, which a screen reader reads; everything else to the field box.
   const { aria, rest: base } = splitAria(given);
-  // The panel follows the field box's look, its variant too (outlined for a field without a box); inside a fill,
-  // everything takes the fill's text color.
-  const panel = partProperties(base, { variant: floatingVariant(base), ...defined(panelPart ?? {}) });
-  const filled = isFilled(panel.variant);
-  const inside: PartProperties = filled ? { ...panel, color: "inherit" } : panel;
-  // Large, a week of days doesn't fit across a phone's sheet (below 640 pixels wide): the calendar (its days, arrows,
-  // months and years) is medium there, large from 640. A size given to the calendar, or to any of its parts, wins.
-  const calendar = partProperties(
-    inside.size === "large" ? { ...inside, size: { base: "medium", 640: "large" } } : inside,
-    calendarPart,
-  );
-  const navigation = partProperties(calendar, navigationPart);
-  const time = partProperties(inside, timeBox);
-  const column = partProperties(time, timeColumn);
-
   const [own, setOwn] = useState<DateTimeParts>(defaultValue ?? {});
   const chosen = value ?? own;
   const [device] = useState(deviceTimeZone);
@@ -332,6 +321,28 @@ export function DatePicker(properties: DatePickerProperties) {
   const [typed, setTyped] = useState<string>();
   // Whether what was typed, once left, isn't a date (or a time) the picker takes.
   const [invalid, setInvalid] = useState(false);
+  // The panel follows the field box's look, its variant too (outlined for a field without a box), and its color: the
+  // error's while it has one (a color given wins, unless what was typed is invalid); inside a fill, everything takes
+  // the fill's text color.
+  const panel = partProperties(
+    {
+      ...((invalid || error !== undefined) && { color: "error" }),
+      ...defined(base),
+      ...(invalid && { color: "error" }),
+    },
+    { variant: floatingVariant(base), ...defined(panelPart ?? {}) },
+  );
+  const filled = isFilled(panel.variant);
+  const inside: PartProperties = filled ? { ...panel, color: "inherit" } : panel;
+  // Large, a week of days doesn't fit across a phone's sheet (below 640 pixels wide): the calendar (its days, arrows,
+  // months and years) is medium there, large from 640. A size given to the calendar, or to any of its parts, wins.
+  const calendar = partProperties(
+    inside.size === "large" ? { ...inside, size: { base: "medium", 640: "large" } } : inside,
+    calendarPart,
+  );
+  const navigation = partProperties(calendar, navigationPart);
+  const time = partProperties(inside, timeBox);
+  const column = partProperties(time, timeColumn);
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const panelElement = useRef<HTMLDivElement>(null);
@@ -705,8 +716,8 @@ export function DatePicker(properties: DatePickerProperties) {
               variant="outlined"
               color="index"
               size="medium"
-              state="enabled"
-              background="opaque"
+              state="active"
+              backgroundColor={floatingBackgroundColor({ variant: panel.variant ?? "outlined", color: panel.color })}
               direction="top-to-bottom"
               align="stretch"
               gap={12}

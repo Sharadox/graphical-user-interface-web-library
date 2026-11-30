@@ -44,6 +44,7 @@ test("every look is an attribute, per breakpoint where given", () => {
       as="section"
       variant={{ base: "outlined", 960: "filled" }}
       background={{ base: "opaque", 640: "none" }}
+      backgroundColor={{ base: "background", 960: "inherit" }}
       color="red"
       colorStyle="black"
       corner={{ base: "square", 640: "circle" }}
@@ -75,6 +76,8 @@ test("every look is an attribute, per breakpoint where given", () => {
     "data-variant-960": "filled",
     "data-background": "opaque",
     "data-background-640": "none",
+    "data-background-color": "background",
+    "data-background-color-960": "inherit",
     "data-color": "red",
     "data-style-color": "black",
     "data-style-corner": "square",

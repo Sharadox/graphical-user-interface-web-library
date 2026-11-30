@@ -10,6 +10,7 @@ import {
   boxAxes,
   glowHorizontal,
   glowVertical,
+  tintOf,
 } from "@sharadox/graphical-user-interface-web-library/box-axis";
 import type { Axis, AxisDeclarations } from "@sharadox/graphical-user-interface-web-library/box-axis/type";
 import type {
@@ -131,18 +132,21 @@ function colorStyleDeclarations(configuration: InterfaceConfiguration, style: st
   return declarations;
 }
 
-/** The formulas every color (and the color a component wears) derives from its channels, alphas and gradient. */
-function formulas(name: string): Declarations {
+/**
+ * The formulas every color (and the color a component wears) derives from its channels, alphas and gradient; its
+ * alphas are the interface's (`alphas` names whose they are instead: `current-` for a box's background color).
+ */
+function formulas(name: string, alphas = ""): Declarations {
   const color_ = `--${name}`;
   const opaque = (part: string) =>
     `${color_}-${part}-color:rgb(var(${color_}-${part}-color-rgb) / var(${color_}-color-rgb-alpha))`;
   return [
-    `${color_}-color-rgb-alpha:var(--color-rgb-alpha)`,
+    `${color_}-color-rgb-alpha:var(--${alphas}color-rgb-alpha)`,
     `${color_}-color:rgb(var(${color_}-color-rgb) / var(${color_}-color-rgb-alpha))`,
-    `${color_}-transparent-color-rgb-alpha:var(--transparent-color-rgb-alpha)`,
+    `${color_}-transparent-color-rgb-alpha:var(--${alphas}transparent-color-rgb-alpha)`,
     `${color_}-transparent-color:rgb(var(${color_}-background-color-rgb) / var(${color_}-transparent-color-rgb-alpha))`,
     ...(["hover", "active"] as const).flatMap((state) => [
-      `${color_}-transparent-${state}-color-rgb-alpha:var(--transparent-${state}-color-rgb-alpha)`,
+      `${color_}-transparent-${state}-color-rgb-alpha:var(--${alphas}transparent-${state}-color-rgb-alpha)`,
       `${color_}-transparent-${state}-color:rgb(var(${color_}-background-color-rgb) / var(${color_}-transparent-${state}-color-rgb-alpha))`,
     ]),
     // Each tint opaque, for the opaque background.
@@ -189,7 +193,7 @@ const HANDED_DOWN: Declarations = take("inherited", "current", SOURCES);
 const HANDED_DOWN_ON_FILL: Declarations = [
   ...SOURCES.map((source) => {
     const values: Record<string, string> = {
-      "on-color-rgb": "var(--current-background-color-rgb)",
+      "on-color-rgb": "var(--backing-background-color-rgb)",
       "color-gradient-weight": "0%",
       "color-gradient-display": "none",
       "text-fill": "currentcolor",
@@ -198,8 +202,31 @@ const HANDED_DOWN_ON_FILL: Declarations = [
     const value = values[source] ?? (source.endsWith("-gradient") ? "initial" : "var(--current-on-color-rgb)");
     return `--inherited-${source}:${value}`;
   }),
-  // What an opaque background inside it sits on: its fill.
-  "--surface-color-rgb:var(--current-background-color-rgb)",
+  // What an opaque background inside it sits on: its fill (in its background color).
+  "--surface-color-rgb:var(--backing-background-color-rgb)",
+];
+
+/**
+ * A box's background color (`--backing-*`), what its fill and tints are painted from: by default its own color,
+ * derived on the box with its color's alphas, so an alpha changed on one piece changes its background too; no tint at
+ * rest.
+ */
+const BACKING_DEFAULTS: Declarations = [
+  ...take("backing", "current", SOURCES),
+  "--backing-rest-color:transparent",
+  "--backing-rest-image:none",
+  "--backing-rest-backdrop:none",
+  ...formulas("backing", "current-"),
+];
+
+/**
+ * A background color given (`data-background-color`): the background takes that color's sources (an inheriting one
+ * what its parent handed down, passed on as it is) and, at rest, that color's see-through tint.
+ */
+const backing = (name: string): Declarations => [
+  ...(name === INHERIT_COLOR ? SOURCES.map((source) => `--inherited-${source}:inherit`) : []),
+  ...take("backing", name === INHERIT_COLOR ? "inherited" : name, SOURCES),
+  ...tintOf("transparent").map((value, index) => `--backing-rest-${["color", "image", "backdrop"][index]}:${value}`),
 ];
 
 /**
@@ -292,6 +319,8 @@ function attributeRules(configuration: InterfaceConfiguration, breakpoint?: numb
   for (const name of Object.keys(configuration.colors))
     rules.push(block(select("data-color", name, breakpoint), currentColor(name)));
   rules.push(block(select("data-color", INHERIT_COLOR, breakpoint), INHERITING));
+  for (const name of [...Object.keys(configuration.colors), INHERIT_COLOR])
+    rules.push(block(select("data-background-color", name, breakpoint), backing(name)));
   // Inside a filled box (its descendants, up to a piece floating out of it in the top layer), index, every piece's
   // color by default, is the text on its fill, as `inherit` is, so whatever is inside shows on it. After the colors,
   // at a color's weight, so a color set at a breakpoint still wins.
@@ -387,6 +416,14 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
     block(
       `:where(${["[data-variant]", ...breakpoints.map((breakpoint) => `[data-variant-${breakpoint}]`)].join(",")})`,
       declare(BACKGROUND_AXIS.values.index!.rest),
+    ),
+    // Every box with a variant (or a background color) paints its background in its own color, derived on it, at no
+    // weight, so a background color given (at any breakpoint) wins.
+    block(
+      `:where(${["variant", "background-color"]
+        .flatMap((name) => [`[data-${name}]`, ...breakpoints.map((breakpoint) => `[data-${name}-${breakpoint}]`)])
+        .join(",")})`,
+      BACKING_DEFAULTS,
     ),
     block(":root", root),
     block(`:root,${select("data-style-color", starting)}`, colorStyleDeclarations(configuration, starting)),

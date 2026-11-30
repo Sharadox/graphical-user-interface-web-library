@@ -40,12 +40,13 @@ test("shows each notification in the region, then lets it go after its time", ()
   const region = screen.getByRole("region", { name: "Notifications" });
   expect(region.textContent).toContain("Saved.");
   expect(screen.getByRole("status").textContent).toContain("Saved.");
-  // Every tone is an outlined opaque card in its tone's color, at rest (enabled); a notification given no tone is
+  // Every tone is an outlined card in its tone's color, active, on the background color's see-through tint; a notification given no tone is
   // plain: index, with no icon.
   expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
-  expect(screen.getByRole("status").getAttribute("data-state")).toBe("enabled");
-  expect(screen.getByRole("status").getAttribute("data-background")).toBe("opaque");
+  expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
+  expect(screen.getByRole("status").getAttribute("data-background")).toBeNull();
+  expect(screen.getByRole("status").getAttribute("data-background-color")).toBe("background");
   fireEvent.click(screen.getByText("warn"));
   expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("warn");
   act(() => void vi.advanceTimersByTime(1000));
@@ -633,24 +634,32 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("each notification is enabled and opaque by default, without the hand cursor (a state or background passed wins); its region enabled", () => {
+test("each notification is active by default, on the background color's tint, without the hand cursor (a state, background or background color passed wins); its region enabled", () => {
   render(
     <NotificationProvider label="Notifications" dismissLabel="Dismiss">
       <Notify />
     </NotificationProvider>,
   );
   const notification = document.querySelector('[role="status"]')!;
-  expect(notification.getAttribute("data-state")).toBe("enabled");
+  expect(notification.getAttribute("data-state")).toBe("active");
   expect(notification.getAttribute("data-interactive")).toBe("");
   expect(notification.hasAttribute("data-pressable")).toBe(false);
   cleanup();
   render(
-    <NotificationProvider label="Notifications" dismissLabel="Dismiss" state="active" background="index">
+    <NotificationProvider
+      label="Notifications"
+      dismissLabel="Dismiss"
+      state="enabled"
+      background="index"
+      variant="filled"
+    >
       <Notify />
     </NotificationProvider>,
   );
-  expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
+  expect(screen.getByRole("status").getAttribute("data-state")).toBe("enabled");
   expect(screen.getByRole("status").getAttribute("data-background")).toBe("index");
+  // A filled notification is filled in its own color.
+  expect(screen.getByRole("status").getAttribute("data-background-color")).toBeNull();
   cleanup();
   followsThePointer(
     (region) => (

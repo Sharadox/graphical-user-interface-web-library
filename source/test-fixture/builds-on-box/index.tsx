@@ -7,6 +7,7 @@ import type { BoxProperties } from "@sharadox/graphical-user-interface-web-libra
 export const BASE_PROPERTIES = {
   variant: { base: "transparent", 960: "filled" },
   background: { base: "opaque", 960: "none" },
+  backgroundColor: { base: "green", 960: "inherit" },
   color: "red",
   colorStyle: "black",
   corner: "square",
@@ -32,6 +33,8 @@ export const BASE_ATTRIBUTES: ReadonlyArray<[string, string, keyof typeof BASE_P
   ["data-variant-960", "filled", "variant"],
   ["data-background", "opaque", "background"],
   ["data-background-960", "none", "background"],
+  ["data-background-color", "green", "backgroundColor"],
+  ["data-background-color-960", "inherit", "backgroundColor"],
   ["data-color", "red", "color"],
   ["data-style-color", "black", "colorStyle"],
   ["data-style-corner", "square", "corner"],

@@ -14,14 +14,23 @@ type Tint = readonly [color: string, image: string, backdrop: string];
 const NO_TINT: Tint = ["transparent", "none", "none"];
 
 /**
- * A tint in one of the current color's tint colors (`transparent-hover`, `opaque`…), or its gradient (whose flat color
- * then hides), glassed.
+ * A tint in one of the box's background color's tint colors (`transparent-hover`, `opaque`…: `--backing-*`, its own
+ * color unless a `backgroundColor` is given), or its gradient (whose flat color then hides), glassed.
+ *
+ * @example
+ * tintOf("transparent"); // [color-mix(… var(--backing-transparent-color)), var(--backing-transparent-color-gradient, none), blur(…)]
  */
-const tintOf = (name: string): Tint => [
-  `color-mix(in srgb, transparent var(--current-color-gradient-weight), var(--current-${name}-color))`,
-  `var(--current-${name}-color-gradient, none)`,
+export const tintOf = (name: string): Tint => [
+  `color-mix(in srgb, transparent var(--backing-color-gradient-weight), var(--backing-${name}-color))`,
+  `var(--backing-${name}-color-gradient, none)`,
   GLASS,
 ];
+
+/**
+ * The tint at rest of a box with the index background (`--backing-rest-*`): none, unless a `backgroundColor` is given,
+ * which tints it with that color's transparent color.
+ */
+const BACKING_REST: Tint = ["var(--backing-rest-color)", "var(--backing-rest-image)", "var(--backing-rest-backdrop)"];
 
 /** The values of a set of tints (`box-tint`, `box-inline-tint`) at rest, hovered and pressed. */
 const tints = (prefix: string, rest: Tint, hover: Tint, active: Tint): AxisDeclarations =>
@@ -33,10 +42,10 @@ const tints = (prefix: string, rest: Tint, hover: Tint, active: Tint): AxisDecla
     ]),
   );
 
-/** A filled box's fill: its color's fill, or its gradient. */
+/** A filled box's fill: its background color's fill, or its gradient. */
 const FILL: AxisDeclarations = {
-  "box-fill-color": "var(--current-background-color)",
-  "box-fill-image": "var(--current-color-gradient, none)",
+  "box-fill-color": "var(--backing-background-color)",
+  "box-fill-image": "var(--backing-color-gradient, none)",
 };
 
 /** The opaque tints, in every state. */
@@ -46,7 +55,7 @@ const OPAQUE: Tint[] = [tintOf("opaque"), tintOf("opaque-hover"), tintOf("opaque
  * A box's background, composing with its variant, each value for every width or per breakpoint (the variants read
  * what it sets, so each stays one source):
  * - `index` (the default): the variant's own, its fill, or its see-through tints while hovered and pressed (none at
- *   rest, and none at all inline);
+ *   rest unless a `backgroundColor` is given, then that color's see-through tint; none at all inline);
  * - `none`: no background in any state, no fill either; the variant's text and border stay;
  * - `opaque`: the tints as they look on the page's background at 100% less their alpha (15% → 85%), in every state,
  *   at rest and inline too, so a floating piece always has a background; a fill stays as it is. Glassed.
@@ -57,7 +66,7 @@ export const BACKGROUND_AXIS: Axis = {
     index: {
       rest: {
         ...FILL,
-        ...tints("box-tint", NO_TINT, tintOf("transparent-hover"), tintOf("transparent-active")),
+        ...tints("box-tint", BACKING_REST, tintOf("transparent-hover"), tintOf("transparent-active")),
         ...tints("box-inline-tint", NO_TINT, NO_TINT, NO_TINT),
       },
     },
