@@ -2,6 +2,15 @@
 
 ## 0.2.0
 
+- A `backgroundColor` property on every box: its background's color (outlined, transparent: that color's 15% tint,
+  at rest too; filled: the fill). Floating pieces are back to 15%: active, on the `background` color's tint when
+  outlined or transparent (`floatingBackgroundColor`); `background="opaque"` stays available. A field with an error
+  opens its panel in the error color.
+- `Navigation` takes a `position`: top (default), bottom, left, right, vertical-start, vertical-end,
+  horizontal-start, horizontal-end (side bars are `--bar-width` wide, top bars below the collapse width); the page
+  keeps room for it and notifications stay clear of it (`--bar-inset-*`). Its phone menu scrolls. The bar is active,
+  on the background's tint.
+- A tip opens with one tap on a phone and closes on a press outside.
 - A `background` property on every box: `index` (its variant's own), `none` (none in any state; the `no-background`
   variant is gone: `variant="transparent" background="none"`), `opaque` (the tint at 100% − its alpha, over what it
   sits on). The bar, dialogs, notifications, tips' bubbles, the date picker's panel and lists are opaque and enabled

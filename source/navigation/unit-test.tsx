@@ -145,7 +145,7 @@ test("the bar floats like other floating pieces: outlined foreground, active, on
   expect(bar.getAttribute("data-state")).toBe("active");
   expect(bar.getAttribute("data-background")).toBe("index");
   // Box's background color (until Box knows it, the attribute passes through as it is).
-  expect(bar.getAttribute("data-background-color") ?? bar.getAttribute("backgroundcolor")).toBe("background");
+  expect(bar.getAttribute("data-background-color")).toBe("background");
   // Its parts keep their own defaults: the bar's color is only its own.
   for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("index");

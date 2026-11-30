@@ -142,6 +142,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/date-picker`             | `DatePicker({ label, date?, time?, timeZone?, seconds?, value? (parts), onChange?, hourCycle?, minuteStep?, …labels })`       | A field opening a panel in its look: a calendar (months and years to jump), time columns (24h/12h switch), a zone list   |
 | `…/focus-source`            | `focusedByPointer()`                                                                                                          | Whether the last focus came from a pointer (fields hide their keyboard ring then)                                        |
 | `…/button-default`          | `ButtonDefault` (a context of Button properties)                                                                              | Defaults for the buttons inside (Navigation makes its actions transparent); what a button is given wins                  |
+| `…/floating-variant`        | `floatingVariant(look)`, `floatingBackgroundColor(look)`                                                                      | A floating panel's variant (an inline piece's is outlined) and its background color (the background's, unless filled)    |
 | `…/top-layer`               | `useTopLayer(panel, shown, { placement?, matchWidth? })`; Sass `@include top-layer.panel($area)`                              | A floating panel (`popover="manual"`) in the top layer, beside its parent: never clipped, flipping where there's no room |
 | `…/top-layer-position`      | `topLayerPosition(anchor, panel, viewport, placement, rightToLeft?)`                                                          | Where a panel goes where CSS anchor positioning isn't supported: flips and the viewport clamp                            |
 | `…/date-time`               | `toIsoDate`, `toIsoTime`, `toTimestamp`, `toTimestampWithTimeZone`, `toInstant`, `parseIso`, `formatParts`, `timeZones`…      | Date and time parts (`{ year, month, day, hour, minute, second, utcTimeZone }`) as ISO, instants and any display style   |
@@ -152,7 +153,8 @@ everything below it: on the page, in one part of it, or on one piece.
 <Box
   as="section"
   variant="outlined" // filled | outlined | transparent | inline; none: plain
-  background="index" // index (the variant's own) | none (none in any state) | opaque (the tint at 100% − its alpha: what floats)
+  background="index" // index (the variant's own) | none (none in any state) | opaque (the tint at 100% − its alpha)
+  backgroundColor="background" // the background's color (any color): its 15% tint, at rest too; a filled box's fill
   color="brand" // any color; everything inside takes it
   colorStyle="black" // this box and everything inside
   corner="circle"
@@ -284,8 +286,9 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   inside it, so every sized piece is exactly 16, 32 or 48 pixels tall.
 - **`color="inherit"`** follows the parent's color (inside a filled parent: its text color, so it shows); with no
   color set a piece is index, as always.
-- **What floats** (the bar, dialogs, notifications, tips' bubbles, the date picker's panel, lists) is opaque
-  (`background="opaque"`), enabled, in its piece's variant and color (an inline piece opens an outlined panel); the bar
+- **What floats** (the bar, dialogs, notifications, tips' bubbles, the date picker's panel, lists) is active, in its
+  piece's variant and color, on the `background` color's 15% tint when outlined or transparent
+  (`backgroundColor="background"`; `floatingBackgroundColor`); a field with an error opens its panel in the error color (an inline piece opens an outlined panel); the bar
   is above every floating panel (it lives in the top layer and is raised again after each), a modal dialog above it.
   Inside a filled piece, everything without a color of its own takes the fill's text color (`insidePartProperties`).
 - **Floating panels** (lists, the date picker's panel, tips) open in the browser's top layer, so nothing that scrolls
