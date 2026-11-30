@@ -21,8 +21,10 @@ import styles from "./index.module.scss";
  *
  * It builds on Box: every base property goes to its figure (outlined index medium, padded 16) and wins over its
  * defaults. Its parts, each with every base property after the figure's look: `mark` (each bar in
- * its series' color, its corners the corner style's: filled on a filled chart, else transparent in its pressed tint,
- * filling while hovered or reached; see `markProperties`), `legendBox`, `legendItem` and `bubble` (the tip).
+ * its series' color, its corners the corner style's: filled on a filled chart, the others turning transparent while
+ * one is hovered or reached; else transparent in its pressed tint, filling while hovered or reached; hovering a legend
+ * entry focuses every bar of its series, and its swatch follows; see `markProperties`), `legendBox`, `legendItem` and
+ * `bubble` (the tip).
  *
  * @example
  * <BarChart label="Sales" labels={["Jan", "Feb"]} series={[{ label: "Shop", values: [10, 40] }]} currency="EUR" />
@@ -125,6 +127,7 @@ export function BarChart({
     <ChartFrame
       {...base}
       tips={items.map((item) => seriesTip(labels, series, item.category, item.series, text))}
+      groups={items.map((item) => item.series)}
       {...(legend && { entries: series.map((each, index) => ({ label: each.label, color: colors[index]! })) })}
       table={seriesTable(labels, series, text)}
       draw={draw}

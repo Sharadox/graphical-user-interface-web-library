@@ -625,19 +625,19 @@ uploading.
 | `…/countdown`         | `Countdown({ to, locale?, onEnd?, announce?, endLabel?, …look })`, `formatCountdown`, `countdownDuration`, `countdownAnnouncement`, `isCheckpoint`                        | Counts down to a time in a `time` element, `mm:ss` or `h:mm:ss`; heard only at checkpoints                                          |
 | `…/file-drop`         | `FileDrop({ label, description?, accept?, multiple?, maxSize?, maxFiles?, onFiles, onReject?, errors?, showFiles?, … })`, `acceptsFile`, `sortFiles`, `formatFileSize`    | A drop zone with a real file input behind its choose button; active while files are over it; messages for files turned away         |
 | `…/crop-rectangle`    | `cropRectangle(picture, aspectRatio, zoom, center)`, `roundRectangle(rectangle, picture)`                                                                                 | The part of a picture a crop frame shows, held inside it                                                                            |
-| `…/picture-picker`    | `PicturePicker({ name, chooseLabel, frameLabel, zoomLabel, saveLabel, cancelLabel, shape?, aspectRatio?, outputWidth?, type?, onCrop, … })`                               | Picks a picture (a FileDrop), crops it in a frame (drag, pinch, wheel, range, keys), previews it in an Avatar, hands out a Blob     |
+| `…/picture-picker`    | `PicturePicker({ chooseLabel, frameLabel, zoomLabel, zoomOutLabel, zoomInLabel, saveLabel, cancelLabel, aspectRatio?, outputWidth?, type?, onCrop, … })`                  | Picks a picture (a FileDrop), crops it in a square frame (drag, pinch, wheel, zoom slider and −/+ buttons, keys), hands out a Blob  |
 | `…/side-menu`         | `SideMenu({ label, items (id, label, icon?), orientation?, rootMargin?, onCurrentChange?, …base })`                                                                       | The application area's sticky menu: glides to its page's sections, marks the one being read                                         |
 | `…/notification-bell` | `NotificationBell({ label, notifications (id, message, color?, time, read?), emptyLabel, unreadLabel, onRead?, onReadAll?, onClear?, … })`, `relativeTime`, `unreadCount` | A bell with the unread count that opens the latest notifications in a panel beside it                                               |
 | `…/color-icon`        | `colorIcon(color)`, `colorRole(color)`                                                                                                                                    | The role colors' icons (success, information, warn, error) and roles (alert for warn and error), shared by notifications and alerts |
 
-| Piece            | Main box (takes the base properties) | Parts                                                                                        |
-| ---------------- | ------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Alert            | the message                          | `contentBox`, `body`, `actionsBox`, `closeButton`                                            |
-| Countdown        | the `time`                           | —                                                                                            |
-| FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                             |
-| PicturePicker    | its column                           | `dropZone`, `frame`, `zoomBox`, `preview`, `saveButton`, `cancelButton`                      |
-| SideMenu         | the `nav`                            | `list`, `item`                                                                               |
-| NotificationBell | the bell button                      | `panel`, `header`, `indicator`, `list`, `item`, `readButton`, `readAllButton`, `clearButton` |
+| Piece            | Main box (takes the base properties) | Parts                                                                                                       |
+| ---------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Alert            | the message                          | `contentBox`, `body`, `actionsBox`, `closeButton`                                                           |
+| Countdown        | the `time`                           | —                                                                                                           |
+| FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                                            |
+| PicturePicker    | its column                           | `dropZone`, `frame`, `zoomBox`, `zoomOutButton`, `zoomSlider`, `zoomInButton`, `saveButton`, `cancelButton` |
+| SideMenu         | the `nav`                            | `list`, `item`                                                                                              |
+| NotificationBell | the bell button                      | `panel`, `header`, `indicator`, `list`, `item`, `readButton`, `readAllButton`, `clearButton`                |
 
 ```tsx
 <Alert color="error" title="Couldn't Save" actions={<Button>Try Again</Button>} onClose={hide} closeLabel="Dismiss">
@@ -651,9 +651,9 @@ uploading.
   maxSize={5_000_000} errors={{ type: "Only pictures and PDFs.", size: "Up to 5 MB.", count: "Up to 3 files." }}
   showFiles onFiles={setFiles} />
 
-<PicturePicker name={account.name} chooseLabel="Choose a Picture" dropLabel="Drop a picture here, or"
-  frameLabel="Picture: drag or use the arrow keys to move it, + and − to zoom" zoomLabel="Zoom" saveLabel="Save"
-  cancelLabel="Choose Another" shape="circle" onCrop={({ blob }) => savePicture(blob)} />
+<PicturePicker chooseLabel="Choose a Picture" dropLabel="Drop a picture here, or"
+  frameLabel="Picture: drag or use the arrow keys to move it, + and − to zoom" zoomLabel="Zoom" zoomOutLabel="Zoom Out"
+  zoomInLabel="Zoom In" saveLabel="Save" cancelLabel="Choose Another" onCrop={({ blob }) => savePicture(blob)} />
 
 <SideMenu label="On This Page" items={[{ id: "name", label: "Name", icon: "user" }, { id: "email", label: "Email" }]} />
 
@@ -676,15 +676,17 @@ uploading.
   (text and links change nothing), disabled with `disabled`. One file unless `multiple` (`maxFiles` 1). The input is
   out of sight and out of the tab order: the button is what the keyboard reaches. Messages (one per reason, passed in)
   show in an `alert` in the error color and describe the button.
-- **PicturePicker:** after a picture is chosen, the frame (outlined, the picture's own shape, 320 wide and tall at most)
-  shows the whole picture, and over it the part cropped (of `aspectRatio`; at first the largest that fits, centered),
-  outlined in cyan lines (the line's thickness and style) as each corner style would cut it, all at once: square,
-  rounded (`--rounded-corner-radius`) and circle (50%). Drag moves the crop (the pointer is captured; no page scroll on
-  touch), two fingers pinch, the wheel zooms without scrolling the page; the frame takes the focus: arrows move the crop
-  by a twentieth of it, + (or =) and − zoom by 0.25. The preview is a large Avatar whose background shows exactly the
-  part cropped (round with `shape="circle"`). Save draws the part on
-  a canvas (`outputWidth` wide, `type`, `quality`) and is busy while `onCrop`'s promise runs. The zoom is a native
-  range in the piece's color until a slider piece exists.
+- **PicturePicker:** after a picture is chosen, the frame (outlined, the picture's own shape, 320 wide and tall at most,
+  square-cornered whatever the corner style, so nothing of the picture is cut off) shows the whole picture, and over it
+  the part cropped (of `aspectRatio`; at first the largest that fits, centered), outlined in three cyan lines (the
+  line's thickness and style), one per corner style, all at once: square (0), rounded (`--rounded-corner-radius`, 4 by
+  default, however little it shows) and circle (50%). No preview. Drag moves the crop (the pointer is captured; no page
+  scroll on touch), two fingers pinch, the wheel zooms without scrolling the page; the frame takes the focus: arrows
+  move the crop by a twentieth of it, + (or =) and − zoom by 0.25. Under the frame, the zoom's row (at most 320 wide):
+  a square minus button (`zoomOutLabel`), the zoom slider (an adjustable `Progress` named `zoomLabel`, its label row
+  hidden, 1 to `maxZoom` by 0.05, read as a percent) and a square plus button (`zoomInLabel`); each button zooms by
+  0.25 and is disabled at its limit. Save draws the part on a canvas (`outputWidth` wide, `type`, `quality`) and is
+  busy while `onCrop`'s promise runs.
 - **SideMenu:** a sticky `nav` 16 under the site's bar (`--bar-inset-block-start`, else `--bar-height`), transparent
   on exactly the bar's surface (`BAR_SURFACE`: active, the background color's tint, the same glass); a row that
   scrolls across on phones and a column from 640 by default (`orientation`, per breakpoint). Items are transparent links
@@ -728,7 +730,7 @@ uploading.
 | `…/pie-chart`     | `PieChart({ label, description?, data ({ label, value, color? }[]), donut?, innerRadius?, legend? (true), legendPosition?, height?, …format, mark?, legendBox?, legendItem?, bubble?, …base })`                                                                                                                  |
 | `…/bar-chart`     | `BarChart({ label, description?, labels, series ({ label, values, color? }[]), orientation? (vertical), stacked?, axes? (true), grid? (true), legend? (several series), legendPosition?, height?, …format, parts as PieChart, …base })`                                                                          |
 | `…/line-chart`    | `LineChart({ label, description?, labels, series, area?, points? (true), axes?, grid?, legend?, legendPosition?, height?, …format, parts as PieChart, …base })`                                                                                                                                                  |
-| `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part, variant)`, `markVariant(variant)`: the frame every chart draws in; marks are filled on a filled chart, else transparent and pressed (their color's tint), the one hovered or reached filled                                                                         |
+| `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part, variant)`, `markVariant(variant, focus?)`: the frame every chart draws in; on a filled chart marks are filled and, while one is focused, every other turns transparent; on any other they rest transparent and pressed (their color's tint), the focused one filled |
 | `…/chart-palette` | `CHART_PALETTE` (index, blue, green, yellow, red, magenta, cyan), `chartColors(own, given, { filled? })`                                                                                                                                                                                                         |
 | `…/chart-paint`   | `parseGradient(css)`, `gradientLine(angle, width, height)`: a gradient color's CSS gradient as an SVG one                                                                                                                                                                                                        |
 | `…/chart-scale`   | `niceTicks(lowest, highest, count? (5))`, `scale(domain, range)`                                                                                                                                                                                                                                                 |
@@ -758,8 +760,13 @@ measured so they draw in real pixels at any width; their height is eight times t
 `height` is given, and their text the size's. Each series or slice takes its own `color`, else the palette in
 `CHART_PALETTE`'s order starting from the chart's color (or the `mark` part's); on a filled chart, where its own
 color would vanish, the first is the text on its fill (`inherit`), then the palette without the fill's color or index
-(the legend, drawn on the fill, takes its text too). Each mark (slice, bar, point) is a box drawn in SVG: filled by
-default, any variant, following the hover state. A gradient color (`rainbow`) paints its marks and lines with its
+(the legend, drawn on the fill, takes its text too). Each mark (slice, bar, point, line, area, legend swatch) is a box
+drawn in SVG, following the focus: hovering a mark or reaching it with the keyboard focuses it (a line chart's whole
+series: its points, line and area), and hovering a legend entry focuses its series (every bar of it). On a filled
+chart the marks are filled, and while one is focused every other turns transparent (its pressed tint), so the focused
+one stands out; on any other variant they rest transparent in their pressed tint, and the focused one fills. A line
+chart's lines keep their color at rest on every variant (they dim only on a filled chart while another series is
+focused), and its areas rest transparent on every variant, filling while their series is focused. A gradient color (`rainbow`) paints its marks and lines with its
 gradient: SVG can't paint with a CSS gradient, so the frame reads the box's computed gradient back
 (`--box-background-image`, else `--current-color-gradient`) and draws it as an SVG `linearGradient` across the drawing
 (`chart-paint`: `parseGradient`, `gradientLine`). With the legend beside it (`start`, `end`), the drawing keeps at

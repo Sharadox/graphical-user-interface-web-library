@@ -17,6 +17,35 @@ test("on a filled chart, every mark is filled", () => {
   expect(markProperties({ state: "hover" }, {}, "filled")).toMatchObject({ variant: "filled", state: "hover" });
 });
 
+test("on a filled chart, while one mark is focused, every other turns transparent to focus it", () => {
+  expect(markProperties({ state: "hover", "data-chart-focus": "self" }, {}, "filled")).toMatchObject({
+    variant: "filled",
+    state: "hover",
+  });
+  expect(markProperties({ state: "index", "data-chart-focus": "other" }, {}, "filled")).toMatchObject({
+    variant: "transparent",
+    state: "active",
+    "data-chart-focus": "other",
+  });
+});
+
+test("off a fill, a mark focused without the pointer on it (its series, from the legend) fills too", () => {
+  expect(markProperties({ state: "index", "data-chart-focus": "self" }, {}, "outlined")).toMatchObject({
+    variant: "filled",
+    state: "active",
+  });
+  expect(markProperties({ state: "index", "data-chart-focus": "other" }, {}, "outlined")).toMatchObject({
+    variant: "transparent",
+  });
+});
+
+test("the focus per breakpoint: on a filled one the others go transparent, on the rest the focused fills", () => {
+  const variant = { base: "outlined", 960: "filled" };
+  expect(markVariant(variant, "other")).toEqual({ base: "transparent", 960: "transparent" });
+  expect(markVariant(variant, "self")).toEqual({ base: "filled", 960: "filled" });
+  expect(markVariant("filled", "other")).toBe("transparent");
+});
+
 test("a variant per breakpoint: filled where the chart is, transparent elsewhere", () => {
   expect(markVariant({ base: "outlined", 960: "filled" })).toEqual({ base: "transparent", 960: "filled" });
   expect(markVariant("filled")).toBe("filled");

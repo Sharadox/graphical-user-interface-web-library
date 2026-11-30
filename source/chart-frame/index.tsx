@@ -17,7 +17,7 @@ import {
 } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BoxVariant, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type { ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import type { ChartFocus, ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
 import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
 import type { ChartGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint/type";
 import {
@@ -32,13 +32,18 @@ import styles from "./index.module.scss";
 const FALLBACK = { width: 480, height: 256, fontSize: 14, rightToLeft: false };
 
 /**
- * A mark's variant on a chart of a variant (each breakpoint's): filled on a filled chart, transparent on any other.
+ * A mark's variant on a chart of a variant (each breakpoint's), given its focus (`ChartFocus`: none, `self` while it or
+ * its series is hovered or reached, `other` while another is): on a filled chart filled, unless another is focused
+ * (then transparent, so the focused one stands out); on any other transparent, unless it is focused (then filled).
  *
  * @example
  * markVariant({ base: "outlined", 960: "filled" }); // { base: "transparent", 960: "filled" }
+ * markVariant("filled", "other"); // "transparent"
+ * markVariant("outlined", "self"); // "filled"
  */
-export function markVariant(variant: unknown): Responsive<BoxVariant> {
-  const of = (each: unknown): BoxVariant => (each === "filled" ? "filled" : "transparent");
+export function markVariant(variant: unknown, focus?: ChartFocus): Responsive<BoxVariant> {
+  const of = (each: unknown): BoxVariant =>
+    (each === "filled" ? focus !== "other" : focus === "self") ? "filled" : "transparent";
   if (typeof variant !== "object" || variant === null) return of(variant);
   return Object.fromEntries(
     Object.entries(variant).map(([width, each]) => [width, of(each)]),
@@ -46,11 +51,12 @@ export function markVariant(variant: unknown): Responsive<BoxVariant> {
 }
 
 /**
- * A mark's properties (a slice, a bar, a point, an area) on a chart of `variant`: at rest, the chart's look
- * (`markVariant`: filled on a filled chart, else transparent) pressed (`active`), so a transparent mark shows its
- * color's pressed tint; the one interacted with (its item's state `hover`: the pointer on it, or the keyboard on its
- * tip) filled and hovered. Then the mark part's (its look, its state), which win, its item's place and hover joining
- * the part's handlers.
+ * A mark's properties (a slice, a bar, a point, a line, an area, a legend's swatch) on a chart of `variant`, from
+ * its item (`canvas.item`) or its series' focus (`canvas.focus`): its look (`markVariant`: on a filled chart filled,
+ * turning transparent while another is focused; on any other transparent, filling while it is focused) pressed
+ * (`active`), so a transparent mark shows its color's pressed tint; the one under the pointer or the keyboard (its
+ * item's state `hover`) hovered. Then the mark part's (its look, its state), which win, its item's place and hover
+ * joining the part's handlers.
  *
  * @example
  * <Box as="rect" {...markProperties(canvas.item(index), partProperties(base, mark), base.variant)} color={colors[index]} />
@@ -58,11 +64,12 @@ export function markVariant(variant: unknown): Responsive<BoxVariant> {
 export function markProperties(item: Record<string, unknown>, part: PartProperties, variant: unknown): PartProperties {
   const { state, ...own } = item;
   const interacted = state === "hover";
+  const focus = interacted ? "self" : (own["data-chart-focus"] as ChartFocus | undefined);
   const style = own.style !== undefined && {
     style: { ...(part.style as CSSProperties), ...(own.style as CSSProperties) },
   };
   return {
-    variant: interacted ? "filled" : markVariant(variant),
+    variant: markVariant(variant, focus),
     state: interacted ? "hover" : "active",
     ...ownProperties(part, own),
     ...style,
@@ -90,7 +97,9 @@ function readPaints(drawing: SVGSVGElement): Record<string, ChartGradient> {
  * role `img`, named by the chart's label and described by its description, as wide as the frame and as tall as its
  * height, eight times the size's by default, measured so the chart draws in real pixels), its legend, a tip showing
  * the value of the mark the pointer is on or the keyboard reached (the arrows go from one mark to the next, Home and
- * End to the first and the last, Escape hides it), and the numbers as a table only screen readers read.
+ * End to the first and the last, Escape hides it), and the numbers as a table only screen readers read. The mark
+ * hovered or reached is focused (`canvas.item`), and so is its series (`canvas.focus`, by `groups`); hovering a legend
+ * entry focuses its series too. Each legend swatch is a mark of its series (`markProperties`).
  *
  * It builds on Box: every base property goes to the figure and wins over its defaults. Its parts, each with every base
  * property after the figure's color, color style, corner, line, size and glass: `legendBox`, `legendItem` and
@@ -110,6 +119,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
     bubble,
     tips,
     entries,
+    groups,
     table,
     draw,
     ...base
@@ -118,6 +128,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
   const bubbleElement = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState(FALLBACK);
   const [active, setActive] = useState<number | undefined>(undefined);
+  const [hoveredEntry, setHoveredEntry] = useState<number | undefined>(undefined);
   const id = useId();
   useLayoutEffect(() => {
     const element = plot.current!;
@@ -147,19 +158,28 @@ export function ChartFrame(properties: ChartFrameProperties) {
   useLayoutEffect(() => {
     const next = readPaints(drawingElement.current!);
     setPaints((previous) => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next));
-  }, [properties, size, active]);
+  }, [properties, size, active, hoveredEntry]);
+  const open = active !== undefined;
   const paintId = (name: string) => `${id.replace(/[^\w-]/g, "")}-paint-${name}`;
   const paint = (name: string, property: `--${string}`) => ({
     "data-chart-paint": name,
     ...(paints[name] && { style: { [property]: `url(#${paintId(name)})` } as CSSProperties }),
   });
-  const open = active !== undefined;
   useTopLayer(bubbleElement, open, { placement: { horizontal: "center", vertical: "start" } });
+  // What is focused: the item under the pointer or the keyboard, and the series of the legend entry hovered.
+  const groupOf = (index: number) => groups?.[index] ?? index;
+  const focusedGroup = hoveredEntry ?? (open ? groupOf(active) : undefined);
+  const focusing = open || hoveredEntry !== undefined;
+  const focusOf = (self: boolean) =>
+    focusing ? { "data-chart-focus": (self ? "self" : "other") satisfies ChartFocus } : {};
+  const focus = (group: number) => focusOf(group === focusedGroup);
   const drawing = draw({
     ...size,
+    focus,
     item: (index) => ({
       "data-chart-item": index,
       ...paint(`item-${index}`, "--chart-mark-paint"),
+      ...focusOf(index === active || groupOf(index) === hoveredEntry),
       state: active === index ? "hover" : "index",
       onPointerEnter: () => setActive(index),
       onPointerLeave: () => setActive(undefined),
@@ -204,10 +224,19 @@ export function ChartFrame(properties: ChartFrameProperties) {
           as="li"
           key={index}
           gap={4}
-          {...insidePartProperties(base, legendItem)}
+          {...ownProperties(insidePartProperties(base, legendItem), {
+            onPointerEnter: () => setHoveredEntry(index),
+            onPointerLeave: () => setHoveredEntry(undefined),
+          })}
           className={classNames(styles.entry, legendItem?.className)}
         >
-          <Box as="span" variant="filled" color={entry.color} aria-hidden="true" className={styles.swatch} />
+          <Box
+            as="span"
+            {...markProperties(focus(index), {}, base.variant)}
+            color={entry.color}
+            aria-hidden="true"
+            className={styles.swatch}
+          />
           {entry.label}
         </Box>
       ))}

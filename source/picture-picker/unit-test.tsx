@@ -14,13 +14,6 @@ beforeEach(() => {
   made = 0;
   URL.createObjectURL = () => `blob:picture-${++made}`;
   URL.revokeObjectURL = (address: string) => void revoked.push(address);
-  // The avatar loads its picture apart, to know whether it fails.
-  vi.stubGlobal(
-    "Image",
-    class {
-      set src(_value: string) {}
-    },
-  );
 });
 
 afterEach(() => {
@@ -34,11 +27,12 @@ const PICTURE = new File(["picture"], "ana.png", { type: "image/png" });
 function Picker(properties: Partial<PicturePickerProperties>) {
   return (
     <PicturePicker
-      name="Ana"
       chooseLabel="Choose a Picture"
       dropLabel="Drop a picture here"
       frameLabel="Picture: drag or use the arrow keys to move it, + and − to zoom"
       zoomLabel="Zoom"
+      zoomOutLabel="Zoom Out"
+      zoomInLabel="Zoom In"
       saveLabel="Save"
       cancelLabel="Choose Another"
       onCrop={() => {}}
@@ -51,8 +45,10 @@ const zone = () => document.querySelector<HTMLElement>("[data-file-drop]")!;
 const frame = () => screen.getByRole("group", { name: /Picture: drag/ });
 const image = () => frame().querySelector("img")!;
 const crop = () => frame().querySelector<HTMLElement>("[data-picture-crop]")!;
-const zoom = () => screen.getByLabelText("Zoom") as HTMLInputElement;
-const preview = () => screen.getByRole("img", { name: "Ana" });
+const zoom = () => screen.getByRole("slider", { name: "Zoom" });
+const zoomValue = () => zoom().getAttribute("aria-valuenow");
+const zoomOut = () => screen.getByRole("button", { name: "Zoom Out" });
+const zoomIn = () => screen.getByRole("button", { name: "Zoom In" });
 
 /** Chooses the picture and lets it load at a size. */
 function choose(width = 400, height = 200) {
@@ -79,7 +75,7 @@ test("first a drop zone for one picture, nothing else", () => {
   expect(screen.getByRole("alert").textContent).toBe("Too big.");
 });
 
-test("a chosen picture shows whole in a frame, its largest square, centered, outlined on it; the preview shows the same", () => {
+test("a chosen picture shows whole in a frame, its largest square, centered, outlined on it; no preview", () => {
   render(<Picker />);
   fireEvent.drop(zone(), { dataTransfer: { files: [PICTURE] } });
   expect(image().getAttribute("src")).toBe("blob:picture-1");
@@ -88,12 +84,13 @@ test("a chosen picture shows whole in a frame, its largest square, centered, out
   expect((frame() as HTMLElement).style.aspectRatio).toBe("1 / 1");
   expect(frame().querySelector("[data-picture-crop]")).toBeNull();
   // Until it loads, nothing can be done with it.
-  expect(zoom().disabled).toBe(true);
+  expect(zoom().getAttribute("aria-disabled")).toBe("true");
+  expect([zoomOut(), zoomIn()].map((button) => button.hasAttribute("disabled"))).toEqual([true, true]);
   expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
   Object.defineProperty(image(), "naturalWidth", { value: 400, configurable: true });
   Object.defineProperty(image(), "naturalHeight", { value: 200, configurable: true });
   fireEvent.load(image());
-  expect(zoom().disabled).toBe(false);
+  expect(zoom().hasAttribute("aria-disabled")).toBe(false);
   // The whole picture, the frame its shape.
   expect(styleOf(image())).toEqual({ width: "", height: "", left: "", top: "" });
   expect((frame() as HTMLElement).style.aspectRatio).toBe("400 / 200");
@@ -101,21 +98,47 @@ test("a chosen picture shows whole in a frame, its largest square, centered, out
   // The part it crops, outlined over it.
   expect(styleOf(crop())).toEqual({ width: "50%", height: "100%", left: "25%", top: "0%" });
   expect(frame().getAttribute("tabindex")).toBe("0");
-  expect(preview().getAttribute("data-size")).toBe("large");
-  expect((preview() as HTMLElement).style.getPropertyValue("--avatar-picture")).toBe('url("blob:picture-1")');
-  expect((preview() as HTMLElement).style.backgroundSize).toBe("auto, 200% 100%, auto");
-  expect((preview() as HTMLElement).style.backgroundPosition).toBe("0px 0px, 50% 0%, 0px 0px");
+  expect(document.querySelector("[data-picture-preview]")).toBeNull();
+  expect(screen.queryByRole("img")).toBeNull();
 });
 
-test("the zoom range zooms in around the center, up to maxZoom", () => {
+test("the zoom slider (the library's own) zooms in around the center, up to maxZoom", () => {
   render(<Picker maxZoom={3} />);
   choose();
-  expect(zoom().min).toBe("1");
-  expect(zoom().max).toBe("3");
+  expect(zoom().getAttribute("aria-valuemin")).toBe("1");
+  expect(zoom().getAttribute("aria-valuemax")).toBe("3");
   expect(zoom().getAttribute("aria-valuetext")).toBe("100%");
-  fireEvent.change(zoom(), { target: { value: "2" } });
+  expect(zoom().closest("[data-picture-zoom]")).not.toBeNull();
+  fireEvent.keyDown(zoom(), { key: "End" });
+  expect(zoomValue()).toBe("3");
+  fireEvent.keyDown(zoom(), { key: "Home" });
+  fireEvent.keyDown(zoom(), { key: "ArrowRight" });
+  // The slider moves by a twentieth.
+  expect(zoomValue()).toBe("1.05");
+  fireEvent.keyDown(zoom(), { key: "Home" });
+  for (let press = 0; press < 4; press++) fireEvent.click(zoomIn());
   expect(styleOf(crop())).toEqual({ width: "25%", height: "50%", left: "37.5%", top: "25%" });
   expect(zoom().getAttribute("aria-valuetext")).toBe("200%");
+});
+
+test("a minus button before the slider and a plus after it, each disabled at its limit", () => {
+  render(<Picker maxZoom={1.5} />);
+  choose();
+  const row = zoom().closest("[data-picture-zoom]")!;
+  const buttons = [...row.querySelectorAll("button")];
+  expect(buttons).toEqual([zoomOut(), zoomIn()]);
+  expect(zoomOut().compareDocumentPosition(zoom()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(zoom().compareDocumentPosition(zoomIn()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect([zoomOut(), zoomIn()].map((button) => button.hasAttribute("disabled"))).toEqual([true, false]);
+  fireEvent.click(zoomIn());
+  expect(zoomValue()).toBe("1.25");
+  expect([zoomOut(), zoomIn()].map((button) => button.hasAttribute("disabled"))).toEqual([false, false]);
+  fireEvent.click(zoomIn());
+  expect(zoomValue()).toBe("1.5");
+  expect([zoomOut(), zoomIn()].map((button) => button.hasAttribute("disabled"))).toEqual([false, true]);
+  fireEvent.click(zoomOut());
+  fireEvent.click(zoomOut());
+  expect(zoomValue()).toBe("1");
 });
 
 test("the arrow keys move the crop, + and − zoom, within the picture's edges", () => {
@@ -123,7 +146,7 @@ test("the arrow keys move the crop, + and − zoom, within the picture's edges",
   choose();
   fireEvent.keyDown(frame(), { key: "+" });
   // Zoom 1.25: a 160-pixel square around the center.
-  expect(zoom().value).toBe("1.25");
+  expect(zoomValue()).toBe("1.25");
   fireEvent.keyDown(frame(), { key: "ArrowRight" });
   // The square moves right, by a twentieth of it.
   expect(styleOf(crop()).left).toBe(`${((120 + 8) / 400) * 100}%`);
@@ -136,9 +159,9 @@ test("the arrow keys move the crop, + and − zoom, within the picture's edges",
   expect(styleOf(crop()).top).toBe(`${(20 / 200) * 100}%`);
   fireEvent.keyDown(frame(), { key: "-" });
   fireEvent.keyDown(frame(), { key: "-" });
-  expect(zoom().value).toBe("1");
+  expect(zoomValue()).toBe("1");
   fireEvent.keyDown(frame(), { key: "=" });
-  expect(zoom().value).toBe("1.25");
+  expect(zoomValue()).toBe("1.25");
   const other = fireEvent.keyDown(frame(), { key: "a" });
   expect(other).toBe(true);
 });
@@ -159,11 +182,11 @@ test("dragging moves the crop with the pointer; two fingers pinch to zoom", () =
   fireEvent.pointerDown(frame(), { pointerId: 2, clientX: 160, clientY: 50 });
   fireEvent.pointerMove(frame(), { pointerId: 2, clientX: 260, clientY: 50 });
   // From 100 apart to 200 apart: twice the zoom.
-  expect(zoom().value).toBe("2.5");
+  expect(zoomValue()).toBe("2.5");
   fireEvent.pointerUp(frame(), { pointerId: 2 });
   fireEvent.pointerCancel(frame(), { pointerId: 1 });
   fireEvent.pointerMove(frame(), { pointerId: 1, clientX: 0, clientY: 0 });
-  expect(zoom().value).toBe("2.5");
+  expect(zoomValue()).toBe("2.5");
 });
 
 test("the wheel zooms, without scrolling the page", () => {
@@ -172,9 +195,9 @@ test("the wheel zooms, without scrolling the page", () => {
   const up = new WheelEvent("wheel", { deltaY: -100, cancelable: true });
   act(() => void frame().dispatchEvent(up));
   expect(up.defaultPrevented).toBe(true);
-  expect(Number(zoom().value)).toBeCloseTo(Math.exp(0.2));
+  expect(Number(zoomValue())).toBeCloseTo(Math.exp(0.2));
   act(() => void frame().dispatchEvent(new WheelEvent("wheel", { deltaY: 10_000, cancelable: true })));
-  expect(zoom().value).toBe("1");
+  expect(zoomValue()).toBe("1");
 });
 
 test("before the picture loads, moving and zooming do nothing", () => {
@@ -183,7 +206,7 @@ test("before the picture loads, moving and zooming do nothing", () => {
   fireEvent.keyDown(frame(), { key: "+" });
   act(() => void frame().dispatchEvent(new WheelEvent("wheel", { deltaY: -100, cancelable: true })));
   fireEvent.pointerDown(frame(), { pointerId: 1, clientX: 0, clientY: 0 });
-  expect(zoom().value).toBe("1");
+  expect(zoomValue()).toBe("1");
 });
 
 test("Save crops it on a canvas at the output size and type, and hands out the blob, the rectangle and the file", async () => {
@@ -251,16 +274,15 @@ test("the crop is outlined in cyan lines as each corner style would cut it: squa
   const sheet = compiledStyle("picture-picker");
   expect(sheet).toMatch(/\.outline\)? \{[^}]*border: var\(--line-thickness\) var\(--line-style\) var\(--cyan-color\)/);
   expect(sheet).toMatch(/\[data-crop-corner=square\]\)? \{[^}]*border-radius: 0/);
-  expect(sheet).toMatch(/\[data-crop-corner=rounded\]\)? \{[^}]*border-radius: var\(--rounded-corner-radius\)/);
+  // The rounded one has the rounded corner style's own radius (4 by default), however little it shows.
+  expect(sheet).toMatch(/\[data-crop-corner=rounded\] \{[^}]*border-radius: var\(--rounded-corner-radius, 4px\)/);
   expect(sheet).toMatch(/\[data-crop-corner=circle\]\)? \{[^}]*border-radius: 50%/);
   // The whole picture in the frame, never wider than 320 nor taller.
   expect(sheet).toMatch(/\.frame \{[^}]*inline-size: min\(320px, 100%, 320px \* var\(--picture-ratio, 1\)\)/);
-});
-
-test("shape circle rounds the preview", () => {
-  render(<Picker shape="circle" />);
-  choose();
-  expect(preview().getAttribute("data-style-corner")).toBe("circle");
+  // Square, whatever the corner style: nothing of the picture (nor of the square outline) is cut off.
+  expect(sheet).toMatch(/\.frame \{[^}]*border-radius: 0/);
+  // Plain classes: no zero-weight default to lose to a reset.
+  expect(sheet).toMatch(/(^|\})\s*\.outline \{/);
 });
 
 test("it builds on Box: every base property reaches its column and wins over its defaults", () => {
@@ -292,9 +314,20 @@ test("its parts build on Box", () => {
     chosen(() => document.querySelector("[data-picture-zoom]")!),
   );
   buildsOnBox(
-    (preview) => <Picker preview={preview} />,
-    chosen(() => document.querySelector("[data-picture-preview]")!),
+    (zoomSlider) => <Picker zoomSlider={zoomSlider} />,
+    chosen(() => document.querySelector("[data-picture-zoom] [data-track]")!),
+    // The track holds only its fill; a description is the slider's (its thumb's), as on any adjustable Progress.
+    { without: ["prefix", "suffix", "icon", "aria-describedby"] },
   );
+  for (const [part, name] of [
+    ["zoomOutButton", "Zoom Out"],
+    ["zoomInButton", "Zoom In"],
+  ] as const)
+    buildsOnBox(
+      (look) => <Picker {...{ [part]: look }} />,
+      chosen(() => screen.getByRole("button", { name })),
+      { without: ["as"] },
+    );
   buildsOnBox(
     (saveButton) => <Picker saveButton={saveButton} />,
     chosen(() => document.querySelector("[data-picture-save]")!),
@@ -310,4 +343,10 @@ test("its parts build on Box", () => {
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Picker color={undefined} />);
   expect(container.firstElementChild!.getAttribute("data-color")).toBe("index");
+});
+
+test("a description given to the zoom slider describes the slider itself", () => {
+  render(<Picker zoomSlider={{ "aria-describedby": "zoom-help" }} />);
+  choose();
+  expect(zoom().getAttribute("aria-describedby")).toBe("zoom-help");
 });

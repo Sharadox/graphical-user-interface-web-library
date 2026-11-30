@@ -52,6 +52,76 @@ test("off a fill, bars rest transparent in their pressed tint; only the one hove
   ]);
 });
 
+const variants = (elements: Element[]) => elements.map((element) => element.getAttribute("data-variant"));
+const swatches = (container: HTMLElement) => [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
+const entries = (container: HTMLElement) => [...container.querySelector("[data-legend]")!.children];
+
+test("filled, hovering a bar turns every other transparent to focus it; leaving fills them all again", () => {
+  const { container } = render(<BarChart label="Sales" labels={labels} series={series} variant="filled" />);
+  fireEvent.pointerEnter(bars(container)[2]!);
+  expect(variants(bars(container))).toEqual(["transparent", "transparent", "filled", ...Array(3).fill("transparent")]);
+  expect(bars(container)[2]!.getAttribute("data-state")).toBe("hover");
+  // Its series' swatch stays filled, the others' turn transparent.
+  expect(variants(swatches(container))).toEqual(["filled", "transparent"]);
+  fireEvent.pointerLeave(bars(container)[2]!);
+  expect(new Set(variants(bars(container)))).toEqual(new Set(["filled"]));
+  expect(variants(swatches(container))).toEqual(["filled", "filled"]);
+  expect(bars(container).some((bar) => bar.hasAttribute("data-chart-focus"))).toBe(false);
+});
+
+test("the keyboard focuses a bar as the pointer does", () => {
+  const { container } = render(<BarChart label="Sales" labels={labels} series={series} variant="filled" />);
+  fireEvent.focus(screen.getByRole("img"));
+  fireEvent.keyDown(screen.getByRole("img"), { key: "ArrowRight" });
+  expect(variants(bars(container))).toEqual(["transparent", "filled", ...Array(4).fill("transparent")]);
+});
+
+test("off a fill, swatches rest in their pressed tint; the focused series' fills", () => {
+  const { container } = render(<BarChart label="Sales" labels={labels} series={series} />);
+  expect(variants(swatches(container))).toEqual(["transparent", "transparent"]);
+  expect(swatches(container)[0]!.getAttribute("data-state")).toBe("active");
+  fireEvent.pointerEnter(bars(container)[1]!);
+  expect(variants(swatches(container))).toEqual(["transparent", "filled"]);
+});
+
+test("hovering a legend entry focuses its series: every bar of it, and its swatch", () => {
+  const { container, rerender } = render(<BarChart label="Sales" labels={labels} series={series} />);
+  fireEvent.pointerEnter(entries(container)[1]!);
+  expect(variants(bars(container))).toEqual([
+    "transparent",
+    "filled",
+    "transparent",
+    "filled",
+    "transparent",
+    "filled",
+  ]);
+  expect(variants(swatches(container))).toEqual(["transparent", "filled"]);
+  // No tip: no single value is pointed at.
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  rerender(<BarChart label="Sales" labels={labels} series={series} variant="filled" />);
+  expect(variants(bars(container))).toEqual([
+    "transparent",
+    "filled",
+    "transparent",
+    "filled",
+    "transparent",
+    "filled",
+  ]);
+  expect(variants(swatches(container))).toEqual(["transparent", "filled"]);
+  fireEvent.pointerLeave(entries(container)[1]!);
+  expect(new Set(variants(bars(container)))).toEqual(new Set(["filled"]));
+});
+
+test("an entry's own pointer handlers run too", () => {
+  const enter = vi.fn();
+  const { container } = render(
+    <BarChart label="Sales" labels={labels} series={series} legendItem={{ onPointerEnter: enter }} />,
+  );
+  fireEvent.pointerEnter(entries(container)[0]!);
+  expect(enter).toHaveBeenCalledOnce();
+  expect(variants(bars(container)).slice(0, 2)).toEqual(["filled", "transparent"]);
+});
+
 test("a bar per category and series, standing up, each series in its color, its height its value's", () => {
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} />);
   expect(screen.getByRole("img", { name: "Sales" })).toBeTruthy();

@@ -23,8 +23,9 @@ const short = (number: number) => Number(number.toFixed(2));
  *
  * It builds on Box: every base property goes to its figure (outlined index medium, padded 16) and wins over its
  * defaults. Its parts, each with every base property after the figure's look: `mark` (each slice,
- * in its own color: filled on a filled chart, else transparent in its pressed tint, filling while hovered or reached;
- * see `markProperties`), `legendBox`, `legendItem` and `bubble` (the tip).
+ * in its own color: filled on a filled chart, the others turning transparent while one is hovered or reached (or its
+ * legend entry hovered); else transparent in its pressed tint, filling while focused; its swatch follows it; see
+ * `markProperties`), `legendBox`, `legendItem` and `bubble` (the tip).
  *
  * @example
  * <PieChart label="Spending" donut currency="EUR" data={[{ label: "Rent", value: 800 }, { label: "Food", value: 300 }]} />

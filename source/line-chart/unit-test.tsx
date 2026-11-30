@@ -33,13 +33,13 @@ test("a gradient color paints its line (and its points) with its gradient", () =
   const { container } = render(
     <LineChart label="Traffic" labels={labels} series={[{ ...series[0]!, color: "rainbow" }, series[1]!]} />,
   );
-  const [rainbow, plain] = [...container.querySelectorAll<SVGElement>("[data-series]")];
-  expect(rainbow!.style.getPropertyValue("--chart-line-paint")).toMatch(/^url\(#[\w-]+\)$/);
-  expect(plain!.style.getPropertyValue("--chart-line-paint")).toBe("");
+  const [rainbow, plain] = [...container.querySelectorAll<SVGElement>("[data-line]")];
+  expect(rainbow!.style.getPropertyValue("--chart-mark-paint")).toMatch(/^url\(#[\w-]+\)$/);
+  expect(plain!.style.getPropertyValue("--chart-mark-paint")).toBe("");
   // Its points read the box's own paint first, else the color's.
   expect(points(container)[0]!.getAttribute("style")).toMatch(/--chart-mark-paint: url\(#[\w-]+\)/);
   expect(compiledStyle("line-chart")).toMatch(
-    /\.line \{[^}]*stroke: var\(--chart-line-paint, var\(--current-background-color\)\)/,
+    /\.line \{[^}]*stroke: var\(--chart-mark-paint, var\(--box-background\)\)/,
   );
 });
 
@@ -96,8 +96,8 @@ test("a line per series through a point on each value, each series in its color"
   expect(number(monday!, "cx")).toBeLessThan(number(tuesday!, "cx"));
   expect(number(tuesday!, "cy")).toBeLessThan(number(wednesday!, "cy"));
   expect(number(monday!, "r")).toBeGreaterThan(0);
-  // Points are dots on their line: filled, as the line is, on every variant.
-  expect(monday!.getAttribute("data-variant")).toBe("filled");
+  // Points are marks: off a fill, transparent in their pressed tint at rest.
+  expect(monday!.getAttribute("data-variant")).toBe("transparent");
   expect(monday!.getAttribute("data-state")).toBe("active");
   fireEvent.pointerEnter(monday!);
   expect(monday!.getAttribute("data-state")).toBe("hover");
@@ -149,7 +149,8 @@ test("the frame and each point build on Box", () => {
 
 test("its style: lines in their color, areas in its tint, drawn in only where motion is welcome", () => {
   const sheet = compiledStyle("line-chart");
-  expect(sheet).toMatch(/stroke: var\(--chart-line-paint, var\(--current-background-color\)\)/);
+  expect(sheet).toMatch(/stroke: var\(--chart-mark-paint, var\(--box-background\)\)/);
+  expect(sheet).toMatch(/\.line \{[^}]*transition:[^}]*stroke/);
   expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
   expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
 });
@@ -158,4 +159,70 @@ test("no categories: no line, no area, no point", () => {
   const { container } = render(<LineChart label="Nothing" labels={[]} series={series} area />);
   expect(points(container)).toHaveLength(0);
   expect(container.querySelector("[data-area]")).toBeNull();
+});
+
+const variants = (elements: Element[]) => elements.map((element) => element.getAttribute("data-variant"));
+const look = (container: HTMLElement) => ({
+  points: variants(points(container)),
+  lines: variants([...container.querySelectorAll("[data-line]")]),
+  areas: variants([...container.querySelectorAll("[data-area]")]),
+  swatches: variants([...container.querySelectorAll('[data-legend] [aria-hidden="true"]')]),
+});
+const three = (variant: string) => Array(3).fill(variant);
+
+test("off a fill, hovering a point focuses its series: its points, its area and its swatch fill; lines stay", () => {
+  const { container } = render(<LineChart label="Traffic" labels={labels} series={series} area />);
+  expect(look(container)).toEqual({
+    points: three("transparent").concat(three("transparent")),
+    lines: ["filled", "filled"],
+    areas: ["transparent", "transparent"],
+    swatches: ["transparent", "transparent"],
+  });
+  fireEvent.pointerEnter(points(container)[1]!);
+  expect(look(container)).toEqual({
+    points: three("filled").concat(three("transparent")),
+    lines: ["filled", "filled"],
+    areas: ["filled", "transparent"],
+    swatches: ["filled", "transparent"],
+  });
+  expect(points(container)[1]!.getAttribute("data-state")).toBe("hover");
+  expect(points(container)[0]!.getAttribute("data-state")).toBe("active");
+});
+
+test("filled, hovering a point turns every other series transparent: its points, line, area and swatch", () => {
+  const { container } = render(<LineChart label="Traffic" labels={labels} series={series} area variant="filled" />);
+  expect(look(container)).toEqual({
+    points: three("filled").concat(three("filled")),
+    lines: ["filled", "filled"],
+    areas: ["transparent", "transparent"],
+    swatches: ["filled", "filled"],
+  });
+  fireEvent.pointerEnter(points(container)[4]!);
+  expect(look(container)).toEqual({
+    points: three("transparent").concat(three("filled")),
+    lines: ["transparent", "filled"],
+    areas: ["transparent", "filled"],
+    swatches: ["transparent", "filled"],
+  });
+  expect(container.querySelector("[data-line]")!.getAttribute("data-chart-focus")).toBe("other");
+});
+
+test("hovering a legend entry focuses its series", () => {
+  const { container } = render(<LineChart label="Traffic" labels={labels} series={series} variant="filled" />);
+  fireEvent.pointerEnter(container.querySelector("[data-legend]")!.children[1]!);
+  expect(look(container).points).toEqual(three("transparent").concat(three("filled")));
+  expect(look(container).lines).toEqual(["transparent", "filled"]);
+  expect(screen.queryByRole("tooltip")).toBeNull();
+});
+
+test("a chart filled only at some widths dims the other lines only there", () => {
+  const { container } = render(
+    <LineChart label="Traffic" labels={labels} series={series} variant={{ base: "outlined", 960: "filled" }} />,
+  );
+  fireEvent.pointerEnter(points(container)[4]!);
+  const [other, focused] = [...container.querySelectorAll("[data-line]")];
+  expect(other!.getAttribute("data-variant")).toBe("filled");
+  expect(other!.getAttribute("data-variant-960")).toBe("transparent");
+  expect(focused!.getAttribute("data-variant")).toBe("filled");
+  expect(focused!.hasAttribute("data-variant-960")).toBe(false);
 });

@@ -13,27 +13,24 @@ export interface CroppedPicture {
   file: File;
 }
 
-/** A preview's shape: the interface's corner style, or a circle (the ellipse inside the crop when it isn't square). */
-export type PictureShape = "square" | "circle";
-
 /** A picture picker builds on Box: every base property (its main box is its column), its own, and its parts'. */
 export interface PicturePickerProperties extends Omit<BaseProperties, "children"> {
-  /** Whose picture (an account's Name): names the preview. */
-  name: string;
   /** The drop zone's button ("Choose a Picture"). */
   chooseLabel: string;
   /** What the drop zone says ("Drop a picture here, or"). */
   dropLabel?: ReactNode;
   /** The frame's name, with how to use it ("Picture: drag or use the arrow keys to move it, + and − to zoom"). */
   frameLabel: string;
-  /** The zoom control's label ("Zoom"). */
+  /** The zoom slider's name, heard, not seen ("Zoom"). */
   zoomLabel: string;
+  /** The button before the slider that zooms out a quarter ("Zoom Out"). */
+  zoomOutLabel: string;
+  /** The button after the slider that zooms in a quarter ("Zoom In"). */
+  zoomInLabel: string;
   /** The button that crops and hands it out ("Save"). */
   saveLabel: string;
   /** The button that goes back to choosing ("Choose Another"). */
   cancelLabel: string;
-  /** The preview's shape: `square` (its corners, the interface's) by default, or `circle` like a round avatar. */
-  shape?: PictureShape;
   /** The crop's width over its height (1 by default). */
   aspectRatio?: number;
   /** How far it zooms in (4 times by default). */
@@ -58,10 +55,14 @@ export interface PicturePickerProperties extends Omit<BaseProperties, "children"
   dropZone?: PartProperties;
   /** The crop frame. */
   frame?: PartProperties;
-  /** The zoom control's box (a `label` around its range). */
+  /** The zoom's row: the minus button, the slider, the plus button. */
   zoomBox?: PartProperties;
-  /** The preview (an `Avatar`, large). */
-  preview?: PartProperties;
+  /** The minus button (square, an icon). */
+  zoomOutButton?: PartProperties;
+  /** The zoom slider's track (an adjustable `Progress`). */
+  zoomSlider?: PartProperties;
+  /** The plus button (square, an icon). */
+  zoomInButton?: PartProperties;
   /** The save button (busy while `onCrop`'s promise runs). */
   saveButton?: PartProperties;
   /** The cancel button. */
