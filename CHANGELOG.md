@@ -2,6 +2,13 @@
 
 ## 0.2.0
 
+- A `background` property on every box: `index` (its variant's own), `none` (none in any state; the `no-background`
+  variant is gone: `variant="transparent" background="none"`), `opaque` (the tint at 100% − its alpha, over what it
+  sits on). The bar, dialogs, notifications, tips' bubbles, the date picker's panel and lists are opaque and enabled
+  by default, in their piece's look; the bar is above every floating panel, a modal dialog above it.
+- Inside a filled piece, everything without a color of its own takes the fill's text color (`isFilled`, `insideLook`,
+  `insidePartProperties`); index acts as inherit inside a fill.
+- While any notification is hovered or focused, none leaves. A large date picker's calendar is medium below 640px.
 - Submit buttons are filled in brand. One scrollbar style everywhere (thumb and inner line in the foreground border
   color, no background), from the interface's style sheet. Filled boxes part their sections with a line in their
   text color. The keyboard ring is 4px away. Checkboxes and radios are small; a switch that is on is active; a

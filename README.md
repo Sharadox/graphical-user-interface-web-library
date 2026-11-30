@@ -151,7 +151,8 @@ everything below it: on the page, in one part of it, or on one piece.
 ```tsx
 <Box
   as="section"
-  variant="outlined" // filled | outlined | transparent | no-background | inline; none: plain
+  variant="outlined" // filled | outlined | transparent | inline; none: plain
+  background="index" // index (the variant's own) | none (none in any state) | opaque (the tint at 100% − its alpha: what floats)
   color="brand" // any color; everything inside takes it
   colorStyle="black" // this box and everything inside
   corner="circle"
@@ -184,7 +185,6 @@ variants:
   hover and while pressed; a border parts its sections (prefix, content, suffix);
 - **transparent:** like outlined, with no border;
 - **filled** boxes part their sections with a line in their text color, too;
-- **no-background:** like transparent, but never a background, in any state: only its text turns;
 - **inline:** no padding, no background and no border, inside running text.
 
 Filled and transparent boxes have no border at all: the line's thickness is padding instead, around them and between
@@ -261,7 +261,7 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   on, no glow; only defaults the owner set differ: code boxes large (any character, `characters="numbers"` for digits
   only); full-width lines square; switches and badges small; notifications active, in the color they're given (any color; index without one), padded 8, 8 apart, 16 from the
   page's edges and the bar, one stack per position whatever the provider, their close button transparent; tabs, list options and navigation buttons transparent; the controls in a field's sections (number fields' minus and plus, square; the password's eye; the date picker's
-  open button) no-background, index; tips'
+  open button) transparent with no background, index; tips'
   bubbles active; a checked mark, a chosen tab, option or day active (no check mark in lists); lists exactly their
   field's width, options 4px apart, wrapping. Every combination of
   every look exists with its natural behavior, even ones that won't be used.
@@ -284,6 +284,10 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   inside it, so every sized piece is exactly 16, 32 or 48 pixels tall.
 - **`color="inherit"`** follows the parent's color (inside a filled parent: its text color, so it shows); with no
   color set a piece is index, as always.
+- **What floats** (the bar, dialogs, notifications, tips' bubbles, the date picker's panel, lists) is opaque
+  (`background="opaque"`), enabled, in its piece's variant and color (an inline piece opens an outlined panel); the bar
+  is above every floating panel (it lives in the top layer and is raised again after each), a modal dialog above it.
+  Inside a filled piece, everything without a color of its own takes the fill's text color (`insidePartProperties`).
 - **Floating panels** (lists, the date picker's panel, tips) open in the browser's top layer, so nothing that scrolls
   or clips can cut them; they sit beside their field and flip where there is no room (CSS anchor positioning, a script
   where it's unsupported). Your own floating pieces can use `useTopLayer` and the `top-layer` mixin.
