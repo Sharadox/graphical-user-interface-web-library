@@ -140,6 +140,17 @@ test("its one line fits inside its size (the box's line limit), so it is exactly
   );
 });
 
+test("it pads along its line like every box of its size (its section padding and edge), unless a padding is passed", () => {
+  expect(compiledStyle("countdown")).toMatch(
+    /\.padded \{\s*padding-inline: calc\(var\(--box-section-padding\) \+ var\(--box-edge-thickness\) - var\(--box-border-thickness\)\);/,
+  );
+  const { unmount } = render(<Countdown to={START + 5000} />);
+  expect(time().className).toMatch("padded");
+  unmount();
+  render(<Countdown to={START + 5000} padding={4} />);
+  expect(time().className).not.toMatch("padded");
+});
+
 test("it builds on Box: every base property reaches it and wins over its defaults", () => {
   buildsOnBox(
     (base) => <Countdown to={START + 5000} {...base} />,

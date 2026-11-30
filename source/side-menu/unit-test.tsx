@@ -2,8 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { SideMenu } from "@sharadox/graphical-user-interface-web-library/side-menu";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { BAR_SURFACE } from "@sharadox/graphical-user-interface-web-library/bar-surface";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 /** The observers made, each with what it watches, to say which sections are on screen. */
 const observers: Array<{
@@ -80,9 +80,10 @@ test("a nav with a list of links to the page's sections, the first marked as rea
   const nav = screen.getByRole("navigation", { name: "On This Page" });
   const list = nav.querySelector("ul")!;
   expect(list.querySelectorAll("li")).toHaveLength(3);
-  // Sticky, it floats over the page as it scrolls: like the bar, transparent on the background color's blurred tint.
+  // Sticky, it floats over the page as it scrolls: transparent, on exactly the bar's surface (one source for both).
   expect(nav.getAttribute("data-variant")).toBe("transparent");
-  expect(nav.getAttribute("data-background-color")).toBe("background");
+  for (const [name, value] of Object.entries(BAR_SURFACE))
+    expect(nav.getAttribute(`data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`)).toBe(value);
   expect(link("Name").getAttribute("href")).toBe("#name");
   expect(link("Name").querySelector("svg")).not.toBeNull();
   expect(link("Name").getAttribute("aria-current")).toBe("location");
@@ -106,6 +107,8 @@ test("a row on phones and a column from 640 by default; any orientation, per bre
   expect(list.hasAttribute("data-direction-640")).toBe(false);
   const sheet = compiledStyle("side-menu");
   expect(sheet).toMatch(/\.menu \{[^}]*position: sticky/);
+  // The bar's glass, from the same source.
+  expect(sheet).toMatch(/\.menu \{[^}]*backdrop-filter: blur\(var\(--glass-blur\)\)/);
   expect(sheet).toMatch(/\.menu\[data-orientation=horizontal\] \.list \{[^}]*overflow-x: auto/);
   expect(sheet).toMatch(/@media \(min-width: 640px\)[^@]*\.menu\[data-orientation-640=vertical\] \.list/);
 });
@@ -281,9 +284,17 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("navigation").getAttribute("data-color")).toBe("index");
 });
 
-test("it is enabled by default (nothing presses it), without the hand cursor; a set state stays", () => {
-  followsThePointer(
-    (base) => <SideMenu label="On This Page" items={ITEMS} {...base} />,
-    () => screen.getByRole("navigation"),
-  );
+test("it is active by default, like the bar (its surface is the bar's), without the hand cursor; a set state stays", () => {
+  const { unmount } = render(<SideMenu label="On This Page" items={ITEMS} />);
+  const nav = screen.getByRole("navigation");
+  expect(nav.getAttribute("data-state")).toBe("active");
+  expect(nav.hasAttribute("data-pressable")).toBe(false);
+  unmount();
+  render(<SideMenu label="On This Page" items={ITEMS} state="enabled" backgroundColor="red" background="none" />);
+  const own = screen.getByRole("navigation");
+  expect([
+    own.getAttribute("data-state"),
+    own.getAttribute("data-background-color"),
+    own.getAttribute("data-background"),
+  ]).toEqual(["enabled", "red", "none"]);
 });
