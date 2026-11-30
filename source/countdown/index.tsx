@@ -88,7 +88,8 @@ const secondsUntil = (end: number) => Math.max(0, Math.ceil((end - Date.now()) /
  * zero. Screen readers hear it at sensible moments only (each whole minute, then 30 and 10 seconds, then
  * `endLabel`), through a polite live region beside it.
  *
- * It builds on Box: every base property works and wins over its defaults (an outlined index medium box).
+ * It builds on Box: every base property works and wins over its defaults (an outlined index medium box, padded along
+ * its line like every box of its size: its size's section padding, 8 pixels at medium, and its edge).
  *
  * @example
  * <Countdown to={code.expiresAt} locale="pt" endLabel="O código expirou." onEnd={() => setExpired(true)} />
@@ -147,7 +148,7 @@ export function Countdown({ to, locale = "en", onEnd, announce, endLabel, classN
         {...defined(base)}
         dateTime={countdownDuration(seconds)}
         data-countdown=""
-        className={classNames(styles.countdown, className)}
+        className={classNames(styles.countdown, base.padding === undefined && styles.padded, className)}
       >
         {formatCountdown(seconds, locale)}
       </Box>

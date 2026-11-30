@@ -31,15 +31,18 @@
   );
 }
 
-// A chart's grid line: the frame's see-through tint; its axis line: its border color. Lines, never curved.
+// A chart's grid line: the frame's see-through tint; its axis line: its border color. Both straight to their ends
+// (butt caps), never rounded: only outlines follow the corner style.
 @mixin grid-line {
   stroke: on-fill(var(--current-transparent-color));
   stroke-width: var(--line-thickness);
+  stroke-linecap: butt;
   shape-rendering: crispedges;
 }
 
 @mixin axis-line {
   stroke: on-fill(var(--current-border-color));
   stroke-width: var(--line-thickness);
+  stroke-linecap: butt;
   shape-rendering: crispedges;
 }

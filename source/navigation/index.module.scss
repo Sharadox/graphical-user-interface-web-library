@@ -1,8 +1,10 @@
+@use "bar-surface";
 @use "presence";
 
-// The bar: sticky, glass over the page. Plain classes, to beat the box's own values. The browser's popover defaults
-// (fixed, centered, fit to its content, scrolling) hold for a `popover` element before it is shown too, so the bar
-// undoes them here, not only once in the top layer: the page's first paint, before the script shows it, is final.
+// The bar: sticky, glass over the page, one surface for its row and its phone menu (one background, one blur). Plain
+// classes, to beat the box's own values. The browser's popover defaults (fixed, centered, fit to its content,
+// scrolling) hold for a `popover` element before it is shown too, so the bar undoes them here, not only once in the top
+// layer: the page's first paint, before the script shows it, is final.
 .bar {
   position: sticky;
   z-index: 50;
@@ -11,12 +13,52 @@
   inline-size: auto;
   block-size: auto;
   overflow: visible;
-  min-block-size: var(--bar-height, 64px);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  @include bar-surface.glass;
   // Its line (its variant's, like any box's) only where it meets the page: under it, never above or at its sides.
   border-block-start-width: 0;
   border-inline-width: 0;
+  // Its line is never curved, whatever corner it is given: the corners it runs between stay square.
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  // Its line, handed down (its own values don't pass to the boxes inside): the phone menu is parted from its row by it.
+  --bar-line-thickness: var(--box-border-thickness);
+  --bar-line: var(--box-border-thickness) var(--line-style) var(--box-border-color);
+  // What shows of it while its phone menu unrolls: its row (and the line under it) alone.
+  --bar-menu-clip: inset(0 0 calc(100% - var(--bar-block-size, var(--bar-height, 64px))) 0);
+}
+
+// Its row: the brand, the links and the actions, at least the bar's height (its line aside), whether or not the menu
+// is open under it.
+.row {
+  min-block-size: calc(var(--bar-height, 64px) - var(--bar-line-thickness));
+}
+
+// With its phone menu, the bar's surface unrolls from its row, and rolls back up the same way when the menu leaves.
+.bar:has(> .menu) {
+  animation: bar-menu-open var(--duration) var(--easing) both;
+}
+
+.bar:has(> .menu[data-leaving]) {
+  animation: bar-menu-close var(--duration) var(--leaving-easing) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar:has(> .menu),
+  .bar:has(> .menu[data-leaving]) {
+    animation: none;
+  }
+}
+
+@keyframes bar-menu-open {
+  from {
+    clip-path: var(--bar-menu-clip);
+  }
+}
+
+@keyframes bar-menu-close {
+  to {
+    clip-path: var(--bar-menu-clip);
+  }
 }
 
 // In the top layer (above every floating panel): fixed at the top, as the top layer has no sticky, from edge to edge.
@@ -41,6 +83,16 @@
   inset: auto 0 0;
   border-block-start-width: var(--box-border-thickness);
   border-block-end-width: 0;
+  // It unrolls upward, from its row at the bottom.
+  --bar-menu-clip: inset(calc(100% - var(--bar-block-size, var(--bar-height, 64px))) 0 0 0);
+}
+
+// Its line over it, never curved: its top corners square, its bottom ones following a corner passed.
+.bar[data-edge="block-end"]:not(.straight) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--corner-radius);
+  border-end-end-radius: var(--corner-radius);
 }
 
 .bar[data-edge="block-end"] + .room {
@@ -60,38 +112,45 @@
 }
 
 // Its defaults, each set only while its look isn't passed, so a passed one shows: no corners, as its line runs across
-// the whole screen (no corner), and room above and below (no padding).
+// the whole screen (no corner), and room above and below its row (no padding of its own, never the browser's popover
+// padding, so the phone menu starts right at the line under the row).
 .straight {
   border-radius: 0;
 }
 
 .padded {
-  padding-block: var(--scale-8);
-  // Its wrapper pads its sides (never the browser's popover padding).
-  padding-inline: 0;
+  padding: 0;
 }
 
-// Its wrapper keeps the page's room on each side but none above and below (the bar pads itself), while none is
-// passed; inside the bar, to beat the wrapper's own padding whichever style sheet loads last.
+// Its wrapper (the row) keeps the page's room on each side, 8 above and below while the bar has no padding of its own,
+// none with one; while none is passed to it, inside the bar, to beat the wrapper's own padding whichever style sheet
+// loads last.
 .bar > .barWrapper {
   padding-block: 0;
+}
+
+.padded > .barWrapper {
+  padding-block: var(--scale-8);
 }
 
 :where(.brand) {
   flex: none;
 }
 
-// The phone menu: beside the bar (under it, or above a bar at the bottom), over the rest of the screen, scrolling when
-// it doesn't fit (a phone held sideways), its contents keeping their height.
+// The phone menu: in the bar's own box (its background and glass are the bar's; it has none of its own), under its
+// row (above a bar at the bottom), which stays put, over the rest of the screen; only it scrolls when it doesn't fit
+// (a phone held sideways), its contents keeping their height.
 .menu {
-  position: fixed;
-  z-index: 49;
-  inset: var(--bar-block-size, var(--bar-height, 64px)) 0 0;
+  flex: none;
+  block-size: calc(100dvh - var(--bar-block-size, var(--bar-height, 64px)));
   max-block-size: calc(100dvh - var(--bar-block-size, var(--bar-height, 64px)));
   overflow-y: auto;
   overscroll-behavior: contain;
-  // No line of its own, whatever its variant: the bar's runs between them.
+  // One line, the bar's own, between its row and it; straight, like every line that parts.
   border-width: 0;
+  border-block-start: var(--bar-line);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
   --presence-translate: 0 calc(-1 * var(--scale-8));
 
   @include presence.presence;
@@ -101,10 +160,13 @@
   flex-shrink: 0;
 }
 
-.bar[data-edge="block-end"] ~ .menu {
-  inset: 0 0 var(--bar-block-size, var(--bar-height, 64px));
-  max-block-size: calc(100dvh - var(--bar-block-size, var(--bar-height, 64px)));
-  // It rises from the bar below it.
+// Above the row of a bar at the bottom, rising from it, the bar's line between them.
+.bar[data-edge="block-end"] > .menu {
+  order: -1;
+  border-block-start-width: 0;
+  border-block-end: var(--bar-line);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
   --presence-translate: 0 var(--scale-8);
 }
 
@@ -204,6 +266,31 @@
       inset-inline-end: 0;
       inset-inline-start: auto;
       border-inline-start-width: var(--box-border-thickness);
+    }
+
+    // Its line on its inner edge, never curved: the corners there square, the others following a corner passed.
+    .bar[data-collapse="#{$width}"][data-edge="side"]:not(.straight) {
+      border-radius: var(--corner-radius);
+    }
+
+    .bar[data-collapse="#{$width}"][data-position="left"]:not(.straight) {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .bar[data-collapse="#{$width}"][data-position="right"]:not(.straight) {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .bar[data-collapse="#{$width}"][data-position="horizontal-start"]:not(.straight) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    .bar[data-collapse="#{$width}"][data-position="horizontal-end"]:not(.straight) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
     }
 
     :root:has(.bar[data-collapse="#{$width}"][data-position="horizontal-start"]) {

@@ -103,6 +103,23 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   });
   // A glow rests in the middle of the end (the bottom), named logically.
   expect(DEFAULT_INTERFACE.defaultGlowPosition).toEqual({ horizontal: "center", vertical: "end" });
+  // The scrollbars are brand, outlined and enabled, by the owner's choice.
+  expect(DEFAULT_INTERFACE.defaultScrollbar).toEqual({ color: "brand", variant: "outlined", state: "enabled" });
+});
+
+test("a brand changes the scrollbars' look one part at a time", () => {
+  expect(defineInterface({ defaultScrollbar: { variant: "filled" } }).defaultScrollbar).toEqual({
+    color: "brand",
+    variant: "filled",
+    state: "enabled",
+  });
+  expect(() => defineInterface({ defaultScrollbar: { color: "silver" } })).toThrow('no scrollbar color "silver"');
+  expect(() => defineInterface({ defaultScrollbar: { variant: "inline" as never } })).toThrow(
+    'no scrollbar variant "inline"',
+  );
+  expect(() => defineInterface({ defaultScrollbar: { state: "asleep" as never } })).toThrow(
+    'no scrollbar state "asleep"',
+  );
 });
 
 test("tells references from constant colors", () => {

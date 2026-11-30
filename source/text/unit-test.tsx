@@ -235,3 +235,17 @@ test("each kind's look: sizes from the piece's size (running text from the text 
   );
   expect(sheet).toMatch(/\[data-text-kind=quote\][^{]*\{[^}]*border-inline-start/);
 });
+
+test("a quote's line is never curved, whatever corner it is given: only outlines follow the corner style", () => {
+  const sheet = compiledStyle("text");
+  // While it draws its line (the inline variant, its default), a plain rule beats the box's own corners.
+  expect(sheet).toMatch(/\.text\[data-text-kind=quote\]\[data-variant=inline\] \{\s*border-radius: 0;/);
+  const { container } = render(
+    <Text kind="quote" corner="circle">
+      Words
+    </Text>,
+  );
+  const quote = container.firstElementChild!;
+  expect([quote.getAttribute("data-text-kind"), quote.getAttribute("data-variant")]).toEqual(["quote", "inline"]);
+  expect(quote.className).toMatch("text");
+});

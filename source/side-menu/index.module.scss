@@ -1,7 +1,10 @@
-// Sticky below the site's bar (its inset, or its height, 64 by default), 16 under it: plain classes, to beat the box's
-// own (zero-weight) position.
+@use "bar-surface";
+
+// Sticky below the site's bar (its inset, or its height, 64 by default), 16 under it, glassed like the bar: plain
+// classes, to beat the box's own (zero-weight) position.
 .menu {
   position: sticky;
+  @include bar-surface.glass;
   inset-block-start: calc(var(--bar-inset-block-start, var(--bar-height, 64px)) + var(--scale-16));
   align-self: start;
   max-inline-size: 100%;

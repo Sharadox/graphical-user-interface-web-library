@@ -78,6 +78,10 @@ test("the tab list's line runs straight, without corners: defaults its own passe
   unmount();
   render(<Tabs label="Sections" tabs={TABS} list={{ variant: "outlined", corner: "circle", padding: 4 }} />);
   for (const name of ["lined", "straight", "padded"]) expect(screen.getByRole("tablist").className).not.toMatch(name);
+  cleanup();
+  // While it draws its line, the line stays straight even with a corner of its own: only outlines follow corners.
+  render(<Tabs label="Sections" tabs={TABS} list={{ corner: "circle" }} />);
+  for (const name of ["lined", "straight"]) expect(screen.getByRole("tablist").className).toMatch(name);
 });
 
 const looks = (element: Element) =>

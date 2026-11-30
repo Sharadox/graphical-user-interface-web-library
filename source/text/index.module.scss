@@ -76,9 +76,14 @@ $heading-scales: (2, 1.75, 1.5, 1.25, 1.125, 1);
   --text-scale: 0.875;
 }
 
-// A quote: a line in its color's border color at its start.
+// A quote: a line in its color's border color at its start, straight (a line is never curved, whatever corner it is
+// given): while it draws it (inline, its default), a plain rule beats the box's own corners.
 :where(.text[data-text-kind="quote"]) {
   border-inline-start: var(--line-thickness) var(--line-style) var(--current-border-color);
+}
+
+.text[data-text-kind="quote"][data-variant="inline"] {
+  border-radius: 0;
 }
 
 :where(.text[data-text-kind="address"]) {

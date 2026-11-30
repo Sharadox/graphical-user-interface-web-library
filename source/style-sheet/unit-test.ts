@@ -19,11 +19,11 @@ const inBreakpoint = (width: number, fragment: string) => {
 };
 const SCOPE = ":root,[data-style-color],[data-style-color-640],[data-style-color-960],[data-style-color-1280]";
 
-test("scrollbars, the page's and every scrolling box's: a thumb in the foreground's border color, no background, a line on the inner edge", () => {
+test("scrollbars, the page's and every scrolling box's: brand, outlined and enabled, a straight line on the inner edge", () => {
   // Chromium and Safari draw the WebKit scrollbar, with its line; only browsers without it take the standard properties
   // (in Chromium they would switch the WebKit scrollbar off). Those can't draw buttons, the line or the gaps.
   expect(sheet).toContain(
-    "@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--foreground-border-color) transparent}}",
+    "@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--brand-border-color) transparent}}",
   );
   // The page always shows its scrollbar, with its line, even with nothing to scroll (at no weight: a scroll lock wins).
   expect(rule(sheet, ":where(html)")).toEqual(["overflow-y:scroll"]);
@@ -36,22 +36,32 @@ test("scrollbars, the page's and every scrolling box's: a thumb in the foregroun
   expect(rule(sheet, "::-webkit-scrollbar-track")).toEqual(["background:transparent"]);
   // The line is the scrollbar's own edge, not its track's or its buttons': a scrollbar with nothing to scroll (the page
   // always shows one) draws no track in every browser, but it is always drawn itself, so its line always shows, along
-  // its whole length, past the buttons.
+  // its whole length, past the buttons. In the color's border color, like an outlined box's border; never curved.
   expect(rule(sheet, "::-webkit-scrollbar:vertical")).toEqual([
-    "border-inline-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
+    "border-inline-start:var(--line-thickness) var(--line-style) var(--brand-border-color)",
+    "border-radius:0",
   ]);
   expect(rule(sheet, "::-webkit-scrollbar:horizontal")).toEqual([
-    "border-block-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
+    "border-block-start:var(--line-thickness) var(--line-style) var(--brand-border-color)",
+    "border-radius:0",
   ]);
   expect(sheet).not.toContain("::-webkit-scrollbar-track:vertical{");
   expect(sheet).not.toContain("::-webkit-scrollbar-track:horizontal{");
   // The thumb keeps 4px from the line, from the page's edge and from the buttons: a see-through border it doesn't paint.
+  // Outlined: no background at rest, its outline inside that gap, its corners the interface's (it is an outline).
   expect(rule(sheet, "::-webkit-scrollbar-thumb")).toEqual([
-    "background:var(--foreground-border-color)",
+    "background-color:transparent",
+    "box-shadow:inset 0 0 0 var(--line-thickness) var(--brand-border-color)",
     "background-clip:padding-box",
     "border:var(--scale-4) solid transparent",
     "border-radius:calc(var(--corner-radius) + var(--scale-4))",
   ]);
+  // Hovered and while grabbed, only the thumb turns filled: the color's fill, no outline. The track stays.
+  expect(rule(sheet, "::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active")).toEqual([
+    "background-color:var(--brand-background-color)",
+    "box-shadow:none",
+  ]);
+  expect(sheet).not.toContain("::-webkit-scrollbar-track:hover");
   expect(rule(sheet, "::-webkit-scrollbar-thumb:vertical")).toEqual([
     "border-inline-start-width:calc(var(--scale-4) + var(--line-thickness))",
   ]);
@@ -75,7 +85,7 @@ test("scrollbars, the page's and every scrolling box's: a thumb in the foregroun
     "background-size:var(--scale-4) var(--scale-8)",
   ]);
   const triangle = (from: string, at: string) =>
-    `background-image:conic-gradient(from ${from} at ${at}, var(--foreground-border-color) 90deg, transparent 0)`;
+    `background-image:conic-gradient(from ${from} at ${at}, var(--brand-border-color) 90deg, transparent 0)`;
   expect(rule(sheet, "::-webkit-scrollbar-button:single-button:vertical:decrement")).toEqual([
     triangle("135deg", "50% 0"),
   ]);
@@ -89,6 +99,56 @@ test("scrollbars, the page's and every scrolling box's: a thumb in the foregroun
     triangle("225deg", "100% 50%"),
   ]);
   expect(rule(sheet, "::-webkit-scrollbar-corner")).toEqual(["background:transparent"]);
+});
+
+test("the scrollbars take any color, variant and state the configuration gives them", () => {
+  const filled = interfaceStyleSheet(defineInterface({ defaultScrollbar: { color: "red", variant: "filled" } }));
+  // Filled: the color's fill at rest, and the same on hover; the line and triangles in its fill too.
+  expect(rule(filled, "::-webkit-scrollbar-thumb")).toEqual([
+    "background-color:var(--red-background-color)",
+    "box-shadow:none",
+    "background-clip:padding-box",
+    "border:var(--scale-4) solid transparent",
+    "border-radius:calc(var(--corner-radius) + var(--scale-4))",
+  ]);
+  expect(rule(filled, "::-webkit-scrollbar:vertical")).toEqual([
+    "border-inline-start:var(--line-thickness) var(--line-style) var(--red-border-color)",
+    "border-radius:0",
+  ]);
+  expect(filled).toContain("var(--red-background-color) 90deg");
+  expect(filled).toContain("scrollbar-color:var(--red-background-color) transparent");
+  // Transparent: neither background nor outline at rest, only the line and the triangles; filled when hovered.
+  const transparent = interfaceStyleSheet(defineInterface({ defaultScrollbar: { variant: "transparent" } }));
+  expect(rule(transparent, "::-webkit-scrollbar-thumb").slice(0, 2)).toEqual([
+    "background-color:transparent",
+    "box-shadow:none",
+  ]);
+  expect(rule(transparent, "::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active")).toEqual([
+    "background-color:var(--brand-background-color)",
+    "box-shadow:none",
+  ]);
+  // Hovered, pressed or loading: filled already, whatever the pointer does.
+  for (const state of ["hover", "active", "loading"] as const) {
+    const set = interfaceStyleSheet(defineInterface({ defaultScrollbar: { state } }));
+    expect(rule(set, "::-webkit-scrollbar-thumb").slice(0, 2)).toEqual([
+      "background-color:var(--brand-background-color)",
+      "box-shadow:none",
+    ]);
+  }
+  // Left to the pointer (index): as enabled, the thumb fills when hovered or grabbed.
+  const index = interfaceStyleSheet(defineInterface({ defaultScrollbar: { state: "index" } }));
+  expect(rule(index, "::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active")).toHaveLength(2);
+  // Disabled: every color at the disabled opacity, and the thumb never turns.
+  const disabled = interfaceStyleSheet(defineInterface({ defaultScrollbar: { state: "disabled" } }));
+  const faded = "color-mix(in srgb, var(--brand-border-color) var(--disabled-opacity), transparent)";
+  expect(rule(disabled, "::-webkit-scrollbar-thumb").slice(0, 2)).toEqual([
+    "background-color:transparent",
+    `box-shadow:inset 0 0 0 var(--line-thickness) ${faded}`,
+  ]);
+  expect(rule(disabled, "::-webkit-scrollbar:vertical")[0]).toBe(
+    `border-inline-start:var(--line-thickness) var(--line-style) ${faded}`,
+  );
+  expect(disabled).not.toContain("::-webkit-scrollbar-thumb:hover");
 });
 
 test("shared values, the scale, sizes, corners and lines sit once on the root", () => {

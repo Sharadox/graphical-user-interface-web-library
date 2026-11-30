@@ -227,3 +227,8 @@ test("its look: monospace, scrolling or wrapping lines, numbers from a counter, 
   expect(sheet).toMatch(/\[data-token~=comment\][^{]*\{[^}]*currentcolor 60%/);
   expect(sheet).toMatch(/\[data-token~=string\][^{]*\{[^}]*currentcolor 80%/);
 });
+
+test("the line under its header is never curved, whatever corner it is given: only outlines follow the corner style", () => {
+  // While it has no variant of its own (no outline), a plain rule beats the box's own corners.
+  expect(compiledStyle("code")).toMatch(/\.header:not\(\[data-variant\]\) \{\s*border-radius: 0;/);
+});
