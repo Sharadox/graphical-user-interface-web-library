@@ -108,15 +108,11 @@ export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "d
   today?: string;
   /** Shown in the field while it is empty (`dd/mm/aaaa`, an example). */
   placeholder?: string;
-  /** The name of the button beside the field that opens the panel ("Choose a Date", "Choose a Time"). */
-  openLabel: string;
   /**
    * Shown as the field's error while what was typed isn't a date (or a time) or is outside `min` and `max`; the
    * field is marked invalid then, with or without it.
    */
   invalidError?: ReactNode;
-  /** The button that opens the panel (a square outlined `Button` in the field's suffix): the field box's look first. */
-  openButton?: DatePickerButtonProperties;
   disabled?: boolean;
   /** The field's id (the label names it); one is made otherwise. */
   id?: string;

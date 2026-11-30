@@ -20,6 +20,21 @@ test("matches ignore case and accents, anywhere in the words", () => {
   expect(matches("Faro", "")).toBe(true);
 });
 
+test("its chevron only shows what it does: in the content, at the end (space-between), and a press on it opens the list", () => {
+  render(<Combobox label="City" options={CITIES} />);
+  const input = screen.getByRole("combobox", { name: "City" });
+  const field = input.closest("[data-field]")!;
+  expect(field.querySelector('[data-section="suffix"]')).toBeNull();
+  expect(field.getAttribute("data-justify")).toBe("space-between");
+  const content = field.querySelector('[data-section="content"]')!;
+  expect(content.firstElementChild).toBe(input);
+  const chevron = content.lastElementChild!;
+  expect(chevron.tagName.toLowerCase()).toBe("svg");
+  fireEvent.click(chevron);
+  expect(document.activeElement).toBe(input);
+  expect(input.getAttribute("aria-expanded")).toBe("true");
+});
+
 test("by default its field box and list are outlined, its options transparent, index and medium, in the interface's corner and line", () => {
   render(<Combobox label="City" options={CITIES} defaultValue="faro" />);
   const input = screen.getByRole("combobox", { name: "City" });

@@ -11,15 +11,15 @@ import type { SelectProperties } from "@sharadox/graphical-user-interface-web-li
 import styles from "./index.module.scss";
 
 /**
- * A select drawn by the interface, never the browser: a field box showing the choice, with a chevron section,
- * opening a `Listbox` under it. It works as a native select does (the select-only combobox of the ARIA practices):
+ * A select drawn by the interface, never the browser: a field box showing the choice, its chevron at the end of the
+ * content (only a sign of what it does, so not a section of its own: those hold controls), opening a `Listbox` under it. It works as a native select does (the select-only combobox of the ARIA practices):
  * the arrows, Home and End move, Enter, Space or Tab choose, Escape closes, a letter jumps to the next option
  * starting with it (and chooses it while closed), and a click outside closes. With a `name`, the value goes in a
  * hidden field for forms.
  *
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its button, an
  * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
- * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
+ * its defaults (outlined, index or the error color, its content spaced between: the choice, then the chevron). Its parts: `listbox`, the options list's own
  * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first: the list its
  * field's variant too (a filled red select opens a filled red list; an inline one, or a transparent one with no
  * background, an outlined list), active on the background color's see-through tint like every floating panel, and in the error color while there is an error. The field box
@@ -132,7 +132,8 @@ export function Select(properties: SelectProperties) {
             size="medium"
             // Pressed while its list is open.
             state={disabled ? "disabled" : open ? "active" : undefined}
-            suffix={<Icon name="chevron-down" className={classNames(styles.chevron, open && styles.open)} />}
+            // Its chevron only shows what it does, so it sits in the content, at the end.
+            justify="space-between"
             {...defined(base)}
             className={classNames(styles.field, className)}
           >
@@ -154,6 +155,7 @@ export function Select(properties: SelectProperties) {
               </span>
             </button>
             {children}
+            <Icon name="chevron-down" className={classNames(styles.chevron, open && styles.open)} />
           </Box>
           <Listbox
             // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box, the error color with an error), active on the background color's tint like every floating panel; its own win.

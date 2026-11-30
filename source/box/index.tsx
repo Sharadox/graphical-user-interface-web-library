@@ -87,7 +87,7 @@ function distance(section: Element, x: number, y: number) {
 /**
  * A field is pressable on its whole surface: a click anywhere outside a control of its own (its border, a section's
  * padding, a prefix or suffix that is only an icon) goes to the section under the pointer (the nearest along any
- * direction, the content on a tie) and focuses its control, or presses it when the control is a button; a section
+ * direction, the content on a tie) and focuses its control, and presses it when the control is a button; a section
  * without one leaves it to the content's control.
  */
 function pressControl(event: MouseEvent<HTMLElement>) {
@@ -106,8 +106,9 @@ function pressControl(event: MouseEvent<HTMLElement>) {
     (section === content ? null : section.querySelector<HTMLElement>(SECTION_CONTROL)) ??
     content.querySelector<HTMLElement>(CONTROL);
   if (!control) return;
+  // A button takes the focus as a press on it would, so the keyboard goes on from it.
+  control.focus();
   if (control instanceof HTMLButtonElement) control.click();
-  else control.focus();
 }
 
 /** A field's focus moving in, from outside or between its own controls: marked when a pointer moved it. */
