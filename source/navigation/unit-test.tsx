@@ -525,8 +525,19 @@ test("its style: fixed at the top in the top layer, over the browser's popover d
   const sheet = compile(join(process.cwd(), "source/navigation/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/\.bar:popover-open \{[^}]*position: fixed;[^}]*inset: 0 0 auto;[^}]*margin: 0;/);
-  expect(sheet).toMatch(/\.bar:popover-open \{[^}]*overflow: visible;/);
+  expect(sheet).toMatch(/\.bar:popover-open \{[^}]*position: fixed;[^}]*inset: 0 0 auto;/);
+  // The browser's popover defaults (centered, fit to its content, scrolling) apply to a `popover` element before it is
+  // shown too: the bar undoes them itself, so the page's first paint, before the script shows it, is already final
+  // (no bar drawn centered and narrow, then stretched).
+  const bar = sheet.match(/\n\.bar \{[^}]*\}/)![0];
+  for (const reset of [
+    "margin: 0;",
+    "inline-size: auto;",
+    "block-size: auto;",
+    "overflow: visible;",
+    "inset: 0 auto auto;",
+  ])
+    expect(bar).toContain(reset);
   expect(sheet).toMatch(/\.room \{[^}]*display: none;/);
   expect(sheet).toMatch(/\.bar:popover-open \+ \.room \{[^}]*display: block;/);
   // Unpadded inline (the wrapper pads it), not the browser's popover padding.
