@@ -287,7 +287,13 @@ test("gradients, corners, lines and sizes switch only their sources, at every br
   expect(rule(gold, SCOPE)).toContain(
     "--gold-color-gradient:linear-gradient(var(--gold-gradient-angle), rgb(var(--gold-color-rgb) / var(--gold-color-rgb-alpha)), rgb(var(--gold-light-color-rgb) / var(--gold-color-rgb-alpha)))",
   );
-  expect(rule(sheet, '[data-style-corner="circle"]')).toEqual(["--corner-radius:var(--circle-corner-radius)"]);
+  // A corner style switches its radius, and the icons' version of the same name.
+  expect(rule(sheet, '[data-style-corner="circle"]')).toEqual([
+    "--corner-radius:var(--circle-corner-radius)",
+    "--icon-corner-square:none",
+    "--icon-corner-rounded:none",
+    "--icon-corner-circle:inline",
+  ]);
   expect(rule(sheet, '[data-style-line="dashed"]')).toEqual([
     "--line-style:var(--dashed-line-style)",
     "--line-solid:var(--dashed-line-solid)",
@@ -300,9 +306,12 @@ test("gradients, corners, lines and sizes switch only their sources, at every br
   );
   expect(inBreakpoint(640, '[data-style-color-640="black"]{color-scheme:dark;')).toBe(true);
   expect(inBreakpoint(960, '[data-color-960="red"]{--current-color-rgb:var(--red-color-rgb);')).toBe(true);
-  expect(inBreakpoint(1280, '[data-style-corner-1280="square"]{--corner-radius:var(--square-corner-radius)}')).toBe(
-    true,
-  );
+  expect(
+    inBreakpoint(
+      1280,
+      '[data-style-corner-1280="square"]{--corner-radius:var(--square-corner-radius);--icon-corner-square:inline;--icon-corner-rounded:none;--icon-corner-circle:none}',
+    ),
+  ).toBe(true);
   expect(inBreakpoint(640, '[data-size-640="large"]{--current-minimum-size:var(--large-minimum-size);')).toBe(true);
   expect(inBreakpoint(640, '[data-size-960="large"]')).toBe(false);
 });
@@ -797,4 +806,23 @@ test("inside a filled box, index (every piece's color by default) is the text on
     "--surface-color-rgb:var(--backing-background-color-rgb)",
   );
   expect(sheet).not.toContain("rgb(var(--background-color-rgb))) r g b");
+});
+
+test("each corner style shows its version of every icon", () => {
+  expect(rule(sheet, '[data-style-corner="square"]')).toEqual(
+    expect.arrayContaining(["--icon-corner-square:inline", "--icon-corner-rounded:none", "--icon-corner-circle:none"]),
+  );
+  expect(rule(sheet, '[data-style-corner="rounded"]')).toEqual(
+    expect.arrayContaining(["--icon-corner-square:none", "--icon-corner-rounded:inline", "--icon-corner-circle:none"]),
+  );
+  expect(rule(sheet, '[data-style-corner="circle"]')).toEqual(
+    expect.arrayContaining(["--icon-corner-square:none", "--icon-corner-rounded:none", "--icon-corner-circle:inline"]),
+  );
+});
+
+test("a brand's own corner style shows the rounded icons", () => {
+  const custom = interfaceStyleSheet(defineInterface({ cornerStyles: { soft: "8px" } }));
+  expect(rule(custom, '[data-style-corner="soft"]')).toEqual(
+    expect.arrayContaining(["--icon-corner-square:none", "--icon-corner-rounded:inline", "--icon-corner-circle:none"]),
+  );
 });

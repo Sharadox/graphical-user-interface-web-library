@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+- Icons (`@sharadox/icon-web-library` 0.8) come in three corner versions; each corner style shows its own
+  (`--icon-corner-*`), a brand's own corner style the rounded one.
 - Sections hold only real action buttons: a select's and combobox's chevron sits at the end of the main section, the
   date picker shows its icon there and its field is the combobox (`openLabel` and `openButton` are gone). Tips are
   small. The keyboard ring is cyan. The page always shows its scrollbar, with up/down buttons and the thumb 4px in.

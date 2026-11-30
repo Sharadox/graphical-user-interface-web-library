@@ -315,6 +315,15 @@ const declare = (declarations: AxisDeclarations): Declarations =>
 const pointer = (pseudoClass: "hover" | "active") =>
   `:is(:${pseudoClass},[data-follow-pressable]:where([data-pressable]:${pseudoClass} *))`;
 
+/** The icons' three corner versions (`@sharadox/icon-web-library`): a corner style shows its own, others the rounded one. */
+const ICON_CORNERS = ["square", "rounded", "circle"] as const;
+
+/** Which version of every icon a corner style shows: the one of its name, or the rounded one. */
+function iconCorner(style: string): string[] {
+  const shown = (ICON_CORNERS as readonly string[]).includes(style) ? style : "rounded";
+  return ICON_CORNERS.map((corner) => `--icon-corner-${corner}:${corner === shown ? "inline" : "none"}`);
+}
+
 /**
  * One axis's rules: each value at rest, then hovered and pressed on interactive boxes. Only a box left to the pointer
  * (`data-state="index"`) turns when hovered or pressed, and a field also while it is typed in (its control focused);
@@ -393,7 +402,12 @@ function attributeRules(configuration: InterfaceConfiguration, breakpoint?: numb
       ),
     );
   for (const name of Object.keys(configuration.cornerStyles))
-    rules.push(block(select("data-style-corner", name, breakpoint), [`--corner-radius:var(--${name}-corner-radius)`]));
+    rules.push(
+      block(select("data-style-corner", name, breakpoint), [
+        `--corner-radius:var(--${name}-corner-radius)`,
+        ...iconCorner(name),
+      ]),
+    );
   for (const name of Object.keys(configuration.lineStyles))
     rules.push(
       block(select("data-style-line", name, breakpoint), [
@@ -446,6 +460,7 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
       Object.entries(size).map(([key, value]) => `--${name}-${key}:${value}`),
     ),
     `--corner-radius:var(--${configuration.defaultCornerStyle}-corner-radius)`,
+    ...iconCorner(configuration.defaultCornerStyle),
     `--line-style:var(--${configuration.defaultLineStyle}-line-style)`,
     `--line-solid:var(--${configuration.defaultLineStyle}-line-solid)`,
     ...Object.keys(configuration.sizes[configuration.defaultSize]!).map(
