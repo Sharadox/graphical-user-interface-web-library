@@ -1,0 +1,40 @@
+// A QR code: square, eight times its size's height wide (128, 256 or 384 pixels), never wider than its container.
+:where(.qr-code) {
+  aspect-ratio: 1;
+  inline-size: calc(var(--current-minimum-size) * 8);
+  max-inline-size: 100%;
+}
+
+// Its modules: strokes in its color (its text's, on a fill the fill's text), each module drawn by the stroke's caps.
+:where(.modules) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1;
+}
+
+// The corner style shows one shape (a brand's own corner style the rounded one): square modules, rows' runs with
+// round ends, or a circle per module.
+:where(.modules [data-module-shape="square"]) {
+  display: var(--icon-corner-square);
+  stroke-linecap: square;
+  shape-rendering: crispEdges;
+}
+
+:where(.modules [data-module-shape="rounded"]) {
+  display: var(--icon-corner-rounded);
+  stroke-linecap: round;
+}
+
+:where(.modules [data-module-shape="circle"]) {
+  display: var(--icon-corner-circle);
+  stroke-linecap: round;
+}
+
+// The center: square, over the hole in the modules.
+:where(.center) {
+  position: absolute;
+  aspect-ratio: 1;
+}

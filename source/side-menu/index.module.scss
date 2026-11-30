@@ -1,0 +1,59 @@
+// Sticky below the site's bar (its inset, or its height, 64 by default), 16 under it: plain classes, to beat the box's
+// own (zero-weight) position.
+.menu {
+  position: sticky;
+  inset-block-start: calc(var(--bar-inset-block-start, var(--bar-height, 64px)) + var(--scale-16));
+  align-self: start;
+  max-inline-size: 100%;
+  z-index: 1;
+}
+
+:where(.list) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.item) {
+  display: flex;
+  flex: none;
+}
+
+// A row scrolls across, its items on one line; a column scrolls down when taller than the screen under the bar.
+@mixin horizontal {
+  max-block-size: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overscroll-behavior-inline: contain;
+}
+
+@mixin vertical {
+  max-block-size: calc(100dvh - var(--bar-inset-block-start, var(--bar-height, 64px)) - 2 * var(--scale-16));
+  overflow-x: hidden;
+  overflow-y: auto;
+  white-space: normal;
+  overscroll-behavior-block: contain;
+}
+
+.menu[data-orientation="horizontal"] .list {
+  @include horizontal;
+}
+
+.menu[data-orientation="vertical"] .list {
+  @include vertical;
+}
+
+// Per breakpoint, mobile first.
+@each $width in (640, 960, 1280) {
+  @media (min-width: #{$width}px) {
+    .menu[data-orientation-#{$width}="horizontal"] .list {
+      @include horizontal;
+    }
+
+    .menu[data-orientation-#{$width}="vertical"] .list {
+      @include vertical;
+    }
+  }
+}

@@ -1,0 +1,61 @@
+@use "presence";
+@use "top-layer";
+
+:where(.anchor) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+// The national number fills the field box's content and takes its looks (the box draws the border and focus ring).
+:where(.input) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--section-minimum-size);
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+
+  &::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+:where(.field:not([data-variant="filled"])) :where(.input) {
+  color: var(--current-hover-color);
+}
+
+// A country's flag and name, 8px apart; its calling code at the end, in even figures.
+:where(.country) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--scale-8);
+}
+
+:where(.code) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Under the field (above it without room below), in the top layer, exactly as wide as it. Its background and glass
+// are its variant's, in its state (active by default), like every box's.
+.panel {
+  @include top-layer.panel;
+
+  inline-size: anchor-size(width, 0px);
+  margin-block: var(--scale-4);
+  --presence-translate: 0 calc(-1 * var(--scale-4));
+
+  @include presence.presence;
+}

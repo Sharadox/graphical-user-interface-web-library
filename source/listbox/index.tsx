@@ -56,11 +56,16 @@ export function Listbox({
       color="index"
       size="medium"
       state="active"
-      backgroundColor={floatingBackgroundColor({ variant: base.variant ?? "outlined", color: base.color })}
       direction="top-to-bottom"
       align="stretch"
       padding={4}
       {...ownProperties(base, {
+        // A background color passed tints it, unless it is filled: then its fill is its own color's.
+        backgroundColor: floatingBackgroundColor({
+          variant: base.variant ?? "outlined",
+          color: base.color,
+          backgroundColor: base.backgroundColor,
+        }),
         id,
         role: "listbox",
         popover: "manual",
@@ -96,7 +101,7 @@ export function Listbox({
             className: classNames(styles.option, option.className),
           })}
         >
-          {each.label}
+          {each.content ?? each.label}
         </Box>
       ))}
       {children}

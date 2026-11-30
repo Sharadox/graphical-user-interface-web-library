@@ -1,0 +1,136 @@
+:where(.steps) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// What a step shows shrinks to leave its connector room (never running past its step).
+:where(.content) {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+:where(.marker) {
+  flex: none;
+}
+
+:where(.text) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+:where(.description) {
+  opacity: 0.75;
+}
+
+// The line joining a step to the next: in the line style and thickness, the color's border color.
+:where(.connector) {
+  flex: 1 1 var(--scale-16);
+  border-radius: 0;
+}
+
+// Each orientation's layout: plain classes with the attribute, to beat the box's own (zero-weight) flex, so an
+// orientation set per breakpoint undoes the other's.
+//
+// Across, every step but the last shares the row, its connector taking the room left; the last takes no more than its
+// own. No step is narrower than its marker or its longest word with a connector after it: when the row can't hold
+// them all, the next steps go on a new row. What a step shows flows like words: its words beside the marker while they
+// fit on their line, under it once they don't (never squeezed into a sliver beside it). The connector runs across the
+// marker's middle, at least 16 long.
+@mixin horizontal {
+  flex-wrap: wrap;
+
+  > .step {
+    flex: 1 1 0;
+    min-inline-size: min-content;
+    max-inline-size: none;
+
+    &:last-child {
+      max-inline-size: max-content;
+    }
+  }
+
+  .content,
+  .content > [data-section="content"] {
+    display: block;
+    text-align: start;
+  }
+
+  .marker {
+    display: inline-flex;
+    margin-inline-end: var(--scale-8);
+    vertical-align: middle;
+  }
+
+  .text {
+    display: inline-flex;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+
+  .connector {
+    min-inline-size: var(--scale-16);
+    min-block-size: 0;
+    margin-block-start: calc((var(--current-minimum-size) - var(--line-thickness)) / 2);
+    margin-inline-start: 0;
+    border-block-start: var(--line-thickness) var(--line-style) var(--current-border-color);
+    border-inline-start: 0;
+  }
+}
+
+// Down, a column: each step's words beside its marker, the connector under the marker's middle, at least 16 long.
+@mixin vertical {
+  flex-wrap: nowrap;
+
+  > .step {
+    flex: none;
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+
+  .content,
+  .content > [data-section="content"] {
+    display: flex;
+  }
+
+  .marker {
+    display: flex;
+    margin-inline-end: 0;
+  }
+
+  .text {
+    display: flex;
+  }
+
+  .connector {
+    min-inline-size: 0;
+    min-block-size: var(--scale-16);
+    margin-block-start: 0;
+    margin-inline-start: calc(var(--current-minimum-size) / 2);
+    border-block-start: 0;
+    border-inline-start: var(--line-thickness) var(--line-style) var(--current-border-color);
+  }
+}
+
+.steps[data-orientation="horizontal"] {
+  @include horizontal;
+}
+
+.steps[data-orientation="vertical"] {
+  @include vertical;
+}
+
+// Per breakpoint, mobile first.
+@each $width in (640, 960, 1280) {
+  @media (min-width: #{$width}px) {
+    .steps[data-orientation-#{$width}="horizontal"] {
+      @include horizontal;
+    }
+
+    .steps[data-orientation-#{$width}="vertical"] {
+      @include vertical;
+    }
+  }
+}

@@ -1,0 +1,35 @@
+// A chart's mark (a slice, a bar, a point) is a box drawn in SVG: its fill is the box's background in its variant,
+// color and state (a filled mark's color, an outlined one's tint, turning when hovered as any box does), its stroke the
+// box's border. Nothing blurs behind it. In a gradient color, its fill is its gradient (`--chart-mark-paint`, an SVG
+// gradient the frame draws from the box's own).
+@mixin mark {
+  fill: var(--chart-mark-paint, var(--box-background));
+  stroke: var(--box-border-color);
+  stroke-width: var(--box-border-thickness);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    fill var(--quick-duration) var(--easing),
+    stroke var(--quick-duration) var(--easing),
+    opacity var(--quick-duration) var(--easing);
+}
+
+// The text of a chart's axes: the frame's color, the size's text.
+@mixin axis-text {
+  fill: currentcolor;
+  font-size: var(--current-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+// A chart's grid line: the frame's see-through tint; its axis line: its border color.
+@mixin grid-line {
+  stroke: var(--current-transparent-color);
+  stroke-width: var(--line-thickness);
+  shape-rendering: crispedges;
+}
+
+@mixin axis-line {
+  stroke: var(--current-border-color);
+  stroke-width: var(--line-thickness);
+  shape-rendering: crispedges;
+}

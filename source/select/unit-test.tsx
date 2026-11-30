@@ -188,7 +188,7 @@ test("its list builds on Box: the field's look first, then its own, which win", 
     fireEvent.click(container.querySelector('[role="combobox"]')!);
     return container.querySelector('[role="listbox"]')!;
   };
-  buildsOnBox((base) => <Select label="Month" options={MONTHS} listbox={base} />, open);
+  buildsOnBox((base) => <Select label="Month" options={MONTHS} listbox={base} />, open, { floating: true });
   const { container } = render(
     <Select label="Month" options={MONTHS} color="blue" corner="circle" listbox={{ corner: "square" }} />,
   );

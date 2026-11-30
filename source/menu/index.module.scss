@@ -1,0 +1,115 @@
+@use "presence";
+@use "top-layer";
+
+// Where its menu sits along each axis, from its horizontal and vertical positions (below, its start edge on the
+// button's, by default): start and end follow the text's direction, left and right are fixed sides; centered along an
+// axis, it spans that axis, centered on its button.
+:where(.anchor) {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  --menu-x: span-x-end;
+  --menu-y: y-end;
+}
+
+:where(.anchor[data-horizontal="start"]) {
+  --menu-x: x-start;
+}
+
+:where(.anchor[data-horizontal="center"]) {
+  --menu-x: span-all;
+}
+
+:where(.anchor[data-horizontal="end"]) {
+  --menu-x: x-end;
+}
+
+:where(.anchor[data-horizontal="left"]) {
+  --menu-x: left;
+}
+
+:where(.anchor[data-horizontal="right"]) {
+  --menu-x: right;
+}
+
+:where(.anchor[data-vertical="start"], .anchor[data-vertical="top"]) {
+  --menu-y: y-start;
+}
+
+:where(.anchor[data-vertical="center"]) {
+  --menu-y: span-all;
+}
+
+// The button's chevron turns while its menu is open.
+:where(.chevron) {
+  flex: none;
+  transition: transform var(--duration) var(--easing);
+}
+
+:where(.open) {
+  transform: rotate(180deg);
+}
+
+// In the top layer by its button, a little away from it, as wide as its longest item.
+.panel {
+  @include top-layer.panel(var(--menu-y) var(--menu-x));
+
+  margin: var(--scale-4);
+  inline-size: max-content;
+  min-inline-size: 160px;
+  max-inline-size: 320px;
+  max-block-size: 400px;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+  --presence-translate: 0 calc(-1 * var(--scale-4));
+
+  @include presence.presence;
+}
+
+// A submenu beside its item, toward the end, its top on the item's.
+.submenu {
+  position-area: x-end span-y-end;
+}
+
+:where(.entry) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-4);
+}
+
+:where(.group) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.groupLabel) {
+  padding-inline: var(--current-section-padding);
+  font-size: var(--current-font-size);
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+:where(.item) {
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+
+// The item the keyboard or the pointer is on, lit like a hovered one.
+:where(.item):focus {
+  background: var(--current-transparent-hover-color);
+}
+
+// A check or a submenu's chevron at the end of its item.
+:where(.end) {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+:where(.forward):dir(rtl) {
+  transform: scaleX(-1);
+}

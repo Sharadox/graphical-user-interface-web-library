@@ -13,10 +13,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { colorIcon } from "@sharadox/graphical-user-interface-web-library/color-icon";
 import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
@@ -28,13 +28,6 @@ import type {
 import styles from "./index.module.scss";
 
 const NotificationContext = createContext<NotificationContextValue>({ notify: () => {} });
-/** The role colors' icons: any other color has none. */
-const ICONS = new Map<string, IconName>([
-  ["success", "check"],
-  ["information", "bell"],
-  ["warn", "warning"],
-  ["error", "warning"],
-]);
 /** How many providers use each stack, kept on the stack itself, so every copy of this module counts the same. */
 const USERS = Symbol.for("@sharadox/graphical-user-interface-web-library/notification/users");
 type Stack = HTMLElement & { [USERS]?: number };
@@ -190,21 +183,23 @@ function NotificationItem({
     );
     return () => clearTimeout(timer);
   }, [paused, error, duration]);
-  const icon = ICONS.get(notification.color ?? "");
+  const icon = colorIcon(notification.color);
   return (
     <Box
       variant="outlined"
       color={notification.color ?? "index"}
       state="active"
-      backgroundColor={floatingBackgroundColor({
-        variant: base.variant ?? "outlined",
-        color: base.color ?? notification.color,
-      })}
       gap={8}
       justify="start"
       textAlign="start"
       padding={8}
       {...ownProperties(base, {
+        // A background color passed tints it, unless it is filled: then its fill is its own color's.
+        backgroundColor: floatingBackgroundColor({
+          variant: base.variant ?? "outlined",
+          color: base.color ?? notification.color,
+          backgroundColor: base.backgroundColor,
+        }),
         ...(presence.leaving && { "data-leaving": "" }),
         onAnimationEnd: presence.onAnimationEnd,
         role: error ? "alert" : "status",

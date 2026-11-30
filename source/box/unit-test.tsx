@@ -43,7 +43,7 @@ test("every look is an attribute, per breakpoint where given", () => {
     <Box
       as="section"
       variant={{ base: "outlined", 960: "filled" }}
-      background={{ base: "opaque", 640: "none" }}
+      background={{ base: "none", 640: "index" }}
       backgroundColor={{ base: "background", 960: "inherit" }}
       color="red"
       colorStyle="black"
@@ -74,8 +74,8 @@ test("every look is an attribute, per breakpoint where given", () => {
     "data-state": "enabled",
     "data-variant": "outlined",
     "data-variant-960": "filled",
-    "data-background": "opaque",
-    "data-background-640": "none",
+    "data-background": "none",
+    "data-background-640": "index",
     "data-background-color": "background",
     "data-background-color-960": "inherit",
     "data-color": "red",
@@ -574,6 +574,15 @@ test("a field is pressable on its whole surface: anywhere outside its control fo
   );
   fireEvent.click(box);
   expect(clicked).toHaveBeenCalled();
+  // A click handler that prevents the default keeps the press its own (a tag input focuses its input, past its tags).
+  rerender(
+    <Box field onClick={(event: { preventDefault: () => void }) => event.preventDefault()}>
+      <input aria-label="Price" />
+    </Box>,
+  );
+  (document.activeElement as HTMLElement).blur();
+  fireEvent.click(box);
+  expect(document.activeElement).not.toBe(screen.getByLabelText("Price"));
 });
 
 test("a field focused by a pointer is marked, so its ring shows only for the keyboard; leaving it clears the mark", () => {

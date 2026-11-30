@@ -6,7 +6,7 @@ import type { BoxProperties } from "@sharadox/graphical-user-interface-web-libra
 /** Every base property a box takes, each set to something no component uses by default. */
 export const BASE_PROPERTIES = {
   variant: { base: "transparent", 960: "filled" },
-  background: { base: "opaque", 960: "none" },
+  background: { base: "none", 960: "index" },
   backgroundColor: { base: "green", 960: "inherit" },
   color: "red",
   colorStyle: "black",
@@ -31,8 +31,8 @@ export const BASE_PROPERTIES = {
 export const BASE_ATTRIBUTES: ReadonlyArray<[string, string, keyof typeof BASE_PROPERTIES]> = [
   ["data-variant", "transparent", "variant"],
   ["data-variant-960", "filled", "variant"],
-  ["data-background", "opaque", "background"],
-  ["data-background-960", "none", "background"],
+  ["data-background", "none", "background"],
+  ["data-background-960", "index", "background"],
   ["data-background-color", "green", "backgroundColor"],
   ["data-background-color-960", "inherit", "backgroundColor"],
   ["data-color", "red", "color"],
@@ -59,6 +59,11 @@ export interface BuildsOnBoxOptions {
   without?: ReadonlyArray<keyof typeof BASE_PROPERTIES | "as" | "prefix" | "suffix" | "icon">;
   /** The tag to try `as` with (`section` by default). */
   as?: string;
+  /**
+   * A floating piece (a dialog, a list, a tip's bubble, a notification, the bar): where it is filled (at 960 above) it
+   * fills in its own color, ignoring the background color passed, which still tints it where it isn't.
+   */
+  floating?: boolean;
 }
 
 /**
@@ -72,13 +77,14 @@ export interface BuildsOnBoxOptions {
 export function buildsOnBox(
   draw: (base: BoxProperties) => ReactElement,
   find: (container: HTMLElement) => Element,
-  { without = [], as = "section" }: BuildsOnBoxOptions = {},
+  { without = [], as = "section", floating = false }: BuildsOnBoxOptions = {},
 ) {
   const skipped = new Set<string>(without);
   const base = Object.fromEntries(Object.entries(BASE_PROPERTIES).filter(([key]) => !skipped.has(key)));
   const expected = Object.fromEntries(
     BASE_ATTRIBUTES.filter(([, , property]) => !skipped.has(property)).map(([name, value]) => [name, value]),
   );
+  if (floating && !skipped.has("backgroundColor")) expected["data-background-color-960"] = BASE_PROPERTIES.color;
   const sections = {
     ...(!skipped.has("prefix") && { prefix: <b data-passed-section="prefix">P</b> }),
     ...(!skipped.has("suffix") && { suffix: <b data-passed-section="suffix">S</b> }),

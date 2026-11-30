@@ -98,54 +98,58 @@ everything below it: on the page, in one part of it, or on one piece.
 
 ## API
 
-| Import                      | Export                                                                                                                        | Description                                                                                                              |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `…/interface-configuration` | `defineInterface(overrides?)`, `DEFAULT_INTERFACE`, `isReference`, `INHERIT_COLOR_STYLE`                                      | A brand's interface: the defaults with its changes, checked                                                              |
-| `…/style-sheet`             | `interfaceStyleSheet(configuration)`                                                                                          | The whole interface as CSS                                                                                               |
-| `…/interface-style`         | `InterfaceStyle({ configuration })`                                                                                           | That CSS in a `<style>` element, for the root layout                                                                     |
-| `…/responsive`              | `responsiveAttributes(name, value, fallback?)`                                                                                | `data-*` attributes for a value or a value per breakpoint                                                                |
-| `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES`     | The ways a box varies, and each value's look                                                                             |
-| `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`, `ownProperties(caller, own)`, `defined(properties)` | The base of every piece, and the look a piece's parts take from it                                                       |
-| `…/glow-layer`              | `GlowLayer({ attributes, boundary? })`                                                                                        | The glow modification's layer, outside its box or inside it                                                              |
-| `…/spinner`                 | `Spinner({ color?, size?, className? })`                                                                                      | Eight bars lit one after another clockwise, leaving a trail                                                              |
-| `…/button`                  | `Button(properties)`                                                                                                          | A button, or with `href` a link that looks the same (a client component)                                                 |
-| `…/button-axis`             | `BUTTON_AXES`                                                                                                                 | Every value a button is shown in (readable on the server)                                                                |
-| `…/choice`                  | `Choice({ label, options (value, label, icon?), value, onChange, …look })`                                                    | A segmented choice: a radio group, one tab stop, arrow keys                                                              |
-| `…/interface-styles`        | `interfaceStyles(configuration)`                                                                                              | The color, corner and line styles as remembered `style-web-library` groups                                               |
-| `…/style-switch`            | `StyleSwitch({ configuration, group, label, labels? })`                                                                       | A `Choice` that switches a style group for the whole page                                                                |
-| `…/field`                   | `Field({ label, hideLabel?, hint?, error?, id?, children: (control) => … })`                                                  | A control's label, hint and error, linked for assistive technology                                                       |
-| `…/text-field`              | `TextField({ label, hint?, error?, prefix?, suffix?, multiline?, …input })`                                                   | A text field (or with `multiline` a text area) in an outlined field box                                                  |
-| `…/toggle-mark`             | `ToggleMark({ type, label, checked, onChange })`                                                                              | A drawn mark that follows the pointer (and its words), a native checkbox or radio inside (used by the two below)         |
-| `…/checkbox`                | `Checkbox({ label, value?, checked?, defaultChecked?, onChange?, …look })`                                                    | Any variant, kept when checked (only the check shows); a radio inside a `RadioGroup`                                     |
-| `…/radio-group`             | `RadioGroup({ label, children, name?, value? (string \| null), defaultValue?, onChange?(value \| null), error?, …base })`     | Its `Checkbox`es become radios sharing a name: one choice or none (pressing the chosen one unchecks it)                  |
-| `…/switch`                  | `Switch({ label, checked?, defaultChecked?, onChange?, …look })`                                                              | On/off; flips at once, busy while an async change runs, back if refused                                                  |
-| `…/wrapper`                 | `Wrapper(box)`                                                                                                                | The page's width: up to 1280 with its 16 a side inside, centered                                                         |
-| `…/card`                    | `Card({ title?, headingLevel?, description?, action?, children })`                                                            | One thing: content on one side, its actions centered on the other                                                        |
-| `…/separator`               | `Separator({ orientation?, color?, line? })`                                                                                  | A horizontal (or vertical) line in the line style; a gradient color's is its gradient on whole lines                     |
-| `…/badge`                   | `Badge(box)`                                                                                                                  | A short label in running text                                                                                            |
-| `…/avatar`                  | `Avatar({ name?, picture?, label?, …base })`, `initial(name)`                                                                 | A picture as its background, else the name's first character, else the user icon                                         |
-| `…/listbox`                 | `Listbox({ id, labelledBy, options, chosen, active, onActive, onChoose, empty? })`                                            | The list a select or combobox opens: a glass panel, the chosen one checked                                               |
-| `…/select`                  | `Select({ label, options, value?, defaultValue?, onChange?, name?, placeholder? })`                                           | A select drawn by the interface, with a native select's keyboard                                                         |
-| `…/combobox`                | `Combobox({ label, options, … , empty? })`, `matches(label, typed)`                                                           | A text field that filters its options as you type                                                                        |
-| `…/number-field`            | `NumberField({ label, value?, min?, max?, step?, decreaseLabel, increaseLabel })`                                             | A number between a minus and a plus section                                                                              |
-| `…/dialog`                  | `Dialog({ open, onClose, title, closeLabel, children, …look })`                                                               | A modal in the middle of the screen that leaves the way it came                                                          |
-| `…/tip`                     | `Tip({ text, label, horizontal?, vertical?, icon?, …look })`                                                                  | A question mark showing a tip on hover, focus or tap, anywhere around it; the bubble is its button's variant, at rest    |
-| `…/notification`            | `NotificationProvider({ label, dismissLabel, duration?, horizontal?, vertical?, …look })`, `useNotification()`                | Notifications anywhere along each axis (the end of the top by default), in their tone's color                            |
-| `…/skeleton`                | `Skeleton({ label, shape?, lines?, rows?, height?, color?, colorStyle?, corner? })`                                           | Shimmering shapes like what is loading                                                                                   |
-| `…/skeleton-value`          | `SkeletonValue({ label?, width?, circle?, color?, colorStyle?, corner? })`                                                    | A shimmering shape for one value                                                                                         |
-| `…/copy-button`             | `CopyButton({ value, label, copiedLabel, onCopied?, …look })`                                                                 | Copies a value and says so for two seconds                                                                               |
-| `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete?, …look })`                                               | One field box per digit of a one-time code                                                                               |
-| `…/navigation`              | `Navigation({ brand, label, links, actions?, menuLabel, closeLabel, collapse? })`                                             | The sticky bar, edge to edge with its content in a wrapper, and a phone menu below `collapse` (960)                      |
-| `…/skip-link`               | `SkipLink({ label, href? })`                                                                                                  | The first link, to the main content, shown only to the keyboard                                                          |
-| `…/tabs`                    | `Tabs({ label, tabs (value, label, content, icon?), value?, defaultValue?, onChange?, …look })`                               | Tab buttons over the chosen tab's panel, with the arrow keys                                                             |
-| `…/accordion`               | `Accordion({ items, multiple?, open?, defaultOpen?, onChange? })`                                                             | Titles that open and close their content smoothly                                                                        |
-| `…/date-picker`             | `DatePicker({ label, date?, time?, timeZone?, seconds?, value? (parts), onChange?, hourCycle?, minuteStep?, …labels })`       | A field opening a panel in its look: a calendar (months and years to jump), time columns (24h/12h switch), a zone list   |
-| `…/focus-source`            | `focusedByPointer()`                                                                                                          | Whether the last focus came from a pointer (fields hide their keyboard ring then)                                        |
-| `…/button-default`          | `ButtonDefault` (a context of Button properties)                                                                              | Defaults for the buttons inside (Navigation makes its actions transparent); what a button is given wins                  |
-| `…/floating-variant`        | `floatingVariant(look)`, `floatingBackgroundColor(look)`                                                                      | A floating panel's variant (an inline piece's is outlined) and its background color (the background's, unless filled)    |
-| `…/top-layer`               | `useTopLayer(panel, shown, { placement?, matchWidth? })`; Sass `@include top-layer.panel($area)`                              | A floating panel (`popover="manual"`) in the top layer, beside its parent: never clipped, flipping where there's no room |
-| `…/top-layer-position`      | `topLayerPosition(anchor, panel, viewport, placement, rightToLeft?)`                                                          | Where a panel goes where CSS anchor positioning isn't supported: flips and the viewport clamp                            |
-| `…/date-time`               | `toIsoDate`, `toIsoTime`, `toTimestamp`, `toTimestampWithTimeZone`, `toInstant`, `parseIso`, `formatParts`, `timeZones`…      | Date and time parts (`{ year, month, day, hour, minute, second, utcTimeZone }`) as ISO, instants and any display style   |
+| Import                      | Export                                                                                                                               | Description                                                                                                                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `…/interface-configuration` | `defineInterface(overrides?)`, `DEFAULT_INTERFACE`, `isReference`, `INHERIT_COLOR_STYLE`                                             | A brand's interface: the defaults with its changes, checked                                                                                                                                                    |
+| `…/style-sheet`             | `interfaceStyleSheet(configuration)`                                                                                                 | The whole interface as CSS                                                                                                                                                                                     |
+| `…/interface-style`         | `InterfaceStyle({ configuration })`                                                                                                  | That CSS in a `<style>` element, for the root layout                                                                                                                                                           |
+| `…/responsive`              | `responsiveAttributes(name, value, fallback?)`, `responsiveMap(value, each)`                                                         | `data-*` attributes for a value or a value per breakpoint; a value (or each per breakpoint) turned into another                                                                                                |
+| `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES`            | The ways a box varies, and each value's look                                                                                                                                                                   |
+| `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`, `ownProperties(caller, own)`, `defined(properties)`        | The base of every piece, and the look a piece's parts take from it                                                                                                                                             |
+| `…/glow-layer`              | `GlowLayer({ attributes, boundary? })`                                                                                               | The glow modification's layer, outside its box or inside it                                                                                                                                                    |
+| `…/spinner`                 | `Spinner({ color?, size?, className? })`                                                                                             | Eight bars lit one after another clockwise, leaving a trail                                                                                                                                                    |
+| `…/button`                  | `Button(properties)`                                                                                                                 | A button, or with `href` a link that looks the same (a client component)                                                                                                                                       |
+| `…/button-axis`             | `BUTTON_AXES`                                                                                                                        | Every value a button is shown in (readable on the server)                                                                                                                                                      |
+| `…/choice`                  | `Choice({ label, options (value, label, icon?), value, onChange, …look })`                                                           | A segmented choice: a radio group, one tab stop, arrow keys                                                                                                                                                    |
+| `…/interface-styles`        | `interfaceStyles(configuration)`                                                                                                     | The color, corner and line styles as remembered `style-web-library` groups                                                                                                                                     |
+| `…/style-switch`            | `StyleSwitch({ configuration, group, label, labels? })`                                                                              | A `Choice` that switches a style group for the whole page                                                                                                                                                      |
+| `…/field`                   | `Field({ label, hideLabel?, hint?, error?, id?, children: (control) => … })`                                                         | A control's label, hint and error, linked for assistive technology                                                                                                                                             |
+| `…/text-field`              | `TextField({ label, hint?, error?, prefix?, suffix?, multiline?, …input })`                                                          | A text field (or with `multiline` a text area) in an outlined field box                                                                                                                                        |
+| `…/toggle-mark`             | `ToggleMark({ type, label, checked, onChange })`                                                                                     | A drawn mark that follows the pointer (and its words), a native checkbox or radio inside (used by the two below)                                                                                               |
+| `…/checkbox`                | `Checkbox({ label, value?, checked?, defaultChecked?, onChange?, …look })`                                                           | Any variant, kept when checked (only the check shows); a radio inside a `RadioGroup`                                                                                                                           |
+| `…/radio-group`             | `RadioGroup({ label, children, name?, value? (string \| null), defaultValue?, onChange?(value \| null), error?, …base })`            | Its `Checkbox`es become radios sharing a name: one choice or none (pressing the chosen one unchecks it)                                                                                                        |
+| `…/switch`                  | `Switch({ label, checked?, defaultChecked?, onChange?, …look })`                                                                     | On/off; flips at once, busy while an async change runs, back if refused                                                                                                                                        |
+| `…/wrapper`                 | `Wrapper(box)`                                                                                                                       | The page's width: up to 1280 with its 16 a side inside, centered                                                                                                                                               |
+| `…/card`                    | `Card({ title?, headingLevel?, description?, action?, children })`                                                                   | One thing: content on one side, its actions centered on the other                                                                                                                                              |
+| `…/separator`               | `Separator({ orientation?, color?, line? })`                                                                                         | A horizontal (or vertical) line in the line style; a gradient color's is its gradient on whole lines                                                                                                           |
+| `…/badge`                   | `Badge(box)`                                                                                                                         | A short label in running text                                                                                                                                                                                  |
+| `…/avatar`                  | `Avatar({ name?, picture?, text?, swatch?, gradient?, icon?, label?, …base })`, `initial(name)`                                      | A small square showing one thing: a picture, a CSS gradient, any text (else the name's first character), an icon, children, or its color alone (`swatch`, rainbow too); with nothing, the user icon            |
+| `…/listbox`                 | `Listbox({ id, labelledBy, options, chosen, active, onActive, onChoose, empty? })`                                                   | The list a select or combobox opens: a glass panel, the chosen one checked                                                                                                                                     |
+| `…/select`                  | `Select({ label, options, value?, defaultValue?, onChange?, name?, placeholder? })`                                                  | A select drawn by the interface, with a native select's keyboard                                                                                                                                               |
+| `…/combobox`                | `Combobox({ label, options, … , empty? })`, `matches(label, typed)`                                                                  | A text field that filters its options as you type                                                                                                                                                              |
+| `…/number-field`            | `NumberField({ label, value?, min?, max?, step?, decreaseLabel, increaseLabel })`                                                    | A number between a minus and a plus section                                                                                                                                                                    |
+| `…/search-field`            | `SearchField({ label, value?, defaultValue?, onChange?, onDebouncedChange?, debounceDelay?, onSearch?, suggestions? })`              | A search input in a search landmark: a clear button, Escape clears, Enter searches, optional suggestions                                                                                                       |
+| `…/phone-field`             | `PhoneField({ label, value? (E.164), defaultValue?, onChange?(value, parts), defaultCountry?, countries?, locale?, name? })`         | A national number and a country button (flag and code) opening a searchable country list; E.164 value                                                                                                          |
+| `…/phone-number`            | `DIAL_CODES`, `internationalPhoneNumber(country, national)`, `readPhoneNumber(text, preferred?)`                                     | Every country's calling code (a compact table), E.164 numbers, and reading international ones                                                                                                                  |
+| `…/tag-input`               | `TagInput({ label, value?, defaultValue?, onChange?, name?, maxTags?, allowDuplicates?, validate?, onReject?, suggestions? })`       | Tags as small badges before an input: Enter or a comma adds, Backspace removes, paste splits, the arrows move                                                                                                  |
+| `…/dialog`                  | `Dialog({ open, onClose, title, closeLabel, children, …look })`                                                                      | A modal in the middle of the screen that leaves the way it came                                                                                                                                                |
+| `…/tip`                     | `Tip({ text, label, horizontal?, vertical?, icon?, …look })`                                                                         | A question mark showing a tip on hover, focus or tap, anywhere around it; the bubble is its button's variant, at rest                                                                                          |
+| `…/notification`            | `NotificationProvider({ label, dismissLabel, duration?, horizontal?, vertical?, …look })`, `useNotification()`                       | Notifications anywhere along each axis (the end of the top by default), in their tone's color                                                                                                                  |
+| `…/skeleton`                | `Skeleton({ label, shape?, lines?, rows?, height?, color?, colorStyle?, corner? })`                                                  | Shimmering shapes like what is loading                                                                                                                                                                         |
+| `…/skeleton-value`          | `SkeletonValue({ label?, width?, circle?, color?, colorStyle?, corner? })`                                                           | A shimmering shape for one value                                                                                                                                                                               |
+| `…/copy-button`             | `CopyButton({ value, label, copiedLabel, onCopied?, …look })`                                                                        | Copies a value and says so for two seconds; `square` shows only its icon (its label its name)                                                                                                                  |
+| `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete?, …look })`                                                      | One field box per digit of a one-time code                                                                                                                                                                     |
+| `…/navigation`              | `Navigation({ brand, label, links, actions?, menuLabel, closeLabel, collapse? })`                                                    | The sticky bar, edge to edge with its content in a wrapper, and a phone menu below `collapse` (960)                                                                                                            |
+| `…/skip-link`               | `SkipLink({ label, href? })`                                                                                                         | The first link, to the main content, shown only to the keyboard                                                                                                                                                |
+| `…/tabs`                    | `Tabs({ label, tabs (value, label, content, icon?), value?, defaultValue?, onChange?, …look })`                                      | Tab buttons over the chosen tab's panel, with the arrow keys                                                                                                                                                   |
+| `…/accordion`               | `Accordion({ items, multiple?, open?, defaultOpen?, onChange? })`                                                                    | Titles that open and close their content smoothly                                                                                                                                                              |
+| `…/date-picker`             | `DatePicker({ label, date?, time?, timeZone?, seconds?, value? (parts), onChange?, hourCycle?, minuteStep?, standalone?, …labels })` | A field opening a panel in its look: a calendar (months and years to jump), time columns (24h/12h switch), a zone list; `standalone` shows the panel's content by itself in the page (no field, never closing) |
+| `…/focus-source`            | `focusedByPointer()`                                                                                                                 | Whether the last focus came from a pointer (fields hide their keyboard ring then)                                                                                                                              |
+| `…/button-default`          | `ButtonDefault` (a context of Button properties)                                                                                     | Defaults for the buttons inside (Navigation makes its actions transparent); what a button is given wins                                                                                                        |
+| `…/floating-variant`        | `floatingVariant(look)`, `floatingBackgroundColor(look)`                                                                             | A floating panel's variant (an inline piece's is outlined) and its background color (the background's, unless filled)                                                                                          |
+| `…/top-layer`               | `useTopLayer(panel, shown, { placement?, matchWidth? })`; Sass `@include top-layer.panel($area)`                                     | A floating panel (`popover="manual"`) in the top layer, beside its parent: never clipped, flipping where there's no room                                                                                       |
+| `…/top-layer-position`      | `topLayerPosition(anchor, panel, viewport, placement, rightToLeft?)`                                                                 | Where a panel goes where CSS anchor positioning isn't supported: flips and the viewport clamp                                                                                                                  |
+| `…/date-time`               | `toIsoDate`, `toIsoTime`, `toTimestamp`, `toTimestampWithTimeZone`, `toInstant`, `parseIso`, `formatParts`, `timeZones`…             | Date and time parts (`{ year, month, day, hour, minute, second, utcTimeZone }`) as ISO, instants and any display style                                                                                         |
 
 ### Box
 
@@ -153,7 +157,7 @@ everything below it: on the page, in one part of it, or on one piece.
 <Box
   as="section"
   variant="outlined" // filled | outlined | transparent | inline; none: plain
-  background="index" // index (the variant's own) | none (none in any state) | opaque (the tint at 100% − its alpha)
+  background="index" // index (the variant's own) | none (none in any state)
   backgroundColor="background" // the background's color (any color): its 15% tint, at rest too; a filled box's fill
   color="brand" // any color; everything inside takes it
   colorStyle="black" // this box and everything inside
@@ -289,7 +293,9 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   color set a piece is index, as always.
 - **What floats** (the bar, dialogs, notifications, tips' bubbles, the date picker's panel, lists) is active, in its
   piece's variant and color, on the `background` color's 15% tint when outlined or transparent
-  (`backgroundColor="background"`; `floatingBackgroundColor`); a field with an error opens its panel in the error color (an inline piece opens an outlined panel); the bar
+  (`backgroundColor="background"`, or the one passed; `floatingBackgroundColor`). A filled one always fills in its own
+  color, in its color style, ignoring any `backgroundColor` passed (a filled dialog given `backgroundColor="background"`
+  is never black). A field with an error opens its panel in the error color (an inline piece opens an outlined panel); the bar
   is above every floating panel (it lives in the top layer and is raised again after each), a modal dialog above it.
   Inside a filled piece, everything without a color of its own takes the fill's text color (`insidePartProperties`).
 - **Floating panels** (lists, the date picker's panel, tips) open in the browser's top layer, so nothing that scrolls
@@ -299,8 +305,8 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   room), take their color down to their index-colored children (`data-index-inherits`), write running text in
   middleground when index, sit over a backdrop like the bar's (the background's 15% tint and the glass blur) and leave
   as they came (only the panel and backdrop fade). The phone menu wears the bar's look, padded 16 above and a side.
-- **Scrollbars:** the page always shows its scrollbar (track line and up/down buttons), the thumb 4px from the line and
-  the edge.
+- **Scrollbars:** the page always shows its scrollbar (its line and up/down buttons), even with nothing to scroll (the
+  line is the scrollbar's own edge, always drawn), the thumb 4px from the line and the edge.
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.
@@ -335,7 +341,16 @@ The skip link goes straight to the main content and shows only when the keyboard
   <Checkbox value="phone" label="Phone" />
 </RadioGroup>
 <Switch label="Email me" defaultChecked onChange={async (on) => (await save(on)).ok} />
+<DatePicker label="Visit" name="visit" time {...words} />
+<DatePicker standalone label="Delivery Day" name="delivery" min={today} {...words} />
 ```
+
+A date picker is a field opening a panel (a calendar, time columns, a time zone list, any of them). With `standalone`
+it shows that panel's content by itself in the page instead: no field and nothing to press, never in the top layer,
+never closing (what is chosen stays shown; Escape only leaves the months or the years). Its box is the main box, a
+`group` named by the label and described by the hint and error, outlined, index, enabled and medium by default, and
+takes every base property, then `panel`'s; `value`, `defaultValue`, `onChange` and `name` (hidden fields) work the
+same.
 
 A field box (`Box field`) is interactive with a text cursor and the field's font weight. It is active while its control has focus (typing
 shows it), its keyboard ring circles the whole field, and a line parts each prefix and suffix from the input. Text fields are outlined index by default, and
@@ -355,6 +370,347 @@ Motion: every piece comes in with a fade (and its own small move) and goes out t
 changes cross-fades: `<CrossFade shown={key} items={{ … }} />` keeps every content in one place, so its size never
 jumps. In your own pieces: `usePresence(open)` keeps one on the page while it leaves (`data-leaving`,
 `onAnimationEnd`), and `@include presence.presence` (with `--presence-translate`, `--presence-scale`) draws it.
+
+### Search, phone and tag fields
+
+```tsx
+<SearchField label="Search" hideLabel name="query" onSearch={search} onDebouncedChange={suggest} suggestions={found} />
+<PhoneField label="Phone" name="phone" defaultCountry="PT" countryLabel="Country" />
+<TagInput label="Skills" name="skill" maxTags={5} suggestions={skills} onReject={(tag, reason) => say(reason)} />
+```
+
+A **search field** is a `type="search"` input in a search landmark (its `container`, a `form` with `role="search"`; its
+`action` sends it without JavaScript). A search icon sits at the start of its main section; once something is typed, a
+clear button (square, transparent with no background, index) takes its suffix. Escape clears, Enter calls `onSearch`,
+`onChange` follows every keystroke and `onDebouncedChange` waits `debounceDelay` (300 ms) for the typing to pause.
+With `suggestions` (found by the caller, shown as given) the input is a combobox opening a `Listbox` under it: the
+arrows light one (none at first, so Enter searches the typed words), Enter or a click chooses it (`onSuggestion`, then
+`onSearch` with its label). Parts: `container`, `labelBox`, `hintBox`, `errorBox`, `clearButton`, `listbox`, `option`.
+
+A **phone field** holds the national number in a `tel` input (`autoComplete="tel"`, `inputMode="tel"`) and its country
+in a button in the prefix: its flag (`@sharadox/icon-web-library/flag`), its calling code and a chevron. The button
+opens a panel under the field (a dialog in the top layer, in the field's look) with a `Combobox` of the countries,
+named in the page's language (`<html lang>`, or `locale`) through `Intl.DisplayNames` and sorted by name, each with its
+flag and code: a name or a code finds one, choosing it puts the focus back in the number; Escape, a press outside or
+leaving close it. A full international number typed, pasted or filled in (`+44 7911…`, `0044…`) picks its country.
+The value is E.164 (`+351912345678`, a trunk zero dropped where it isn't dialled), given with its parts
+(`onChange(value, { country, dialCode, nationalNumber })`) and in a hidden input named `name`. The country at first is
+`defaultCountry`, else the locale's region, else the United States. No phone library: `…/phone-number` is a compact
+table of the 245 calling codes. Parts: `container`, `labelBox`, `hintBox`, `errorBox`, `countryButton`, `countryPanel`,
+`countryCombobox`.
+
+A **tag input** shows its tags as small outlined `Badge`s in a list, then an input, wrapping in its field box. Enter
+or a comma adds the typed words (trimmed), a paste with commas, semicolons, tabs or lines adds each piece, Backspace in
+the empty input removes the last tag. Each tag's remove button sits in its suffix, out of the tab order: from the start
+of the input the arrow toward the start (or Up) reaches the last tag; the arrows (following the reading direction),
+Home and End move between tags and back; Backspace or Delete removes the focused one. Duplicates (ignoring case and
+accents, unless `allowDuplicates`), tags `validate` refuses and tags past `maxTags` are rejected through
+`onReject(tag, "duplicate" | "invalid" | "maximum")`. `suggestions` that match the typed words and aren't added yet
+open in a `Listbox`. With `name`, each tag is a hidden input. Parts: `container`, `labelBox`, `hintBox`, `errorBox`,
+`tagBox`, `removeButton`, `listbox`, `option`.
+
+A `ListboxOption` may carry `content` (a flag beside a name) shown in place of its label, which typing still matches.
+A field box's click handler that prevents the default keeps the press its own (the box then presses no control).
+
+### Text, code and QR codes
+
+| Import             | Export                                                                                          | Description                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `…/text`           | `Text({ kind?, level?, dateTime?, cite?, htmlFor?, …base })`, `TEXT_KINDS`                      | Any kind of text, in the element that means it, with that kind's look  |
+| `…/code`           | `Code({ children, language?, detect?, inline?, lineNumbers?, wrapLines?, title?, copyable? })`  | Highlighted code: a block (title, copy button, line numbers) or inline |
+| `…/code-highlight` | `highlightCode(code, { language?, detect? })`, `parseHighlight`, `splitLines`, `CODE_LANGUAGES` | Code as lines of tokens, synchronously (on the server too)             |
+| `…/qr-code`        | `QrCode({ value, label, errorCorrection?, quietZone?, center?, centerBox?, …base })`            | A QR code as SVG, in the piece's color, shaped by the corner style     |
+| `…/qr-code-matrix` | `qrMatrix(value, level?)`, `centerHole(size)`, `qrPaths(matrix, hole?)`, `parseRuns`            | A QR code's modules, and the paths that draw them                      |
+
+```tsx
+<Text kind="title">Account</Text>
+<Text kind="heading" level={3}>Email</Text>
+<Text>Press <Text kind="keyboard">Enter</Text> to <Text kind="strong">save</Text>.</Text>
+<Text kind="caption" as="figcaption">The shop in 1998.</Text>
+<Code language="tsx" title="page.tsx" lineNumbers copyable copyLabel="Copy" copiedLabel="Copied.">{source}</Code>
+<Text>Run <Code inline language="sh">pnpm verify</Code> first.</Text>
+<QrCode value="https://sharadox.com" label="Our site" center={<Icon name="bolt" />} />
+```
+
+**Text.** Say what the text is and it picks the element; `as` picks another. Every kind has a look, and every base
+property overrides it.
+
+| Kind                                             | Element                             | Look                                                                   |
+| ------------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------- |
+| `title`                                          | `h1`                                | 2.25 × the size's text, bold, in the title color (foreground on index) |
+| `heading` (`level`, 2 by default)                | `h1`…`h6`                           | like `heading-<level>`                                                 |
+| `heading-1` … `heading-6`                        | `h1` … `h6`                         | 2, 1.75, 1.5, 1.25, 1.125, 1 × the size's text, semibold, title color  |
+| `subtitle`, `lead`                               | `p`                                 | 1.25 and 1.125 × the size's text, in the color (middleground on index) |
+| `paragraph` (default)                            | `p`                                 | the size's text, in the color                                          |
+| `label`                                          | `span` (`label` with `htmlFor`)     | the size's text, the interactive weight                                |
+| `caption`                                        | `p` (`as="figcaption"` in a figure) | 0.875 × the size's text                                                |
+| `quote`                                          | `blockquote`                        | a line at its start in the border color, 16 after it                   |
+| `address`                                        | `address`                           | not italic                                                             |
+| `text`                                           | `span`                              | running text: the color and size of the text around it                 |
+| `emphasis`, `citation`, `definition`, `variable` | `em`, `cite`, `dfn`, `var`          | italic                                                                 |
+| `strong`                                         | `strong`                            | semibold, in the title color                                           |
+| `inline-quote`                                   | `q`                                 | the browser's quotation marks                                          |
+| `abbreviation` (with `title`)                    | `abbr`                              | dotted underline                                                       |
+| `time` (with `dateTime`)                         | `time`                              | as the text around it                                                  |
+| `code`, `keyboard`, `sample`                     | `code`, `kbd`, `samp`               | monospace, 0.875 ×, on the color's 15% tint, 4 a side (a key outlined) |
+| `mark`                                           | `mark`                              | on the color's 15% tint, 4 a side                                      |
+| `deleted`, `inserted`                            | `del`, `ins`                        | struck through, underlined                                             |
+| `small-print`                                    | `small`                             | 0.875 ×                                                                |
+| `subscript`, `superscript`                       | `sub`, `sup`                        | 0.75 ×, below or above the line                                        |
+
+Text is the inline variant (no border, no padding, no minimum size), keeps its flow (a block, or inline in running
+text: a flex box would break running text apart) and follows its container's alignment until `textAlign` is given.
+Text on its own is index and medium; running text inherits the color and size around it until given its own.
+
+**Code.** Highlighted on the server with highlight.js (core and 13 languages: TypeScript and TSX, JavaScript and JSX,
+JSON, HTML and XML, CSS, SCSS, Bash, shell sessions, SQL, Markdown, YAML, Python, diffs; about 31 kB gzipped in all),
+drawn as elements (never HTML). `language` takes a name or an alias; `detect` guesses among them (off by default).
+Tokens take the interface's code colors (`--code-keyword-color`… from the palette, so each color style has its own;
+`--monospace-font-family`), and on a fill (`--box-on-fill`) the fill's text at 100, 80 or 60%, so they always show.
+A block is a `figure`: a header (its `title` in a `figcaption`, the copy button), then the lines in a `pre` that
+scrolls sideways (copyable without a title: no header, a square copy button in the top end corner beside the lines) and takes the keyboard's focus (or wraps with `wrapLines`). Line numbers are drawn by the style sheet
+and never copied. Parts: `header`, `block`, `copyButton`.
+
+**QR code.** Any value (UTF-8) as SVG, crisp at any size: an outlined index box eight times its size's height wide
+(128, 256, 384), its modules in its color on its background inside a 4-module quiet zone. The corner style shapes the
+modules: square, rounded (each row's runs with round ends) or circles. A `center` sits over a hole in the middle and
+raises the error correction to `high` unless one is given. One image to screen readers, named by `label`.
+
+### Data and navigation
+
+```tsx
+<Table
+  caption="Members"
+  columns={[
+    { key: "name", header: "Name", rowHeader: true, sortable: true },
+    { key: "age", header: "Age", sortable: true, align: "end" },
+    { key: "role", header: "Role", cell: (member) => <Badge>{member.role}</Badge> },
+  ]}
+  rows={members}
+  selectable
+  selectAllLabel="Select All"
+  selectRowLabel={(member) => `Select ${member.name}`}
+  onSelectionChange={setSelected}
+  empty={<EmptyState icon="users" title="No Members Yet" text="Invite someone to start." />}
+  loading={pending}
+  loadingLabel="Loading members…"
+/>
+<Pagination label="Pages" count={12} previousLabel="Previous Page" nextLabel="Next Page" href={(page) => `/en/articles?page=${page}`} />
+<EmptyState icon="users" title="No Members Yet" text="Invite someone to start." actions={<Button>Invite</Button>} />
+<Breadcrumb label="Breadcrumb" moreLabel="Show Every Page" items={[{ label: "Home", href: "/en" }, { label: "Account", href: "/en/account" }, { label: "Devices" }]} />
+<Menu items={[{ label: "Edit", icon: "pencil", onSelect: edit }, { type: "separator" }, { label: "Delete", icon: "trash", destructive: true, onSelect: remove }]}>Actions</Menu>
+<Steps label="Checkout" doneLabel="Done" steps={[{ label: "Account" }, { label: "Address" }, { label: "Payment" }]} current={1} onStepClick={setStep} />
+```
+
+- **`Table<Row>`** (`…/table`): `caption` (names it; `hideCaption` reads it aloud only), `columns` (`{ key, header,
+cell?(row, index), value?(row), sortable?, compare?(first, second), align?: start | center | end, rowHeader?,
+footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (its `id`, or its index), `sort`,
+  `defaultSort`, `onSortChange?(sort | null)` (`{ column, direction: ascending | descending }`; a press sorts
+  ascending, then descending, then as given; `aria-sort` on the header), `selectable`, `selected`, `defaultSelected`,
+  `onSelectionChange?(keys)`, `selectAllLabel`, `selectRowLabel?(row)` (selected rows are active), `stickyHeader` (on
+  by default; give the box a height; it covers the rows in the table's own background: its fill on a filled table, the
+  page's otherwise), `zebra`, `empty`, `loading`, `loadingRows` (3), `loadingLabel`.
+  `compareValues(first, second)` is its default comparison: numbers and dates by size, words with their numbers in
+  order, missing values last (either way). A semantic table (`caption`, `thead`, `tbody`, `tfoot`, `th scope`) in an
+  outlined index box that scrolls across on narrow screens; rows parted by lines in the line style; cells as tall as
+  the size and padded like a section, so the size sets the density.
+- **`Pagination`** (`…/pagination`): `label` (the `nav`'s name), `count`, `page` / `defaultPage` (1) / `onChange?(page)`,
+  `href?(page)` (link mode; `link` for the link component) or buttons, `previousLabel`, `nextLabel`, `firstLabel?` and
+  `lastLabel?` (with them, first and last buttons), `pageLabel?(page)`, `siblings` (1), `boundaries` (1), `compact`:
+  `phone` (below 640 pixels, the default) | `always` | `never` (previous, `status?(page, count)` (`3 / 10`), next),
+  `orientation`. The current page is active and `aria-current="page"` (on a fill, where being active looks the same,
+  also underlined); previous and next are disabled at the ends; first and last show a double chevron.
+  `paginationRange(page, count, { siblings, boundaries })` gives the pages shown (`number | "ellipsis"`).
+- **`EmptyState`** (`…/empty-state`): `title` (a heading, `headingLevel` 2), `text`, `actions`, `illustration` (or
+  the `icon`, drawn large); a centered outlined column, padding 32, gap 16.
+- **`Breadcrumb`** (`…/breadcrumb`): `label`, `items` (`{ label, href?, icon? }`, the last the current page:
+  `aria-current="page"`, active), `maxItems` (4: beyond it the middle ones collapse into a `…` menu of their links),
+  `moreLabel` (that menu's button's name), `link`, `orientation`. A `nav` around an `ol` of inline links, a chevron
+  (inline, in the piece's color) between them pointing along the reading direction (down in a column).
+- **`Menu`** (`…/menu`): its content is the button's (`children`, or `square` with an `icon` and an `aria-label`);
+  `items`: `{ label, icon?, onSelect?, href?, disabled?, destructive?, checked?, onCheckedChange?, items? (a submenu) }`,
+  `{ type: "separator" }`, `{ type: "group", label, items }`; `horizontal` (`aligned`, the default, start, center,
+  end, left, right), `vertical` (`end`, the default, start, center), `onOpenChange?(open)`, `disabled`, `link`. The
+  WAI-ARIA menu button: the arrows, Home and End, typeahead, Enter and Space, the arrow toward the end opening a
+  submenu and the one back closing it, Escape (the focus going back), Tab, a press outside. In the top layer like
+  every floating panel.
+- **`Steps`** (`…/steps`): `label`, `steps` (`{ label, description? }`), `current` (its index), `doneLabel` (what a
+  done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation` (or per breakpoint:
+  `{ base: "vertical", 640: "horizontal" }`). An `ol`, the current step `aria-current="step"` and active, done ones a
+  check, connectors in the line style. Across, a connector takes only the room between its step and the next (at least
+  16, at the marker's middle, never over a marker or words); a step's words go under its marker once they don't fit
+  beside it, and the next steps go on a new row once the row can't hold them.
+
+| Piece      | Main box (takes the base properties) | Parts                                                                                                                                                     |
+| ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Table      | the box around the table             | `table`, `captionBox`, `head`, `headerRow`, `headerCell`, `sortButton`, `body`, `row`, `cell`, `foot`, `footerRow`, `footerCell`, `emptyCell`, `checkbox` |
+| Pagination | the `nav`                            | `list`, `pageButton`, `previousButton`, `nextButton`, `firstButton`, `lastButton`, `ellipsisBox`, `statusBox`                                             |
+| EmptyState | the column                           | `illustrationBox`, `titleBox`, `textBox`, `actionsBox`                                                                                                    |
+| Breadcrumb | the `nav`                            | `list`, `item`, `separator`, `crumb`, `current`, `moreButton` (the `…` menu's properties)                                                                 |
+| Menu       | the button                           | `panel` (every level), `item`, `groupLabel`, `separator`                                                                                                  |
+| Steps      | the `ol`                             | `step`, `stepContent`, `stepButton`, `marker`, `labelBox`, `descriptionBox`, `connector`                                                                  |
+
+### Application pieces
+
+The pieces the account system (and every application) is made of: sign-in, profile, picture, sessions and
+notifications. Each only shows the data it is given and hands what people do out through callbacks: no fetching, no
+uploading.
+
+| Import                | Export                                                                                                                                                                    | Description                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `…/alert`             | `Alert({ title?, actions?, onClose?, closeLabel?, banner?, children, …look })`                                                                                            | A message in the page (not floating): any color, the role colors' icons; warn and error are alerts, the others statuses             |
+| `…/countdown`         | `Countdown({ to, locale?, onEnd?, announce?, endLabel?, …look })`, `formatCountdown`, `countdownDuration`, `countdownAnnouncement`, `isCheckpoint`                        | Counts down to a time in a `time` element, `mm:ss` or `h:mm:ss`; heard only at checkpoints                                          |
+| `…/description-list`  | `DescriptionList({ items (id, label, value?, loading?, skeletonWidth?, action?), orientation?, loadingLabel?, …base })`                                                   | Read-only rows of a label and its value in a `dl`; a skeleton for a value on its way; an action per row                             |
+| `…/file-drop`         | `FileDrop({ label, description?, accept?, multiple?, maxSize?, maxFiles?, onFiles, onReject?, errors?, showFiles?, … })`, `acceptsFile`, `sortFiles`, `formatFileSize`    | A drop zone with a real file input behind its choose button; active while files are over it; messages for files turned away         |
+| `…/crop-rectangle`    | `cropRectangle(picture, aspectRatio, zoom, center)`, `roundRectangle(rectangle, picture)`                                                                                 | The part of a picture a crop frame shows, held inside it                                                                            |
+| `…/picture-picker`    | `PicturePicker({ name, chooseLabel, frameLabel, zoomLabel, saveLabel, cancelLabel, shape?, aspectRatio?, outputWidth?, type?, onCrop, … })`                               | Picks a picture (a FileDrop), crops it in a frame (drag, pinch, wheel, range, keys), previews it in an Avatar, hands out a Blob     |
+| `…/side-menu`         | `SideMenu({ label, items (id, label, icon?), orientation?, rootMargin?, onCurrentChange?, …base })`                                                                       | The application area's sticky menu: glides to its page's sections, marks the one being read                                         |
+| `…/notification-bell` | `NotificationBell({ label, notifications (id, message, color?, time, read?), emptyLabel, unreadLabel, onRead?, onReadAll?, onClear?, … })`, `relativeTime`, `unreadCount` | A bell with the unread count that opens the latest notifications in a panel beside it                                               |
+| `…/color-icon`        | `colorIcon(color)`, `colorRole(color)`                                                                                                                                    | The role colors' icons (success, information, warn, error) and roles (alert for warn and error), shared by notifications and alerts |
+
+| Piece            | Main box (takes the base properties) | Parts                                                                                    |
+| ---------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Alert            | the message                          | `contentBox`, `body`, `actionsBox`, `closeButton`                                        |
+| Countdown        | the `time`                           | —                                                                                        |
+| DescriptionList  | the `dl`                             | `row`, `labelBox` (`dt`), `valueBox` (`dd`), `actionBox`                                 |
+| FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                         |
+| PicturePicker    | its column                           | `dropZone`, `frame`, `zoomBox`, `preview`, `saveButton`, `cancelButton`                  |
+| SideMenu         | the `nav`                            | `list`, `item`                                                                           |
+| NotificationBell | the bell button                      | `panel`, `header`, `badge`, `list`, `item`, `readButton`, `readAllButton`, `clearButton` |
+
+```tsx
+<Alert color="error" title="Couldn't Save" actions={<Button>Try Again</Button>} onClose={hide} closeLabel="Dismiss">
+  The connection dropped.
+</Alert>
+<Alert banner color="information">The service is under maintenance tonight.</Alert>
+
+<Countdown to={code.expiresAt} locale="pt" endLabel="O código expirou." onEnd={() => setExpired(true)} />
+
+<DescriptionList
+  loadingLabel="Loading…"
+  items={[
+    { id: "name", label: "Name", value: account?.name, loading: !account },
+    { id: "id", label: "Identifier", value: id, action: <CopyButton value={id} label="Copy" copiedLabel="Copied." /> },
+  ]}
+  orientation={{ base: "vertical", 640: "horizontal" }}
+/>
+
+<FileDrop label="Choose Files" description="Drop files here, or" accept="image/*,.pdf" multiple maxFiles={3}
+  maxSize={5_000_000} errors={{ type: "Only pictures and PDFs.", size: "Up to 5 MB.", count: "Up to 3 files." }}
+  showFiles onFiles={setFiles} />
+
+<PicturePicker name={account.name} chooseLabel="Choose a Picture" dropLabel="Drop a picture here, or"
+  frameLabel="Picture: drag or use the arrow keys to move it, + and − to zoom" zoomLabel="Zoom" saveLabel="Save"
+  cancelLabel="Choose Another" shape="circle" onCrop={({ blob }) => savePicture(blob)} />
+
+<SideMenu label="On This Page" items={[{ id: "name", label: "Name", icon: "user" }, { id: "email", label: "Email" }]} />
+
+<NotificationBell label="Notifications" notifications={latest} emptyLabel="Nothing new."
+  unreadLabel={(count) => `${count} unread`} onRead={markRead} readLabel="Mark as Read"
+  onReadAll={markAllRead} readAllLabel="Mark All as Read" onClear={clear} clearLabel="Clear" />
+```
+
+- **Alert:** outlined, index, medium, padded 8, enabled; the role colors (`success`, `information`, `warn`,
+  `error`) show their icon (`success`, `information`, `warning`, `error`) at the text's size, any other color none.
+  Warn and error are `role="alert"`, every other color `role="status"`. Its `contentBox` holds the body and the
+  actions, which sit after the text while it keeps 256 beside them and wrap under it otherwise. Its close button (with
+  `onClose`) is transparent, square, in the alert's color, at the end. `banner` spans its container with square
+  corners unless given others.
+- **Countdown:** outlined, index, medium, exactly the size's height; tabular digits in the locale's numbering. It redraws on each second's boundary,
+  only its end while the page is hidden; `onEnd` runs once. Its polite live region speaks at each whole minute, at 30
+  and 10 seconds (`Intl.DurationFormat`, or `announce(seconds)`), and says `endLabel` at the end.
+- **DescriptionList:** a plain index `dl` (no box of its own; give it a variant if it needs one), its rows 4 apart.
+  Horizontal: the labels in one column as wide as the widest (a subgrid), the values beside, the actions at the end;
+  vertical: each label above its value, the action beside both. Values are in their color's active color, 600.
+- **FileDrop:** outlined, index, medium, padded 24, a column 8 apart, enabled; active while files are dragged over it
+  (text and links change nothing), disabled with `disabled`. One file unless `multiple` (`maxFiles` 1). The input is
+  out of sight and out of the tab order: the button is what the keyboard reaches. Messages (one per reason, passed in)
+  show in an `alert` in the error color and describe the button.
+- **PicturePicker:** after a picture is chosen, the frame (outlined, 320 wide at most, `aspect-ratio` from
+  `aspectRatio`; `shape="circle"` rounds it) shows the largest part of it that fits. Drag moves the picture (the
+  pointer is captured; no page scroll on touch), two fingers pinch, the wheel zooms without scrolling the page; the
+  frame takes the focus: arrows move the picture by a twentieth of the frame, + (or =) and − zoom by 0.25. The preview
+  is a large Avatar whose background shows exactly the frame's part (round with a circle frame). Save draws the part on
+  a canvas (`outputWidth` wide, `type`, `quality`) and is busy while `onCrop`'s promise runs. The zoom is a native
+  range in the piece's color until a slider piece exists.
+- **SideMenu:** a sticky `nav` 16 under the site's bar (`--bar-inset-block-start`, else `--bar-height`); a row that
+  scrolls across on phones and a column from 640 by default (`orientation`, per breakpoint). Items are transparent links
+  from the start; the current one is active with `aria-current="location"`. A section is being read while it crosses
+  the top half of the screen (`rootMargin`), the first in the menu's order; at the very bottom of the page, the last.
+  Choosing glides there (or jumps for reduced motion), marks it at once and keeps it marked (where it lands, the
+  section before may still show above it) until the person scrolls themselves (wheel, touch, keys, pointer), writes the address's hash and moves the focus to the section (`tabindex="-1"` when
+  it has none). Give the sections a `scroll-margin-top` that clears the bar.
+- **NotificationBell:** the bell button (outlined, index, medium; square while nothing is unread; active while open)
+  holds the unread count in a small Badge (99+) at any size (its `badge` part can change it), the bell exactly its
+  size. Its panel is a non-modal `dialog` in the top layer below it, at its end, 16 clear of the screen's edge, in the
+  bell's variant (outlined for an inline one), active, on the background's tint; it takes the focus as it opens.
+  Escape closes it and gives the focus back to the bell; a press outside or the focus leaving both closes it. When an
+  action removes the focused button (marking read, all read, clearing), the focus goes to the next item's read button
+  (else the one before), or to the panel.
+  Each notification is a transparent `li` in its color (the role colors' icons), its message (600 while unread) and a
+  `time` saying how long ago (written again every minute while open).
+
+### Progress, range and charts
+
+```tsx
+<Progress label="Upload" value={uploaded} maximum={size} showValue />
+<Progress label="Loading" indeterminate />
+<Progress label="Volume" adjustable name="volume" defaultValue={40} showValue valuePosition="inside" />
+<Progress label="Raised" value={1250} maximum={5000} showValue currency="EUR" locale="pt-PT" color="success" />
+<Progress label="Level" orientation="vertical" adjustable value={level} onChange={setLevel} unit="liter" showValue />
+<Range label="Price" lowLabel="Lowest Price" highLabel="Highest Price" maximum={500} currency="EUR" name="price" showValue />
+<PieChart label="Spending" donut currency="EUR" data={[{ label: "Rent", value: 800 }, { label: "Food", value: 300 }]} />
+<BarChart label="Sales" labels={["Jan", "Feb"]} series={[{ label: "Shop", values: [10, 40] }]} stacked orientation="horizontal" />
+<LineChart label="Visits" labels={["Mon", "Tue"]} series={[{ label: "Visits", values: [120, 180] }]} area />
+```
+
+| Import            | Export                                                                                                                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `…/progress`      | `Progress({ label, value?, defaultValue?, onChange?(value), minimum? (0), maximum? (100), step? (1), adjustable?, indeterminate?, name?, showValue?, valuePosition?, orientation?, disabled?, …format, container?, fill?, thumb?, valueBox?, …base })`   |
+| `…/range`         | `Range({ label, lowLabel, highLabel, value? ([low, high]), defaultValue?, onChange?([low, high]), minimum?, maximum?, step?, name? (<name>-low, <name>-high), showValue?, valuePosition?, orientation?, disabled?, …format, parts as Progress, …base })` |
+| `…/track`         | `Track(…)`: the body Progress and Range share (one or more values, thumbs, fill between)                                                                                                                                                                 |
+| `…/track-value`   | `shareOf(value, minimum, maximum)`, `snap(value, range)`, `keyboardValue(key, value, keys)`, `pointerValue(position, length, thumb, range)`                                                                                                              |
+| `…/value-format`  | `formatValue(value, format, share?)`, `formatShare(share, format?)`; format: `{ locale?, currency?, unit?, unitDisplay?, fractionDigits?, format?(value) }`                                                                                              |
+| `…/pie-chart`     | `PieChart({ label, description?, data ({ label, value, color? }[]), donut?, innerRadius?, legend? (true), legendPosition?, height?, …format, mark?, legendBox?, legendItem?, bubble?, …base })`                                                          |
+| `…/bar-chart`     | `BarChart({ label, description?, labels, series ({ label, values, color? }[]), orientation? (vertical), stacked?, axes? (true), grid? (true), legend? (several series), legendPosition?, height?, …format, parts as PieChart, …base })`                  |
+| `…/line-chart`    | `LineChart({ label, description?, labels, series, area?, points? (true), axes?, grid?, legend?, legendPosition?, height?, …format, parts as PieChart, …base })`                                                                                          |
+| `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part)`: the frame every chart draws in                                                                                                                                                                            |
+| `…/chart-palette` | `CHART_PALETTE` (index, blue, green, yellow, red, magenta, cyan), `chartColors(own, given, { filled? })`                                                                                                                                                 |
+| `…/chart-paint`   | `parseGradient(css)`, `gradientLine(angle, width, height)`: a gradient color's CSS gradient as an SVG one                                                                                                                                                |
+| `…/chart-scale`   | `niceTicks(lowest, highest, count? (5))`, `scale(domain, range)`                                                                                                                                                                                         |
+| `…/chart-axis`    | `chartAxes(options)`: ticks, bands, grid and the axes' words                                                                                                                                                                                             |
+| `…/chart-series`  | `seriesValue`, `seriesTip`, `seriesTable`                                                                                                                                                                                                                |
+
+**Progress** fills its track (the main box: outlined index medium) with a fill (a part, filled in the track's color; on
+a filled track, in the text on its fill) up to the value's share of `minimum`–`maximum`. It is a `progressbar`, or
+sweeping while `indeterminate` (resting over the whole track, half seen, under reduced motion). `adjustable` makes it a
+slider: a thumb on the fill's end (role `slider`, aria value, minimum, maximum, value text and orientation) that the
+pointer drags (a press anywhere on the track moves it there) and the keyboard moves (arrows by `step`, Page Up and Page
+Down by a tenth, Home and End; right to left, the left arrow raises it), with `value`/`defaultValue`/`onChange` and a
+hidden input named `name`. `showValue` shows the value, a percent of the range by default, or a `currency`, a `unit`
+(any `Intl.NumberFormat` unit) or a `format` of your own, in the `locale`; at the `end` (default horizontal), `start`,
+`above`, `below` (default vertical) or `inside` (in the track's color over the track and the fill's text over the fill).
+`orientation="vertical"` fills upward; horizontal fills from where the text starts. **Range** is the same with two
+thumbs, the fill between them, neither passing the other. `prefix`, `suffix` and `icon` go to the `container` part (the
+track holds only its fill); every `aria-*` goes to the progress bar or the sliders.
+
+**Charts** draw their own SVG (no chart dependency) in a figure (outlined index medium, padded 16, every base property),
+measured so they draw in real pixels at any width; their height is eight times the size's (128, 256, 384) unless
+`height` is given, and their text the size's. Each series or slice takes its own `color`, else the palette in
+`CHART_PALETTE`'s order starting from the chart's color (or the `mark` part's); on a filled chart, where its own
+color would vanish, the first is the text on its fill (`inherit`), then the palette without the fill's color or index
+(the legend, drawn on the fill, takes its text too). Each mark (slice, bar, point) is a box drawn in SVG: filled by
+default, any variant, following the hover state. A gradient color (`rainbow`) paints its marks and lines with its
+gradient: SVG can't paint with a CSS gradient, so the frame reads the box's computed gradient back
+(`--box-background-image`, else `--current-color-gradient`) and draws it as an SVG `linearGradient` across the drawing
+(`chart-paint`: `parseGradient`, `gradientLine`). With the legend beside it (`start`, `end`), the drawing keeps at
+least four times the size's height across, and the legend (a column in the middle) goes under it (or over it) when
+there isn't room. The drawing is an image named by `label` and
+described by `description`; screen readers also get every number in a visually hidden table. Hovering a mark, or
+reaching it with the keyboard (focus the chart, then the arrows, Home, End; Escape hides), shows its value in a tip.
+Values are plain numbers, or a currency, a unit or a format of your own, like Progress's. Bars grow in, lines draw in
+and pies turn in only where motion is welcome. Right to left, bars and points run from the right and pies turn
+counterclockwise.
 
 ## Develop
 

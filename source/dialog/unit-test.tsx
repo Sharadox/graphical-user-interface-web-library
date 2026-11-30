@@ -179,6 +179,17 @@ test("takes every look: its panel's variant, color, line and size, its corners a
 const dialogSheet = () =>
   compile(join(process.cwd(), "source/dialog/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css;
 
+test("its whole line shows: the panel scrolls itself, the dialog around it clips nothing", () => {
+  // A dialog that clipped its panel cut the panel's bottom line off wherever the dialog's edge fell between two pixels
+  // (centered on a screen an odd number of pixels tall, a content height with a half pixel).
+  const sheet = dialogSheet();
+  expect(sheet).toMatch(/\.dialog\) \{[^}]*overflow: visible;/);
+  expect(sheet).not.toMatch(/\.dialog\) \{[^}]*overflow: auto;/);
+  expect(sheet).toMatch(
+    /\.panel\) \{[^}]*max-block-size: calc\(100dvh - 2 \* var\(--scale-16\)\);[^}]*overflow-y: auto;[^}]*overscroll-behavior: contain;/,
+  );
+});
+
 test("it leaves through keyframes of its own (a finished animation run backwards wouldn't restart: it would vanish)", () => {
   const sheet = dialogSheet();
   expect(sheet).toMatch(/\[data-closing\] \{\s*animation: rise-out var\(--duration\) var\(--leaving-easing\) forwards/);
@@ -262,6 +273,7 @@ test("it builds on Box: every base property reaches its panel and wins over its 
       </Dialog>
     ),
     (container) => container.querySelector("dialog > *")!,
+    { floating: true },
   );
 });
 
@@ -345,6 +357,31 @@ test("its panel is outlined, index and active by default; its close button trans
   expect(panel.getAttribute("data-background-color")).toBeNull();
   expect(panel.getAttribute("data-background")).toBe("index");
   expect(button.getAttribute("data-variant")).toBe("outlined");
+  // Filled, it ignores a background color passed (never filled in black from the page's background): its fill is its
+  // own color's, in its color style, and what is on it takes the text on that fill.
+  rerender(
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close" variant="filled" backgroundColor="background">
+      Body
+    </Dialog>,
+  );
+  expect(panel.getAttribute("data-background-color")).toBeNull();
+  expect(button.getAttribute("data-color")).toBe("inherit");
+  // Outlined, the background color passed is its tint's; filled at a breakpoint, its own color's fill there.
+  rerender(
+    <Dialog
+      open
+      onClose={() => {}}
+      title="T"
+      closeLabel="Close"
+      variant={{ base: "outlined", 960: "filled" }}
+      color="red"
+      backgroundColor="green"
+    >
+      Body
+    </Dialog>,
+  );
+  expect(panel.getAttribute("data-background-color")).toBe("green");
+  expect(panel.getAttribute("data-background-color-960")).toBe("red");
 });
 
 test("no background of its own: the panel's variant draws it, glassed like every box", () => {

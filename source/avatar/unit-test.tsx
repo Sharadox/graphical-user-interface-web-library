@@ -101,6 +101,110 @@ test("it is enabled by default (nothing presses it), without the hand cursor; a 
   );
 });
 
+/** An icon's drawing, to tell one from another. */
+const drawing = (box: Element) => [...box.querySelectorAll("svg path")].map((path) => path.getAttribute("d")).join();
+const USER = () => {
+  const { container, unmount } = render(<Avatar />);
+  const drawn = drawing(container);
+  unmount();
+  return drawn;
+};
+
+test("a picture shows without a name too, named by its label; failing, what it would show without it", () => {
+  const user = USER();
+  render(<Avatar picture="/team.webp" label="The Team" />);
+  const box = screen.getByRole("img", { name: "The Team" });
+  expect(box.getAttribute("data-picture")).toBe("");
+  expect(box.querySelector("svg")).toBeNull();
+  act(() => loads[0]!.onerror!());
+  expect(box.hasAttribute("data-picture")).toBe(false);
+  expect(drawing(box)).toBe(user);
+});
+
+test("any text: shown whole (not only its first character), named by its label, else by the text", () => {
+  render(<Avatar text="+3" label="Three More People" />);
+  const more = screen.getByRole("img", { name: "Three More People" });
+  expect(more.textContent).toBe("+3");
+  expect(more.querySelector("svg")).toBeNull();
+  cleanup();
+  render(<Avatar text="AB" />);
+  expect(screen.getByRole("img", { name: "AB" }).textContent).toBe("AB");
+  cleanup();
+  // Over a name's initial, the text given wins; the name still names it.
+  render(<Avatar name="Ana" text="AS" />);
+  expect(screen.getByRole("img", { name: "Ana" }).textContent).toBe("AS");
+});
+
+test("any children: shown alone, in place of the user icon; with a name, after its initial as before", () => {
+  render(
+    <Avatar label="Star">
+      <b>★</b>
+    </Avatar>,
+  );
+  const star = screen.getByRole("img", { name: "Star" });
+  expect(star.textContent).toBe("★");
+  expect(star.querySelector("svg")).toBeNull();
+  cleanup();
+  render(
+    <Avatar name="Ana">
+      <b>!</b>
+    </Avatar>,
+  );
+  expect(screen.getByRole("img", { name: "Ana" }).textContent).toBe("A!");
+});
+
+test("any icon: shown in place of the user icon, named by its label", () => {
+  const user = USER();
+  render(<Avatar icon="bell" label="Notifications" />);
+  const box = screen.getByRole("img", { name: "Notifications" });
+  expect(box.querySelectorAll("svg")).toHaveLength(1);
+  expect(drawing(box)).not.toBe(user);
+  expect(box.textContent).toBe("");
+});
+
+test("a color alone (a swatch): filled in its color, a palette color or a gradient one (rainbow), nothing on it", () => {
+  render(<Avatar swatch color="red" label="Red" />);
+  const red = screen.getByRole("img", { name: "Red" });
+  expect(red.getAttribute("data-variant")).toBe("filled");
+  expect(red.getAttribute("data-color")).toBe("red");
+  expect(red.querySelector("svg")).toBeNull();
+  expect(red.textContent).toBe("");
+  cleanup();
+  // A gradient color of the palette fills it with its gradient; a name doesn't put its initial on it; a variant passed wins.
+  render(<Avatar swatch color="rainbow" name="Rainbow" variant="outlined" />);
+  const rainbow = screen.getByRole("img", { name: "Rainbow" });
+  expect(rainbow.getAttribute("data-color")).toBe("rainbow");
+  expect(rainbow.getAttribute("data-variant")).toBe("outlined");
+  expect(rainbow.textContent).toBe("");
+});
+
+test("any CSS gradient: painted like a picture, inside its border; what it shows sits over it", () => {
+  render(<Avatar gradient="linear-gradient(red, blue)" label="Sunset" />);
+  const sunset = screen.getByRole("img", { name: "Sunset" });
+  expect(sunset.getAttribute("data-picture")).toBe("");
+  expect((sunset as HTMLElement).style.getPropertyValue("--avatar-picture")).toBe("linear-gradient(red, blue)");
+  // Nothing else given: the gradient alone, no user icon.
+  expect(sunset.querySelector("svg")).toBeNull();
+  cleanup();
+  render(<Avatar gradient="linear-gradient(red, blue)" name="Ana" />);
+  expect(screen.getByRole("img", { name: "Ana" }).textContent).toBe("A");
+  cleanup();
+  // A picture wins over it; failing, the gradient shows again.
+  render(<Avatar gradient="linear-gradient(red, blue)" picture="/ana.webp" name="Ana" />);
+  const both = screen.getByRole("img", { name: "Ana" }) as HTMLElement;
+  expect(both.style.getPropertyValue("--avatar-picture")).toBe('url("/ana.webp")');
+  act(() => loads[0]!.onerror!());
+  expect(both.style.getPropertyValue("--avatar-picture")).toBe("linear-gradient(red, blue)");
+  expect(both.textContent).toBe("A");
+});
+
+test("with nothing to name it (a swatch or a gradient without a label), it is decoration, hidden from assistive technology", () => {
+  const { container } = render(<Avatar swatch color="red" />);
+  const box = container.querySelector("[data-square]")!;
+  expect(box.getAttribute("role")).toBeNull();
+  expect(box.getAttribute("aria-hidden")).toBe("true");
+});
+
 test("its initial and its icon are the size's text size (12, 14 or 16 pixels), not a share of the avatar", () => {
   expect(fontSizes(compiledStyle("avatar"), ".avatar")).toEqual(["var(--current-font-size)"]);
 });

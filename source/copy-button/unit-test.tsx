@@ -36,6 +36,20 @@ test("copies the value, says so for two seconds, and tells who asked", async () 
   expect(writeText).toHaveBeenLastCalledWith("EFGH");
 });
 
+test("square: only its icon (then the check), its words its name, at the size's square", async () => {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} }, configurable: true });
+  render(<CopyButton value="x" label="Copy" copiedLabel="Copied." square size="large" />);
+  const button = screen.getByRole("button", { name: "Copy" });
+  expect(button.hasAttribute("data-square")).toBe(true);
+  expect(button.getAttribute("data-size")).toBe("large");
+  const [icon, check] = [...button.querySelector('[data-section="content"] > span')!.children];
+  expect(icon!.textContent).toBe("");
+  expect(icon!.querySelector("svg")).not.toBeNull();
+  await act(async () => fireEvent.click(button));
+  expect(check!.hasAttribute("data-shown")).toBe(true);
+  expect(screen.getByRole("status").textContent).toBe("Copied.");
+});
+
 const looks = (element: Element) =>
   Object.fromEntries([...element.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]));
 

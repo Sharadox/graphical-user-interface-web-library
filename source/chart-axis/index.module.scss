@@ -1,0 +1,13 @@
+@use "chart-mark";
+
+.grid line {
+  @include chart-mark.grid-line;
+}
+
+.baseline {
+  @include chart-mark.axis-line;
+}
+
+.axis text {
+  @include chart-mark.axis-text;
+}

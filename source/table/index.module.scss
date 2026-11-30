@@ -1,0 +1,127 @@
+@use "visually-hidden";
+
+// The box around the table: as wide as its container, scrolling across (and down, given a height) when the table is
+// wider (or taller), its corners clipping the table's.
+:where(.whole) {
+  max-inline-size: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  // Its own background, opaque, for what covers its rows (the sticky header): its fill when filled, else the page's.
+  --table-background: color-mix(
+    in srgb,
+    var(--box-background) calc(var(--box-on-fill, 0) * 100%),
+    var(--background-color)
+  );
+}
+
+// Plain classes for the table's own layout, so the box's flex (zero-weight) never applies to it.
+.table {
+  display: table;
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 0;
+}
+
+.caption {
+  display: table-caption;
+  caption-side: top;
+  padding: var(--scale-8) var(--current-section-padding);
+  font-weight: 600;
+}
+
+.head {
+  display: table-header-group;
+}
+
+.body {
+  display: table-row-group;
+}
+
+.foot {
+  display: table-footer-group;
+}
+
+.row {
+  display: table-row;
+  border-radius: 0;
+}
+
+.cell,
+.headerCell,
+.footerCell,
+.emptyCell {
+  display: table-cell;
+  vertical-align: middle;
+  border-radius: 0;
+}
+
+// Every cell as tall as the size (16, 32, 48) and padded like a section, unless given a padding of its own: the size
+// sets the density.
+:where(.cell, .headerCell, .footerCell) {
+  block-size: var(--current-minimum-size);
+  padding-inline: var(--current-section-padding);
+  font-size: var(--current-font-size);
+}
+
+.cell:where(:not([data-padding])),
+.headerCell:where(:not([data-padding])),
+.footerCell:where(:not([data-padding])) {
+  padding-block: 0;
+  padding-inline: var(--current-section-padding);
+}
+
+.headerCell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// Rows parted by lines in the line style, the color's border color: under the header, between rows, over the footer.
+.headerCell,
+.row:not(:last-child) > .cell {
+  border-block-end: var(--line-thickness) var(--line-style) var(--current-border-color);
+}
+
+.footerCell {
+  border-block-start: var(--line-thickness) var(--line-style) var(--current-border-color);
+}
+
+// A sortable header's button fills its cell.
+:where(.sort) {
+  inline-size: calc(100% + 2 * var(--current-section-padding));
+  margin-inline: calc(-1 * var(--current-section-padding));
+  font-weight: inherit;
+}
+
+:where(.sortIcon) {
+  flex: none;
+  transition:
+    transform var(--duration) var(--easing),
+    opacity var(--duration) var(--easing);
+}
+
+:where(.unsorted) {
+  opacity: 0.35;
+}
+
+:where(.emptyCell) {
+  padding: var(--scale-16);
+}
+
+// Every other row tinted.
+:where(.whole[data-zebra]) :where(.body) > :where(.row):nth-child(even) {
+  background: var(--current-transparent-color);
+}
+
+// The header row stays in view while the box scrolls down, over the rows (on the table's own background).
+:where(.whole[data-sticky-header]) :where(.head) :where(.headerCell) {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  background: var(--table-background);
+}
+
+// Only read aloud.
+.hidden {
+  @include visually-hidden.visually-hidden;
+}

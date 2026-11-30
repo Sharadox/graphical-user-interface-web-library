@@ -1,0 +1,300 @@
+"use client";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { Icon } from "@sharadox/icon-web-library/icon";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Avatar } from "@sharadox/graphical-user-interface-web-library/avatar";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { cropRectangle, roundRectangle } from "@sharadox/graphical-user-interface-web-library/crop-rectangle";
+import { FileDrop } from "@sharadox/graphical-user-interface-web-library/file-drop";
+import type { CropPoint, PictureSize } from "@sharadox/graphical-user-interface-web-library/crop-rectangle/type";
+import type { PicturePickerProperties } from "@sharadox/graphical-user-interface-web-library/picture-picker/type";
+import styles from "./index.module.scss";
+
+/** How much a key press zooms (+, −), and how far it moves the picture (a share of what the frame shows). */
+const ZOOM_STEP = 0.25;
+const MOVE_STEP = 0.05;
+/** How fast the wheel zooms, per pixel it turns. */
+const WHEEL_ZOOM = 0.002;
+
+/** The pointers pressed on each frame, where they are: kept apart from rendering. */
+const POINTERS = new WeakMap<Element, Map<number, CropPoint>>();
+const pointersOn = (frame: Element) => {
+  if (!POINTERS.has(frame)) POINTERS.set(frame, new Map());
+  return POINTERS.get(frame)!;
+};
+const distance = ([first, second]: CropPoint[]) => Math.hypot(first!.x - second!.x, first!.y - second!.y);
+
+/** The arrow keys, each with which way it moves the picture. */
+const ARROWS: Record<string, CropPoint> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
+
+/** A percentage, for a style. */
+const percent = (value: number) => `${value * 100}%`;
+
+/**
+ * Picks a picture and crops it: first a drop zone for one picture (`FileDrop`: `accept`, `maxSize`, `errors`), then
+ * the picture in a frame of `aspectRatio` (square by default; `shape="circle"` rounds it like a round avatar),
+ * showing the largest part of it that fits, and a large `Avatar` previewing the result as it is moved. Drag to move
+ * it, pinch or turn the wheel to zoom, or use the zoom range (1 to `maxZoom`); from the keyboard, the frame takes the
+ * focus, the arrow keys move the picture and + and − zoom. It never leaves the picture's edges. Save draws the part
+ * shown on a canvas, `outputWidth` wide in `type` (webp, 512, by default), and hands out the blob, the rectangle it
+ * took (in the original's pixels) and the original file through `onCrop` (busy while a promise it returns runs); no
+ * uploading. Choose Another goes back to the drop zone.
+ *
+ * It builds on Box: every base property reaches its column and wins over its defaults (index, medium, 16 apart). Its
+ * parts, `dropZone`, `frame`, `zoomBox` (a `label` around the range), `preview`, `saveButton` and `cancelButton`, take
+ * its color (on a filled column, the text on its fill), color style, corner, line, size and glass, then their own.
+ *
+ * The zoom is a native range for now (a slider piece will take its place).
+ *
+ * @example
+ * <PicturePicker name={account.name} chooseLabel="Choose a Picture" frameLabel="Picture: drag or use the arrow keys…"
+ *   zoomLabel="Zoom" saveLabel="Save" cancelLabel="Choose Another" shape="circle" onCrop={({ blob }) => upload(blob)} />
+ */
+export function PicturePicker({
+  name,
+  chooseLabel,
+  dropLabel,
+  frameLabel,
+  zoomLabel,
+  saveLabel,
+  cancelLabel,
+  shape = "square",
+  aspectRatio = 1,
+  maxZoom = 4,
+  outputWidth = 512,
+  type = "image/webp",
+  quality = 0.9,
+  accept = "image/*",
+  maxSize,
+  errors,
+  onCrop,
+  onCancel,
+  dropZone,
+  frame,
+  zoomBox,
+  preview,
+  saveButton,
+  cancelButton,
+  className,
+  ...base
+}: PicturePickerProperties) {
+  const [file, setFile] = useState<File>();
+  const [address, setAddress] = useState<string>();
+  const [size, setSize] = useState<PictureSize>();
+  const [zoom, setZoom] = useState(1);
+  const [center, setCenter] = useState<CropPoint>({ x: 0, y: 0 });
+  const [saving, setSaving] = useState(false);
+  const frameElement = useRef<HTMLElement>(null);
+  const imageId = useId();
+  // The picture's address lives as long as it is shown.
+  useEffect(() => {
+    if (address === undefined) return;
+    return () => URL.revokeObjectURL(address);
+  }, [address]);
+  const rectangle = size && cropRectangle(size, aspectRatio, zoom, center);
+  /** Moves and zooms, held to 1–maxZoom and to the picture's edges. */
+  const view = (nextZoom: number, nextCenter: CropPoint) => {
+    if (!size) return;
+    const held = Math.min(Math.max(nextZoom, 1), maxZoom);
+    const shown = cropRectangle(size, aspectRatio, held, nextCenter);
+    setZoom(held);
+    setCenter({ x: shown.x + shown.width / 2, y: shown.y + shown.height / 2 });
+  };
+  // The wheel zooms without scrolling the page: a listener that may prevent it (React's are passive).
+  useEffect(() => {
+    const element = frameElement.current;
+    if (!element) return;
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      view(zoom * Math.exp(-event.deltaY * WHEEL_ZOOM), center);
+    };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  });
+  const choose = ([chosen]: File[]) => {
+    setFile(chosen);
+    setAddress(URL.createObjectURL(chosen!));
+    setSize(undefined);
+    setZoom(1);
+  };
+  const cancel = () => {
+    setFile(undefined);
+    setAddress(undefined);
+    setSize(undefined);
+    onCancel?.();
+  };
+  const save = async () => {
+    const shown = roundRectangle(rectangle!, size!);
+    const canvas = document.createElement("canvas");
+    canvas.width = outputWidth;
+    canvas.height = Math.round(outputWidth / aspectRatio);
+    const picture = document.getElementById(imageId) as HTMLImageElement;
+    canvas
+      .getContext("2d")
+      ?.drawImage(picture, shown.x, shown.y, shown.width, shown.height, 0, 0, canvas.width, canvas.height);
+    setSaving(true);
+    try {
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+      if (blob) await onCrop({ blob, rectangle: shown, file: file! });
+    } finally {
+      setSaving(false);
+    }
+  };
+  const move = (by: CropPoint, scale: number) => view(zoom, { x: center.x - by.x * scale, y: center.y - by.y * scale });
+  const keys = (event: KeyboardEvent<HTMLElement>) => {
+    if (!rectangle) return;
+    const arrow = ARROWS[event.key];
+    if (arrow) move({ x: arrow.x * rectangle.width, y: arrow.y * rectangle.height }, MOVE_STEP);
+    else if (event.key === "+" || event.key === "=") view(zoom + ZOOM_STEP, center);
+    else if (event.key === "-" || event.key === "−") view(zoom - ZOOM_STEP, center);
+    else return;
+    event.preventDefault();
+  };
+  const press = (event: PointerEvent<HTMLElement>) => {
+    if (!rectangle) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    pointersOn(event.currentTarget).set(event.pointerId, { x: event.clientX, y: event.clientY });
+  };
+  const drag = (event: PointerEvent<HTMLElement>) => {
+    const pointers = pointersOn(event.currentTarget);
+    const before = pointers.get(event.pointerId);
+    if (!before) return;
+    const was = [...pointers.values()];
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size >= 2) {
+      view((zoom * distance([...pointers.values()])) / distance(was), center);
+      return;
+    }
+    // Frame pixels to picture pixels: the part shown is as wide as the frame.
+    const scale = rectangle!.width / event.currentTarget.getBoundingClientRect().width;
+    move({ x: event.clientX - before.x, y: event.clientY - before.y }, scale);
+  };
+  const release = (event: PointerEvent<HTMLElement>) => pointersOn(event.currentTarget).delete(event.pointerId);
+  const inside = (part: typeof frame) => insidePartProperties(base, part);
+  const framePart = inside(frame);
+  const zoomPart = inside(zoomBox);
+  const imageStyle: CSSProperties | undefined = rectangle && {
+    width: percent(size!.width / rectangle.width),
+    height: percent(size!.height / rectangle.height),
+    left: percent(-rectangle.x / rectangle.width),
+    top: percent(-rectangle.y / rectangle.height),
+  };
+  const across = (offset: number, room: number) => percent(room > 0 ? offset / room : 0);
+  const previewStyle: CSSProperties | undefined = rectangle && {
+    backgroundSize: `auto, ${imageStyle!.width} ${imageStyle!.height}, auto`,
+    backgroundPosition: `0 0, ${across(rectangle.x, size!.width - rectangle.width)} ${across(rectangle.y, size!.height - rectangle.height)}, 0 0`,
+  };
+  return (
+    <Box
+      color="index"
+      size="medium"
+      direction="top-to-bottom"
+      gap={16}
+      {...defined(base)}
+      className={classNames(styles.picker, className)}
+    >
+      {address === undefined ? (
+        <FileDrop
+          label={chooseLabel}
+          description={dropLabel}
+          accept={accept}
+          maxSize={maxSize}
+          errors={errors}
+          onFiles={choose}
+          {...inside(dropZone)}
+        />
+      ) : (
+        <>
+          <Box
+            variant="outlined"
+            color="index"
+            padding={0}
+            {...ownProperties(framePart, {
+              role: "group",
+              "aria-label": frameLabel,
+              tabIndex: 0,
+              "data-picture-frame": "",
+              "data-shape": shape,
+              className: classNames(styles.frame, framePart.className),
+              style: { ...framePart.style, aspectRatio: String(aspectRatio) },
+              onKeyDown: keys,
+              onPointerDown: press,
+              onPointerMove: drag,
+              onPointerUp: release,
+              onPointerCancel: release,
+            })}
+            ref={frameElement}
+          >
+            {/* A plain image: a picture chosen on the device has a blob address, which next/image can't optimize. */}
+            <img
+              id={imageId}
+              src={address}
+              alt=""
+              draggable={false}
+              className={styles.image}
+              style={imageStyle}
+              onLoad={(event) => {
+                const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
+                // Loaded: its largest part that fits, around its center.
+                setSize({ width, height });
+                setCenter({ x: width / 2, y: height / 2 });
+              }}
+            />
+          </Box>
+          <Box
+            as="label"
+            gap={8}
+            {...zoomPart}
+            state={size ? zoomPart.state : "disabled"}
+            data-picture-zoom=""
+            className={classNames(styles.zoom, zoomPart.className)}
+          >
+            <Icon name="zoom-in" />
+            {zoomLabel}
+            <input
+              type="range"
+              className={styles.range}
+              min={1}
+              max={maxZoom}
+              step={0.01}
+              value={zoom}
+              disabled={!size}
+              aria-valuetext={`${Math.round(zoom * 100)}%`}
+              onChange={(event) => view(Number(event.target.value), center)}
+            />
+          </Box>
+          <Box gap={16} wrap="wrap" className={styles.actions}>
+            <Avatar
+              name={name}
+              picture={address}
+              size="large"
+              {...(shape === "circle" && { corner: "circle" })}
+              {...inside(preview)}
+              data-picture-preview=""
+              style={{ ...preview?.style, ...previewStyle }}
+            />
+            <Button
+              {...ownProperties(inside(saveButton), {
+                loading: saving,
+                disabled: !size,
+                "data-picture-save": "",
+                onClick: save,
+              })}
+            >
+              {saveLabel}
+            </Button>
+            <Button {...ownProperties(inside(cancelButton), { "data-picture-cancel": "", onClick: cancel })}>
+              {cancelLabel}
+            </Button>
+          </Box>
+        </>
+      )}
+    </Box>
+  );
+}

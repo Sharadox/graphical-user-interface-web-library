@@ -8,7 +8,9 @@
   max-block-size: calc(100dvh - 2 * var(--scale-16));
   margin: auto;
   padding: 0;
-  overflow: auto;
+  // It clips nothing: its panel scrolls itself. Clipping, it cut the panel's bottom line off wherever its edge fell
+  // between two pixels (centered on a screen an odd number of pixels tall, a content height with a half pixel).
+  overflow: visible;
   border: 0;
   border-radius: var(--corner-radius);
   // No background of its own: its panel's variant draws it (active and glassed by default).
@@ -49,9 +51,13 @@
   }
 }
 
-// The panel draws the dialog's look (its variant, color, line, state and glass).
+// The panel draws the dialog's look (its variant, color, line, state and glass), and scrolls when it doesn't fit (its
+// line, outside what it scrolls, always whole).
 :where(.panel) {
   min-block-size: 100%;
+  max-block-size: calc(100dvh - 2 * var(--scale-16));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 // An index panel's running text is middleground (its title keeps its own color); a filled one's, the text on its fill.

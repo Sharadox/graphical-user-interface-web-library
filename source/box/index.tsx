@@ -311,7 +311,8 @@ export function Box(properties: BoxProperties) {
       {...(field && {
         onClick: (event: MouseEvent<HTMLElement>) => {
           onClick?.(event);
-          pressControl(event);
+          // A handler that prevented the default keeps the press its own.
+          if (!event.defaultPrevented) pressControl(event);
         },
         onFocus: (event: FocusEvent<HTMLElement>) => {
           onFocus?.(event);

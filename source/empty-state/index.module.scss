@@ -1,0 +1,26 @@
+// As wide as its container, its pieces in a centered column (the box's own layout).
+:where(.emptyState) {
+  inline-size: 100%;
+}
+
+// The icon large, in the state's color.
+:where(.illustration) {
+  font-size: var(--scale-32);
+  color: inherit;
+}
+
+:where(.title) {
+  margin: 0;
+  font-size: var(--scale-16);
+  font-weight: 600;
+  // A title is in its color's active color (foreground on index), like a card's.
+  color: var(--title-color, var(--current-active-color));
+}
+
+// Running text, kept to a readable width.
+:where(.text) {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: inherit;
+  font-size: var(--current-font-size);
+}

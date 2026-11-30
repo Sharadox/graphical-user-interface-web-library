@@ -1,0 +1,46 @@
+:where(.anchor) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+// The tags and the input share the main section, 4px apart like any inline group, wrapping onto more lines.
+:where(.field) > :where([data-section="content"]) {
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: var(--scale-4);
+  padding-block: var(--scale-4);
+}
+
+// The list draws no box of its own: its tags sit in the main section beside the input.
+:where(.tags) {
+  display: contents;
+}
+
+// The input takes the rest of the line (a new one when too little is left) and the field box's looks.
+:where(.input) {
+  box-sizing: border-box;
+  flex: 1 1 var(--scale-64);
+  inline-size: auto;
+  min-inline-size: var(--scale-64);
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  &::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+:where(.field:not([data-variant="filled"])) :where(.input) {
+  color: var(--current-hover-color);
+}

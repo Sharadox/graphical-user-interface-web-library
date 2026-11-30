@@ -14,7 +14,7 @@ type Tint = readonly [color: string, image: string, backdrop: string];
 const NO_TINT: Tint = ["transparent", "none", "none"];
 
 /**
- * A tint in one of the box's background color's tint colors (`transparent-hover`, `opaque`…: `--backing-*`, its own
+ * A tint in one of the box's background color's tint colors (`transparent-hover`…: `--backing-*`, its own
  * color unless a `backgroundColor` is given), or its gradient (whose flat color then hides), glassed.
  *
  * @example
@@ -48,17 +48,12 @@ const FILL: AxisDeclarations = {
   "box-fill-image": "var(--backing-color-gradient, none)",
 };
 
-/** The opaque tints, in every state. */
-const OPAQUE: Tint[] = [tintOf("opaque"), tintOf("opaque-hover"), tintOf("opaque-active")];
-
 /**
  * A box's background, composing with its variant, each value for every width or per breakpoint (the variants read
  * what it sets, so each stays one source):
  * - `index` (the default): the variant's own, its fill, or its see-through tints while hovered and pressed (none at
  *   rest unless a `backgroundColor` is given, then that color's see-through tint; none at all inline);
- * - `none`: no background in any state, no fill either; the variant's text and border stay;
- * - `opaque`: the tints as they look on the page's background at 100% less their alpha (15% → 85%), in every state,
- *   at rest and inline too, so a floating piece always has a background; a fill stays as it is. Glassed.
+ * - `none`: no background in any state, no fill either; the variant's text and border stay.
  */
 export const BACKGROUND_AXIS: Axis = {
   attribute: "data-background",
@@ -76,13 +71,6 @@ export const BACKGROUND_AXIS: Axis = {
         "box-fill-image": "none",
         ...tints("box-tint", NO_TINT, NO_TINT, NO_TINT),
         ...tints("box-inline-tint", NO_TINT, NO_TINT, NO_TINT),
-      },
-    },
-    opaque: {
-      rest: {
-        ...FILL,
-        ...tints("box-tint", ...(OPAQUE as [Tint, Tint, Tint])),
-        ...tints("box-inline-tint", ...(OPAQUE as [Tint, Tint, Tint])),
       },
     },
   },
@@ -130,6 +118,8 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-backdrop": "none",
   "box-glow-paint": "none",
   "box-title-color": "currentcolor",
+  // Whether the box is filled (1), so what it draws in colors of its own (code's tokens) takes its fill's text instead.
+  "box-on-fill": "0",
   // What the background axis gives the variants (none until a box has a variant): a filled box's fill, and the tints
   // of the others (outlined and transparent, and inline apart) at rest, hovered and pressed.
   "box-fill-color": "transparent",
@@ -146,6 +136,7 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
 const SIZED: AxisDeclarations = {
   "box-display": "flex",
   "box-inline": "0",
+  "box-on-fill": "0",
   "box-section-padding": "var(--current-section-padding)",
   "box-minimum-size": "var(--current-minimum-size)",
   "box-edge-thickness": "var(--line-thickness)",
@@ -229,6 +220,7 @@ export const VARIANT_AXIS: Axis = {
     filled: {
       rest: {
         ...SIZED,
+        "box-on-fill": "1",
         "box-border-thickness": "0px",
         // Its inner glow is drawn on its fill.
         "box-glow-paint": "linear-gradient(var(--current-on-color), var(--current-on-color))",
@@ -255,6 +247,7 @@ export const VARIANT_AXIS: Axis = {
       rest: {
         "box-display": "inline-flex",
         "box-inline": "1",
+        "box-on-fill": "0",
         "box-section-padding": "0px",
         "box-minimum-size": "0px",
         "box-border-thickness": "0px",

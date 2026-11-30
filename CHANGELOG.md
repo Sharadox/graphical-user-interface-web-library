@@ -2,6 +2,66 @@
 
 ## 0.2.0
 
+- A `SearchField` (a search input in a search landmark, a clear button in its suffix, Escape clears, Enter searches,
+  a debounced change, optional suggestions), a `PhoneField` (a country button with flag and calling code opening a
+  searchable list named in the page's language, E.164 value and parts, a pasted international number picks its
+  country; `phone-number` holds the compact table of calling codes) and a `TagInput` (badges with remove buttons,
+  Enter or comma adds, paste splits, Backspace removes, arrow keys between tags, maximum, duplicates, validation,
+  suggestions, hidden inputs). A listbox option may show `content` beside its label; a field box's click handler that
+  prevents the default keeps the press its own.
+- Text, code and QR codes. `Text` draws any kind of text (`kind`: title, headings, subtitle, lead, paragraph, label,
+  caption, quote, address, and running text: emphasis, strong, code, keyboard, mark, time…) in the element that means
+  it, with that kind's look (`as` picks another element); inline variant, following its container's alignment. `Code`
+  shows highlighted code (highlight.js core and 13 common languages, synchronous on the server), as a block (a title,
+  a copy button, line numbers, scrolling or wrapping lines) or inline; its token colors are interface values
+  (`--code-*-color`, from the palette) and take the fill's text on a fill. `QrCode` draws any value as SVG in the
+  piece's color, its modules shaped by the corner style, with any error correction, quiet zone and a center logo.
+  New interface values: `monospace-font-family` and the code colors; a box's `--box-on-fill` says whether it is
+  filled. New dependencies: `highlight.js`, `uqr`.
+- Data and navigation pieces, each building on Box with every part taking every base property: `Table` (a semantic
+  table from columns and rows or its own rows: sortable columns with `aria-sort`, controlled or not; row selection
+  with checkboxes and select all; sticky header; scrolling across on narrow screens; empty and loading rows; zebra
+  rows and lines in the line style; density from the size; `compareValues`), `Pagination` (pages with ellipses,
+  previous and next, optional first and last, buttons or links, compact on phones, any orientation;
+  `paginationRange`), `EmptyState`, `Breadcrumb` (inline links, direction-aware chevrons, the current page marked,
+  long ones collapsing into a `…` menu), `Menu` (the WAI-ARIA menu button: actions, links, separators, labelled
+  groups, checkable, disabled and destructive items, icons, submenus, typeahead, any placement, in the top layer) and
+  `Steps` (done, current and upcoming steps, clickable to go back, connectors in the line style, any orientation).
+- Application pieces for the account system: `Alert` (an in-page message in any color, the role colors' icons, alert
+  or status by color, a close button, a full-width banner), `Countdown` (to a time, `mm:ss` or `h:mm:ss` in the
+  locale's digits, `onEnd`, heard only at checkpoints, paused while hidden), `DescriptionList` (read-only label and
+  value rows in a `dl`, horizontal or vertical, a value skeleton while loading, an action per row), `FileDrop` (a drop
+  zone with a real file input behind its button: type, size and count checks with messages passed in, the active state
+  while files are over it), `PicturePicker` (chooses a picture, crops it in a square or round frame by dragging,
+  pinching, the wheel, a zoom range or the keyboard, previews it in an Avatar and hands out a Blob; `cropRectangle`),
+  `SideMenu` (the sticky menu that glides to a page's sections and marks the one being read, floating on the background color's blurred tint like the bar) and `NotificationBell`
+  (the unread count on a bell opening the latest notifications in a panel). The role colors' icons and roles are shared
+  (`colorIcon`, `colorRole`).
+- `Progress`: a track filled to any value between `minimum` and `maximum` (role `progressbar`, or `indeterminate`),
+  or with `adjustable` a slider (a thumb the pointer drags and the keyboard moves, a hidden input for forms); its value
+  shown at the end, start, above, below or inside, as a percent, a `currency`, a `unit` or a `format` of your own;
+  horizontal (direction-aware) or vertical. `Range`: the same with a low and a high thumb. Shared: `Track`,
+  `track-value`, `value-format`.
+- Charts in their own SVG, no dependency: `PieChart` (and donuts), `BarChart` (vertical or horizontal, grouped or
+  stacked), `LineChart` (areas, points). Each mark is a box drawn in SVG in its series' color (`CHART_PALETTE` order
+  from the chart's color by default); a tip shows a mark's value on hover or from the keyboard; screen readers get an
+  image named by the label and a hidden table; axes, grid and legend; they scale to their width, their height and
+  text follow the size, and they animate in only where motion is welcome.
+- The bar's first paint is final: it undoes the browser's popover defaults (centered, fit to its content) before the
+  script shows it in the top layer, so nothing shifts on load.
+- The skip link enters the top layer while focused, above the bar, floating panels and notifications.
+- The scrollbar's line is the scrollbar's own edge: it shows even when there is nothing to scroll.
+- Filled floating pieces (dialogs, notifications, tips' bubbles, lists, the date picker's panel, the bar and its phone
+  menu) fill in their own color, in their color style, ignoring a `backgroundColor` passed (which still tints them
+  outlined or transparent: `floatingBackgroundColor({ variant, color, backgroundColor })`).
+- A dialog's bottom line always shows: its panel scrolls itself, the dialog around it clips nothing.
+- `background="opaque"` is gone: a box's background is `index` or `none`; floating pieces sit on the `background`
+  color's 15% tint.
+- `DatePicker standalone`: the panel's content (any of the date, time and zone) by itself in the page, no field,
+  never in the top layer, never closing.
+- `Avatar` shows any one thing: a picture, a CSS `gradient`, any `text`, an `icon`, children, or its color alone
+  (`swatch`, gradient colors such as rainbow too); the user icon only with nothing at all.
+
 - Icons (`@sharadox/icon-web-library` 0.8) come in three corner versions; each corner style shows its own
   (`--icon-corner-*`), a brand's own corner style the rounded one.
 - Sections hold only real action buttons: a select's and combobox's chevron sits at the end of the main section, the
@@ -12,7 +72,7 @@
   padded 16 above and a side.
 - A `backgroundColor` property on every box: its background's color (outlined, transparent: that color's 15% tint,
   at rest too; filled: the fill). Floating pieces are back to 15%: active, on the `background` color's tint when
-  outlined or transparent (`floatingBackgroundColor`); `background="opaque"` stays available. A field with an error
+  outlined or transparent (`floatingBackgroundColor`). A field with an error
   opens its panel in the error color.
 - `Navigation` takes a `position`: top (default), bottom, left, right, vertical-start, vertical-end,
   horizontal-start, horizontal-end (side bars are `--bar-width` wide, top bars below the collapse width); the page
@@ -175,6 +235,19 @@
   `glowPosition` (or follows the pointer at `cursor`), glides toward the pointer and swells while pressed, outside
   the box or inside it (`glowBoundary`), from `@sharadox/pointer-web-library`'s `followPointerPosition`.
 - The wrapper's 1280 includes its padding. The navigation bar spans the screen, its content in a wrapper.
+- Polish from using the new pieces: `Steps` connectors take only the room between steps (words go under the marker,
+  steps onto a new row, never overlapping) and `orientation` takes a value per breakpoint (`responsiveMap`). `Alert`
+  icons are the text's size, its actions wrap under the text when narrow (`contentBox`), and the role icons are
+  `success`, `information`, `warning` and `error` (`colorIcon`, notifications and the bell too). `Code` without a
+  title has no header: a square copy button sits in its top end corner; a `square` `CopyButton` shows only its icon.
+  `Pagination`'s first and last show double chevrons and, on a fill, the current page is underlined. `Breadcrumb`'s
+  chevrons take its color. `Countdown` is exactly its size. A filled `Table`'s sticky header sits on its fill.
+  `SideMenu` keeps the chosen item marked until the person scrolls (reduced motion too). `NotificationBell`: a small
+  badge at any size (the bell exactly its size), the focus kept in the panel when an action removes its button, 16
+  from the screen's edge. Charts: on a filled chart the first series is the text on its fill (`chartColors`
+  `filled`); gradient colors paint marks and lines with their gradient (`chart-paint`); a legend beside the drawing
+  goes under it when there is no room. Visually hidden text (a chart's table, status lines) shares one mixin with
+  paint containment, so a gradient color's text paint never shows it.
 
 ## 0.1.0
 

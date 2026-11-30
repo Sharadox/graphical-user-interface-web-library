@@ -1,10 +1,16 @@
 @use "presence";
 
-// The bar: sticky, glass over the page. Plain classes, to beat the box's own values.
+// The bar: sticky, glass over the page. Plain classes, to beat the box's own values. The browser's popover defaults
+// (fixed, centered, fit to its content, scrolling) hold for a `popover` element before it is shown too, so the bar
+// undoes them here, not only once in the top layer: the page's first paint, before the script shows it, is final.
 .bar {
   position: sticky;
   z-index: 50;
-  inset-block-start: 0;
+  inset: 0 auto auto;
+  margin: 0;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
   min-block-size: var(--bar-height, 64px);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
@@ -13,15 +19,11 @@
   border-inline-width: 0;
 }
 
-// In the top layer (above every floating panel): fixed at the top, as the top layer has no sticky, over the browser's
-// popover defaults (centered, fit to its content, scrolling). Its room in the page is kept by the box after it.
+// In the top layer (above every floating panel): fixed at the top, as the top layer has no sticky, from edge to edge.
+// Its room in the page is kept by the box after it.
 .bar:popover-open {
   position: fixed;
   inset: 0 0 auto;
-  margin: 0;
-  inline-size: auto;
-  block-size: auto;
-  overflow: visible;
 }
 
 .room {

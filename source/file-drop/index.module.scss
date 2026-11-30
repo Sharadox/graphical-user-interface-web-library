@@ -1,0 +1,46 @@
+@use "visually-hidden";
+
+:where(.zone) {
+  max-inline-size: 100%;
+}
+
+:where(.description) {
+  margin: 0;
+  font-size: var(--current-font-size);
+  color: inherit;
+}
+
+// The real file input, reached only through the choose button (and drops): out of sight, still in the page.
+.input {
+  @include visually-hidden.visually-hidden;
+
+  opacity: 0;
+}
+
+:where(.list, .messages) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--current-font-size);
+}
+
+:where(.file) {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--scale-8);
+}
+
+:where(.name) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--current-active-color);
+}
+
+:where(.size) {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.errors) {
+  font-size: var(--current-font-size);
+}
