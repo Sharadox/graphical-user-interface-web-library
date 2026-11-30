@@ -13,6 +13,7 @@ import styles from "./index.module.scss";
 const LOOK_ATTRIBUTES: ReadonlyArray<[keyof BoxLook, string]> = [
   ["variant", "data-variant"],
   ["background", "data-background"],
+  ["backgroundColor", "data-background-color"],
   ["color", "data-color"],
   ["colorStyle", "data-style-color"],
   ["corner", "data-style-corner"],

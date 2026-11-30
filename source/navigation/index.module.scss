@@ -32,6 +32,31 @@
   display: block;
 }
 
+// At the bottom: fixed there (sticky can't hold it at the bottom from the top of the page), its line on its top edge.
+// The page keeps room at its end instead of a box above it.
+.bar[data-edge="block-end"] {
+  position: fixed;
+  inset: auto 0 0;
+  border-block-start-width: var(--box-border-thickness);
+  border-block-end-width: 0;
+}
+
+.bar[data-edge="block-end"] + .room {
+  display: none;
+}
+
+// What keeps clear of the bar (notifications) reads its room on each edge from the root; the page's end keeps room for
+// a bar at the bottom (its measured height, `--bar-height` before it is measured).
+:root:has(.bar[data-edge="block-start"]) {
+  --bar-inset-block-start: var(--bar-height, 64px);
+}
+
+:root:has(.bar[data-edge="block-end"]) {
+  padding-block-end: var(--bar-block-size, var(--bar-height, 64px));
+  --bar-inset-block-start: 0px;
+  --bar-inset-block-end: var(--bar-block-size, var(--bar-height, 64px));
+}
+
 // Its defaults, each set only while its look isn't passed, so a passed one shows: no corners, as its line runs across
 // the whole screen (no corner), and room above and below (no padding).
 .straight {
@@ -54,16 +79,29 @@
   flex: none;
 }
 
-// The phone menu: under the bar, over the whole page, scrolling when it doesn't fit.
+// The phone menu: beside the bar (under it, or above a bar at the bottom), over the rest of the screen, scrolling when
+// it doesn't fit (a phone held sideways), its contents keeping their height.
 .menu {
   position: fixed;
   z-index: 49;
-  inset: var(--bar-height, 64px) 0 0;
+  inset: var(--bar-block-size, var(--bar-height, 64px)) 0 0;
+  max-block-size: calc(100dvh - var(--bar-block-size, var(--bar-height, 64px)));
   overflow-y: auto;
   overscroll-behavior: contain;
   --presence-translate: 0 calc(-1 * var(--scale-8));
 
   @include presence.presence;
+}
+
+.menu > * {
+  flex-shrink: 0;
+}
+
+.bar[data-edge="block-end"] ~ .menu {
+  inset: 0 0 var(--bar-block-size, var(--bar-height, 64px));
+  max-block-size: calc(100dvh - var(--bar-block-size, var(--bar-height, 64px)));
+  // It rises from the bar below it.
+  --presence-translate: 0 var(--scale-8);
 }
 
 // Its defaults, set only while its own variant and padding aren't passed: the page's background, and the page's
@@ -95,6 +133,113 @@
       .toggle {
         display: inline-flex;
       }
+    }
+  }
+
+  // At a side, wide: a full-height sidebar `--bar-width` wide, fixed there (in the top layer or not), scrolling when
+  // its content doesn't fit, its line only on its inner edge, square at every corner; its brand first, its links
+  // stacked, its actions at its foot. The page keeps room on that side. Narrower, it is a bar at the top (the rules
+  // above), with the menu button.
+  @media (min-width: #{$width}px) {
+    .bar[data-collapse="#{$width}"][data-edge="side"] {
+      position: fixed;
+      inset-block: 0;
+      inline-size: var(--bar-width, 256px);
+      block-size: auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-block-width: 0;
+      border-inline-width: 0;
+    }
+
+    .bar[data-collapse="#{$width}"][data-edge="side"] + .room {
+      display: none;
+    }
+
+    .bar[data-collapse="#{$width}"][data-edge="side"] > [data-wrapper] {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: start;
+      min-block-size: 100%;
+      max-inline-size: none;
+      margin: 0;
+      padding-inline: var(--scale-16);
+    }
+
+    .bar[data-collapse="#{$width}"][data-edge="side"] .list {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+
+    .bar[data-collapse="#{$width}"][data-edge="side"] .list > * {
+      justify-content: start;
+    }
+
+    .bar[data-collapse="#{$width}"][data-edge="side"] .actions {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: start;
+      margin-block-start: auto;
+    }
+
+    .bar[data-collapse="#{$width}"][data-position="left"] {
+      left: 0;
+      right: auto;
+      border-right-width: var(--box-border-thickness);
+    }
+
+    .bar[data-collapse="#{$width}"][data-position="right"] {
+      right: 0;
+      left: auto;
+      border-left-width: var(--box-border-thickness);
+    }
+
+    .bar[data-collapse="#{$width}"][data-position="horizontal-start"] {
+      inset-inline-start: 0;
+      inset-inline-end: auto;
+      border-inline-end-width: var(--box-border-thickness);
+    }
+
+    .bar[data-collapse="#{$width}"][data-position="horizontal-end"] {
+      inset-inline-end: 0;
+      inset-inline-start: auto;
+      border-inline-start-width: var(--box-border-thickness);
+    }
+
+    :root:has(.bar[data-collapse="#{$width}"][data-position="horizontal-start"]) {
+      padding-inline-start: var(--bar-width, 256px);
+      --bar-inset-block-start: 0px;
+      --bar-inset-inline-start: var(--bar-width, 256px);
+    }
+
+    :root:has(.bar[data-collapse="#{$width}"][data-position="horizontal-end"]) {
+      padding-inline-end: var(--bar-width, 256px);
+      --bar-inset-block-start: 0px;
+      --bar-inset-inline-end: var(--bar-width, 256px);
+    }
+
+    // Left and right are fixed sides: the reading direction's start and end, swapped in a right-to-left page.
+    :root:has(.bar[data-collapse="#{$width}"][data-position="left"]) {
+      padding-left: var(--bar-width, 256px);
+      --bar-inset-block-start: 0px;
+      --bar-inset-inline-start: var(--bar-width, 256px);
+    }
+
+    :root:has(.bar[data-collapse="#{$width}"][data-position="right"]) {
+      padding-right: var(--bar-width, 256px);
+      --bar-inset-block-start: 0px;
+      --bar-inset-inline-end: var(--bar-width, 256px);
+    }
+
+    :root:dir(rtl):has(.bar[data-collapse="#{$width}"][data-position="left"]) {
+      --bar-inset-inline-start: 0px;
+      --bar-inset-inline-end: var(--bar-width, 256px);
+    }
+
+    :root:dir(rtl):has(.bar[data-collapse="#{$width}"][data-position="right"]) {
+      --bar-inset-inline-end: 0px;
+      --bar-inset-inline-start: var(--bar-width, 256px);
     }
   }
 }

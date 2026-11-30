@@ -137,13 +137,15 @@ test("the bar spans the screen (its line from edge to edge); its content sits in
   expect(wrapper.contains(screen.getByRole("navigation", { name: "Main" }))).toBe(true);
 });
 
-test("the bar is a box like any other: outlined foreground, enabled, opaque, its line only where it meets the page", () => {
+test("the bar floats like other floating pieces: outlined foreground, active, on the page's background color", () => {
   setUp();
   const bar = screen.getByRole("banner");
   expect(bar.getAttribute("data-variant")).toBe("outlined");
   expect(bar.getAttribute("data-color")).toBe("foreground");
-  expect(bar.getAttribute("data-state")).toBe("enabled");
-  expect(bar.getAttribute("data-background")).toBe("opaque");
+  expect(bar.getAttribute("data-state")).toBe("active");
+  expect(bar.getAttribute("data-background")).toBe("index");
+  // Box's background color (until Box knows it, the attribute passes through as it is).
+  expect(bar.getAttribute("data-background-color")).toBe("background");
   // Its parts keep their own defaults: the bar's color is only its own.
   for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("index");
@@ -330,20 +332,20 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("banner").tagName).toBe("HEADER");
 });
 
-test("the bar is enabled by default without the hand cursor (a state, color or background passed wins)", () => {
+test("the bar is active by default without the hand cursor (a state, color or background passed wins)", () => {
   render(draw({}));
   const bar = screen.getByRole("banner");
   expect(bar.getAttribute("data-interactive")).toBe("");
   expect(bar.hasAttribute("data-pressable")).toBe(false);
   cleanup();
-  render(draw({ state: "active", color: "brand", variant: "transparent", background: "index" }));
+  render(draw({ state: "enabled", color: "brand", variant: "transparent", background: "opaque" }));
   const own = screen.getByRole("banner");
   expect([own.getAttribute("data-state"), own.getAttribute("data-color"), own.getAttribute("data-variant")]).toEqual([
-    "active",
+    "enabled",
     "brand",
     "transparent",
   ]);
-  expect(own.getAttribute("data-background")).toBe("index");
+  expect(own.getAttribute("data-background")).toBe("opaque");
 });
 
 test("opening the phone menu keeps the page's scrollbar's room, so nothing behind it moves", () => {
@@ -455,7 +457,11 @@ test("the bar sits in the top layer above every floating panel, its room in the 
     height = 96;
     observers[0]!([], {} as ResizeObserver);
     expect(room.style.blockSize).toBe("96px");
+    // Its height reaches the whole page, for what keeps clear of it (a bottom bar's room, the phone menu).
+    const size = () => document.documentElement.style.getPropertyValue("--bar-block-size");
+    expect(size()).toBe("96px");
     unmount();
+    expect(size()).toBe("");
     expect(hide.mock.contexts).toEqual([bar]);
     expect(bar.hasAttribute("data-above-floating")).toBe(false);
     // A bar already gone from the page isn't hidden again.
@@ -500,4 +506,179 @@ test("on a filled bar, what is drawn on it takes the text on its fill; the phone
   const menu = menuOf(container);
   expect(menu.getAttribute("data-color")).toBe("red");
   expect(menu.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("red");
+});
+
+const SHEET = () =>
+  compile(join(process.cwd(), "source/navigation/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] })
+    .css;
+/** What a media query holds in a compiled sheet (every block with that query, joined). */
+const media = (sheet: string, query: string) => {
+  let held = "";
+  for (
+    let start = sheet.indexOf(`@media ${query} {`);
+    start !== -1;
+    start = sheet.indexOf(`@media ${query} {`, start + 1)
+  ) {
+    let depth = 0;
+    for (let index = sheet.indexOf("{", start); index < sheet.length; index++) {
+      if (sheet[index] === "{") depth++;
+      if (sheet[index] === "}" && --depth === 0) {
+        held += sheet.slice(sheet.indexOf("{", start) + 1, index);
+        break;
+      }
+    }
+  }
+  return held;
+};
+/** The declarations of the rules whose selector is exactly `selector`, joined (one per line, trimmed). */
+const rule = (sheet: string, selector: string) =>
+  [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, own]) => own!.trim() === selector)
+    .flatMap(([, , body]) => body!.split(";").map((line) => line.trim()))
+    .filter(Boolean);
+
+test("the bar sits at the top by default, or at any edge: physical or following the reading direction", () => {
+  render(draw({}));
+  expect(screen.getByRole("banner").getAttribute("data-position")).toBe("top");
+  expect(screen.getByRole("banner").getAttribute("data-edge")).toBe("block-start");
+  cleanup();
+  const edges = {
+    top: "block-start",
+    "vertical-start": "block-start",
+    bottom: "block-end",
+    "vertical-end": "block-end",
+    left: "side",
+    right: "side",
+    "horizontal-start": "side",
+    "horizontal-end": "side",
+  } as const;
+  for (const [position, edge] of Object.entries(edges)) {
+    render(draw({ position: position as keyof typeof edges }));
+    const bar = screen.getByRole("banner");
+    expect([bar.getAttribute("data-position"), bar.getAttribute("data-edge")]).toEqual([position, edge]);
+    // A property of the bar's, never an attribute of the element.
+    expect(bar.hasAttribute("position")).toBe(false);
+    cleanup();
+  }
+});
+
+test("at the bottom: fixed there, its line on its top edge, the page's room at its end, the menu above it", () => {
+  const sheet = SHEET();
+  const room = "var(--bar-block-size, var(--bar-height, 64px))";
+  expect(rule(sheet, ".bar[data-edge=block-end]")).toEqual(
+    expect.arrayContaining([
+      "position: fixed",
+      "inset: auto 0 0",
+      "border-block-start-width: var(--box-border-thickness)",
+      "border-block-end-width: 0",
+    ]),
+  );
+  // No room box above the page: the page keeps room at its end instead, and notifications keep clear of it.
+  expect(rule(sheet, ".bar[data-edge=block-end] + .room")).toContain("display: none");
+  expect(rule(sheet, ":root:has(.bar[data-edge=block-end])")).toEqual([
+    `padding-block-end: ${room}`,
+    "--bar-inset-block-start: 0px",
+    `--bar-inset-block-end: ${room}`,
+  ]);
+  // Its phone menu opens above it, rising from it.
+  expect(rule(sheet, ".bar[data-edge=block-end] ~ .menu")).toEqual(
+    expect.arrayContaining([
+      `inset: 0 0 ${room}`,
+      `max-block-size: calc(100dvh - ${room})`,
+      "--presence-translate: 0 var(--scale-8)",
+    ]),
+  );
+  // At the top (and a side bar on a narrow screen), notifications keep clear of its height.
+  expect(rule(sheet, ":root:has(.bar[data-edge=block-start])")).toEqual([
+    "--bar-inset-block-start: var(--bar-height, 64px)",
+  ]);
+});
+
+test("at a side, wide: full height, its own width, links stacked, its line on its inner edge, the page beside it", () => {
+  const sheet = SHEET();
+  const width = "var(--bar-width, 256px)";
+  const line = "var(--box-border-thickness)";
+  for (const collapse of [640, 960, 1280]) {
+    const wide = media(sheet, `(min-width: ${collapse}px)`);
+    const side = `.bar[data-collapse="${collapse}"][data-edge=side]`;
+    expect(rule(wide, side)).toEqual(
+      expect.arrayContaining([
+        "position: fixed",
+        "inset-block: 0",
+        `inline-size: ${width}`,
+        "overflow-y: auto",
+        "border-block-width: 0",
+        "border-inline-width: 0",
+      ]),
+    );
+    expect(rule(wide, `${side} + .room`)).toContain("display: none");
+    expect(rule(wide, `${side} > [data-wrapper]`)).toEqual(expect.arrayContaining(["flex-direction: column"]));
+    expect(rule(wide, `${side} .list`)).toEqual(
+      expect.arrayContaining(["flex-direction: column", "align-items: stretch"]),
+    );
+    expect(rule(wide, `${side} .actions`)).toContain("margin-block-start: auto");
+    // Each side: where it sits, its line on the edge facing the page; logical sides follow the reading direction.
+    const at = (position: string) => rule(wide, `.bar[data-collapse="${collapse}"][data-position=${position}]`);
+    expect(at("left")).toEqual(["left: 0", "right: auto", `border-right-width: ${line}`]);
+    expect(at("right")).toEqual(["right: 0", "left: auto", `border-left-width: ${line}`]);
+    expect(at("horizontal-start")).toEqual([
+      "inset-inline-start: 0",
+      "inset-inline-end: auto",
+      `border-inline-end-width: ${line}`,
+    ]);
+    expect(at("horizontal-end")).toEqual([
+      "inset-inline-end: 0",
+      "inset-inline-start: auto",
+      `border-inline-start-width: ${line}`,
+    ]);
+    // The page keeps its room on that side, and notifications keep clear of it (left and right swap in Arabic).
+    const page = (selector: string) => rule(wide, selector.replace("BAR", `.bar[data-collapse="${collapse}"]`));
+    expect(page(":root:has(BAR[data-position=horizontal-start])")).toEqual([
+      `padding-inline-start: ${width}`,
+      "--bar-inset-block-start: 0px",
+      `--bar-inset-inline-start: ${width}`,
+    ]);
+    expect(page(":root:has(BAR[data-position=horizontal-end])")).toEqual([
+      `padding-inline-end: ${width}`,
+      "--bar-inset-block-start: 0px",
+      `--bar-inset-inline-end: ${width}`,
+    ]);
+    expect(page(":root:has(BAR[data-position=left])")).toEqual([
+      `padding-left: ${width}`,
+      "--bar-inset-block-start: 0px",
+      `--bar-inset-inline-start: ${width}`,
+    ]);
+    expect(page(":root:has(BAR[data-position=right])")).toEqual([
+      `padding-right: ${width}`,
+      "--bar-inset-block-start: 0px",
+      `--bar-inset-inline-end: ${width}`,
+    ]);
+    expect(page(":root:dir(rtl):has(BAR[data-position=left])")).toEqual([
+      "--bar-inset-inline-start: 0px",
+      `--bar-inset-inline-end: ${width}`,
+    ]);
+    expect(page(":root:dir(rtl):has(BAR[data-position=right])")).toEqual([
+      "--bar-inset-inline-end: 0px",
+      `--bar-inset-inline-start: ${width}`,
+    ]);
+  }
+  // Narrower, a side bar is a top bar (its menu button, its room box above the page): nothing of the side outside the
+  // wide media queries.
+  const outside = sheet.replace(/@media \(min-width: \d+px\) \{(?:[^{}]*\{[^}]*\})*\s*\}/g, "");
+  expect(outside).not.toMatch(/data-edge=side|data-position=/);
+});
+
+test("the phone menu scrolls when it doesn't fit (a phone held sideways), the page behind it held", () => {
+  const sheet = SHEET();
+  const room = "var(--bar-block-size, var(--bar-height, 64px))";
+  expect(rule(sheet, ".menu")).toEqual(
+    expect.arrayContaining([
+      `inset: ${room} 0 0`,
+      `max-block-size: calc(100dvh - ${room})`,
+      "overflow-y: auto",
+      "overscroll-behavior: contain",
+    ]),
+  );
+  // Its lists keep their height, so the menu scrolls rather than squeezing them.
+  expect(rule(sheet, ".menu > *")).toContain("flex-shrink: 0");
 });

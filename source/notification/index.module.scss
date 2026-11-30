@@ -1,12 +1,15 @@
 @use "presence";
 
-// One stack per position, over the page, 16 from its edges and 16 below the site's bar (`--bar-height`, 64 by
-// default): every provider's region there, one after another, 8 apart, placed along each axis by its horizontal and
-// vertical positions.
+// One stack per position, over the page, 16 from its edges and 16 clear of the site's bar on its edge (the bar sets
+// `--bar-inset-*`; without one, below a bar at the top, `--bar-height`, 64 by default): every provider's region there,
+// one after another, 8 apart, placed along each axis by its horizontal and vertical positions.
 .stack {
   position: fixed;
   z-index: 40;
-  inset: calc(var(--bar-height, 64px) + var(--scale-16)) var(--scale-16) var(--scale-16);
+  inset-block-start: calc(var(--bar-inset-block-start, var(--bar-height, 64px)) + var(--scale-16));
+  inset-block-end: calc(var(--bar-inset-block-end, 0px) + var(--scale-16));
+  inset-inline-start: calc(var(--bar-inset-inline-start, 0px) + var(--scale-16));
+  inset-inline-end: calc(var(--bar-inset-inline-end, 0px) + var(--scale-16));
   display: flex;
   flex-direction: column;
   gap: var(--scale-8);

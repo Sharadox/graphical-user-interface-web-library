@@ -40,12 +40,13 @@ test("shows each notification in the region, then lets it go after its time", ()
   const region = screen.getByRole("region", { name: "Notifications" });
   expect(region.textContent).toContain("Saved.");
   expect(screen.getByRole("status").textContent).toContain("Saved.");
-  // Every tone is an outlined opaque card in its tone's color, at rest (enabled); a notification given no tone is
+  // Every tone is an outlined card in its tone's color, active, on the background color's see-through tint; a notification given no tone is
   // plain: index, with no icon.
   expect(screen.getByRole("status").getAttribute("data-color")).toBe("index");
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
-  expect(screen.getByRole("status").getAttribute("data-state")).toBe("enabled");
-  expect(screen.getByRole("status").getAttribute("data-background")).toBe("opaque");
+  expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
+  expect(screen.getByRole("status").getAttribute("data-background")).toBeNull();
+  expect(screen.getByRole("status").getAttribute("data-background-color")).toBe("background");
   fireEvent.click(screen.getByText("warn"));
   expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("warn");
   act(() => void vi.advanceTimersByTime(1000));
@@ -227,12 +228,13 @@ test("in strict mode too (joining twice), one stack holds the region, and goes w
   expect(document.body.querySelectorAll(":scope > [data-notification-stack]")).toHaveLength(0);
 });
 
-test("the stack sits 16 from the page's edges and below the site's bar; notifications 8 apart, padded 8", () => {
+test("the stack sits 16 from the page's edges and clear of the site's bar on its edge; notifications 8 apart", () => {
   const sheet = compile(join(process.cwd(), "source/notification/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
+  // Below a bar at the top (the default, `--bar-height` tall), clear of one at the bottom or a side.
   expect(sheet).toMatch(
-    /\.stack \{[^}]*position: fixed;[^}]*inset: calc\(var\(--bar-height, 64px\) \+ var\(--scale-16\)\) var\(--scale-16\) var\(--scale-16\)/,
+    /\.stack \{[^}]*position: fixed;[^}]*inset-block-start: calc\(var\(--bar-inset-block-start, var\(--bar-height, 64px\)\) \+ var\(--scale-16\)\);[^}]*inset-block-end: calc\(var\(--bar-inset-block-end, 0px\) \+ var\(--scale-16\)\);[^}]*inset-inline-start: calc\(var\(--bar-inset-inline-start, 0px\) \+ var\(--scale-16\)\);[^}]*inset-inline-end: calc\(var\(--bar-inset-inline-end, 0px\) \+ var\(--scale-16\)\);/,
   );
   expect(sheet).toMatch(/\.stack \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: var\(--scale-8\)/);
   // A region takes no room of its own, so the gap between two providers' notifications stays 8; each notification is
@@ -632,24 +634,32 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("status").getAttribute("data-variant")).toBe("outlined");
 });
 
-test("each notification is enabled and opaque by default, without the hand cursor (a state or background passed wins); its region enabled", () => {
+test("each notification is active by default, on the background color's tint, without the hand cursor (a state, background or background color passed wins); its region enabled", () => {
   render(
     <NotificationProvider label="Notifications" dismissLabel="Dismiss">
       <Notify />
     </NotificationProvider>,
   );
   const notification = document.querySelector('[role="status"]')!;
-  expect(notification.getAttribute("data-state")).toBe("enabled");
+  expect(notification.getAttribute("data-state")).toBe("active");
   expect(notification.getAttribute("data-interactive")).toBe("");
   expect(notification.hasAttribute("data-pressable")).toBe(false);
   cleanup();
   render(
-    <NotificationProvider label="Notifications" dismissLabel="Dismiss" state="active" background="index">
+    <NotificationProvider
+      label="Notifications"
+      dismissLabel="Dismiss"
+      state="enabled"
+      background="index"
+      variant="filled"
+    >
       <Notify />
     </NotificationProvider>,
   );
-  expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
+  expect(screen.getByRole("status").getAttribute("data-state")).toBe("enabled");
   expect(screen.getByRole("status").getAttribute("data-background")).toBe("index");
+  // A filled notification is filled in its own color.
+  expect(screen.getByRole("status").getAttribute("data-background-color")).toBeNull();
   cleanup();
   followsThePointer(
     (region) => (
