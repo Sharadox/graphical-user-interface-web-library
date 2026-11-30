@@ -1400,3 +1400,194 @@ test("a large picker's calendar is medium on a phone (its sheet), so a week fits
   open();
   expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["small", null]);
 });
+
+/** A standalone picker's main box: the panel's content in the page, named by its label. */
+const standalone = (name = "Visit") => screen.getByRole("group", { name });
+
+test("standalone, the panel's content sits in the page by itself: no field, no button, never in the top layer", () => {
+  const show = vi.fn();
+  HTMLElement.prototype.showPopover = show;
+  try {
+    render(
+      <DatePicker standalone label="Visit" name="visit" defaultValue={FEBRUARY_10} today="2026-02-01" {...WORDS} />,
+    );
+    // No field to type in or to press: the calendar is there at once, without being opened.
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const box = standalone();
+    expect(box.getAttribute("popover")).toBeNull();
+    expect(show).not.toHaveBeenCalled();
+    expect(within(box).getByRole("grid", { name: "February 2026" })).toBeDefined();
+    expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("10");
+    // Its label is shown above it, like a field's; the focus stays where it was.
+    expect(screen.getByText("Visit").tagName).toBe("LABEL");
+    expect(document.activeElement).toBe(document.body);
+    // The form's hidden fields, as with the field.
+    expect(hidden("visit")).toBe("2026-02-10");
+    expect(hidden("visit-date")).toBe("2026-02-10");
+  } finally {
+    delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
+  }
+});
+
+test("standalone, it is a box at rest in the page: outlined, index, enabled, medium, no floating background", () => {
+  render(<DatePicker standalone label="Visit" {...WORDS} />);
+  const box = standalone();
+  expect(box.getAttribute("data-variant")).toBe("outlined");
+  expect(box.getAttribute("data-color")).toBe("index");
+  expect(box.getAttribute("data-state")).toBe("enabled");
+  expect(box.getAttribute("data-size")).toBe("medium");
+  expect(box.getAttribute("data-background-color")).toBeNull();
+  expect(box.className).not.toMatch(/panel/);
+  expect(box.className).toMatch(/standalone/);
+  // In the page's flow: none of the floating panel's placing.
+  expect(sheet()).toMatch(/\.standalone\)? \{[^}]*inline-size: max-content;[^}]*max-inline-size: 100%;/);
+});
+
+test("standalone, choosing never closes it: the choices stay shown, and each one reaches onChange and the form", () => {
+  const change = vi.fn();
+  render(
+    <DatePicker
+      standalone
+      label="Visit"
+      name="visit"
+      today="2026-02-01"
+      onChange={change}
+      {...WORDS}
+      {...TIME}
+      {...ZONE}
+    />,
+  );
+  fireEvent.click(standalone().querySelector('[data-day="2026-02-12"]')!);
+  expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ year: 2026, month: 2, day: 12 }));
+  expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("12");
+  fireEvent.click(within(screen.getByRole("listbox", { name: "Hour" })).getByRole("option", { name: "14" }));
+  fireEvent.click(within(screen.getByRole("listbox", { name: "Minute" })).getByRole("option", { name: "30" }));
+  expect(hidden("visit-date")).toBe("2026-02-12");
+  expect(hidden("visit-time")).toBe("14:30:00");
+  // Everything still there: the calendar, the time and the zone.
+  expect(screen.getByRole("grid")).toBeDefined();
+  expect(screen.getByRole("group", { name: "Time" })).toBeDefined();
+  expect(screen.getByRole("combobox", { name: "Time Zone" })).toBeDefined();
+  // A date alone doesn't close it either.
+  cleanup();
+  render(<DatePicker standalone label="Day" today="2026-02-01" {...WORDS} />);
+  fireEvent.click(standalone("Day").querySelector('[data-day="2026-02-03"]')!);
+  expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("3");
+  // The time alone likewise.
+  cleanup();
+  render(<DatePicker standalone label="Hour" date={false} {...TIME} />);
+  fireEvent.click(within(screen.getByRole("listbox", { name: "Hour" })).getByRole("option", { name: "09" }));
+  expect(screen.getByRole("listbox", { name: "Hour" })).toBeDefined();
+});
+
+test("standalone, controlled: the value given shows, and changes go out through onChange", () => {
+  const change = vi.fn();
+  const { rerender } = render(
+    <DatePicker standalone label="Visit" value={FEBRUARY_10} onChange={change} today="2026-02-01" {...WORDS} />,
+  );
+  fireEvent.click(standalone().querySelector('[data-day="2026-02-20"]')!);
+  expect(change).toHaveBeenCalledWith({ year: 2026, month: 2, day: 20 });
+  // Controlled, it shows what it is given.
+  expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("10");
+  rerender(
+    <DatePicker
+      standalone
+      label="Visit"
+      value={{ year: 2026, month: 2, day: 20 }}
+      onChange={change}
+      today="2026-02-01"
+      {...WORDS}
+    />,
+  );
+  expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("20");
+});
+
+test("standalone, the keyboard moves through the calendar as a grid; Enter chooses, Escape only leaves a selector", () => {
+  const change = vi.fn();
+  render(<DatePicker standalone label="Visit" defaultValue={FEBRUARY_10} onChange={change} {...WORDS} />);
+  const day = (iso: string) => standalone().querySelector<HTMLElement>(`[data-day="${iso}"]`)!;
+  // One day in the tab order: the chosen one.
+  expect(day("2026-02-10").tabIndex).toBe(0);
+  expect(day("2026-02-11").tabIndex).toBe(-1);
+  act(() => day("2026-02-10").focus());
+  key("ArrowRight");
+  expect(focusedDay()).toBe("2026-02-11");
+  key("ArrowDown");
+  expect(focusedDay()).toBe("2026-02-18");
+  key("Enter");
+  expect(change).toHaveBeenLastCalledWith({ year: 2026, month: 2, day: 18 });
+  // Escape on the days does nothing: it never closes.
+  key("Escape");
+  expect(standalone()).toBeDefined();
+  expect(focusedDay()).toBe("2026-02-18");
+  // In the months, Escape goes back to the days.
+  fireEvent.click(screen.getByRole("button", { name: /Choose a Month/ }));
+  expect(screen.getByRole("grid", { name: "Choose a Month" })).toBeDefined();
+  act(() => standalone().querySelector<HTMLElement>('[data-month="2"]')!.focus());
+  key("Escape");
+  expect(screen.getByRole("grid", { name: "February 2026" })).toBeDefined();
+  expect(focusedDay()).toBe("2026-02-18");
+  // Moving within it keeps the focus following the calendar; once it has gone elsewhere on the page, a month changed
+  // (by a press that doesn't focus) leaves the focus where it is.
+  fireEvent.blur(day("2026-02-18"), { relatedTarget: day("2026-02-19") });
+  cleanup();
+  render(
+    <>
+      <DatePicker standalone label="Visit" defaultValue={FEBRUARY_10} {...WORDS} />
+      <button type="button">Elsewhere</button>
+    </>,
+  );
+  const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+  act(() => standalone().querySelector<HTMLElement>('[data-day="2026-02-10"]')!.focus());
+  fireEvent.blur(document.activeElement!, { relatedTarget: elsewhere });
+  act(() => elsewhere.focus());
+  fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+  expect(screen.getByRole("grid", { name: "March 2026" })).toBeDefined();
+  expect(document.activeElement).toBe(elsewhere);
+});
+
+test("standalone, its hint and error describe it; an error colors it; disabled, nothing in it can be reached", () => {
+  const { rerender } = render(
+    <DatePicker standalone label="Visit" hint="Pick a day." error="Too late." aria-describedby="note" {...WORDS} />,
+  );
+  const box = standalone();
+  expect(box.getAttribute("data-color")).toBe("error");
+  expect(box.getAttribute("aria-invalid")).toBe("true");
+  const described = box.getAttribute("aria-describedby")!.split(" ");
+  expect(described[0]).toBe("note");
+  expect(described.slice(1).map((id) => document.getElementById(id)!.textContent)).toEqual([
+    "Pick a day.",
+    "Too late.",
+  ]);
+  rerender(<DatePicker standalone label="Visit" disabled {...WORDS} />);
+  expect(box.getAttribute("data-state")).toBe("disabled");
+  expect(box.getAttribute("aria-disabled")).toBe("true");
+  expect(box.hasAttribute("inert")).toBe(true);
+  // A state passed wins.
+  rerender(<DatePicker standalone label="Visit" state="active" {...WORDS} />);
+  expect(box.getAttribute("data-state")).toBe("active");
+  expect(box.hasAttribute("inert")).toBe(false);
+});
+
+test("standalone, it builds on Box: every base property reaches its box and wins; its panel part too, then its parts", () => {
+  buildsOnBox(
+    (base) => <DatePicker standalone label="Visit" {...WORDS} {...(base as object)} />,
+    (container) => container.querySelector('[role="group"]')!,
+  );
+  buildsOnBox(
+    (panel) => <DatePicker standalone label="Visit" {...WORDS} panel={panel} />,
+    (container) => container.querySelector('[role="group"]')!,
+  );
+  render(
+    <DatePicker standalone label="Visit" color="red" corner="circle" calendar={{ corner: "square" }} {...WORDS} />,
+  );
+  const calendar = standalone().querySelector("[data-calendar]")!;
+  expect(calendar.getAttribute("data-color")).toBe("red");
+  expect(calendar.getAttribute("data-style-corner")).toBe("square");
+  cleanup();
+  // Filled, what is inside takes the text on its fill.
+  render(<DatePicker standalone label="Visit" variant="filled" color="red" defaultValue={FEBRUARY_10} {...WORDS} />);
+  expect(standalone().getAttribute("data-background-color")).toBeNull();
+  expect(screen.getByRole("button", { name: "Previous month" }).getAttribute("data-color")).toBe("inherit");
+});
