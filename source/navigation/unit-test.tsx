@@ -410,3 +410,14 @@ test("the open menu is enabled by default (nothing presses it), without the hand
     (container) => container.querySelector("[data-menu-actions]")!,
   );
 });
+
+test("on a filled bar, what is drawn on it takes the text on its fill; the phone menu keeps the bar's color", () => {
+  const { container } = render(opened({ variant: "filled", color: "red" }));
+  const bar = container.querySelector("header")!;
+  expect(bar.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("inherit");
+  expect(bar.querySelector("nav")!.getAttribute("data-color")).toBe("inherit");
+  expect(screen.getByRole("button", { name: "Close the menu" }).getAttribute("data-color")).toBe("inherit");
+  const menu = menuOf(container);
+  expect(menu.getAttribute("data-color")).toBe("red");
+  expect(menu.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("red");
+});

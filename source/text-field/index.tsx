@@ -1,7 +1,7 @@
 "use client";
 import { useState, type InputHTMLAttributes, type MouseEvent, type TextareaHTMLAttributes } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BoxProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
@@ -90,8 +90,8 @@ const CONTROL_ATTRIBUTES: ReadonlySet<string> = new Set([
  *
  * A password field (`type="password"`) has a button in its suffix (after any suffix given) that shows the password
  * and hides it again: named by `showPasswordLabel` and pressed while it shows (`aria-pressed`), it keeps the focus in
- * the input when pressed. It is a part, `passwordButton`: a square `Button` with no background, index (the error's
- * color with an error) and in the index state, taking the field box's color,
+ * the input when pressed. It is a part, `passwordButton`: a square transparent `Button` with no background, index (the error's
+ * color with an error; on a filled field the text on its fill) and in the index state, taking the field box's color,
  * color style, corner, line, size and glass, then its own.
  *
  * @example
@@ -147,13 +147,14 @@ export function TextField(properties: TextFieldProperties) {
               <>
                 {base.suffix}
                 <Button
-                  variant="no-background"
+                  variant="transparent"
+                  background="none"
                   color={color}
                   size="medium"
                   state="index"
                   square
                   icon={shown ? "eye-off" : "eye"}
-                  {...(ownProperties(partProperties(base, passwordButton as PartProperties), {
+                  {...(ownProperties(insidePartProperties(base, passwordButton as PartProperties), {
                     ...(control.disabled === true && { disabled: true }),
                     "aria-label": showPasswordLabel,
                     "aria-pressed": shown,

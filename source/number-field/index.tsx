@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
@@ -11,7 +11,7 @@ import styles from "./index.module.scss";
 const decimals = (step: number) => (String(step).split(".")[1] ?? "").length;
 
 /**
- * A number field: a number input between a minus and a plus button (no background, index, in the index state and square by default; the error's color with an error), each its own section. The buttons add or take
+ * A number field: a number input between a minus and a plus button (transparent with no background, index, in the index state and square by default; the error's color with an error; on a filled field the text on its fill), each its own section. The buttons add or take
  * away `step` and stop at `min` and `max`; typing sets any number, brought within the limits on leaving the field.
  *
  * It builds on Box: every base property goes to its outlined field box and wins over its defaults, but `prefix` and
@@ -70,18 +70,20 @@ export function NumberField(properties: NumberFieldProperties) {
       (number !== undefined && (direction === 1 ? number >= (max ?? Infinity) : number <= (min ?? -Infinity)));
     return (
       <Button
-        // No background and square corners by default (the field's own variant and corner don't pass to them; a corner
-        // given to the field does).
-        variant="no-background"
+        // Transparent with no background and square corners by default (the field's own variant and corner don't pass
+        // to them; a corner given to the field does).
+        variant="transparent"
+        background="none"
         corner="square"
-        // Index by default, the error's color with an error; a color given to the field wins.
+        // Index by default, the error's color with an error; a color given to the field wins; on a filled field, the
+        // text on its fill.
         color={error === undefined ? "index" : "error"}
         size="medium"
         // Following the pointer, like every control in a section of its own.
         state="index"
         square
         icon={direction === 1 ? "plus" : "minus"}
-        {...(ownProperties(partProperties(base, part as Record<string, unknown>), {
+        {...(ownProperties(insidePartProperties(base, part as Record<string, unknown>), {
           "aria-label": direction === 1 ? increaseLabel : decreaseLabel,
           disabled: limited || Boolean(part?.disabled),
           onClick: () => by(direction),

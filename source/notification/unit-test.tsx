@@ -613,3 +613,13 @@ test("its message is the size's text size, like its icon, in the notification's 
   expect(fontSizes(compiledStyle("notification"), ".message")).toEqual(["var(--current-font-size)"]);
   expect(compiledStyle("notification")).toMatch(/\.message\) \{[^}]*color: inherit/);
 });
+
+test("a filled notification's close button takes the text on its fill, even with the provider's color", () => {
+  render(
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" variant="filled" color="red">
+      <Trigger />
+    </NotificationProvider>,
+  );
+  fireEvent.click(screen.getByText("save"));
+  expect(screen.getByRole("button", { name: "Dismiss" }).getAttribute("data-color")).toBe("inherit");
+});

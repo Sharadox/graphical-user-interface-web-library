@@ -364,3 +364,29 @@ test("its panel is active by default (a state passed stays), without the hand cu
     (container) => container.querySelector("dialog > * > *")!,
   );
 });
+
+test("on a filled dialog its header and close button take the text on its fill, unless given a color of their own", () => {
+  const { unmount } = render(
+    <Dialog open onClose={() => {}} title="Filled" closeLabel="Close" variant="filled" color="red">
+      <p>Inside</p>
+    </Dialog>,
+  );
+  const close = screen.getByRole("button", { name: "Close" });
+  expect(close.getAttribute("data-color")).toBe("inherit");
+  expect(close.parentElement!.getAttribute("data-color")).toBe("inherit");
+  unmount();
+  render(
+    <Dialog
+      open
+      onClose={() => {}}
+      title="Filled"
+      closeLabel="Close"
+      variant="filled"
+      color="red"
+      closeButton={{ color: "blue" }}
+    >
+      <p>Inside</p>
+    </Dialog>,
+  );
+  expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-color")).toBe("blue");
+});

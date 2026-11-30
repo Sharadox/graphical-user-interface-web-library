@@ -154,3 +154,14 @@ test("its label, hint and error are the size's text size", () => {
   expect(fontSizes(compiledStyle("field"), ".label")).toEqual(["var(--current-font-size)"]);
   expect(fontSizes(compiledStyle("field"), ".message")).toEqual(["var(--current-font-size)"]);
 });
+
+test("a filled field's label and hint take the text on its fill; its error keeps the error's color", () => {
+  render(
+    <Field label="Email" hint="Never shared." error="Wrong." variant="filled" color="red">
+      {(control) => <input {...control} />}
+    </Field>,
+  );
+  expect(screen.getByText("Email").getAttribute("data-color")).toBe("inherit");
+  expect(screen.getByText("Never shared.").getAttribute("data-color")).toBe("inherit");
+  expect(screen.getByText("Wrong.").getAttribute("data-color")).toBe("error");
+});

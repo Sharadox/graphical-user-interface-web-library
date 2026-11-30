@@ -43,6 +43,7 @@ test("every look is an attribute, per breakpoint where given", () => {
     <Box
       as="section"
       variant={{ base: "outlined", 960: "filled" }}
+      background={{ base: "opaque", 640: "none" }}
       color="red"
       colorStyle="black"
       corner={{ base: "square", 640: "circle" }}
@@ -72,6 +73,8 @@ test("every look is an attribute, per breakpoint where given", () => {
     "data-state": "enabled",
     "data-variant": "outlined",
     "data-variant-960": "filled",
+    "data-background": "opaque",
+    "data-background-640": "none",
     "data-color": "red",
     "data-style-color": "black",
     "data-style-corner": "square",
@@ -706,6 +709,41 @@ test("a part takes its piece's look (color, color style, corner, line, size, gla
     padding: 4,
   });
   expect(partProperties({}, undefined)).toEqual({});
+});
+
+import { insideLook, insidePartProperties, isFilled } from "@sharadox/graphical-user-interface-web-library/box";
+
+test("a variant is filled for every width or at any breakpoint", () => {
+  expect(isFilled("filled")).toBe(true);
+  expect(isFilled({ base: "outlined", 960: "filled" })).toBe(true);
+  expect(isFilled({ base: "filled" })).toBe(true);
+  expect(isFilled("outlined")).toBe(false);
+  expect(isFilled({ base: "outlined", 960: "transparent" })).toBe(false);
+  expect(isFilled(undefined)).toBe(false);
+});
+
+test("a part drawn on its piece takes the text on a filled piece's fill (color inherit), else the piece's color", () => {
+  // On a filled piece (at any breakpoint: inherit follows the piece's look at each), the text on its fill.
+  expect(insidePartProperties({ variant: "filled", color: "red", size: "large" }, { padding: 4 })).toEqual({
+    color: "inherit",
+    size: "large",
+    padding: 4,
+  });
+  expect(insidePartProperties({ variant: { base: "outlined", 960: "filled" } }, undefined)).toEqual({
+    color: "inherit",
+  });
+  // A color of the part's own wins.
+  expect(insidePartProperties({ variant: "filled", color: "red" }, { color: "blue" })).toEqual({ color: "blue" });
+  // On any other piece, like any part.
+  expect(insidePartProperties({ variant: "outlined", color: "red" }, undefined)).toEqual({ color: "red" });
+  expect(insidePartProperties({}, undefined)).toEqual({});
+  // The look itself, for parts drawn some other way.
+  expect(insideLook({ variant: "filled", color: "red", gap: 8 })).toEqual({
+    variant: "filled",
+    color: "inherit",
+    gap: 8,
+  });
+  expect(insideLook({ variant: "outlined", color: "red" })).toEqual({ variant: "outlined", color: "red" });
 });
 
 test("a click outside a rounded corner misses the box: its content and sections leave the pointer to it, only controls inside take it", () => {

@@ -6,6 +6,7 @@ import type { BoxProperties } from "@sharadox/graphical-user-interface-web-libra
 /** Every base property a box takes, each set to something no component uses by default. */
 export const BASE_PROPERTIES = {
   variant: { base: "transparent", 960: "filled" },
+  background: { base: "opaque", 960: "none" },
   color: "red",
   colorStyle: "black",
   corner: "square",
@@ -29,6 +30,8 @@ export const BASE_PROPERTIES = {
 export const BASE_ATTRIBUTES: ReadonlyArray<[string, string, keyof typeof BASE_PROPERTIES]> = [
   ["data-variant", "transparent", "variant"],
   ["data-variant-960", "filled", "variant"],
+  ["data-background", "opaque", "background"],
+  ["data-background-960", "none", "background"],
   ["data-color", "red", "color"],
   ["data-style-color", "black", "colorStyle"],
   ["data-style-corner", "square", "corner"],

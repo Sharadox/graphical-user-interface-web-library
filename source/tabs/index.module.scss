@@ -1,9 +1,9 @@
 @use "presence";
 
 // The list's defaults, each set only while its own look isn't passed (plain classes, to beat the box's values): a
-// line under it (no variant), running straight (no corner), with room above it (no padding).
+// line under it in its color's border color (no variant), running straight (no corner), with room above it (no padding).
 .lined {
-  border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+  border-block-end: var(--line-thickness) var(--line-style) var(--current-border-color);
 }
 
 .straight {

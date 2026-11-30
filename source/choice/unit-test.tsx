@@ -176,3 +176,20 @@ test("the group (a layout row) is enabled by default and each option follows the
     { pressable: true },
   );
 });
+
+test("a filled choice's options take the text on its fill", () => {
+  render(
+    <Choice
+      label="Size"
+      options={[
+        { value: "small", label: "Small" },
+        { value: "large", label: "Large" },
+      ]}
+      value="small"
+      onChange={() => {}}
+      variant="filled"
+      color="red"
+    />,
+  );
+  for (const option of screen.getAllByRole("radio")) expect(option.getAttribute("data-color")).toBe("inherit");
+});

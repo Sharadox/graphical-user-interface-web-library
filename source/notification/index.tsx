@@ -15,7 +15,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
@@ -199,7 +199,7 @@ function NotificationItem({
         icon="close"
         variant="transparent"
         color="inherit"
-        {...ownProperties(partProperties(base, closeButton), {
+        {...ownProperties(insidePartProperties(base, closeButton), {
           "aria-label": dismissLabel,
           onClick: () => setLeaving(true),
         })}

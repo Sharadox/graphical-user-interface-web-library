@@ -641,6 +641,14 @@ test("in English the month comes first; a time is typed after the date on either
   expect(field().value).toMatch(/^11\/27\/2026, 2:45\sPM$/);
 });
 
+test("an invalid entry on a filled field turns the fill the error's color, and its button the text on it", () => {
+  render(<DatePicker label="Visit" locale="pt-PT" variant="filled" invalidError="Not a day." {...WORDS} />);
+  type("31/02/2026");
+  fireEvent.blur(field());
+  expect(fieldBox().getAttribute("data-color")).toBe("error");
+  expect(opener().getAttribute("data-color")).toBe("inherit");
+});
+
 test("an invalid entry keeps its text, marks the field invalid once left, and doesn't change the value", () => {
   const change = vi.fn();
   render(
@@ -663,6 +671,7 @@ test("an invalid entry keeps its text, marks the field invalid once left, and do
   expect(field().value).toBe("31/02/2026");
   expect(field().getAttribute("aria-invalid")).toBe("true");
   expect(fieldBox().getAttribute("data-color")).toBe("error");
+  expect(opener().getAttribute("data-color")).toBe("error");
   expect(screen.getByText("Not a day.")).toBeDefined();
   expect(field().getAttribute("aria-describedby")).toMatch(/-error$/);
   expect(change).not.toHaveBeenCalled();
@@ -864,7 +873,8 @@ test("its open button builds on Box, with the field box's look first", () => {
   cleanup();
   render(<DatePicker label="Visit" {...WORDS} />);
   // By default with no background, index and in the index state, like every control in a section.
-  expect(opener().getAttribute("data-variant")).toBe("no-background");
+  expect(opener().getAttribute("data-variant")).toBe("transparent");
+  expect(opener().getAttribute("data-background")).toBe("none");
   expect(opener().getAttribute("data-color")).toBe("index");
   expect(opener().getAttribute("data-state")).toBe("index");
   expect(opener().closest('[data-section="suffix"]')).not.toBeNull();
@@ -888,6 +898,8 @@ test("the panel follows its field's look; the field is active while it is open; 
     screen.getAllByRole("option")[0]!,
   ])
     expect(button.getAttribute("data-color")).toBe("inherit");
+  // So does the button on the filled field.
+  expect(opener().getAttribute("data-color")).toBe("inherit");
   open();
   expect(box.getAttribute("data-state")).toBe("index");
 });

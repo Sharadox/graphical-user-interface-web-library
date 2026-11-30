@@ -1,6 +1,6 @@
 import { useEffect, useRef, type PointerEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import type { ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
@@ -46,7 +46,7 @@ export function Listbox({
   }, [active, present]);
   if (!present) return null;
   // On a filled list, its options take the text on its fill (outlined in the list's own color, they wouldn't show).
-  const option = partProperties(base.variant === "filled" ? { ...base, color: "inherit" } : base, optionPart);
+  const option = insidePartProperties(base, optionPart);
   return (
     <Box
       as="ul"

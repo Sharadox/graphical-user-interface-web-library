@@ -375,3 +375,11 @@ test("its options sit 4px apart unless the list is given a gap", () => {
   render(<Listbox {...LIST} gap={8} />);
   expect(screen.getByRole("listbox").getAttribute("data-gap")).toBe("8");
 });
+
+test("an empty list's words are in the list's text color, the text on its fill when filled", () => {
+  const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.empty\)? ?\{[^}]*color: inherit/);
+  expect(sheet).not.toContain("--middleground-color");
+});

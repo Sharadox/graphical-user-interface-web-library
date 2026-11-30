@@ -221,3 +221,15 @@ test("the whole, its list and its panel (layout) are enabled by default; each ta
     (container) => container.querySelector('[aria-label="Account"]')!,
   );
 });
+
+test("filled tabs: the list, the tabs and the panel take the text on the fill; the list's line is in its color", () => {
+  render(<Tabs label="Sections" tabs={TABS} variant="filled" color="red" />);
+  for (const part of [screen.getByRole("tablist"), ...screen.getAllByRole("tab"), screen.getByRole("tabpanel")])
+    expect(part.getAttribute("data-color")).toBe("inherit");
+  const sheet = compile(join(process.cwd(), "source/tabs/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(
+    /\.lined \{[^}]*border-block-end: var\(--line-thickness\) var\(--line-style\) var\(--current-border-color\)/,
+  );
+});

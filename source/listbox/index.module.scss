@@ -48,6 +48,7 @@
 
 :where(.empty) {
   padding: var(--scale-8);
-  color: var(--middleground-color);
+  // In the list's text color: its own, or the text on its fill.
+  color: inherit;
   text-align: start;
 }

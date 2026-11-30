@@ -3,7 +3,12 @@ import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import {
+  Box,
+  insidePartProperties,
+  ownProperties,
+  partProperties,
+} from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
@@ -87,14 +92,15 @@ export function Navigation({
   useKeptScrollbar(menu.open);
   const shown = usePresence(menu.open);
   const part = (own: typeof list) => partProperties(base, own);
-  const linkProperties = part(linkBox);
+  // What is drawn on the bar (the phone menu sits apart): on a filled bar, the text on its fill.
+  const onBar = (own: typeof list) => insidePartProperties(base, own);
   const drawLinks = (direction: "left-to-right" | "top-to-bottom") =>
     links.map((link) => (
       <Button
         key={link.href}
         variant="transparent"
         size="medium"
-        {...linkProperties}
+        {...(direction === "left-to-right" ? onBar(linkBox) : part(linkBox))}
         chosen={link.current}
         href={link.href}
         aria-current={link.current ? "page" : undefined}
@@ -124,18 +130,18 @@ export function Navigation({
         <Wrapper
           justify="space-between"
           gap={16}
-          {...part(wrapper)}
+          {...onBar(wrapper)}
           // The page's room on each side, none above and below: the bar pads itself.
           className={classNames(wrapper?.padding === undefined && styles.barWrapper, wrapper?.className)}
         >
-          <Box justify="start" {...part(brandBox)} className={classNames(styles.brand, brandBox?.className)}>
+          <Box justify="start" {...onBar(brandBox)} className={classNames(styles.brand, brandBox?.className)}>
             {brand}
           </Box>
           <Box
             as="nav"
             gap={4}
             wrap="wrap"
-            {...part(list)}
+            {...onBar(list)}
             aria-label={label}
             className={classNames(styles.wide, list?.className)}
           >
@@ -147,7 +153,7 @@ export function Navigation({
               wrap="wrap"
               justify="end"
               size="medium"
-              {...part(actionsBox)}
+              {...onBar(actionsBox)}
               className={classNames(styles.wide, actionsBox?.className)}
             >
               <ButtonDefault.Provider value={ACTION_DEFAULT}>{actions}</ButtonDefault.Provider>
@@ -158,7 +164,7 @@ export function Navigation({
             variant="transparent"
             size="medium"
             icon={menu.open ? "close" : "menu"}
-            {...ownProperties(part(menuButton), {
+            {...ownProperties(onBar(menuButton), {
               ...menu.toggle,
               "aria-label": menu.open ? closeLabel : menuLabel,
               className: classNames(styles.toggle, menuButton?.className),
