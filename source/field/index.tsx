@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useId, useState, type FocusEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insideLook, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
@@ -61,6 +61,9 @@ export function useFieldCheck<Value>({
   const [first] = useState(value);
   const [changed, setChanged] = useState(false);
   if (!changed && !Object.is(value, first)) setChanged(true);
+  // Something typed, kept without a render: a render while the input's own event runs (a browser renders between its
+  // listeners) would draw the control with its old text and undo what was just put in it.
+  const typedSomething = useRef(false);
   const [checking, setChecking] = useState(false);
   const reveal = useCallback(() => setChecking(true), []);
   const messages = [...(error === undefined ? [] : [error]), ...(checking ? fieldErrors(value as Value, rules) : [])];
@@ -70,10 +73,13 @@ export function useFieldCheck<Value>({
     reveal,
     // Left for somewhere outside it, after a change: the rules start to show.
     leave: (event) => {
-      if (changed && !event.currentTarget.contains(event.relatedTarget as Node | null)) setChecking(true);
+      if ((changed || typedSomething.current) && !event.currentTarget.contains(event.relatedTarget as Node | null))
+        setChecking(true);
     },
     // Typing counts as a change, even when the value stays the same (words typed in a combobox, nothing chosen).
-    typed: () => setChanged(true),
+    typed: () => {
+      typedSomething.current = true;
+    },
   };
 }
 
