@@ -75,6 +75,12 @@
   }
 }
 
+// Standalone: the panel's content in the page's flow, as wide as it needs and never wider than its container.
+:where(.standalone) {
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
 // As wide as a week of days and their gaps in every view (days, months, years), so it never jumps.
 :where(.calendar) {
   min-inline-size: calc(7 * var(--current-minimum-size) + 6 * var(--scale-4));

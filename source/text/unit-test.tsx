@@ -195,10 +195,11 @@ test("code, keys, samples, highlights and quotes keep their padding until one is
   expect(container.firstElementChild!.className).not.toMatch("padded");
 });
 
-test("code, keys, samples and highlights sit on their color's opaque tint until another background is given", () => {
+test("code, keys, samples and highlights sit on their color's 15% tint until no background is asked for", () => {
   for (const kind of ["code", "keyboard", "sample", "mark"] as const) {
     const { container } = render(<Text kind={kind}>x</Text>);
-    expect(container.firstElementChild!.getAttribute("data-background"), kind).toBe("opaque");
+    expect(container.firstElementChild!.hasAttribute("data-background"), kind).toBe(false);
+    expect(container.firstElementChild!.getAttribute("data-tinted"), kind).toBe("");
     cleanup();
   }
   const { container } = render(
@@ -229,5 +230,8 @@ test("each kind's look: sizes from the piece's size (running text from the text 
   expect(sheet).toMatch(/\[data-text-kind=code\][^{]*\{[^}]*font-family: var\(--monospace-font-family\)/);
   expect(sheet).toMatch(/\[data-text-kind=deleted\][^{]*\{[^}]*text-decoration: line-through/);
   expect(sheet).toMatch(/\[data-text-kind=emphasis\][^{]*\{[^}]*font-style: italic/);
+  expect(sheet).toMatch(
+    /\.text\[data-tinted\]:not\(\[data-background=none\]\)[^{]*\{[^}]*background-color: var\(--current-transparent-color\)/,
+  );
   expect(sheet).toMatch(/\[data-text-kind=quote\][^{]*\{[^}]*border-inline-start/);
 });

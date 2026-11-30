@@ -122,8 +122,9 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
         padding={8}
         textAlign="start"
         state="active"
-        backgroundColor={floatingBackgroundColor(bubbleLook)}
         {...bubbleLook}
+        // A background color passed tints it, unless it is filled: then its fill is its own color's.
+        backgroundColor={floatingBackgroundColor(bubbleLook)}
         ref={bubbleElement}
         id={id}
         role="tooltip"

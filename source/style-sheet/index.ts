@@ -31,9 +31,6 @@ const GRADIENT_VALUES = [
   "transparent-color-gradient",
   "transparent-hover-color-gradient",
   "transparent-active-color-gradient",
-  "opaque-color-gradient",
-  "opaque-hover-color-gradient",
-  "opaque-active-color-gradient",
   "color-gradient-weight",
   "color-gradient-display",
   "text-fill",
@@ -61,22 +58,10 @@ function ownPart(name: string, color: ColorDefinition, part: Part): string | und
   return `--${name}-${part}-color-rgb:var(--${part === "on" ? "foreground" : name}-color-rgb)`;
 }
 
-/**
- * A tint made opaque: the color at an alpha as it looks on what it sits on (`--surface-color-rgb`: the page's
- * background, or the fill of a filled box it is inside), at 100% less that alpha (15% → 85%), so text reads on it as
- * on the see-through tint while little of what is behind shows through.
- */
-const opaqueTint = (channels: string, alpha: string) =>
-  `rgb(from color-mix(in srgb, rgb(var(${channels})) var(${alpha}), rgb(var(--surface-color-rgb))) r g b / calc(100% - var(${alpha})))`;
-
-/** A gradient through the colors at one of the color's alphas, or opaque at 100% less a transparent alpha. */
-const gradient = (name: string, colors: readonly string[], alpha: string, opaque = false) =>
+/** A gradient through the colors at one of the color's alphas. */
+const gradient = (name: string, colors: readonly string[], alpha: string) =>
   `linear-gradient(var(--${name}-gradient-angle), ${colors
-    .map((stop) =>
-      opaque
-        ? opaqueTint(`--${stop}-color-rgb`, `--${name}-${alpha}`)
-        : `rgb(var(--${stop}-color-rgb) / var(--${name}-${alpha}))`,
-    )
+    .map((stop) => `rgb(var(--${stop}-color-rgb) / var(--${name}-${alpha}))`)
     .join(", ")})`;
 
 /**
@@ -92,10 +77,6 @@ function ownGradient(name: string, color: ColorDefinition): Declarations {
       `--${name}-transparent-color-gradient:${gradient(name, colors, "transparent-color-rgb-alpha")}`,
       `--${name}-transparent-hover-color-gradient:${gradient(name, colors, "transparent-hover-color-rgb-alpha")}`,
       `--${name}-transparent-active-color-gradient:${gradient(name, colors, "transparent-active-color-rgb-alpha")}`,
-      ...["", "-hover", "-active"].map(
-        (state) =>
-          `--${name}-opaque${state}-color-gradient:${gradient(name, colors, `transparent${state}-color-rgb-alpha`, true)}`,
-      ),
       `--${name}-color-gradient-weight:100%`,
       `--${name}-color-gradient-display:block`,
       `--${name}-text-fill:transparent`,
@@ -149,11 +130,6 @@ function formulas(name: string, alphas = ""): Declarations {
       `${color_}-transparent-${state}-color-rgb-alpha:var(--${alphas}transparent-${state}-color-rgb-alpha)`,
       `${color_}-transparent-${state}-color:rgb(var(${color_}-background-color-rgb) / var(${color_}-transparent-${state}-color-rgb-alpha))`,
     ]),
-    // Each tint opaque, for the opaque background.
-    ...["", "-hover", "-active"].map(
-      (state) =>
-        `${color_}-opaque${state}-color:${opaqueTint(`${color_}-background-color-rgb`, `${color_}-transparent${state}-color-rgb-alpha`)}`,
-    ),
     `${color_}-border-color:rgb(var(${color_}-border-color-rgb) / var(${color_}-transparent-color-rgb-alpha))`,
     `${color_}-on-color:rgb(var(${color_}-on-color-rgb))`,
     opaque("hover"),
@@ -202,8 +178,6 @@ const HANDED_DOWN_ON_FILL: Declarations = [
     const value = values[source] ?? (source.endsWith("-gradient") ? "initial" : "var(--current-on-color-rgb)");
     return `--inherited-${source}:${value}`;
   }),
-  // What an opaque background inside it sits on: its fill (in its background color).
-  "--surface-color-rgb:var(--backing-background-color-rgb)",
 ];
 
 /**
@@ -238,7 +212,7 @@ const INHERITING: Declarations = [
   ...SOURCES.map((source) => `--inherited-${source}:inherit`),
 ];
 
-/** The line a scrollbar's track draws on the edge toward the content, in the foreground's border color. */
+/** The line a scrollbar draws on its edge toward the content, in the foreground's border color. */
 const SCROLLBAR_LINE = "var(--line-thickness) var(--line-style) var(--foreground-border-color)";
 
 /** A small triangle in the thumb's color: a right-angled wedge from its tip at `at`, opening toward `from` + 45deg. */
@@ -252,11 +226,12 @@ const SCROLLBAR_THICKNESS = "calc(var(--scale-16) + var(--line-thickness))";
 const SCROLLBAR_THUMB_GAP = "calc(var(--scale-4) + var(--line-thickness))";
 
 /**
- * The page's scrollbars and every scrolling box's, in one place: no background, the thumb and a line on the track's
- * inner edge in the foreground's border color, in each scope's color style. The page always shows its scrollbar (its
- * line too), even with nothing to scroll. Chromium and Safari draw the WebKit scrollbar (which the standard properties
- * would switch off in Chromium): the thumb 4px from the line, the page's edge and the buttons, and a button at each
- * end with a small triangle in the thumb's color, the line running past it. The others take the standard properties
+ * The page's scrollbars and every scrolling box's, in one place: no background, the thumb and a line on the
+ * scrollbar's inner edge in the foreground's border color, in each scope's color style. The page always shows its
+ * scrollbar (its line too), even with nothing to scroll: the line is the scrollbar's own edge, which is always drawn,
+ * not its track's, which isn't when there is nothing to scroll. Chromium and Safari draw the WebKit scrollbar (which
+ * the standard properties would switch off in Chromium): the thumb 4px from the line, the page's edge and the buttons,
+ * and a button at each end with a small triangle in the thumb's color, the line running past it. The others take the standard properties
  * (thin, the thumb's color), which draw no buttons, line or gaps.
  */
 const SCROLLBAR_RULES = [
@@ -269,8 +244,9 @@ const SCROLLBAR_RULES = [
     "background:transparent",
   ]),
   block("::-webkit-scrollbar-track", ["background:transparent"]),
-  block("::-webkit-scrollbar-track:vertical", [`border-inline-start:${SCROLLBAR_LINE}`]),
-  block("::-webkit-scrollbar-track:horizontal", [`border-block-start:${SCROLLBAR_LINE}`]),
+  // The line is the scrollbar's own edge: with nothing to scroll a scrollbar draws no track, but always itself.
+  block("::-webkit-scrollbar:vertical", [`border-inline-start:${SCROLLBAR_LINE}`]),
+  block("::-webkit-scrollbar:horizontal", [`border-block-start:${SCROLLBAR_LINE}`]),
   block("::-webkit-scrollbar-thumb", [
     "background:var(--foreground-border-color)",
     "background-clip:padding-box",
@@ -289,12 +265,10 @@ const SCROLLBAR_RULES = [
   ]),
   block("::-webkit-scrollbar-button:single-button:vertical", [
     "height:var(--scale-16)",
-    `border-inline-start:${SCROLLBAR_LINE}`,
     "background-size:var(--scale-8) var(--scale-4)",
   ]),
   block("::-webkit-scrollbar-button:single-button:horizontal", [
     "width:var(--scale-16)",
-    `border-block-start:${SCROLLBAR_LINE}`,
     "background-size:var(--scale-4) var(--scale-8)",
   ]),
   block("::-webkit-scrollbar-button:single-button:vertical:decrement", [SCROLLBAR_TRIANGLE("135deg", "50% 0")]),
@@ -505,8 +479,6 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
   rules.push(
     block(scope.join(","), [
       ...Object.entries(configuration.colors).flatMap(([name, color]) => derivedDeclarations(name, color)),
-      // What an opaque background sits on: the page's background (a filled box makes it its fill inside it).
-      "--surface-color-rgb:var(--background-color-rgb)",
     ]),
   );
   const styleScopes = scope.slice(1);

@@ -6,10 +6,9 @@ import type { Responsive } from "@sharadox/graphical-user-interface-web-library/
 export type BoxVariant = "filled" | "outlined" | "transparent" | "inline";
 /**
  * A box's background, with any variant: `index` (the variant's own: its fill, or its see-through tints while hovered
- * and pressed), `none` (none in any state, no fill either: only its text and border show), or `opaque` (its tints at
- * 100% less their alpha in every state, at rest too, inline too; a fill stays as it is).
+ * and pressed) or `none` (none in any state, no fill either: only its text and border show).
  */
-export type BoxBackground = "index" | "none" | "opaque";
+export type BoxBackground = "index" | "none";
 export type BoxDirection = "left-to-right" | "right-to-left" | "top-to-bottom" | "bottom-to-top";
 export type BoxJustify = "start" | "center" | "end" | "left" | "right" | "space-between";
 export type BoxAlign = "start" | "center" | "end" | "stretch" | "baseline";
@@ -58,7 +57,7 @@ export interface BoxModifications {
 /** Every look a box can take, each for every width or per breakpoint. */
 export interface BoxLook {
   variant?: Responsive<BoxVariant>;
-  /** Its background with its variant: `index` (the variant's own, the default), `none` or `opaque`. */
+  /** Its background with its variant: `index` (the variant's own, the default) or `none`. */
   background?: Responsive<BoxBackground>;
   /**
    * Any color of the interface (`brand`, `red`, a brand's own…); the box and everything inside take it. `inherit`
@@ -70,7 +69,7 @@ export interface BoxLook {
    * The color its background is painted in (any color of the interface, `index`, `inherit`), its own color by default;
    * its text and border keep `color`. Outlined and transparent boxes (and inline ones with a background) take that
    * color's see-through tint at rest too, and its hover and pressed tints; a filled box is filled with it. It composes
-   * with `background`: `none` still takes the background away, `opaque` makes that color's tints opaque. `inherit`
+   * with `background`: `none` still takes the background away. `inherit`
    * takes what the parent hands down (its color, or the text on its fill) and passes it on as it is.
    */
   backgroundColor?: Responsive<"inherit" | (string & {})>;

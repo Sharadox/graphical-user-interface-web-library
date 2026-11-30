@@ -50,11 +50,11 @@ export type TextKind =
 /** Whether a kind of text stands on its own (a block) or runs inside other text (inline). */
 export type TextFlow = "block" | "inline";
 
-/** A kind's element and flow, and whether it sits on its color's opaque tint, padded (code, keys, highlights). */
+/** A kind's element and flow, and whether it sits on its color's 15% tint, padded (code, keys, highlights). */
 export interface TextKindDefinition {
   element: keyof JSX.IntrinsicElements;
   flow: TextFlow;
-  /** Sits on its color's opaque tint (`background="opaque"`) until another background is given. */
+  /** Sits on its color's 15% tint until `background="none"`. */
   tinted?: boolean;
   /** Keeps a padding of its own until one is given. */
   padded?: boolean;

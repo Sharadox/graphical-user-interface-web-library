@@ -28,20 +28,46 @@ function cssUrl(address: string): string {
 }
 
 /**
- * An avatar, drawn only from what it's given: without a `name` (nobody signed in) the user icon, named by `label`;
- * with a name, its initial (the first character, exactly as written); with a `picture`, the picture as the box's
- * own background, so its border and fill stay around and beneath it (and show if it can't load, with the initial).
- * A square, outlined, medium box in index (the interface's corner) by default; it builds on Box, so every base property works and wins.
+ * A small square that shows one thing, drawn only from what it's given: someone's avatar (a `name`'s initial, a
+ * `picture`, or, with nothing, the user icon of nobody signed in), and any other short display: any `text` ("+3",
+ * "AB", an emoji), any `children`, any `icon`, a color alone (`swatch`: filled in its `color`, a palette color or a
+ * gradient one such as `rainbow`), or any CSS `gradient`. Uses beyond profiles: a team's or a project's mark, the
+ * "+3" closing a row of avatars, a color or style sample beside its name, a status or category icon, a placeholder.
+ *
+ * What it shows, first given first: a picture (the box's own background, so its border and fill stay around and
+ * beneath it; failing, what it would show without one), then a gradient (painted the same way, what it shows on top),
+ * the text (else the name's initial: its first character, exactly as written), the icon, the children (after the
+ * initial or text, as before); with none of these and no swatch, the user icon. It is named, as an image, by its
+ * name, else its `label`, else its text; the user icon alone by its label, "Signed Out" by default; with nothing
+ * naming it (a swatch or a gradient alone) it is decoration, hidden from assistive technology.
+ *
+ * A square, outlined (filled as a swatch), medium box in index (the interface's corner) by default, in the three
+ * sizes; it builds on Box, so every base property works and wins.
  *
  * The picture is a plain address: avatars come from anywhere (uploads, other services), which next/image would need
  * each site to allow by address.
  *
  * @example
  * <Avatar name={account?.name} picture={account?.picture} variant="outlined" size="large" />
+ * <Avatar text="+3" label="Three More People" />
+ * <Avatar swatch color="rainbow" label="Rainbow" />
+ * <Avatar gradient="linear-gradient(135deg, #ff7a00, #ff0069)" label="Sunset" />
+ * <Avatar icon="bell" label="Notifications" />
  */
-export function Avatar({ name, picture, label = "Signed Out", className, style, children, ...base }: AvatarProperties) {
+export function Avatar({
+  name,
+  picture,
+  text: shownText,
+  swatch = false,
+  gradient,
+  label,
+  className,
+  style,
+  children,
+  ...base
+}: AvatarProperties) {
   const [failed, setFailed] = useState<string>();
-  const showing = picture !== undefined && name !== undefined && failed !== picture;
+  const showing = picture !== undefined && failed !== picture;
   useEffect(() => {
     if (picture === undefined) return;
     // Loaded apart, only to learn whether it fails (a background image tells nobody).
@@ -49,21 +75,33 @@ export function Avatar({ name, picture, label = "Signed Out", className, style, 
     probe.onerror = () => setFailed(picture);
     probe.src = picture;
   }, [picture]);
+  const painting = showing ? cssUrl(picture) : gradient;
+  // Its characters: the text given, else the name's initial; none on a swatch, nor under a picture.
+  const characters = swatch || showing ? undefined : (shownText ?? (name === undefined ? undefined : initial(name)));
+  // Nobody, and nothing else to show: the user icon.
+  const nobody =
+    !swatch &&
+    !showing &&
+    gradient === undefined &&
+    shownText === undefined &&
+    name === undefined &&
+    base.icon === undefined &&
+    children === undefined;
+  const named = name ?? label ?? shownText ?? (nobody ? "Signed Out" : undefined);
   return (
     <Box
       as="span"
       square
       size="medium"
       color="index"
-      variant="outlined"
+      variant={swatch ? "filled" : "outlined"}
       {...defined(base)}
-      role="img"
-      aria-label={name ?? label}
-      {...(showing && { "data-picture": "" })}
-      style={showing ? ({ ...style, "--avatar-picture": cssUrl(picture) } as CSSProperties) : style}
+      {...(named === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": named })}
+      {...(painting !== undefined && { "data-picture": "" })}
+      style={painting === undefined ? style : ({ ...style, "--avatar-picture": painting } as CSSProperties)}
       className={classNames(styles.avatar, className)}
     >
-      {name === undefined ? <Icon name="user" /> : !showing && initial(name)}
+      {nobody ? <Icon name="user" /> : characters}
       {children}
     </Box>
   );

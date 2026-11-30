@@ -189,8 +189,8 @@ export function ChartFrame(properties: ChartFrameProperties) {
               padding={8}
               textAlign="start"
               state="active"
-              backgroundColor={floatingBackgroundColor(bubbleLook)}
               {...bubbleLook}
+              backgroundColor={floatingBackgroundColor(bubbleLook)}
               ref={bubbleElement}
               role="tooltip"
               popover="manual"

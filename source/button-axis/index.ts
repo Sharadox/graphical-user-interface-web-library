@@ -7,7 +7,7 @@
  */
 export const BUTTON_AXES = {
   variant: ["filled", "outlined", "transparent", "inline"],
-  background: ["index", "none", "opaque"],
+  background: ["index", "none"],
   state: ["index", "enabled", "hover", "active", "loading", "disabled"],
   size: ["small", "medium", "large"],
 } as const;

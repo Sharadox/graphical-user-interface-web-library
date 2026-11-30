@@ -1,9 +1,14 @@
-// Over the page's top start corner while the keyboard is on it; otherwise out of sight, still in the tab order.
+// Over the page's top start corner while the keyboard is on it (in the top layer then); otherwise out of sight, still
+// in the tab order. The browser's popover defaults (centered, fit to its content, scrolling) are undone shown or not.
 .skipLink {
   position: fixed;
   z-index: 100;
   inset-block-start: var(--scale-8);
+  inset-block-end: auto;
   inset-inline-start: var(--scale-8);
+  inset-inline-end: auto;
+  margin: 0;
+  overflow: visible;
 }
 
 .skipLink:not(:focus-visible) {

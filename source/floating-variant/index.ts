@@ -21,27 +21,37 @@ const widthsOf = (value: unknown) =>
 /**
  * A floating panel's background color (a list, a dialog, a tip's bubble, a notification, a date picker's panel): the
  * `background` color, whose see-through tint sits behind an outlined or transparent panel, at rest too; where the panel
- * is filled, none of its own (its fill is its color's), so per breakpoint the color it has at that width.
+ * is filled, none of its own (its fill is its color's), so per breakpoint the color it has at that width. A
+ * `backgroundColor` passed to the piece takes the `background` color's place where it isn't filled; where it is filled,
+ * it is ignored: a filled panel always fills in its own color, in its color style. Give the result after the piece's
+ * own properties, so it replaces the one passed.
  *
  * @example
- * <Box variant={variant} backgroundColor={floatingBackgroundColor({ variant, color })} … />
+ * <Box variant={variant} {...base} backgroundColor={floatingBackgroundColor({ variant, color, backgroundColor })} … />
  */
 export function floatingBackgroundColor(look: {
   variant?: Responsive<BoxVariant> | undefined;
   color?: Responsive<string> | undefined;
+  backgroundColor?: Responsive<string> | undefined;
 }): Responsive<string> | undefined {
-  const { variant, color } = look;
-  if (typeof variant !== "object") return variant === "filled" ? undefined : "background";
-  const widths = [...new Set([...widthsOf(variant), ...widthsOf(color)])].map(Number).sort((a, b) => a - b);
-  const one = (width: number) => (at(variant, width) === "filled" ? (at(color, width) ?? "index") : "background");
+  const { variant, color, backgroundColor = "background" } = look;
+  if (typeof variant !== "object" && typeof backgroundColor !== "object")
+    return variant === "filled" ? undefined : backgroundColor;
+  const widths = [...new Set([...widthsOf(variant), ...widthsOf(color), ...widthsOf(backgroundColor)])]
+    .map(Number)
+    .sort((a, b) => a - b);
+  const filledAt = (width: number) => at(variant, width) === "filled";
+  const one = (width: number) =>
+    filledAt(width) ? (at(color, width) ?? "index") : (at(backgroundColor, width) ?? "background");
+  // Filled at every width: its own fill everywhere, no background color at all.
+  if ([0, ...widths].every(filledAt)) return undefined;
   const values: Record<string, string> = { base: one(0) };
   let last = values.base!;
   for (const width of widths) {
     const each = one(width);
     if (each !== last) values[width] = last = each;
   }
-  if (!Object.values(values).includes("background")) return undefined;
-  return values as Responsive<string>;
+  return Object.keys(values).length === 1 ? values.base : (values as Responsive<string>);
 }
 
 /**

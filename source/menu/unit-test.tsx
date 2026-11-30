@@ -329,6 +329,7 @@ test("its parts build on Box: the panel, every item, every group label and separ
   buildsOnBox(
     (panel) => opened({ panel }),
     open(() => screen.getByRole("menu")),
+    { floating: true },
   );
   buildsOnBox(
     (item) => opened({ item }),
@@ -354,4 +355,15 @@ test("its menu sits by its button in the top layer, anywhere around it; a submen
   expect(sheet).toMatch(/\.anchor\[data-horizontal=start\]\) \{\s*--menu-x: x-start/);
   expect(sheet).toMatch(/\.item\):focus \{[^}]*background: var\(--current-transparent-hover-color\)/);
   expect(sheet).toMatch(/\.open\) \{[^}]*transform: rotate\(180deg\)/);
+});
+
+test("filled, its panel fills in its own color, ignoring a background color passed; outlined, it takes it", () => {
+  render(draw({ panel: { variant: "filled", color: "blue", backgroundColor: "background" } }));
+  fireEvent.click(trigger());
+  expect(screen.getByRole("menu").getAttribute("data-color")).toBe("blue");
+  expect(screen.getByRole("menu").hasAttribute("data-background-color")).toBe(false);
+  cleanup();
+  render(draw({ panel: { backgroundColor: "red" } }));
+  fireEvent.click(trigger());
+  expect(screen.getByRole("menu").getAttribute("data-background-color")).toBe("red");
 });

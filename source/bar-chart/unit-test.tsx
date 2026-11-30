@@ -176,3 +176,19 @@ test("no categories, no bars: just the axes", () => {
   expect(bars(container)).toHaveLength(0);
   expect(container.querySelector("[data-baseline]")).not.toBeNull();
 });
+
+test("filled, a tip's bubble fills in its own color, ignoring a background color passed; outlined, it takes it", () => {
+  const { container, rerender } = render(
+    <BarChart
+      label="Sales"
+      labels={labels}
+      series={series}
+      bubble={{ variant: "filled", backgroundColor: "background" }}
+    />,
+  );
+  fireEvent.pointerEnter(bars(container)[1]!);
+  expect(screen.getByRole("tooltip").hasAttribute("data-background-color")).toBe(false);
+  rerender(<BarChart label="Sales" labels={labels} series={series} bubble={{ backgroundColor: "red" }} />);
+  fireEvent.pointerEnter(bars(container)[0]!);
+  expect(screen.getByRole("tooltip").getAttribute("data-background-color")).toBe("red");
+});

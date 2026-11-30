@@ -189,15 +189,17 @@ function NotificationItem({
       variant="outlined"
       color={notification.color ?? "index"}
       state="active"
-      backgroundColor={floatingBackgroundColor({
-        variant: base.variant ?? "outlined",
-        color: base.color ?? notification.color,
-      })}
       gap={8}
       justify="start"
       textAlign="start"
       padding={8}
       {...ownProperties(base, {
+        // A background color passed tints it, unless it is filled: then its fill is its own color's.
+        backgroundColor: floatingBackgroundColor({
+          variant: base.variant ?? "outlined",
+          color: base.color ?? notification.color,
+          backgroundColor: base.backgroundColor,
+        }),
         ...(presence.leaving && { "data-leaving": "" }),
         onAnimationEnd: presence.onAnimationEnd,
         role: error ? "alert" : "status",

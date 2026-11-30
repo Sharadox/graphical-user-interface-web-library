@@ -252,10 +252,6 @@ export function PhoneField(properties: PhoneFieldProperties) {
               color="index"
               size="medium"
               state="active"
-              backgroundColor={floatingBackgroundColor({
-                variant: panelProperties.variant ?? "outlined",
-                color: panelProperties.color,
-              })}
               direction="top-to-bottom"
               align="stretch"
               padding={12}
@@ -277,6 +273,11 @@ export function PhoneField(properties: PhoneFieldProperties) {
                   if (!panel.current!.contains(event.relatedTarget as Node | null)) setOpen(false);
                 },
                 className: classNames(styles.panel, countryPanel?.className),
+              })}
+              backgroundColor={floatingBackgroundColor({
+                variant: panelProperties.variant ?? "outlined",
+                color: panelProperties.color,
+                backgroundColor: panelProperties.backgroundColor,
               })}
             >
               <Combobox

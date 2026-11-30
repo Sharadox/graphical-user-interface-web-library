@@ -221,7 +221,6 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
       color="index"
       size="medium"
       state="active"
-      backgroundColor={floatingBackgroundColor(shared.panel)}
       direction="top-to-bottom"
       align="stretch"
       padding={4}
@@ -235,6 +234,8 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
         onAnimationEnd,
         className: classNames(styles.panel, depth > 0 && styles.submenu, shared.panel.className),
       })}
+      // A background color passed tints it, unless it is filled: then it fills in its own color.
+      backgroundColor={floatingBackgroundColor(shared.panel)}
       // The caller's key handler first, then the menu's, unless the caller prevented the key's default.
       onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
         (shared.panel.onKeyDown as ((event: KeyboardEvent<HTMLElement>) => void) | undefined)?.(event);

@@ -267,6 +267,7 @@ test("its parts build on Box", () => {
   buildsOnBox(
     (panelPart) => <Bell panel={panelPart} />,
     () => panel(),
+    { floating: true },
   );
   buildsOnBox(
     (header) => <Bell header={header} />,
@@ -304,4 +305,14 @@ test("its parts build on Box", () => {
 test("a property passed as undefined keeps its default", () => {
   render(<Bell variant={undefined} />);
   expect(bell().getAttribute("data-variant")).toBe("outlined");
+});
+
+test("filled, its panel fills in its own color, ignoring a background color passed; outlined, it takes it", () => {
+  render(<Bell panel={{ variant: "filled", color: "blue", backgroundColor: "background" }} />);
+  fireEvent.click(bell());
+  expect(panel().hasAttribute("data-background-color")).toBe(false);
+  cleanup();
+  render(<Bell panel={{ backgroundColor: "red" }} />);
+  fireEvent.click(bell());
+  expect(panel().getAttribute("data-background-color")).toBe("red");
 });

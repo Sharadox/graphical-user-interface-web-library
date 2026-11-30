@@ -84,10 +84,10 @@ export function Text({ kind = "paragraph", level = 2, className, ...box }: TextP
       variant="inline"
       color={inlineFlow ? "inherit" : "index"}
       {...(!inlineFlow && { size: "medium" })}
-      {...(definition.tinted && { background: "opaque" })}
       {...defined(box)}
       data-text-kind={own}
       data-flow={definition.flow}
+      {...(definition.tinted && { "data-tinted": "" })}
       className={classNames(
         styles.text,
         inlineFlow && box.size === undefined && styles.relative,

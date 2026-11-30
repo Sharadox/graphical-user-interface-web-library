@@ -488,6 +488,7 @@ test("it builds on Box: every base property reaches each notification and wins o
       </NotificationProvider>
     ),
     () => document.querySelector('[role="status"]')!,
+    { floating: true },
   );
 });
 
@@ -652,6 +653,8 @@ test("each notification is active by default, on the background color's tint, wi
       state="enabled"
       background="index"
       variant="filled"
+      // Filled, it ignores a background color passed: its fill is its own color's, in its color style.
+      backgroundColor="background"
     >
       <Notify />
     </NotificationProvider>,

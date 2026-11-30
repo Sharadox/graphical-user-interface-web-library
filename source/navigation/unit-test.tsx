@@ -180,13 +180,14 @@ test("the phone menu wears the bar's normal background: its variant, color, stat
       variant: "filled",
       color: "brand",
       state: "enabled",
-      background: "opaque",
+      background: "none",
       backgroundColor: "red",
       glass: false,
       menu: { color: "blue" },
     }),
   );
-  expect(looksOf(menuOf(again.container))).toEqual(["filled", "blue", "enabled", "opaque", "red", "false"]);
+  // Filled, its fill is its own color's: the background color passed is ignored.
+  expect(looksOf(menuOf(again.container))).toEqual(["filled", "blue", "enabled", "none", null, "false"]);
   // On a filled menu, its links take the text on its fill.
   for (const link of menuOf(again.container).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("inherit");
@@ -251,6 +252,7 @@ test("it builds on Box: every base property reaches its bar and wins over its de
   buildsOnBox(
     (base) => draw(base),
     (container) => container.querySelector("[data-collapse]")!,
+    { floating: true },
   );
 });
 
@@ -274,6 +276,7 @@ test("each of its parts builds on Box, taking the bar's look first", () => {
   buildsOnBox(
     (menu) => opened({ menu }),
     (container) => menuOf(container),
+    { floating: true },
   );
   buildsOnBox(
     (menuList) => opened({ menuList }),
@@ -371,14 +374,14 @@ test("the bar is active by default without the hand cursor (a state, color or ba
   expect(bar.getAttribute("data-interactive")).toBe("");
   expect(bar.hasAttribute("data-pressable")).toBe(false);
   cleanup();
-  render(draw({ state: "enabled", color: "brand", variant: "transparent", background: "opaque" }));
+  render(draw({ state: "enabled", color: "brand", variant: "transparent", background: "none" }));
   const own = screen.getByRole("banner");
   expect([own.getAttribute("data-state"), own.getAttribute("data-color"), own.getAttribute("data-variant")]).toEqual([
     "enabled",
     "brand",
     "transparent",
   ]);
-  expect(own.getAttribute("data-background")).toBe("opaque");
+  expect(own.getAttribute("data-background")).toBe("none");
 });
 
 test("opening the phone menu keeps the page's scrollbar's room, so nothing behind it moves", () => {
@@ -525,8 +528,19 @@ test("its style: fixed at the top in the top layer, over the browser's popover d
   const sheet = compile(join(process.cwd(), "source/navigation/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/\.bar:popover-open \{[^}]*position: fixed;[^}]*inset: 0 0 auto;[^}]*margin: 0;/);
-  expect(sheet).toMatch(/\.bar:popover-open \{[^}]*overflow: visible;/);
+  expect(sheet).toMatch(/\.bar:popover-open \{[^}]*position: fixed;[^}]*inset: 0 0 auto;/);
+  // The browser's popover defaults (centered, fit to its content, scrolling) apply to a `popover` element before it is
+  // shown too: the bar undoes them itself, so the page's first paint, before the script shows it, is already final
+  // (no bar drawn centered and narrow, then stretched).
+  const bar = sheet.match(/\n\.bar \{[^}]*\}/)![0];
+  for (const reset of [
+    "margin: 0;",
+    "inline-size: auto;",
+    "block-size: auto;",
+    "overflow: visible;",
+    "inset: 0 auto auto;",
+  ])
+    expect(bar).toContain(reset);
   expect(sheet).toMatch(/\.room \{[^}]*display: none;/);
   expect(sheet).toMatch(/\.bar:popover-open \+ \.room \{[^}]*display: block;/);
   // Unpadded inline (the wrapper pads it), not the browser's popover padding.
@@ -542,6 +556,18 @@ test("on a filled bar, what is drawn on it takes the text on its fill; the phone
   const menu = menuOf(container);
   expect([menu.getAttribute("data-variant"), menu.getAttribute("data-color")]).toEqual(["filled", "red"]);
   expect(menu.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("inherit");
+  // Filled in its own color, never the page's background color (its default) nor one passed.
+  expect(bar.getAttribute("data-background-color")).toBeNull();
+  expect(menu.getAttribute("data-background-color")).toBeNull();
+  cleanup();
+  const passed = render(opened({ variant: "filled", color: "red", backgroundColor: "green" }));
+  expect(passed.container.querySelector("header")!.getAttribute("data-background-color")).toBeNull();
+  expect(menuOf(passed.container).getAttribute("data-background-color")).toBeNull();
+  cleanup();
+  // Outlined, a background color passed is its tint's.
+  const outlined = render(opened({ backgroundColor: "green" }));
+  expect(outlined.container.querySelector("header")!.getAttribute("data-background-color")).toBe("green");
+  expect(menuOf(outlined.container).getAttribute("data-background-color")).toBe("green");
   cleanup();
   // A menu of its own variant: what is on it follows the menu, not the bar.
   const own = render(opened({ variant: "filled", color: "red", menu: { variant: "outlined" } }));

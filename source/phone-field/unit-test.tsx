@@ -253,6 +253,7 @@ test("it builds on Box: its field box, container, label, hint, error, country bu
       fireEvent.click(container.querySelector("button")!);
       return container.querySelector('[role="dialog"]')!;
     },
+    { floating: true },
   );
 });
 
@@ -275,4 +276,20 @@ test("other keys in the panel leave it open", () => {
   fireEvent.click(countryButton());
   fireEvent.keyDown(screen.getByRole("combobox"), { key: "a" });
   expect(gone(screen.queryByRole("dialog"))).toBe(false);
+});
+
+test("filled, its country panel fills in its own color, ignoring a background color passed; outlined, it takes it", () => {
+  render(
+    <PhoneField
+      label="Phone"
+      defaultCountry="PT"
+      countryPanel={{ variant: "filled", backgroundColor: "background" }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^Country/ }));
+  expect(screen.getByRole("dialog").hasAttribute("data-background-color")).toBe(false);
+  cleanup();
+  render(<PhoneField label="Phone" defaultCountry="PT" countryPanel={{ backgroundColor: "red" }} />);
+  fireEvent.click(screen.getByRole("button", { name: /^Country/ }));
+  expect(screen.getByRole("dialog").getAttribute("data-background-color")).toBe("red");
 });

@@ -181,8 +181,8 @@ export function NotificationBell({
         gap={8}
         padding={8}
         state="active"
-        backgroundColor={floatingBackgroundColor(panelLook)}
         {...defined(panelLook)}
+        backgroundColor={floatingBackgroundColor(panelLook)}
         ref={panelElement}
         id={panelId}
         role="dialog"

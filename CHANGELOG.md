@@ -47,6 +47,20 @@
   from the chart's color by default); a tip shows a mark's value on hover or from the keyboard; screen readers get an
   image named by the label and a hidden table; axes, grid and legend; they scale to their width, their height and
   text follow the size, and they animate in only where motion is welcome.
+- The bar's first paint is final: it undoes the browser's popover defaults (centered, fit to its content) before the
+  script shows it in the top layer, so nothing shifts on load.
+- The skip link enters the top layer while focused, above the bar, floating panels and notifications.
+- The scrollbar's line is the scrollbar's own edge: it shows even when there is nothing to scroll.
+- Filled floating pieces (dialogs, notifications, tips' bubbles, lists, the date picker's panel, the bar and its phone
+  menu) fill in their own color, in their color style, ignoring a `backgroundColor` passed (which still tints them
+  outlined or transparent: `floatingBackgroundColor({ variant, color, backgroundColor })`).
+- A dialog's bottom line always shows: its panel scrolls itself, the dialog around it clips nothing.
+- `background="opaque"` is gone: a box's background is `index` or `none`; floating pieces sit on the `background`
+  color's 15% tint.
+- `DatePicker standalone`: the panel's content (any of the date, time and zone) by itself in the page, no field,
+  never in the top layer, never closing.
+- `Avatar` shows any one thing: a picture, a CSS `gradient`, any `text`, an `icon`, children, or its color alone
+  (`swatch`, gradient colors such as rainbow too); the user icon only with nothing at all.
 
 - Icons (`@sharadox/icon-web-library` 0.8) come in three corner versions; each corner style shows its own
   (`--icon-corner-*`), a brand's own corner style the rounded one.
@@ -58,7 +72,7 @@
   padded 16 above and a side.
 - A `backgroundColor` property on every box: its background's color (outlined, transparent: that color's 15% tint,
   at rest too; filled: the fill). Floating pieces are back to 15%: active, on the `background` color's tint when
-  outlined or transparent (`floatingBackgroundColor`); `background="opaque"` stays available. A field with an error
+  outlined or transparent (`floatingBackgroundColor`). A field with an error
   opens its panel in the error color.
 - `Navigation` takes a `position`: top (default), bottom, left, right, vertical-start, vertical-end,
   horizontal-start, horizontal-end (side bars are `--bar-width` wide, top bars below the collapse width); the page

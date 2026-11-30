@@ -104,7 +104,13 @@ $heading-scales: (2, 1.75, 1.5, 1.25, 1.125, 1);
   text-underline-offset: 0.2em;
 }
 
-// Code, keys and samples: monospace, a little smaller (monospace letters look larger), on their color's opaque tint.
+// Code, keys, samples and highlights sit on their color's 15% tint (the transparent variant's at rest), unless asked for
+// no background.
+:where(.text[data-tinted]:not([data-background="none"])) {
+  background-color: var(--current-transparent-color);
+}
+
+// Code, keys and samples: monospace, a little smaller (monospace letters look larger).
 :where(.text[data-text-kind="code"], .text[data-text-kind="keyboard"], .text[data-text-kind="sample"]) {
   --text-scale: 0.875;
   font-family: var(--monospace-font-family);
