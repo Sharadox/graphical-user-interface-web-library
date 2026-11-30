@@ -43,7 +43,7 @@ test("every look is an attribute, per breakpoint where given", () => {
     <Box
       as="section"
       variant={{ base: "outlined", 960: "filled" }}
-      background={{ base: "opaque", 640: "none" }}
+      background={{ base: "none", 640: "index" }}
       backgroundColor={{ base: "background", 960: "inherit" }}
       color="red"
       colorStyle="black"
@@ -74,8 +74,8 @@ test("every look is an attribute, per breakpoint where given", () => {
     "data-state": "enabled",
     "data-variant": "outlined",
     "data-variant-960": "filled",
-    "data-background": "opaque",
-    "data-background-640": "none",
+    "data-background": "none",
+    "data-background-640": "index",
     "data-background-color": "background",
     "data-background-color-960": "inherit",
     "data-color": "red",

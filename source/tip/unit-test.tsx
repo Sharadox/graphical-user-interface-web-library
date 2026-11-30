@@ -295,12 +295,12 @@ test("its bubble is its button's variant and color, active on the background col
       label="Help"
       text="A tip."
       variant="filled"
-      bubble={{ variant: "outlined", state: "hover", background: "opaque", backgroundColor: "red" }}
+      bubble={{ variant: "outlined", state: "hover", background: "none", backgroundColor: "red" }}
     />,
   );
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   expect(bubble().getAttribute("data-state")).toBe("hover");
-  expect(bubble().getAttribute("data-background")).toBe("opaque");
+  expect(bubble().getAttribute("data-background")).toBe("none");
   expect(bubble().getAttribute("data-background-color")).toBe("red");
   // A filled bubble is filled in its own color.
   rerender(<Tip label="Help" text="A tip." variant="filled" color="green" />);

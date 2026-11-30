@@ -153,7 +153,7 @@ everything below it: on the page, in one part of it, or on one piece.
 <Box
   as="section"
   variant="outlined" // filled | outlined | transparent | inline; none: plain
-  background="index" // index (the variant's own) | none (none in any state) | opaque (the tint at 100% − its alpha)
+  background="index" // index (the variant's own) | none (none in any state)
   backgroundColor="background" // the background's color (any color): its 15% tint, at rest too; a filled box's fill
   color="brand" // any color; everything inside takes it
   colorStyle="black" // this box and everything inside

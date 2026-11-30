@@ -255,9 +255,6 @@ test("a component's color points the current values at that color, and the curre
     "--current-transparent-color-gradient:var(--red-transparent-color-gradient)",
     "--current-transparent-hover-color-gradient:var(--red-transparent-hover-color-gradient)",
     "--current-transparent-active-color-gradient:var(--red-transparent-active-color-gradient)",
-    "--current-opaque-color-gradient:var(--red-opaque-color-gradient)",
-    "--current-opaque-hover-color-gradient:var(--red-opaque-hover-color-gradient)",
-    "--current-opaque-active-color-gradient:var(--red-opaque-active-color-gradient)",
     "--current-color-gradient-weight:var(--red-color-gradient-weight)",
     "--current-color-gradient-display:var(--red-color-gradient-display)",
     "--current-text-fill:var(--red-text-fill)",
@@ -363,7 +360,7 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
   ).toEqual(filledAtRest);
   expect(rule(sheet, '[data-variant="outlined"]')).toEqual(
     expect.arrayContaining([
-      // At rest, the background axis's resting tint (none but opaque's).
+      // At rest, the background axis's resting tint (none unless a background color is given).
       "--box-background:var(--box-tint-rest-color)",
       "--box-background-image:var(--box-tint-rest-image)",
       "--box-text-color:var(--current-color)",
@@ -434,7 +431,7 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
   );
   for (const variant of ["filled", "outlined", "transparent"])
     expect(rule(sheet, `[data-variant="${variant}"]`)).toContain("--box-inline:0");
-  // Inline takes its own tints from the background axis (none but opaque's), in every state.
+  // Inline takes its own tints from the background axis (none), in every state.
   expect(rule(sheet, '[data-variant="inline"]')).toEqual(
     expect.arrayContaining([
       "--box-background:var(--box-inline-tint-rest-color)",
@@ -456,7 +453,7 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
   expect(inBreakpoint(960, '[data-interactive][data-state="hover"][data-variant-960="filled"]{')).toBe(true);
 });
 
-test("the background axis: the variant's own tints (index), none in any state, or opaque ones in every state", () => {
+test("the background axis: the variant's own tints (index) or none in any state", () => {
   const tint = (state: string) =>
     `color-mix(in srgb, transparent var(--backing-color-gradient-weight), var(--backing-${state}-color))`;
   const index = rule(sheet, '[data-background="index"]');
@@ -496,54 +493,10 @@ test("the background axis: the variant's own tints (index), none in any state, o
     ]),
   );
   expect(none.join(";")).not.toMatch(/blur|current/);
-  // Opaque: the tints at 100% less their alpha, glassed, in every state (at rest too, and inline too); the fill stays.
-  const opaque = rule(sheet, '[data-background="opaque"]');
-  for (const prefix of ["box-tint", "box-inline-tint"])
-    expect(opaque).toEqual(
-      expect.arrayContaining([
-        `--${prefix}-rest-color:${tint("opaque")}`,
-        `--${prefix}-rest-image:var(--backing-opaque-color-gradient, none)`,
-        `--${prefix}-rest-backdrop:blur(var(--glass-blur))`,
-        `--${prefix}-hover-color:${tint("opaque-hover")}`,
-        `--${prefix}-hover-image:var(--backing-opaque-hover-color-gradient, none)`,
-        `--${prefix}-active-color:${tint("opaque-active")}`,
-        `--${prefix}-active-image:var(--backing-opaque-active-color-gradient, none)`,
-        `--${prefix}-active-backdrop:blur(var(--glass-blur))`,
-      ]),
-    );
-  expect(opaque).toEqual(
-    expect.arrayContaining([
-      "--box-fill-color:var(--backing-background-color)",
-      "--box-fill-image:var(--backing-color-gradient, none)",
-    ]),
-  );
-  // The opaque colors: each tint as it looks on what it sits on (the page's background, or a fill), at 100% less its
-  // alpha (15% → 85%), so the text on it reads as on the see-through tint while little shows through; derived wherever
-  // the color is.
-  const opaqueColor = (channels: string, alpha: string) =>
-    `rgb(from color-mix(in srgb, rgb(var(${channels})) var(${alpha}), rgb(var(--surface-color-rgb))) r g b / calc(100% - var(${alpha})))`;
-  expect(rule(sheet, `:root,[data-color],${SCOPE.slice(6)}`)).toEqual(
-    expect.arrayContaining(
-      ["", "-hover", "-active"].map(
-        (state) =>
-          `--current-opaque${state}-color:${opaqueColor("--current-background-color-rgb", `--current-transparent${state}-color-rgb-alpha`)}`,
-      ),
-    ),
-  );
-  const stops = (alpha: string) =>
-    ["red", "yellow", "green", "cyan", "blue", "magenta"]
-      .map((stop) => opaqueColor(`--${stop}-color-rgb`, `--rainbow-${alpha}`))
-      .join(", ");
-  expect(rule(sheet, SCOPE)).toEqual(
-    expect.arrayContaining(
-      ["", "-hover", "-active"].map(
-        (state) =>
-          `--rainbow-opaque${state}-color-gradient:linear-gradient(var(--rainbow-gradient-angle), ${stops(`transparent${state}-color-rgb-alpha`)})`,
-      ),
-    ),
-  );
   // Responsive, like every look.
-  expect(inBreakpoint(960, '[data-background-960="opaque"]{--box-fill-color:')).toBe(true);
+  expect(inBreakpoint(960, '[data-background-960="none"]{--box-fill-color:transparent')).toBe(true);
+  // No opaque background any more: floating pieces sit on the background color's see-through tint.
+  expect(sheet).not.toMatch(/opaque|surface-color/);
   expect(sheet).toContain('@property --box-tint-hover-color{syntax:"*";inherits:false;initial-value:transparent}');
   expect(sheet).toContain('@property --box-fill-image{syntax:"*";inherits:false;initial-value:none}');
   expect(sheet.indexOf(":where([data-variant],")).toBeLessThan(sheet.indexOf('[data-background="none"]{'));
@@ -561,9 +514,6 @@ test("a box's background color: its background (tints and fill) in another color
     "transparent-color-gradient",
     "transparent-hover-color-gradient",
     "transparent-active-color-gradient",
-    "opaque-color-gradient",
-    "opaque-hover-color-gradient",
-    "opaque-active-color-gradient",
     "color-gradient-weight",
     "color-gradient-display",
     "text-fill",
@@ -591,7 +541,6 @@ test("a box's background color: its background (tints and fill) in another color
       "--backing-transparent-color:rgb(var(--backing-background-color-rgb) / var(--backing-transparent-color-rgb-alpha))",
       "--backing-transparent-hover-color:rgb(var(--backing-background-color-rgb) / var(--backing-transparent-hover-color-rgb-alpha))",
       "--backing-background-color:rgb(var(--backing-background-color-rgb) / var(--backing-color-rgb-alpha))",
-      `--backing-opaque-color:rgb(from color-mix(in srgb, rgb(var(--backing-background-color-rgb)) var(--backing-transparent-color-rgb-alpha), rgb(var(--surface-color-rgb))) r g b / calc(100% - var(--backing-transparent-color-rgb-alpha)))`,
     ]),
   );
   // A color given points the background at that color's sources, and tints it at rest with its transparent color.
@@ -724,9 +673,6 @@ const SOURCES = [
   "transparent-color-gradient",
   "transparent-hover-color-gradient",
   "transparent-active-color-gradient",
-  "opaque-color-gradient",
-  "opaque-hover-color-gradient",
-  "opaque-active-color-gradient",
   "color-gradient-weight",
   "color-gradient-display",
   "text-fill",
@@ -750,15 +696,10 @@ test("color inherit follows the parent: its current color, or the text on its fi
     "--inherited-transparent-color-gradient:initial",
     "--inherited-transparent-hover-color-gradient:initial",
     "--inherited-transparent-active-color-gradient:initial",
-    "--inherited-opaque-color-gradient:initial",
-    "--inherited-opaque-hover-color-gradient:initial",
-    "--inherited-opaque-active-color-gradient:initial",
     "--inherited-color-gradient-weight:0%",
     "--inherited-color-gradient-display:none",
     "--inherited-text-fill:currentcolor",
     "--inherited-text-clip:border-box",
-    // What an opaque background inside sits on: the fill.
-    "--surface-color-rgb:var(--backing-background-color-rgb)",
   ]);
   // The other variants hand down their color again, so one set at a breakpoint replaces a filled one.
   expect(rule(sheet, ':where([data-variant="outlined"])')).toEqual(handing);
@@ -803,12 +744,6 @@ test("inside a filled box, index (every piece's color by default) is the text on
       `@scope (:where([data-index-inherits])) to (:where([popover],dialog)){:where(:scope) :is([data-color="index"],[data-color-960="index"]){${inheriting}}}`,
     ),
   ).toBe(true);
-  // An opaque background mixes its tint over what it sits on: the page's background, or a fill it is inside.
-  expect(rule(sheet, SCOPE)).toContain("--surface-color-rgb:var(--background-color-rgb)");
-  expect(rule(sheet, ':where([data-variant="filled"])')).toContain(
-    "--surface-color-rgb:var(--backing-background-color-rgb)",
-  );
-  expect(sheet).not.toContain("rgb(var(--background-color-rgb))) r g b");
 });
 
 test("each corner style shows its version of every icon", () => {

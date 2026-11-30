@@ -240,9 +240,9 @@ test("the list is active by default, in the background color's see-through tint 
   expect(list.getAttribute("data-background")).toBeNull();
   expect(list.getAttribute("data-background-color")).toBe("background");
   expect(list.hasAttribute("data-pressable")).toBe(false);
-  rerender(<Listbox {...LIST} state="index" background="opaque" backgroundColor="red" />);
+  rerender(<Listbox {...LIST} state="index" background="none" backgroundColor="red" />);
   expect(list.getAttribute("data-state")).toBe("index");
-  expect(list.getAttribute("data-background")).toBe("opaque");
+  expect(list.getAttribute("data-background")).toBe("none");
   expect(list.getAttribute("data-background-color")).toBe("red");
   // A filled list is filled in its own color; a transparent one takes the tint too.
   rerender(<Listbox {...LIST} variant="filled" color="green" />);

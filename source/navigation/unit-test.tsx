@@ -180,14 +180,14 @@ test("the phone menu wears the bar's normal background: its variant, color, stat
       variant: "filled",
       color: "brand",
       state: "enabled",
-      background: "opaque",
+      background: "none",
       backgroundColor: "red",
       glass: false,
       menu: { color: "blue" },
     }),
   );
   // Filled, its fill is its own color's: the background color passed is ignored.
-  expect(looksOf(menuOf(again.container))).toEqual(["filled", "blue", "enabled", "opaque", null, "false"]);
+  expect(looksOf(menuOf(again.container))).toEqual(["filled", "blue", "enabled", "none", null, "false"]);
   // On a filled menu, its links take the text on its fill.
   for (const link of menuOf(again.container).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("inherit");
@@ -374,14 +374,14 @@ test("the bar is active by default without the hand cursor (a state, color or ba
   expect(bar.getAttribute("data-interactive")).toBe("");
   expect(bar.hasAttribute("data-pressable")).toBe(false);
   cleanup();
-  render(draw({ state: "enabled", color: "brand", variant: "transparent", background: "opaque" }));
+  render(draw({ state: "enabled", color: "brand", variant: "transparent", background: "none" }));
   const own = screen.getByRole("banner");
   expect([own.getAttribute("data-state"), own.getAttribute("data-color"), own.getAttribute("data-variant")]).toEqual([
     "enabled",
     "brand",
     "transparent",
   ]);
-  expect(own.getAttribute("data-background")).toBe("opaque");
+  expect(own.getAttribute("data-background")).toBe("none");
 });
 
 test("opening the phone menu keeps the page's scrollbar's room, so nothing behind it moves", () => {

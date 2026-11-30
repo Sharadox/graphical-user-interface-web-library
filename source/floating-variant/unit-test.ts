@@ -67,7 +67,7 @@ test("a piece without a box (inline, or transparent with no background) opens an
   expect(floatingVariant({ variant: "inline" })).toBe("outlined");
   expect(floatingVariant({ variant: "transparent", background: "none" })).toBe("outlined");
   // A background of its own keeps the variant; so does a filled or outlined one without any.
-  expect(floatingVariant({ variant: "transparent", background: "opaque" })).toBe("transparent");
+  expect(floatingVariant({ variant: "transparent", background: "index" })).toBe("transparent");
   expect(floatingVariant({ variant: "outlined", background: "none" })).toBe("outlined");
 });
 
