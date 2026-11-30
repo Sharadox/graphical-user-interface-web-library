@@ -235,6 +235,19 @@
   `glowPosition` (or follows the pointer at `cursor`), glides toward the pointer and swells while pressed, outside
   the box or inside it (`glowBoundary`), from `@sharadox/pointer-web-library`'s `followPointerPosition`.
 - The wrapper's 1280 includes its padding. The navigation bar spans the screen, its content in a wrapper.
+- Polish from using the new pieces: `Steps` connectors take only the room between steps (words go under the marker,
+  steps onto a new row, never overlapping) and `orientation` takes a value per breakpoint (`responsiveMap`). `Alert`
+  icons are the text's size, its actions wrap under the text when narrow (`contentBox`), and the role icons are
+  `success`, `information`, `warning` and `error` (`colorIcon`, notifications and the bell too). `Code` without a
+  title has no header: a square copy button sits in its top end corner; a `square` `CopyButton` shows only its icon.
+  `Pagination`'s first and last show double chevrons and, on a fill, the current page is underlined. `Breadcrumb`'s
+  chevrons take its color. `Countdown` is exactly its size. A filled `Table`'s sticky header sits on its fill.
+  `SideMenu` keeps the chosen item marked until the person scrolls (reduced motion too). `NotificationBell`: a small
+  badge at any size (the bell exactly its size), the focus kept in the panel when an action removes its button, 16
+  from the screen's edge. Charts: on a filled chart the first series is the text on its fill (`chartColors`
+  `filled`); gradient colors paint marks and lines with their gradient (`chart-paint`); a legend beside the drawing
+  goes under it when there is no room. Visually hidden text (a chart's table, status lines) shares one mixin with
+  paint containment, so a gradient color's text paint never shows it.
 
 ## 0.1.0
 

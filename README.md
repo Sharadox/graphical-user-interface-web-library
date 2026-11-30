@@ -103,7 +103,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/interface-configuration` | `defineInterface(overrides?)`, `DEFAULT_INTERFACE`, `isReference`, `INHERIT_COLOR_STYLE`                                             | A brand's interface: the defaults with its changes, checked                                                                                                                                                    |
 | `…/style-sheet`             | `interfaceStyleSheet(configuration)`                                                                                                 | The whole interface as CSS                                                                                                                                                                                     |
 | `…/interface-style`         | `InterfaceStyle({ configuration })`                                                                                                  | That CSS in a `<style>` element, for the root layout                                                                                                                                                           |
-| `…/responsive`              | `responsiveAttributes(name, value, fallback?)`                                                                                       | `data-*` attributes for a value or a value per breakpoint                                                                                                                                                      |
+| `…/responsive`              | `responsiveAttributes(name, value, fallback?)`, `responsiveMap(value, each)`                                                         | `data-*` attributes for a value or a value per breakpoint; a value (or each per breakpoint) turned into another                                                                                                |
 | `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES`            | The ways a box varies, and each value's look                                                                                                                                                                   |
 | `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`, `ownProperties(caller, own)`, `defined(properties)`        | The base of every piece, and the look a piece's parts take from it                                                                                                                                             |
 | `…/glow-layer`              | `GlowLayer({ attributes, boundary? })`                                                                                               | The glow modification's layer, outside its box or inside it                                                                                                                                                    |
@@ -137,7 +137,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/notification`            | `NotificationProvider({ label, dismissLabel, duration?, horizontal?, vertical?, …look })`, `useNotification()`                       | Notifications anywhere along each axis (the end of the top by default), in their tone's color                                                                                                                  |
 | `…/skeleton`                | `Skeleton({ label, shape?, lines?, rows?, height?, color?, colorStyle?, corner? })`                                                  | Shimmering shapes like what is loading                                                                                                                                                                         |
 | `…/skeleton-value`          | `SkeletonValue({ label?, width?, circle?, color?, colorStyle?, corner? })`                                                           | A shimmering shape for one value                                                                                                                                                                               |
-| `…/copy-button`             | `CopyButton({ value, label, copiedLabel, onCopied?, …look })`                                                                        | Copies a value and says so for two seconds                                                                                                                                                                     |
+| `…/copy-button`             | `CopyButton({ value, label, copiedLabel, onCopied?, …look })`                                                                        | Copies a value and says so for two seconds; `square` shows only its icon (its label its name)                                                                                                                  |
 | `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete?, …look })`                                                      | One field box per digit of a one-time code                                                                                                                                                                     |
 | `…/navigation`              | `Navigation({ brand, label, links, actions?, menuLabel, closeLabel, collapse? })`                                                    | The sticky bar, edge to edge with its content in a wrapper, and a phone menu below `collapse` (960)                                                                                                            |
 | `…/skip-link`               | `SkipLink({ label, href? })`                                                                                                         | The first link, to the main content, shown only to the keyboard                                                                                                                                                |
@@ -468,7 +468,7 @@ drawn as elements (never HTML). `language` takes a name or an alias; `detect` gu
 Tokens take the interface's code colors (`--code-keyword-color`… from the palette, so each color style has its own;
 `--monospace-font-family`), and on a fill (`--box-on-fill`) the fill's text at 100, 80 or 60%, so they always show.
 A block is a `figure`: a header (its `title` in a `figcaption`, the copy button), then the lines in a `pre` that
-scrolls sideways and takes the keyboard's focus (or wraps with `wrapLines`). Line numbers are drawn by the style sheet
+scrolls sideways (copyable without a title: no header, a square copy button in the top end corner beside the lines) and takes the keyboard's focus (or wraps with `wrapLines`). Line numbers are drawn by the style sheet
 and never copied. Parts: `header`, `block`, `copyButton`.
 
 **QR code.** Any value (UTF-8) as SVG, crisp at any size: an outlined index box eight times its size's height wide
@@ -508,7 +508,8 @@ footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (it
   `defaultSort`, `onSortChange?(sort | null)` (`{ column, direction: ascending | descending }`; a press sorts
   ascending, then descending, then as given; `aria-sort` on the header), `selectable`, `selected`, `defaultSelected`,
   `onSelectionChange?(keys)`, `selectAllLabel`, `selectRowLabel?(row)` (selected rows are active), `stickyHeader` (on
-  by default; give the box a height), `zebra`, `empty`, `loading`, `loadingRows` (3), `loadingLabel`.
+  by default; give the box a height; it covers the rows in the table's own background: its fill on a filled table, the
+  page's otherwise), `zebra`, `empty`, `loading`, `loadingRows` (3), `loadingLabel`.
   `compareValues(first, second)` is its default comparison: numbers and dates by size, words with their numbers in
   order, missing values last (either way). A semantic table (`caption`, `thead`, `tbody`, `tfoot`, `th scope`) in an
   outlined index box that scrolls across on narrow screens; rows parted by lines in the line style; cells as tall as
@@ -517,14 +518,15 @@ footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (it
   `href?(page)` (link mode; `link` for the link component) or buttons, `previousLabel`, `nextLabel`, `firstLabel?` and
   `lastLabel?` (with them, first and last buttons), `pageLabel?(page)`, `siblings` (1), `boundaries` (1), `compact`:
   `phone` (below 640 pixels, the default) | `always` | `never` (previous, `status?(page, count)` (`3 / 10`), next),
-  `orientation`. The current page is active and `aria-current="page"`; previous and next are disabled at the ends.
+  `orientation`. The current page is active and `aria-current="page"` (on a fill, where being active looks the same,
+  also underlined); previous and next are disabled at the ends; first and last show a double chevron.
   `paginationRange(page, count, { siblings, boundaries })` gives the pages shown (`number | "ellipsis"`).
 - **`EmptyState`** (`…/empty-state`): `title` (a heading, `headingLevel` 2), `text`, `actions`, `illustration` (or
   the `icon`, drawn large); a centered outlined column, padding 32, gap 16.
 - **`Breadcrumb`** (`…/breadcrumb`): `label`, `items` (`{ label, href?, icon? }`, the last the current page:
   `aria-current="page"`, active), `maxItems` (4: beyond it the middle ones collapse into a `…` menu of their links),
   `moreLabel` (that menu's button's name), `link`, `orientation`. A `nav` around an `ol` of inline links, a chevron
-  between them pointing along the reading direction (down in a column).
+  (inline, in the piece's color) between them pointing along the reading direction (down in a column).
 - **`Menu`** (`…/menu`): its content is the button's (`children`, or `square` with an `icon` and an `aria-label`);
   `items`: `{ label, icon?, onSelect?, href?, disabled?, destructive?, checked?, onCheckedChange?, items? (a submenu) }`,
   `{ type: "separator" }`, `{ type: "group", label, items }`; `horizontal` (`aligned`, the default, start, center,
@@ -533,8 +535,11 @@ footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (it
   submenu and the one back closing it, Escape (the focus going back), Tab, a press outside. In the top layer like
   every floating panel.
 - **`Steps`** (`…/steps`): `label`, `steps` (`{ label, description? }`), `current` (its index), `doneLabel` (what a
-  done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation`. An `ol`, the current step
-  `aria-current="step"` and active, done ones a check, connectors in the line style.
+  done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation` (or per breakpoint:
+  `{ base: "vertical", 640: "horizontal" }`). An `ol`, the current step `aria-current="step"` and active, done ones a
+  check, connectors in the line style. Across, a connector takes only the room between its step and the next (at least
+  16, at the marker's middle, never over a marker or words); a step's words go under its marker once they don't fit
+  beside it, and the next steps go on a new row once the row can't hold them.
 
 | Piece      | Main box (takes the base properties) | Parts                                                                                                                                                     |
 | ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -565,7 +570,7 @@ uploading.
 
 | Piece            | Main box (takes the base properties) | Parts                                                                                    |
 | ---------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Alert            | the message                          | `body`, `actionsBox`, `closeButton`                                                      |
+| Alert            | the message                          | `contentBox`, `body`, `actionsBox`, `closeButton`                                        |
 | Countdown        | the `time`                           | —                                                                                        |
 | DescriptionList  | the `dl`                             | `row`, `labelBox` (`dt`), `valueBox` (`dd`), `actionBox`                                 |
 | FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                         |
@@ -606,10 +611,12 @@ uploading.
 ```
 
 - **Alert:** outlined, index, medium, padded 8, enabled; the role colors (`success`, `information`, `warn`,
-  `error`) show their icon, any other color none. Warn and error are `role="alert"`, every other color
-  `role="status"`. Its close button (with `onClose`) is transparent, square, in the alert's color. `banner` spans its
-  container with square corners unless given others.
-- **Countdown:** outlined, index, medium; tabular digits in the locale's numbering. It redraws on each second's boundary,
+  `error`) show their icon (`success`, `information`, `warning`, `error`) at the text's size, any other color none.
+  Warn and error are `role="alert"`, every other color `role="status"`. Its `contentBox` holds the body and the
+  actions, which sit after the text while it keeps 256 beside them and wrap under it otherwise. Its close button (with
+  `onClose`) is transparent, square, in the alert's color, at the end. `banner` spans its container with square
+  corners unless given others.
+- **Countdown:** outlined, index, medium, exactly the size's height; tabular digits in the locale's numbering. It redraws on each second's boundary,
   only its end while the page is hidden; `onEnd` runs once. Its polite live region speaks at each whole minute, at 30
   and 10 seconds (`Intl.DurationFormat`, or `announce(seconds)`), and says `endLabel` at the end.
 - **DescriptionList:** a plain index `dl` (no box of its own; give it a variant if it needs one), its rows 4 apart.
@@ -630,13 +637,16 @@ uploading.
   scrolls across on phones and a column from 640 by default (`orientation`, per breakpoint). Items are transparent links
   from the start; the current one is active with `aria-current="location"`. A section is being read while it crosses
   the top half of the screen (`rootMargin`), the first in the menu's order; at the very bottom of the page, the last.
-  Choosing glides there (or jumps for reduced motion), marks it at once (reading marks again once the glide ends:
-  `scrollend`, or after a second), writes the address's hash and moves the focus to the section (`tabindex="-1"` when
+  Choosing glides there (or jumps for reduced motion), marks it at once and keeps it marked (where it lands, the
+  section before may still show above it) until the person scrolls themselves (wheel, touch, keys, pointer), writes the address's hash and moves the focus to the section (`tabindex="-1"` when
   it has none). Give the sections a `scroll-margin-top` that clears the bar.
 - **NotificationBell:** the bell button (outlined, index, medium; square while nothing is unread; active while open)
-  holds the unread count in a Badge (99+). Its panel is a non-modal `dialog` in the top layer below it, at its end,
-  in the bell's variant (outlined for an inline one), active, on the background's tint; it takes the focus as it
-  opens. Escape closes it and gives the focus back to the bell; a press outside or the focus leaving both closes it.
+  holds the unread count in a small Badge (99+) at any size (its `badge` part can change it), the bell exactly its
+  size. Its panel is a non-modal `dialog` in the top layer below it, at its end, 16 clear of the screen's edge, in the
+  bell's variant (outlined for an inline one), active, on the background's tint; it takes the focus as it opens.
+  Escape closes it and gives the focus back to the bell; a press outside or the focus leaving both closes it. When an
+  action removes the focused button (marking read, all read, clearing), the focus goes to the next item's read button
+  (else the one before), or to the panel.
   Each notification is a transparent `li` in its color (the role colors' icons), its message (600 while unread) and a
   `time` saying how long ago (written again every minute while open).
 
@@ -665,7 +675,8 @@ uploading.
 | `…/bar-chart`     | `BarChart({ label, description?, labels, series ({ label, values, color? }[]), orientation? (vertical), stacked?, axes? (true), grid? (true), legend? (several series), legendPosition?, height?, …format, parts as PieChart, …base })`                  |
 | `…/line-chart`    | `LineChart({ label, description?, labels, series, area?, points? (true), axes?, grid?, legend?, legendPosition?, height?, …format, parts as PieChart, …base })`                                                                                          |
 | `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part)`: the frame every chart draws in                                                                                                                                                                            |
-| `…/chart-palette` | `CHART_PALETTE` (index, blue, green, yellow, red, magenta, cyan), `chartColors(own, given)`                                                                                                                                                              |
+| `…/chart-palette` | `CHART_PALETTE` (index, blue, green, yellow, red, magenta, cyan), `chartColors(own, given, { filled? })`                                                                                                                                                 |
+| `…/chart-paint`   | `parseGradient(css)`, `gradientLine(angle, width, height)`: a gradient color's CSS gradient as an SVG one                                                                                                                                                |
 | `…/chart-scale`   | `niceTicks(lowest, highest, count? (5))`, `scale(domain, range)`                                                                                                                                                                                         |
 | `…/chart-axis`    | `chartAxes(options)`: ticks, bands, grid and the axes' words                                                                                                                                                                                             |
 | `…/chart-series`  | `seriesValue`, `seriesTip`, `seriesTable`                                                                                                                                                                                                                |
@@ -686,8 +697,15 @@ track holds only its fill); every `aria-*` goes to the progress bar or the slide
 **Charts** draw their own SVG (no chart dependency) in a figure (outlined index medium, padded 16, every base property),
 measured so they draw in real pixels at any width; their height is eight times the size's (128, 256, 384) unless
 `height` is given, and their text the size's. Each series or slice takes its own `color`, else the palette in
-`CHART_PALETTE`'s order starting from the chart's color (or the `mark` part's). Each mark (slice, bar, point) is a box
-drawn in SVG: filled by default, any variant, following the hover state. The drawing is an image named by `label` and
+`CHART_PALETTE`'s order starting from the chart's color (or the `mark` part's); on a filled chart, where its own
+color would vanish, the first is the text on its fill (`inherit`), then the palette without the fill's color or index
+(the legend, drawn on the fill, takes its text too). Each mark (slice, bar, point) is a box drawn in SVG: filled by
+default, any variant, following the hover state. A gradient color (`rainbow`) paints its marks and lines with its
+gradient: SVG can't paint with a CSS gradient, so the frame reads the box's computed gradient back
+(`--box-background-image`, else `--current-color-gradient`) and draws it as an SVG `linearGradient` across the drawing
+(`chart-paint`: `parseGradient`, `gradientLine`). With the legend beside it (`start`, `end`), the drawing keeps at
+least four times the size's height across, and the legend (a column in the middle) goes under it (or over it) when
+there isn't room. The drawing is an image named by `label` and
 described by `description`; screen readers also get every number in a visually hidden table. Hovering a mark, or
 reaching it with the keyboard (focus the chart, then the arrows, Home, End; Escape hides), shows its value in a tip.
 Values are plain numbers, or a currency, a unit or a format of your own, like Progress's. Bars grow in, lines draw in
