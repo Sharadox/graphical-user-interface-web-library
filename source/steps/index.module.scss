@@ -1,0 +1,54 @@
+:where(.steps) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Across, every step but the last shares the row, its connector taking the room left.
+:where(.steps[data-orientation="horizontal"]) :where(.step) {
+  flex: 1 1 0;
+  min-inline-size: 0;
+
+  &:last-child {
+    flex: none;
+  }
+}
+
+:where(.content) {
+  flex: none;
+  max-inline-size: 100%;
+}
+
+:where(.marker) {
+  flex: none;
+}
+
+:where(.text) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+:where(.description) {
+  opacity: 0.75;
+}
+
+// The line joining a step to the next: in the line style and thickness, the color's border color.
+:where(.connector) {
+  flex: 1 1 var(--scale-16);
+  align-self: center;
+  min-inline-size: var(--scale-16);
+  border-block-start: var(--line-thickness) var(--line-style) var(--current-border-color);
+  border-radius: 0;
+}
+
+// Down, under the marker's middle, at least a little long.
+:where(.steps[data-orientation="vertical"]) :where(.connector) {
+  align-self: flex-start;
+  min-inline-size: 0;
+  min-block-size: var(--scale-16);
+  margin-inline-start: calc(var(--current-minimum-size) / 2);
+  border-block-start: 0;
+  border-inline-start: var(--line-thickness) var(--line-style) var(--current-border-color);
+}

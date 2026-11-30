@@ -1,0 +1,50 @@
+:where(.pagination) {
+  max-inline-size: 100%;
+}
+
+:where(.list) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.item) {
+  display: flex;
+}
+
+// A page's button is at least square, wider for longer numbers.
+:where(.number) {
+  min-inline-size: var(--current-minimum-size);
+}
+
+:where(.ellipsis) {
+  min-inline-size: var(--current-minimum-size);
+  min-block-size: var(--current-minimum-size);
+}
+
+// Compact: previous, where it is and next; the pages hide. Otherwise the status hides.
+:where(.pagination[data-compact="always"]) :where(.page) {
+  display: none;
+}
+
+:where(.pagination[data-compact="never"]) :where(.statusItem) {
+  display: none;
+}
+
+// On phones by default.
+@media (width >= 640px) {
+  :where(.pagination[data-compact="phone"]) :where(.statusItem) {
+    display: none;
+  }
+}
+
+@media (width < 640px) {
+  :where(.pagination[data-compact="phone"]) :where(.page) {
+    display: none;
+  }
+}
+
+// Across, previous and next point along the reading direction.
+:where(.pagination[data-orientation="horizontal"]) :where(.previous, .next, .first, .last):dir(rtl) svg {
+  transform: scaleX(-1);
+}

@@ -18,6 +18,15 @@
   piece's color, its modules shaped by the corner style, with any error correction, quiet zone and a center logo.
   New interface values: `monospace-font-family` and the code colors; a box's `--box-on-fill` says whether it is
   filled. New dependencies: `highlight.js`, `uqr`.
+- Data and navigation pieces, each building on Box with every part taking every base property: `Table` (a semantic
+  table from columns and rows or its own rows: sortable columns with `aria-sort`, controlled or not; row selection
+  with checkboxes and select all; sticky header; scrolling across on narrow screens; empty and loading rows; zebra
+  rows and lines in the line style; density from the size; `compareValues`), `Pagination` (pages with ellipses,
+  previous and next, optional first and last, buttons or links, compact on phones, any orientation;
+  `paginationRange`), `EmptyState`, `Breadcrumb` (inline links, direction-aware chevrons, the current page marked,
+  long ones collapsing into a `…` menu), `Menu` (the WAI-ARIA menu button: actions, links, separators, labelled
+  groups, checkable, disabled and destructive items, icons, submenus, typeahead, any placement, in the top layer) and
+  `Steps` (done, current and upcoming steps, clickable to go back, connectors in the line style, any orientation).
 - Icons (`@sharadox/icon-web-library` 0.8) come in three corner versions; each corner style shows its own
   (`--icon-corner-*`), a brand's own corner style the rounded one.
 - Sections hold only real action buttons: a select's and combobox's chevron sits at the end of the main section, the
