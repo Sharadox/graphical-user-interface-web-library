@@ -26,7 +26,7 @@ function tokens(pieces: CodeToken[]): ReactNode[] {
  * JSX and TSX, JSON, HTML and XML, CSS, SCSS, shell, SQL, Markdown, YAML, Python and diffs), in monospace. A block by
  * default: a `figure` holding a `pre > code`, one line per line (numbered with `lineNumbers`, never copied), that
  * scrolls sideways (or wraps with `wrapLines`), under a header with its `title` (a file name) and, when `copyable`, a
- * copy button. With `inline`, code in running text (like `Text kind="code"`), its copy button after it. Its tokens take
+ * copy button (without a title, no header: the button sits in the top end corner, beside the lines). With `inline`, code in running text (like `Text kind="code"`), its copy button after it. Its tokens take
  * the interface's code colors (`--code-*-color`, from the palette, so each color style has its own); on a fill, the
  * fill's text at an opacity per token, so they always show. It builds on Box: every base property works and wins over
  * its defaults (an outlined index medium block); its parts `header`, `block` and `copyButton` take its look (on a fill,
@@ -57,17 +57,22 @@ export function Code(properties: CodeProperties) {
   } = properties;
   const highlighted = highlightCode(children, { language, detect });
   const languageAttribute = highlighted.language && { "data-language": highlighted.language };
-  const copy = (defaults: Record<string, unknown>) =>
-    copyable && (
-      <CopyButton
-        value={children}
-        label={copyLabel}
-        copiedLabel={copiedLabel}
-        variant="transparent"
-        {...defaults}
-        {...insidePartProperties(base, copyButton)}
-      />
+  const copy = (defaults: Record<string, unknown>, place?: string) => {
+    const own = insidePartProperties(base, copyButton);
+    return (
+      copyable && (
+        <CopyButton
+          value={children}
+          label={copyLabel}
+          copiedLabel={copiedLabel}
+          variant="transparent"
+          {...defaults}
+          {...own}
+          className={classNames(place, own.className)}
+        />
+      )
     );
+  };
   if (inline)
     return (
       <Text
@@ -86,30 +91,32 @@ export function Code(properties: CodeProperties) {
   const blockBox = insidePartProperties(base, block);
   const lines = highlighted.lines;
   const name = label ?? (typeof title === "string" ? title : undefined);
+  // Copyable without a title: no header, the button in the top end corner beside the lines.
+  const corner = copyable && title === undefined;
   return (
     <Box
       as="figure"
       variant="outlined"
       color="index"
       size="medium"
-      direction="top-to-bottom"
-      align="stretch"
+      direction={corner ? "left-to-right" : "top-to-bottom"}
+      align={corner ? "start" : "stretch"}
       textAlign="start"
       {...defined(base)}
       data-code=""
       className={classNames(styles.code, styles.figure, className)}
     >
-      {(title !== undefined || copyable) && (
+      {title !== undefined && (
         <Box
-          as={title === undefined ? "div" : "figcaption"}
-          justify={title === undefined ? "end" : "space-between"}
+          as="figcaption"
+          justify="space-between"
           gap={8}
           padding={8}
           {...headerBox}
           data-code-header=""
           className={classNames(styles.header, headerBox.className)}
         >
-          {title !== undefined && <span className={styles.title}>{title}</span>}
+          <span className={styles.title}>{title}</span>
           {copy({})}
         </Box>
       )}
@@ -141,6 +148,7 @@ export function Code(properties: CodeProperties) {
           ))}
         </code>
       </Box>
+      {corner && copy({ square: true }, styles.corner)}
     </Box>
   );
 }

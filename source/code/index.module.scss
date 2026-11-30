@@ -21,6 +21,19 @@
   border-block-end: var(--line-thickness) var(--line-style) var(--code-line-color);
 }
 
+// Copyable without a title: the lines take the room beside the copy button, which sits in the top end corner, 4 from
+// the edges, its middle level with the first line's (so it never covers them).
+:where(.figure) > :where(.block) {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+:where(.corner) {
+  flex: none;
+  margin: var(--scale-4);
+  margin-inline-start: 0;
+}
+
 :where(.title) {
   min-inline-size: 0;
   overflow-wrap: anywhere;

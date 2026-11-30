@@ -79,15 +79,29 @@ test("copyable: a copy button in the header copies the code as it was given", as
       {SOURCE}
     </Code>,
   );
-  const header = container.querySelector("[data-code-header]")!;
-  // Without a title, it is no caption, and the button sits at the end.
-  expect(header.tagName).toBe("DIV");
-  expect(header.getAttribute("data-justify")).toBe("end");
+  // Without a title, no header: the button sits in the top end corner, beside the lines (never over them).
+  expect(container.querySelector("[data-code-header]")).toBeNull();
+  const figure = container.querySelector("figure")!;
+  expect(figure.getAttribute("data-direction")).toBe("left-to-right");
+  expect(figure.getAttribute("data-align")).toBe("start");
   const button = screen.getByRole("button", { name: "Copy" });
-  expect(header.contains(button)).toBe(true);
+  expect(button.parentElement).toBe(figure);
+  expect(button.previousElementSibling!.tagName).toBe("PRE");
   expect(button.getAttribute("data-variant")).toBe("transparent");
+  // There, only its icon (its words are its name).
+  expect(button.hasAttribute("data-square")).toBe(true);
+  expect(compiledStyle("code")).toMatch(/\.corner\) \{[^}]*flex: none;[^}]*margin: var\(--scale-4\)/);
+  expect(compiledStyle("code")).toMatch(/\.figure\) > :where\(\.block\) \{[^}]*flex: 1 1 auto;[^}]*min-inline-size: 0/);
   await act(async () => fireEvent.click(button));
   expect(writeText).toHaveBeenCalledWith(SOURCE);
+  // With a title, in the header after it.
+  render(
+    <Code copyable copyLabel="Copy" copiedLabel="Copied." title="a.ts">
+      {SOURCE}
+    </Code>,
+  );
+  const header = document.querySelectorAll("[data-code-header]")[0]!;
+  expect(header.querySelector("button")).not.toBeNull();
 });
 
 test("long lines scroll sideways, or wrap when asked (then nothing scrolls, so no focus)", () => {
