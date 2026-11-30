@@ -12,6 +12,7 @@ import {
   glowVertical,
   tintOf,
 } from "@sharadox/graphical-user-interface-web-library/box-axis";
+import { interfaceGradientId } from "@sharadox/graphical-user-interface-web-library/interface-gradient";
 import type { Axis, AxisDeclarations } from "@sharadox/graphical-user-interface-web-library/box-axis/type";
 import type {
   ColorDefinition,
@@ -35,6 +36,7 @@ const GRADIENT_VALUES = [
   "color-gradient-display",
   "text-fill",
   "text-clip",
+  "icon-paint",
 ] as const;
 /** The part a part follows when a color doesn't set it. */
 const FOLLOWS: Partial<Record<Part, Part>> = { active: "hover", border: "background", highlight: "background" };
@@ -81,6 +83,8 @@ function ownGradient(name: string, color: ColorDefinition): Declarations {
       `--${name}-color-gradient-display:block`,
       `--${name}-text-fill:transparent`,
       `--${name}-text-clip:text`,
+      // Its icons in its gradient: the paint server the interface draws for it (`InterfaceStyle`), else flat.
+      `--${name}-icon-paint:url(#${interfaceGradientId(name)}) currentcolor`,
     ];
   }
   if (isReference(color)) return [];
@@ -89,6 +93,7 @@ function ownGradient(name: string, color: ColorDefinition): Declarations {
     `--${name}-color-gradient-display:none`,
     `--${name}-text-fill:currentcolor`,
     `--${name}-text-clip:border-box`,
+    `--${name}-icon-paint:currentcolor`,
   ];
 }
 
@@ -175,6 +180,7 @@ const HANDED_DOWN_ON_FILL: Declarations = [
       "color-gradient-display": "none",
       "text-fill": "currentcolor",
       "text-clip": "border-box",
+      "icon-paint": "currentcolor",
     };
     const value = values[source] ?? (source.endsWith("-gradient") ? "initial" : "var(--current-on-color-rgb)");
     return `--inherited-${source}:${value}`;

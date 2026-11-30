@@ -320,6 +320,7 @@ test("a component's color points the current values at that color, and the curre
     "--current-color-gradient-display:var(--red-color-gradient-display)",
     "--current-text-fill:var(--red-text-fill)",
     "--current-text-clip:var(--red-text-clip)",
+    "--current-icon-paint:var(--red-icon-paint)",
   ]);
   expect(rule(sheet, `:root,[data-color],${SCOPE.slice(6)}`)).toEqual(
     expect.arrayContaining([
@@ -581,6 +582,7 @@ test("a box's background color: its background (tints and fill) in another color
     "color-gradient-display",
     "text-fill",
     "text-clip",
+    "icon-paint",
   ];
   const restTint = [
     "--backing-rest-color:color-mix(in srgb, transparent var(--backing-color-gradient-weight), var(--backing-transparent-color))",
@@ -749,6 +751,7 @@ const SOURCES = [
   "color-gradient-display",
   "text-fill",
   "text-clip",
+  "icon-paint",
 ];
 
 test("color inherit follows the parent: its current color, or the text on its fill when it is filled", () => {
@@ -773,6 +776,7 @@ test("color inherit follows the parent: its current color, or the text on its fi
     "--inherited-color-gradient-display:none",
     "--inherited-text-fill:currentcolor",
     "--inherited-text-clip:border-box",
+    "--inherited-icon-paint:currentcolor",
   ]);
   // The other variants hand down their color again, so one set at a breakpoint replaces a filled one.
   expect(rule(sheet, ':where([data-variant="outlined"])')).toEqual(handing);
@@ -855,4 +859,22 @@ test("a color's highlight (a mark's tint) is its background's, unless it names a
   expect(scope).toContain(
     "--red-highlight-color:rgb(var(--red-highlight-color-rgb) / var(--red-transparent-color-rgb-alpha))",
   );
+});
+
+test("icons take a gradient color's paint like its text: its gradient where the text has it, flat elsewhere", () => {
+  // A gradient color paints its icons with its gradient (an SVG paint server the interface draws, the flat color
+  // where it is missing); a flat color, and every reference without a gradient of its own, its current color.
+  expect(rule(sheet, SCOPE)).toEqual(
+    expect.arrayContaining([
+      "--rainbow-icon-paint:url(#interface-gradient-rainbow) currentcolor",
+      "--red-icon-paint:currentcolor",
+      "--brand-icon-paint:var(--foreground-icon-paint)",
+    ]),
+  );
+  expect(rule(sheet, ':root,[data-style-color="white"]')).toContain("--foreground-icon-paint:var(--black-icon-paint)");
+  // Text painted with the color's gradient (outlined, transparent, inline) has icons painted with it; on a fill, flat.
+  for (const variant of ["outlined", "transparent", "inline"])
+    expect(rule(sheet, `[data-variant="${variant}"]`)).toContain("--box-icon-paint:var(--current-icon-paint)");
+  expect(rule(sheet, '[data-variant="filled"]')).toContain("--box-icon-paint:currentcolor");
+  expect(sheet).toContain('@property --box-icon-paint{syntax:"*";inherits:false;initial-value:currentcolor}');
 });

@@ -896,3 +896,13 @@ test("a box's line height is a factor, so a heading inside follows its own text 
   }).css;
   expect(sheet).toMatch(/\.box\) \{[^}]*line-height: var\(--line-height\);/);
 });
+
+test("icons inside a box take its icon paint, as its text does: a gradient color's gradient, else the flat color", () => {
+  const box = css();
+  // Handed down like its other values, to the icons in it (a plain box inside sets its own again, like its text's).
+  expect(box).toMatch(/:where\(\.box\) \{[^}]*--icon-paint: var\(--box-icon-paint\);/);
+  // What is drawn in the current color (every icon) is drawn in that paint instead.
+  expect(box).toMatch(
+    /:where\(\.box\) :where\(svg\[fill=currentColor\]\) \{\s*fill: var\(--icon-paint, currentcolor\);/,
+  );
+});
