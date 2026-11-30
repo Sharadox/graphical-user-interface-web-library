@@ -2,16 +2,19 @@
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxDirection, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { responsiveAttributes, responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
 import type { StepStatus, StepsProperties } from "@sharadox/graphical-user-interface-web-library/steps/type";
 import styles from "./index.module.scss";
 
 /**
  * The steps of a multi-step flow, in order: each done (its marker a check), current (its marker active, the item
  * `aria-current="step"`) or upcoming (its number), a line in the line style joining each to the next. A row by default,
- * or a column (`orientation="vertical"`); start and end follow the reading direction. With `onStepClick`, done steps
- * are buttons, to go back to them.
+ * or a column (`orientation="vertical"`, or per breakpoint: `{ base: "vertical", 640: "horizontal" }`); start and end
+ * follow the reading direction. Across, a connector takes only the room between its step and the next: a step's words
+ * go under its marker once they don't fit beside it, and the next steps go on a new row once the row can't hold them.
+ * With `onStepClick`, done steps are buttons, to go back to them.
  *
  * It builds on Box: every base property reaches its list (an `ol`) and wins over its defaults. Its parts take its
  * color (on a filled one, the text on its fill), color style, corner, line, size and glass, then their own: `step`
@@ -39,7 +42,9 @@ export function Steps(properties: StepsProperties) {
     className,
     ...base
   } = properties;
-  const direction = orientation === "vertical" ? "top-to-bottom" : "left-to-right";
+  const direction = responsiveMap(orientation, (each): BoxDirection =>
+    each === "vertical" ? "top-to-bottom" : "left-to-right",
+  );
   const part = (own: PartProperties | undefined, name: string, ...more: string[]) => {
     const each = insidePartProperties(base, own);
     return { ...each, "data-part": name, className: classNames(styles[name], ...more, each.className) };
@@ -54,7 +59,7 @@ export function Steps(properties: StepsProperties) {
       gap={8}
       {...defined(base)}
       aria-label={label}
-      data-orientation={orientation}
+      {...responsiveAttributes("data-orientation", orientation)}
       className={classNames(styles.steps, className)}
     >
       {steps.map((each, index) => {
@@ -88,7 +93,7 @@ export function Steps(properties: StepsProperties) {
             as="li"
             direction={direction}
             justify="start"
-            align={orientation === "vertical" ? "start" : "center"}
+            align="start"
             gap={8}
             {...part(step, "step")}
             data-status={status}

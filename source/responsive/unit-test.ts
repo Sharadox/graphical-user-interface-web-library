@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-library/responsive";
+import { responsiveAttributes, responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
+
+test("a value, or each value per breakpoint, turned into another", () => {
+  const twice = (each: number) => each * 2;
+  expect(responsiveMap(4, twice)).toBe(8);
+  expect(responsiveMap({ base: 1, 640: 2 }, twice)).toEqual({ base: 2, 640: 4 });
+});
 
 test("one value is the base attribute", () => {
   expect(responsiveAttributes("data-size", "small")).toEqual({ "data-size": "small" });

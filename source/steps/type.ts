@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 
 /** One step of a flow: its name and, under it, a few words. */
 export interface Step {
@@ -24,8 +25,8 @@ export interface StepsProperties extends Omit<BaseProperties, "onChange"> {
   doneLabel: string;
   /** Going back: done steps become buttons, telling which one was pressed. */
   onStepClick?: (index: number) => void;
-  /** A row (the default) or a column. */
-  orientation?: "horizontal" | "vertical";
+  /** A row (the default) or a column, for every width or per breakpoint. */
+  orientation?: Responsive<"horizontal" | "vertical">;
   /** Every step's box (an `li`). */
   step?: PartProperties;
   /** What every step shows (its marker, its label and description): a row; a button for done steps when clickable. */

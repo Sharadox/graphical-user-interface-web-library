@@ -24,3 +24,20 @@ export function responsiveAttributes<Value extends string | number>(
     attributes[`${name}-${width}`] = String(breakpoints[Number(width)]);
   return attributes;
 }
+
+/**
+ * A value, or each of its values per breakpoint, turned into another (an orientation into a box's direction).
+ *
+ * @example
+ * responsiveMap({ base: "vertical", 640: "horizontal" }, (each) => (each === "vertical" ? "top-to-bottom" : "left-to-right"));
+ * // { base: "top-to-bottom", 640: "left-to-right" }
+ */
+export function responsiveMap<Value extends string | number, Result extends string | number>(
+  value: Responsive<Value>,
+  each: (value: Value) => Result,
+): Responsive<Result> {
+  if (typeof value !== "object") return each(value);
+  return Object.fromEntries(
+    Object.entries(value).map(([width, one]) => [width, each(one as Value)]),
+  ) as Responsive<Result>;
+}

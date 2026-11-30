@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "r
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-library/responsive";
+import { responsiveAttributes, responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
 import type { BoxDirection } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 import type {
@@ -20,11 +20,7 @@ const GLIDE_MILLISECONDS = 1000;
 
 /** Each orientation's direction, for every width or per breakpoint. */
 function directionOf(orientation: Responsive<SideMenuOrientation>): Responsive<BoxDirection> {
-  const one = (each: SideMenuOrientation): BoxDirection => (each === "vertical" ? "top-to-bottom" : "left-to-right");
-  if (typeof orientation !== "object") return one(orientation);
-  return Object.fromEntries(
-    Object.entries(orientation).map(([width, each]) => [width, one(each as SideMenuOrientation)]),
-  ) as Responsive<BoxDirection>;
+  return responsiveMap(orientation, (each): BoxDirection => (each === "vertical" ? "top-to-bottom" : "left-to-right"));
 }
 
 /** Whether the visitor asked for less motion. */

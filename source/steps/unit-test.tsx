@@ -108,15 +108,53 @@ test("the list, its steps and markers are enabled; a step's button follows the p
   );
 });
 
-test("connectors follow the line style in the border color, across or down; markers stay round-ended and never shrink", () => {
-  const sheet = compile(join(process.cwd(), "source/steps/index.module.scss"), {
-    loadPaths: [join(process.cwd(), "source")],
-  }).css;
-  expect(sheet).toMatch(
-    /\.connector\) \{[^}]*border-block-start: var\(--line-thickness\) var\(--line-style\) var\(--current-border-color\)/,
+const sheet = () =>
+  compile(join(process.cwd(), "source/steps/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css;
+
+test("connectors follow the line style in the border color, across (at the marker's middle) or down (under it); markers never shrink", () => {
+  const css = sheet();
+  expect(css).toMatch(
+    /\.steps\[data-orientation=horizontal\] \.connector \{[^}]*margin-block-start: calc\(\(var\(--current-minimum-size\) - var\(--line-thickness\)\) \/ 2\);[^}]*border-block-start: var\(--line-thickness\) var\(--line-style\) var\(--current-border-color\)/,
   );
-  expect(sheet).toMatch(
-    /\[data-orientation=vertical\][^{]*\.connector\) \{[^}]*border-inline-start: var\(--line-thickness\)/,
+  expect(css).toMatch(
+    /\.steps\[data-orientation=vertical\] \.connector \{[^}]*margin-inline-start: calc\(var\(--current-minimum-size\) \/ 2\);[^}]*border-inline-start: var\(--line-thickness\) var\(--line-style\) var\(--current-border-color\)/,
   );
-  expect(sheet).toMatch(/\.marker\) \{[^}]*flex: none/);
+  expect(css).toMatch(/\.marker\) \{[^}]*flex: none/);
+});
+
+test("across, a connector takes only the room between its step and the next: words go under the marker when they don't fit beside it, steps onto a new row when the row can't hold them", () => {
+  render(draw());
+  // Lined up at the top, so every connector runs from its marker's middle whatever the words under it.
+  expect(items()[0]!.getAttribute("data-align")).toBe("start");
+  const css = sheet();
+  // No step narrower than its marker or its longest word (with its connector): the row wraps instead of overlapping.
+  expect(css).toMatch(/\.steps\[data-orientation=horizontal\] \{[^}]*flex-wrap: wrap/);
+  expect(css).toMatch(
+    /\.steps\[data-orientation=horizontal\] > \.step \{[^}]*flex: 1 1 0;[^}]*min-inline-size: min-content/,
+  );
+  // What a step shows flows like words: the marker, then its words beside it or, once they don't fit, under it.
+  expect(css).toMatch(/\.steps\[data-orientation=horizontal\] \.content,[^{]*\{[^}]*display: block/);
+  expect(css).toMatch(/\.steps\[data-orientation=horizontal\] \.text \{[^}]*display: inline-flex/);
+  expect(css).toMatch(/\.content\) \{[^}]*flex: 0 1 auto;[^}]*min-inline-size: 0/);
+  // Down, a column without wrapping.
+  expect(css).toMatch(/\.steps\[data-orientation=vertical\] \{[^}]*flex-wrap: nowrap/);
+});
+
+test("its orientation can change per breakpoint, mobile first", () => {
+  render(draw({ orientation: { base: "vertical", 640: "horizontal" } }));
+  const list = screen.getByRole("list");
+  expect(list.getAttribute("data-orientation")).toBe("vertical");
+  expect(list.getAttribute("data-orientation-640")).toBe("horizontal");
+  expect(list.getAttribute("data-direction")).toBe("top-to-bottom");
+  expect(list.getAttribute("data-direction-640")).toBe("left-to-right");
+  expect(items()[0]!.getAttribute("data-direction-640")).toBe("left-to-right");
+  const css = sheet();
+  for (const width of [640, 960, 1280]) {
+    expect(css).toMatch(
+      new RegExp(`min-width: ${width}px\\)[^@]*\\.steps\\[data-orientation-${width}=horizontal\\] \\{`),
+    );
+    expect(css).toMatch(
+      new RegExp(`min-width: ${width}px\\)[^@]*\\.steps\\[data-orientation-${width}=vertical\\] \\{`),
+    );
+  }
 });
