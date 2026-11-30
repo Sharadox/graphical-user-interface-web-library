@@ -741,7 +741,8 @@ hidden input named `name`. `showValue` shows the value, a percent of the range b
 (any `Intl.NumberFormat` unit) or a `format` of your own, in the `locale`; at the `end` (default horizontal), `start`,
 `above`, `below` (default vertical) or `inside` (in the track's color over the track and the fill's text over the fill).
 `orientation="vertical"` fills upward; horizontal fills from where the text starts. Like a field, it shows its `label`
-above it, in a row with the formatted value at its end (none while indeterminate): the label names the progress bar,
+above it, in a row with the formatted value at its end (none while indeterminate; none with `showValue`, so the
+value shows once, where `showValue` puts it): the label names the progress bar,
 the slider or the range's group (`aria-labelledby`), and `hideLabel` hides the row from sight only. The column around
 everything (`column`), the row (`header`), the label (`labelBox`, the track's look first, like a field's label) and
 the value in it (`headerValueBox`) are parts. **Range** is the same with two

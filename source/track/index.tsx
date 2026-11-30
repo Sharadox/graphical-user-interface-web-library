@@ -28,7 +28,8 @@ const readsRightToLeft = (element: Element) => getComputedStyle(element).directi
  * Page Up and Page Down, Home and End, by `step`), never past its neighbor. Logical: a horizontal track fills from the
  * end the text starts at, a vertical one from the bottom. The value can show beside it, above, below or inside it.
  * Like a field, its label shows above it (`hideLabel` hides it from sight only), in a row with the value at its end;
- * the label names the bar, its sliders (but those given `thumbLabels`) and the range's group.
+ * the label names the bar, its sliders (but those given `thumbLabels`) and the range's group. The value shows once:
+ * in that row, or, with `showValue`, only where `valuePosition` puts it (beside the bar or inside it).
  *
  * @example
  * <Track label="Volume" adjustable defaultValue={[40]} onChange={([volume]) => setVolume(volume)} />
@@ -268,7 +269,7 @@ export function Track(properties: TrackProperties) {
         >
           {label}
         </Box>
-        {!indeterminate && (
+        {!indeterminate && !showValue && (
           <Box
             as="span"
             {...partProperties(base, headerValueBox)}

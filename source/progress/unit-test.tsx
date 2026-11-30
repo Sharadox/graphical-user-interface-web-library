@@ -362,6 +362,17 @@ test("its label's row takes the size's text, its value tabular; indeterminate, o
   expect(header(container).querySelector("[data-header-value]")).toBeNull();
 });
 
+test("its value shows once: in the label's row, or only where showValue puts it (beside or inside the bar)", () => {
+  const { container, rerender } = render(<Progress label="Upload" value={40} />);
+  expect(container.querySelectorAll("[data-header-value]")).toHaveLength(1);
+  expect(container.querySelectorAll("[data-value]")).toHaveLength(0);
+  for (const valuePosition of ["end", "start", "above", "below", "inside"] as const) {
+    rerender(<Progress label="Upload" value={40} showValue valuePosition={valuePosition} />);
+    expect(container.querySelector("[data-header-value]")).toBeNull();
+    expect([...container.querySelectorAll("[data-value]")].every((each) => each.textContent === "40%")).toBe(true);
+  }
+});
+
 test("an adjustable bar's slider is named by the visible label", () => {
   render(<Progress label="Volume" adjustable defaultValue={30} />);
   expect(screen.getByRole("slider", { name: "Volume" }).hasAttribute("aria-label")).toBe(false);

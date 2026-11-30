@@ -26,7 +26,10 @@ export interface TrackLook extends ValueFormat {
   step?: number;
   /** `horizontal` (the default: filling along the line, from the right in right-to-left text) or `vertical` (upward). */
   orientation?: TrackOrientation;
-  /** Shows the value: a percent of the range by default, or a currency, a unit or a format of your own. */
+  /**
+   * Shows the value beside or inside the bar (`valuePosition`) instead of in the label's row: the value shows once. A
+   * percent of the range by default, or a currency, a unit or a format of your own.
+   */
   showValue?: boolean;
   /** Where the value shows: `end` by default on a horizontal bar, `below` on a vertical one. */
   valuePosition?: TrackValuePosition;
@@ -38,7 +41,7 @@ export interface TrackLook extends ValueFormat {
   header?: PartProperties;
   /** The label in its row (a `span`, the size's text and weight): the bar's look first, like a field's label. */
   labelBox?: PartProperties;
-  /** The value at the end of the label's row (shown unless indeterminate). */
+  /** The value at the end of the label's row (shown unless indeterminate, or `showValue` puts it by the bar). */
   headerValueBox?: PartProperties;
   /** The box around the bar and its value (and its hidden inputs). */
   container?: PartProperties;

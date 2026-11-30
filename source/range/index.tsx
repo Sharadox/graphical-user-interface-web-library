@@ -9,7 +9,7 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
  * a drag follows it, the keyboard moves the focused one (arrows by `step`, Page Up and Page Down by a tenth, Home and
  * End), and neither passes the other. `value` or `defaultValue` (the whole range by default), `onChange`, and hidden
  * inputs `<name>-low` and `<name>-high` for forms. Its label shows above it like a field's, with "low – high" at the
- * end of its row (`hideLabel` hides the row from sight); `showValue` shows it beside or inside the track too.
+ * end of its row (`hideLabel` hides the row from sight); `showValue` shows it beside or inside the track instead (the value shows once).
  *
  * It builds on Box: every base property goes to the track and wins over its defaults, but `prefix`, `suffix` and `icon`;
  * every `aria-*` goes to both sliders. Parts as `Progress`'s: `column`, `header`, `labelBox`, `headerValueBox`, `container`, `fill`, `thumb` (each of the two),
