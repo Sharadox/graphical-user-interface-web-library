@@ -5,32 +5,28 @@
   max-inline-size: 100%;
 }
 
-// Its modules: strokes in its color (its text's, on a fill the fill's text), each module drawn by the stroke's caps.
+// Its modules: shapes filled in its color (its text's, on a fill the fill's text).
 :where(.modules) {
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1;
+  fill: currentcolor;
+  stroke: none;
 }
 
-// The corner style shows one shape (a brand's own corner style the rounded one): square modules, rows' runs with
-// round ends, or a circle per module.
+// The corner style shows one shape (a brand's own corner style the rounded one): sharp corners, outside corners
+// rounded by a quarter of a module, or by half of one.
 :where(.modules [data-module-shape="square"]) {
   display: var(--icon-corner-square);
-  stroke-linecap: square;
   shape-rendering: crispEdges;
 }
 
 :where(.modules [data-module-shape="rounded"]) {
   display: var(--icon-corner-rounded);
-  stroke-linecap: round;
 }
 
 :where(.modules [data-module-shape="circle"]) {
   display: var(--icon-corner-circle);
-  stroke-linecap: round;
 }
 
 // The center: square, over the hole in the modules.
