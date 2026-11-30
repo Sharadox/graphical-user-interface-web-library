@@ -16,7 +16,11 @@ export interface ChartLook extends ValueFormat {
   /** Shows the legend (on by default where there is more than one series, and on pies). */
   legend?: boolean;
   legendPosition?: ChartLegendPosition;
-  /** Each mark (a slice, a bar, a point): filled by default, in its series' color. */
+  /**
+   * Each mark (a slice, a bar, a point, an area), in its series' color: filled on a filled chart, else transparent in
+   * its color's pressed tint, only the one hovered or reached filling (a line chart's points stay filled, its areas
+   * transparent). Its properties win.
+   */
   mark?: PartProperties;
   /** The legend's list. */
   legendBox?: PartProperties;

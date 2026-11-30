@@ -9,10 +9,9 @@
   stroke-linecap: round;
 }
 
-// The area under it in its see-through tint.
+// The area under it is a mark too: a box drawn in SVG, transparent in its series' pressed tint on every variant.
 .area {
-  fill: var(--current-transparent-color);
-  stroke: none;
+  @include chart-mark.mark;
 }
 
 // A point is a box drawn in SVG. A plain class, so this beats the box's own zero-weight values whichever style sheet

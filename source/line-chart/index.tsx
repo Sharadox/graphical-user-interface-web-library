@@ -16,7 +16,7 @@ const short = (number: number) => Number(number.toFixed(2));
 /**
  * A line chart: a line per series through its value in each category (each in the middle of its band, from the right
  * in right-to-left text), with a point on each value (only while hovered or reached without `points`) and, with
- * `area`, the area down to the baseline in its color's see-through tint. Each series in its own color or the palette's
+ * `area`, the area down to the baseline in its color's pressed see-through tint (a mark too, never filled). Each series in its own color or the palette's
  * next (`CHART_PALETTE`, from the chart's color on). Axes with the categories and round values and a grid by default;
  * hovering a point or reaching it with the keyboard shows its category, series and value in a tip; a legend names the
  * series where there is more than one; screen readers get every value in a table. Values read as plain numbers, or as
@@ -24,8 +24,9 @@ const short = (number: number) => Number(number.toFixed(2));
  * welcome.
  *
  * It builds on Box: every base property goes to its figure (outlined index medium, padded 16) and wins over its
- * defaults. Its parts, each with every base property after the figure's look: `mark` (each point: filled by default,
- * in its series' color), `legendBox`, `legendItem` and `bubble` (the tip).
+ * defaults. Its parts, each with every base property after the figure's look: `mark` (each point,
+ * in its series' color, filled like its line on every variant; and each area, transparent in its pressed tint on every
+ * variant; see `markProperties`), `legendBox`, `legendItem` and `bubble` (the tip).
  *
  * @example
  * <LineChart label="Visits" labels={["Mon", "Tue"]} series={[{ label: "Visits", values: [120, 180] }]} area />
@@ -88,10 +89,17 @@ export function LineChart({
           className={styles.series}
         >
           {area && places.length > 0 && (
-            <path
+            <Box
+              as="path"
+              {...markProperties(
+                canvas.paint(`area-${order}`, "--chart-mark-paint"),
+                partProperties(base, mark),
+                undefined,
+              )}
+              color={colors[order]}
               data-area=""
-              className={styles.area}
               d={`M ${first.x} ${ground} L ${line.slice(2)} L ${last.x} ${ground} Z`}
+              className={classNames(styles.area, mark?.className)}
             />
           )}
           <path data-line="" className={styles.line} d={line} pathLength={1} />
@@ -101,7 +109,7 @@ export function LineChart({
               <Box
                 key={category}
                 as="circle"
-                {...markProperties(canvas.item(index), partProperties(base, mark))}
+                {...markProperties(canvas.item(index), partProperties(base, mark), "filled")}
                 color={colors[order]}
                 cx={x}
                 cy={y}

@@ -57,6 +57,21 @@ test("on its fill, the first series is the text on it (never the fill's own colo
   expect(groups.map((group) => group.getAttribute("data-color"))).toEqual(["inherit", "blue"]);
 });
 
+test("on a filled chart too, areas stay their tint and a grid shows where the values reach", () => {
+  const { container } = render(<LineChart label="Traffic" labels={labels} series={series} variant="filled" area />);
+  expect(container.querySelector("[data-area]")!.getAttribute("data-variant")).toBe("transparent");
+  expect(container.querySelectorAll("[data-grid] line").length).toBeGreaterThan(1);
+});
+
+test("the mark part reaches the areas too, and wins", () => {
+  const { container } = render(
+    <LineChart label="Traffic" labels={labels} series={series} area mark={{ colorStyle: "black", state: "enabled" }} />,
+  );
+  const area = container.querySelector("[data-area]")!;
+  expect(area.getAttribute("data-style-color")).toBe("black");
+  expect(area.getAttribute("data-state")).toBe("enabled");
+});
+
 test("a line per series through a point on each value, each series in its color", () => {
   const { container } = render(<LineChart label="Traffic" labels={labels} series={series} />);
   expect(screen.getByRole("img", { name: "Traffic" })).toBeTruthy();
@@ -81,7 +96,11 @@ test("a line per series through a point on each value, each series in its color"
   expect(number(monday!, "cx")).toBeLessThan(number(tuesday!, "cx"));
   expect(number(tuesday!, "cy")).toBeLessThan(number(wednesday!, "cy"));
   expect(number(monday!, "r")).toBeGreaterThan(0);
+  // Points are dots on their line: filled, as the line is, on every variant.
   expect(monday!.getAttribute("data-variant")).toBe("filled");
+  expect(monday!.getAttribute("data-state")).toBe("active");
+  fireEvent.pointerEnter(monday!);
+  expect(monday!.getAttribute("data-state")).toBe("hover");
   expect(container.querySelector("[data-area]")).toBeNull();
 });
 
@@ -89,6 +108,12 @@ test("an area under each line on request; points only while hovered without them
   const { container } = render(<LineChart label="Traffic" labels={labels} series={series} area points={false} />);
   const area = container.querySelector("[data-area]")!;
   expect(area.getAttribute("d")!.match(/[MLZ]/g)).toEqual(["M", "L", "L", "L", "L", "Z"]);
+  // An area is a mark: transparent, in its series' pressed tint, painted like any mark.
+  expect(area.tagName.toLowerCase()).toBe("path");
+  expect(area.getAttribute("data-variant")).toBe("transparent");
+  expect(area.getAttribute("data-state")).toBe("active");
+  expect(area.getAttribute("data-color")).toBe("index");
+  expect(area.getAttribute("data-chart-paint")).toBe("area-0");
   expect(points(container)[0]!.getAttribute("data-quiet")).toBe("");
 });
 
@@ -125,7 +150,6 @@ test("the frame and each point build on Box", () => {
 test("its style: lines in their color, areas in its tint, drawn in only where motion is welcome", () => {
   const sheet = compiledStyle("line-chart");
   expect(sheet).toMatch(/stroke: var\(--chart-line-paint, var\(--current-background-color\)\)/);
-  expect(sheet).toMatch(/fill: var\(--current-transparent-color\)/);
   expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
   expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
 });

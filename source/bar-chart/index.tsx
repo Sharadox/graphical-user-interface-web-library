@@ -20,8 +20,9 @@ import styles from "./index.module.scss";
  * `locale`. The bars grow in from the baseline where motion is welcome.
  *
  * It builds on Box: every base property goes to its figure (outlined index medium, padded 16) and wins over its
- * defaults. Its parts, each with every base property after the figure's look: `mark` (each bar: filled by default, in
- * its series' color, its corners the corner style's), `legendBox`, `legendItem` and `bubble` (the tip).
+ * defaults. Its parts, each with every base property after the figure's look: `mark` (each bar in
+ * its series' color, its corners the corner style's: filled on a filled chart, else transparent in its pressed tint,
+ * filling while hovered or reached; see `markProperties`), `legendBox`, `legendItem` and `bubble` (the tip).
  *
  * @example
  * <BarChart label="Sales" labels={["Jan", "Feb"]} series={[{ label: "Shop", values: [10, 40] }]} currency="EUR" />
@@ -101,7 +102,7 @@ export function BarChart({
         <Box
           key={index}
           as="rect"
-          {...markProperties(canvas.item(index), partProperties(base, mark))}
+          {...markProperties(canvas.item(index), partProperties(base, mark), base.variant)}
           color={colors[item.series]}
           {...box}
           data-grow={grow}
