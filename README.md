@@ -107,7 +107,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES`            | The ways a box varies, and each value's look                                                                                                                                                                   |
 | `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`, `ownProperties(caller, own)`, `defined(properties)`        | The base of every piece, and the look a piece's parts take from it                                                                                                                                             |
 | `…/glow-layer`              | `GlowLayer({ attributes, boundary? })`                                                                                               | The glow modification's layer, outside its box or inside it                                                                                                                                                    |
-| `…/spinner`                 | `Spinner({ color?, size?, className? })`                                                                                             | Eight bars lit one after another clockwise, leaving a trail                                                                                                                                                    |
+| `…/spinner`                 | `Spinner({ color?, size?, className? })`                                                                                             | The icon library's `spinner` drawn inline, its eight bars lit one after another clockwise, leaving a trail                                                                                                     |
 | `…/button`                  | `Button(properties)`                                                                                                                 | A button, or with `href` a link that looks the same (a client component)                                                                                                                                       |
 | `…/button-axis`             | `BUTTON_AXES`                                                                                                                        | Every value a button is shown in (readable on the server)                                                                                                                                                      |
 | `…/choice`                  | `Choice({ label, options (value, label, icon?), value, onChange, …look })`                                                           | A segmented choice: a radio group, one tab stop, arrow keys                                                                                                                                                    |
@@ -514,7 +514,8 @@ raises the error correction to `high` unless one is given. One image to screen r
   loading={pending}
   loadingLabel="Loading members…"
 />
-<Pagination label="Pages" count={12} previousLabel="Previous Page" nextLabel="Next Page" href={(page) => `/en/articles?page=${page}`} />
+<Pagination label="Pages" count={12} previousLabel="Previous Page" nextLabel="Next Page" firstLabel="First Page"
+  lastLabel="Last Page" href={(page) => `/en/articles?page=${page}`} />
 <EmptyState icon="users" title="No Members Yet" text="Invite someone to start." actions={<Button>Invite</Button>} />
 <Breadcrumb label="Breadcrumb" moreLabel="Show Every Page" items={[{ label: "Home", href: "/en" }, { label: "Account", href: "/en/account" }, { label: "Devices" }]} />
 <Menu items={[{ label: "Edit", icon: "pencil", onSelect: edit }, { type: "separator" }, { label: "Delete", icon: "trash", destructive: true, onSelect: remove }]}>Actions</Menu>
@@ -534,11 +535,13 @@ footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (it
   outlined index box that scrolls across on narrow screens; rows parted by lines in the line style; cells as tall as
   the size and padded like a section, so the size sets the density.
 - **`Pagination`** (`…/pagination`): `label` (the `nav`'s name), `count`, `page` / `defaultPage` (1) / `onChange?(page)`,
-  `href?(page)` (link mode; `link` for the link component) or buttons, `previousLabel`, `nextLabel`, `firstLabel?` and
-  `lastLabel?` (with them, first and last buttons), `pageLabel?(page)`, `siblings` (1), `boundaries` (1), `compact`:
+  `href?(page)` (link mode; `link` for the link component) or buttons, `previousLabel`, `nextLabel`, `firstAndLast`
+  (buttons to the first and the last page: shown by default, `false` takes them away) with `firstLabel` and
+  `lastLabel` (their names, needed while they show), `pageLabel?(page)`, `siblings` (1), `boundaries` (1), `compact`:
   `phone` (below 640 pixels, the default) | `always` | `never` (previous, `status?(page, count)` (`3 / 10`), next),
   `orientation`. The current page is active and `aria-current="page"` (on a fill, where being active looks the same,
-  also underlined); previous and next are disabled at the ends; first and last show a double chevron.
+  also underlined); previous, next, first and last are disabled at the ends; first and last show `chevron-first` and
+  `chevron-last` (a quarter turn in a column: first up, last down).
   `paginationRange(page, count, { siblings, boundaries })` gives the pages shown (`number | "ellipsis"`).
 - **`EmptyState`** (`…/empty-state`): `title` (a heading, `headingLevel` 2), `text`, `actions`, `illustration` (or
   the `icon`, drawn large); a centered outlined column, padding 32, gap 16.

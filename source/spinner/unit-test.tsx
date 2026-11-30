@@ -2,28 +2,59 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
+import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
-test("eight bars in a circle, each starting its fade one eighth later, hidden from screen readers", () => {
+test("the spinner icon's eight bars, each its own path, numbered in order, hidden from screen readers", () => {
   const { container } = render(<Spinner className="custom" />);
   const spinner = container.firstElementChild!;
   expect(spinner.getAttribute("aria-hidden")).toBe("true");
   expect(spinner.getAttribute("data-spinner")).toBe("");
   expect(spinner.className).toContain("custom");
-  const bars = [...spinner.children] as HTMLElement[];
-  expect(bars).toHaveLength(8);
-  expect(bars.map((bar) => bar.style.getPropertyValue("--spinner-bar"))).toEqual([
-    "0",
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-    "6",
-    "7",
+  // The icon library's spinner, drawn inline: the very icon, in every corner style.
+  const { container: icon } = render(<Icon name="spinner" />);
+  const svg = spinner.querySelector(":scope > svg")!;
+  expect(svg.innerHTML).toBe(icon.firstElementChild!.innerHTML);
+  // Its corner follows the current corner style like every icon's: the three versions, the page showing one.
+  const versions = [...svg.children] as SVGElement[];
+  expect(versions).toHaveLength(3);
+  expect(versions.map((version) => version.style.getPropertyValue("display"))).toEqual([
+    "var(--icon-corner-square, none)",
+    "var(--icon-corner-rounded, inline)",
+    "var(--icon-corner-circle, none)",
   ]);
+  for (const version of versions) {
+    const bars = [...version.children] as SVGElement[];
+    expect(bars).toHaveLength(8);
+    expect(bars.map((bar) => bar.style.getPropertyValue("--icon-part"))).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+    ]);
+  }
+});
+
+test("each bar lights up in turn clockwise and fades, leaving a trail; slower under reduced motion, never still", () => {
+  const sheet = compiledStyle("spinner");
+  expect(sheet).toMatch(/\.spinner\) path \{[^}]*opacity: 0\.15;/);
+  expect(sheet).toMatch(/\.spinner\) path \{[^}]*animation: trail var\(--spinner-duration\) linear infinite;/);
+  expect(sheet).toMatch(
+    /\.spinner\) path \{[^}]*animation-delay: calc\(var\(--icon-part\) \* var\(--spinner-duration\) \/ var\(--icon-parts\) - var\(--spinner-duration\)\);/,
+  );
+  expect(sheet).toMatch(/@keyframes trail \{\s*0% \{\s*opacity: 1;\s*\}\s*100% \{\s*opacity: 0\.15;/);
+  expect(sheet).toMatch(
+    /prefers-reduced-motion: reduce\) \{\s*:where\(\.spinner\) path \{\s*animation-duration: calc\(var\(--spinner-duration\) \* 2\);/,
+  );
+  // The size of the text around it.
+  expect(sheet).toMatch(/:where\(\.spinner\) \{[^}]*inline-size: 1em;[^}]*block-size: 1em;/);
 });
 
 test("takes a color and a size", () => {

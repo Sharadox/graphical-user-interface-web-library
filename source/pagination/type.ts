@@ -13,11 +13,8 @@ export interface PaginationRangeOptions {
   boundaries?: number;
 }
 
-/**
- * A pagination builds on Box: every base property reaches its `nav` and wins over its defaults; its parts take their
- * own, after its look.
- */
-export interface PaginationProperties extends Omit<BaseProperties, "onChange">, PaginationRangeOptions {
+/** Everything a pagination takes but its first and last buttons. */
+interface PaginationBaseProperties extends Omit<BaseProperties, "onChange">, PaginationRangeOptions {
   /** The navigation's name for screen readers ("Pages"). */
   label: string;
   /** How many pages there are. */
@@ -36,10 +33,6 @@ export interface PaginationProperties extends Omit<BaseProperties, "onChange">, 
   previousLabel: string;
   /** The next page button's name. */
   nextLabel: string;
-  /** With it, a button to the first page, named so. */
-  firstLabel?: string;
-  /** With it, a button to the last page, named so. */
-  lastLabel?: string;
   /** A page button's name for screen readers ("Page 3"); its number otherwise. */
   pageLabel?: (page: number) => string;
   /**
@@ -68,3 +61,27 @@ export interface PaginationProperties extends Omit<BaseProperties, "onChange">, 
   /** The compact status. */
   statusBox?: PartProperties;
 }
+
+/** First and last buttons, shown (the default): each needs its name. */
+interface WithFirstAndLast {
+  /** Buttons to the first and the last page (a chevron to a line): shown by default, `false` takes them away. */
+  firstAndLast?: true;
+  /** The first page button's name. */
+  firstLabel: string;
+  /** The last page button's name. */
+  lastLabel: string;
+}
+
+/** Without first and last buttons: no names needed. */
+interface WithoutFirstAndLast {
+  firstAndLast: false;
+  firstLabel?: string;
+  lastLabel?: string;
+}
+
+/**
+ * A pagination builds on Box: every base property reaches its `nav` and wins over its defaults; its parts take their
+ * own, after its look. Its first and last buttons show by default, named by `firstLabel` and `lastLabel`;
+ * `firstAndLast={false}` takes them (and the need for their names) away.
+ */
+export type PaginationProperties = PaginationBaseProperties & (WithFirstAndLast | WithoutFirstAndLast);

@@ -26,15 +26,6 @@
   text-underline-offset: var(--scale-4);
 }
 
-// First and last: two chevrons, overlapping by half.
-:where(.double) {
-  display: flex;
-}
-
-:where(.double) > :where(svg + svg) {
-  margin-inline-start: -0.5em;
-}
-
 :where(.ellipsis) {
   min-inline-size: var(--current-minimum-size);
   min-block-size: var(--current-minimum-size);
@@ -65,4 +56,9 @@
 // Across, previous and next point along the reading direction.
 :where(.pagination[data-orientation="horizontal"]) :where(.previous, .next, .first, .last):dir(rtl) svg {
   transform: scaleX(-1);
+}
+
+// Down a column, first points up and last down: their icons (pointing across) take a quarter turn.
+:where(.pagination[data-orientation="vertical"]) :where(.first, .last) svg {
+  rotate: 90deg;
 }
