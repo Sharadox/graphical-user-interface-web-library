@@ -93,9 +93,9 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     "transparent-active-color-rgb-alpha": "var(--transparent-hover-color-rgb-alpha)",
     "disabled-opacity": "50%",
     "line-thickness": "1px",
-    // Twice a line's thickness, outside the box with a pixel of gap, so it never covers the box.
+    // Twice a line's thickness, outside the box with a 4px gap, so it never covers the box.
     "focus-thickness": "calc(2 * var(--line-thickness))",
-    "focus-offset": "1px",
+    "focus-offset": "4px",
     "quick-duration": "0.1s",
     duration: "0.25s",
     easing: "cubic-bezier(0.22, 1, 0.36, 1)",

@@ -1,9 +1,11 @@
 "use client";
 import {
+  type FocusEvent,
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -35,6 +37,53 @@ const ICONS = new Map<string, IconName>([
 /** How many providers use each stack, kept on the stack itself, so every copy of this module counts the same. */
 const USERS = Symbol.for("@sharadox/graphical-user-interface-web-library/notification/users");
 type Stack = HTMLElement & { [USERS]?: number };
+
+/** The most notifications a stack shows at once, whatever their colors and providers. */
+const LIMIT = 5;
+/** A provider: its stack (its position, horizontal then vertical) is kept in the store's `positions`. */
+type Owner = object;
+interface Shown extends Notification {
+  owner: Owner;
+}
+/**
+ * Every notification on the page, from every provider, in the order they came (their ids count up across the page):
+ * one store for every copy of this module, so each stack counts and orders all of its notifications together.
+ */
+interface Store {
+  sequence: number;
+  shown: readonly Shown[];
+  listeners: Set<() => void>;
+  positions: WeakMap<Owner, string>;
+}
+const STORE = Symbol.for("@sharadox/graphical-user-interface-web-library/notification/store");
+const store: Store = ((globalThis as { [STORE]?: Store })[STORE] ??= {
+  sequence: 0,
+  shown: [],
+  listeners: new Set(),
+  positions: new WeakMap(),
+});
+const NONE: readonly Shown[] = [];
+
+/** Changes what is shown, keeping each stack to its limit (its oldest go first), and tells every provider. */
+function change(shown: readonly Shown[]): void {
+  const counts = new Map<string, number>();
+  const stackOf = (each: Shown) => store.positions.get(each.owner)!;
+  for (const each of shown) counts.set(stackOf(each), (counts.get(stackOf(each)) ?? 0) + 1);
+  store.shown = shown.filter((each) => {
+    const count = counts.get(stackOf(each))!;
+    counts.set(stackOf(each), count - 1);
+    return count <= LIMIT;
+  });
+  for (const listener of store.listeners) listener();
+}
+
+const subscribe = (listener: () => void) => {
+  store.listeners.add(listener);
+  return () => void store.listeners.delete(listener);
+};
+
+/** Whether a stack at this vertical position grows up from the bottom, so its newest notification comes last. */
+const fromTheBottom = (vertical: string) => vertical === "end" || vertical === "bottom";
 
 /**
  * The stack at one position over the page, which every provider's region there joins, so all their notifications
@@ -88,16 +137,22 @@ function NotificationItem({
   onDismiss,
   base,
   closeButton,
+  order,
 }: {
   base: Omit<BaseProperties, "children">;
   closeButton: PartProperties | undefined;
   notification: Notification;
+  /** Its place in its stack: by time, newest first, or newest last in a stack at the bottom. */
+  order: number;
   duration: number;
   dismissLabel: string;
   onDismiss: (id: number) => void;
 }) {
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const element = useRef<HTMLElement>(null);
+  const paused = hovered || focused;
   const presence = usePresence(!leaving);
   const error = notification.color === "error";
   useEffect(() => {
@@ -105,7 +160,11 @@ function NotificationItem({
   }, [presence.present, notification.id, onDismiss]);
   useEffect(() => {
     if (paused) return;
-    const timer = setTimeout(() => setLeaving(true), error ? duration * 2 : duration);
+    // Still under the pointer when its time comes (it came in under a pointer that hasn't moved): kept until it leaves.
+    const timer = setTimeout(
+      () => (element.current!.matches(":hover") ? setHovered(true) : setLeaving(true)),
+      error ? duration * 2 : duration,
+    );
     return () => clearTimeout(timer);
   }, [paused, error, duration]);
   const icon = ICONS.get(notification.color ?? "");
@@ -123,9 +182,15 @@ function NotificationItem({
         onAnimationEnd: presence.onAnimationEnd,
         role: error ? "alert" : "status",
         className: classNames(styles.notification, base.className),
-        onMouseEnter: () => setPaused(true),
-        onMouseLeave: () => setPaused(false),
+        style: { ...base.style, order },
+        onMouseEnter: () => setHovered(true),
+        onMouseLeave: () => setHovered(false),
+        onFocus: () => setFocused(true),
+        onBlur: (event: FocusEvent<HTMLElement>) =>
+          setFocused(event.currentTarget.contains(event.relatedTarget as Node | null)),
       })}
+      // Its own, so the timer can tell whether the pointer is still on it.
+      ref={element}
     >
       {icon && <Icon name={icon} />}
       <p className={styles.message}>{notification.message}</p>
@@ -149,14 +214,16 @@ function NotificationItem({
  * Each is an outlined card in its color, any of the interface's (`notify("Saved.", "success")`, `"red"`, `"brand"`…;
  * index when none is given), in the active state, with the active tint of every outlined piece under the glass blur.
  * The role colors show their icon (`success`, `information`, `warn`, `error`); any other color, and none, shows none.
- * At most four at once per provider, newest last, 8 apart.
+ * At most five at once in each stack, whatever their colors and providers (a sixth sends the oldest away), 8 apart, by
+ * time: a new one comes first at the top and the center, pushing the others down, and last at the bottom, pushing them
+ * up. One stays while the pointer is on it or the keyboard's focus is in it; its whole time starts again once they leave.
  *
  * Every provider's notifications at the same position share one stack (a column on the page's body, made by the
- * first provider there and removed by the last), so notifications from several providers line up one after another
+ * first provider there and removed by the last), so notifications from several providers line up together by time
  * and never overlap; each keeps its own provider's looks.
  *
- * It builds on Box: every base property reaches each notification and wins. Its parts: `region`, its column in the
- * stack, and `closeButton`, each notification's, a transparent square in its notification's color profile (color
+ * It builds on Box: every base property reaches each notification and wins. Its parts: `region`, its notifications'
+ * section in the stack (it draws no box of its own, so they line up among the others), and `closeButton`, each notification's, a transparent square in its notification's color profile (color
  * `inherit`, index), taking its notification's color, color style, corner, line, size and glass, then its own.
  *
  * @example
@@ -173,8 +240,25 @@ export function NotificationProvider({
   children,
   ...base
 }: NotificationProviderProperties) {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const next = useRef(0);
+  // Its own notifications, among every provider's in the page's store; the stack it notifies into.
+  const [owner] = useState<Owner>(() => {
+    const created = {};
+    store.positions.set(created, `${horizontal} ${vertical}`);
+    return created;
+  });
+  const all = useSyncExternalStore(
+    subscribe,
+    () => store.shown,
+    () => NONE,
+  );
+  const notifications = useMemo(() => all.filter((each) => each.owner === owner), [all, owner]);
+  // Moved: its notifications count in the new stack (making room there, oldest first). Gone: so are they.
+  useLayoutEffect(() => {
+    if (store.positions.get(owner) === `${horizontal} ${vertical}`) return;
+    store.positions.set(owner, `${horizontal} ${vertical}`);
+    change(store.shown);
+  }, [owner, horizontal, vertical]);
+  useEffect(() => () => change(store.shown.filter((each) => each.owner !== owner)), [owner]);
   // Its position's stack, joined once on the page (none on the server), left when it goes or moves.
   const taken = useRef<Stack | null>(null);
   const join = useCallback(
@@ -194,16 +278,15 @@ export function NotificationProvider({
     () => taken.current,
     () => null,
   );
-  const dismiss = useCallback((id: number) => setNotifications((all) => all.filter((item) => item.id !== id)), []);
+  const dismiss = useCallback((id: number) => change(store.shown.filter((each) => each.id !== id)), []);
   const value = useMemo<NotificationContextValue>(
     () => ({
       notify: (message, color) =>
-        setNotifications((all) =>
-          [...all, { id: ++next.current, message, ...(color !== undefined && { color }) }].slice(-4),
-        ),
+        change([...store.shown, { id: ++store.sequence, message, ...(color !== undefined && { color }), owner }]),
     }),
-    [],
+    [owner],
   );
+  const direction = fromTheBottom(vertical) ? 1 : -1;
   return (
     <NotificationContext.Provider value={value}>
       {children}
@@ -228,6 +311,7 @@ export function NotificationProvider({
                 onDismiss={dismiss}
                 base={base}
                 closeButton={closeButton}
+                order={direction * item.id}
               />
             ))}
           </Box>,

@@ -10,7 +10,7 @@ import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-li
  * The button: a `<button>`, or with `href` a link (next/link's `Link`, or the site's own `link`) that looks the same,
  * so the two can never drift apart. It builds on Box: every base property works (any variant, color, color style,
  * corner, line and size, each per breakpoint too, a prefix and a suffix section, one square icon, glass, glow,
- * layout) and wins over its defaults (outlined, index, or a `ButtonDefault` around it). Its tag stays its own, for the keyboard. While `loading` it
+ * layout) and wins over its defaults (outlined, index; a submit button filled, brand; or a `ButtonDefault` around it). Its tag stays its own, for the keyboard. While `loading` it
  * shows the spinner, is marked busy and ignores clicks, so an action never runs twice; a set `active` state (the
  * current page, say) ignores them too, while a `chosen` one (a tab, an option, a day) shows the same active look and
  * still takes clicks and focus; disabled, a link loses its address. It is a client component (it handles
@@ -49,9 +49,11 @@ export function Button(properties: ButtonProperties) {
     if (ignored) event.preventDefault();
     else (onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined)?.(event);
   };
+  // A form's submit button is its main action: filled in brand, unless the piece around it or the caller says otherwise.
+  const submit = type === "submit";
   const box = {
-    variant: "outlined" as const,
-    color: "index",
+    variant: submit ? ("filled" as const) : ("outlined" as const),
+    color: submit ? "brand" : "index",
     ...defined(inherited),
     ...defined(base),
     interactive: true,

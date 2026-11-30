@@ -38,6 +38,11 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-text-clip": "border-box",
   "box-border-paint": "none",
   "box-border-gradient-weight": "0%",
+  // The line between its sections (prefix | content | suffix).
+  "box-separator-thickness": "0px",
+  "box-separator-color": "transparent",
+  "box-separator-paint": "none",
+  "box-separator-gradient-weight": "0%",
   "box-ring-display": "none",
   "box-backdrop": "none",
   "box-glow-paint": "none",
@@ -78,6 +83,13 @@ const UNBORDERED: AxisDeclarations = {
   "box-border-gradient-weight": "0%",
   "box-ring-display": "none",
 };
+/** No line between sections: only their space parts them. */
+const UNSEPARATED: AxisDeclarations = {
+  "box-separator-thickness": "0px",
+  "box-separator-color": "transparent",
+  "box-separator-paint": "none",
+  "box-separator-gradient-weight": "0%",
+};
 /**
  * A background in a transparent color, or its gradient (whose flat color then hides), and the state's text; with a
  * background now, it is glass.
@@ -108,8 +120,13 @@ const tinted = (bordered: boolean) => ({
           "box-border-paint": "var(--current-transparent-color-gradient, none)",
           "box-border-gradient-weight": "var(--current-color-gradient-weight)",
           "box-ring-display": "var(--current-color-gradient-display)",
+          // Its sections are parted like its edge: by its border.
+          "box-separator-thickness": "var(--line-thickness)",
+          "box-separator-color": "var(--current-border-color)",
+          "box-separator-paint": "var(--current-transparent-color-gradient, none)",
+          "box-separator-gradient-weight": "var(--current-color-gradient-weight)",
         }
-      : UNBORDERED),
+      : { ...UNBORDERED, ...UNSEPARATED }),
     "box-backdrop": "none",
   },
   hover: tint("hover"),
@@ -134,6 +151,11 @@ export const VARIANT_AXIS: Axis = {
         "box-text-fill": "currentcolor",
         "box-text-clip": "border-box",
         ...UNBORDERED,
+        // A line in its text's color parts its sections, in place of the edge's padding there (no size added).
+        "box-separator-thickness": "var(--line-thickness)",
+        "box-separator-color": "var(--current-on-color)",
+        "box-separator-paint": "none",
+        "box-separator-gradient-weight": "0%",
         "box-backdrop": "none",
       },
       // Filled never changes when hovered or pressed: only the hand cursor shows it can be clicked.
@@ -161,6 +183,7 @@ export const VARIANT_AXIS: Axis = {
         "box-background-image": "none",
         ...PAINTED_TEXT,
         ...UNBORDERED,
+        ...UNSEPARATED,
         "box-backdrop": "none",
       },
       hover: { "box-text-color": "var(--current-hover-color)" },

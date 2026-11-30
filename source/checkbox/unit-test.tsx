@@ -14,7 +14,7 @@ test("a native checkbox named by its label, drawn outlined, checked or not: only
   expect(input.getAttribute("name")).toBe("remember");
   expect(mark(input).getAttribute("data-variant")).toBe("outlined");
   expect(mark(input).getAttribute("data-color")).toBe("index");
-  expect(mark(input).getAttribute("data-size")).toBe("medium");
+  expect(mark(input).getAttribute("data-size")).toBe("small");
   // A drawn control: it follows the pointer, in the interface's corner and line.
   expect(mark(input).getAttribute("data-state")).toBe("index");
   expect(mark(input).hasAttribute("data-style-corner")).toBe(false);

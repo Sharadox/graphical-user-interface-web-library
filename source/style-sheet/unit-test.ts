@@ -19,6 +19,31 @@ const inBreakpoint = (width: number, fragment: string) => {
 };
 const SCOPE = ":root,[data-style-color],[data-style-color-640],[data-style-color-960],[data-style-color-1280]";
 
+test("scrollbars, the page's and every scrolling box's: a thumb in the foreground's border color, no background, a line on the inner edge", () => {
+  // Chromium and Safari draw the WebKit scrollbar, with its line; only browsers without it take the standard properties
+  // (in Chromium they would switch the WebKit scrollbar off).
+  expect(sheet).toContain(
+    "@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--foreground-border-color) transparent}}",
+  );
+  expect(rule(sheet, "::-webkit-scrollbar")).toEqual([
+    "width:var(--scale-8)",
+    "height:var(--scale-8)",
+    "background:transparent",
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-track")).toEqual(["background:transparent"]);
+  expect(rule(sheet, "::-webkit-scrollbar-track:vertical")).toEqual([
+    "border-inline-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-track:horizontal")).toEqual([
+    "border-block-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-thumb")).toEqual([
+    "background:var(--foreground-border-color)",
+    "border-radius:var(--corner-radius)",
+  ]);
+  expect(rule(sheet, "::-webkit-scrollbar-corner")).toEqual(["background:transparent"]);
+});
+
 test("shared values, the scale, sizes, corners and lines sit once on the root", () => {
   const root = rule(sheet, ":root");
   expect(root).toEqual(
@@ -371,6 +396,31 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
   expect(noBackgroundPressed.join(";")).not.toMatch(/transparent-active-color|blur/);
   expect(sheet).toContain('@property --box-inline{syntax:"*";inherits:false;initial-value:0}');
   expect(inBreakpoint(960, '[data-interactive][data-state="hover"][data-variant-960="filled"]{')).toBe(true);
+});
+
+test("the line between sections: outlined in its border's look, filled in its fill's text color, none on the others", () => {
+  expect(rule(sheet, '[data-variant="outlined"]')).toEqual(
+    expect.arrayContaining([
+      "--box-separator-thickness:var(--line-thickness)",
+      "--box-separator-color:var(--current-border-color)",
+      "--box-separator-paint:var(--current-transparent-color-gradient, none)",
+      "--box-separator-gradient-weight:var(--current-color-gradient-weight)",
+    ]),
+  );
+  expect(rule(sheet, '[data-variant="filled"]')).toEqual(
+    expect.arrayContaining([
+      "--box-separator-thickness:var(--line-thickness)",
+      "--box-separator-color:var(--current-on-color)",
+      "--box-separator-paint:none",
+      "--box-separator-gradient-weight:0%",
+    ]),
+  );
+  for (const variant of ["transparent", "no-background", "inline"])
+    expect(rule(sheet, `[data-variant="${variant}"]`)).toEqual(
+      expect.arrayContaining(["--box-separator-thickness:0px", "--box-separator-color:transparent"]),
+    );
+  expect(sheet).toContain('@property --box-separator-thickness{syntax:"*";inherits:false;initial-value:0px}');
+  expect(sheet).toContain('@property --box-separator-color{syntax:"*";inherits:false;initial-value:transparent}');
 });
 
 test("direction, alignment, gap and padding are values of the box too", () => {

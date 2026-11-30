@@ -50,25 +50,26 @@
   justify-content: end;
 }
 
-// A provider's column of notifications (a box: its direction, gap and defaults are its own properties), as wide as a
-// notification, never wider than the screen.
+// A provider's region draws no box of its own: its notifications line up in the stack itself, among every other
+// provider's there, in the order they came (each one's own `order`, set by time), and the stack's gap stays between
+// notifications only.
 :where(.region) {
-  inline-size: min(360px, 100%);
-  pointer-events: none;
+  display: contents;
 }
 
-// Without notifications it takes no room, so the stack's gap stays between notifications only.
-.region:empty {
-  display: none;
-}
-
-// Its background and glass are those of every box in its variant and state.
+// As wide as 360, never wider than the screen. Its background and glass are those of every box in its variant and
+// state.
 .notification {
-  inline-size: 100%;
+  inline-size: min(360px, 100%);
   pointer-events: auto;
   --presence-translate: 0 calc(-1 * var(--scale-8));
 
   @include presence.presence;
+}
+
+// At the bottom, a notification comes up from below, the way the stack grows there.
+:where(.stack[data-vertical="end"], .stack[data-vertical="bottom"]) .notification {
+  --presence-translate: 0 var(--scale-8);
 }
 
 :where(.message) {

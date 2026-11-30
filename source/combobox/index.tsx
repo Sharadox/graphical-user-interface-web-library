@@ -34,7 +34,7 @@ export function matches(label: string, typed: string): boolean {
  * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
  * its defaults (outlined, index or the error color, the chevron suffix). Its parts: `listbox`, the options list's own
  * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first: the list its
- * field's variant too (a filled red combobox opens a filled red list), following the pointer (`index`). The field box
+ * field's variant too (a filled red combobox opens a filled red list), active like every floating panel. The field box
  * looks pressed (`active`) while its list is open.
  *
  * @example
@@ -165,8 +165,7 @@ export function Combobox(properties: ComboboxProperties) {
             {children}
           </Box>
           <Listbox
-            // Its field's look (variant, color, corner, line, size, glass), following the pointer; its own win.
-            state="index"
+            // Its field's look (variant, color, corner, line, size, glass), active like every floating panel; its own win.
             variant={base.variant}
             {...partProperties(base, listbox)}
             option={{ ...listbox?.option, ...option }}

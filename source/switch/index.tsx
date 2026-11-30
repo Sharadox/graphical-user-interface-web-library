@@ -8,7 +8,7 @@ import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-li
 import styles from "./index.module.scss";
 
 /**
- * An on/off switch beside its label: a track (outlined and small, or the variant and size given, on or off) whose
+ * An on/off switch beside its label: a track (outlined and small, or the variant and size given, on or off; active while on) whose
  * thumb glides to its end when on.
  * A change shows at once: while an asynchronous `onChange` runs the thumb holds a spinner and clicks are ignored, and
  * if it answers `false` the switch flips back.
@@ -77,8 +77,18 @@ export function Switch(properties: SwitchProperties) {
         variant="outlined"
         color="index"
         size="small"
-        state={disabled ? "disabled" : "index"}
         {...defined(base)}
+        // Left to the pointer (no state, or `index`): it turns when hovered and pressed, and is active while on, like
+        // a checked mark (disabled when it is). Any other state passed stays.
+        state={
+          base.state !== undefined && base.state !== "index"
+            ? base.state
+            : disabled
+              ? "disabled"
+              : current
+                ? "active"
+                : "index"
+        }
         // It turns with its button: hovering or pressing the words turns the track as well.
         data-follow-pressable=""
         className={classNames(styles.track, base.className)}

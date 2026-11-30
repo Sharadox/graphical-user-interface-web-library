@@ -2,6 +2,18 @@
 
 ## 0.2.0
 
+- Submit buttons are filled in brand. One scrollbar style everywhere (thumb and inner line in the foreground border
+  color, no background), from the interface's style sheet. Filled boxes part their sections with a line in their
+  text color. The keyboard ring is 4px away. Checkboxes and radios are small; a switch that is on is active; a
+  choice's options are transparent.
+- Floating panels (select and combobox lists, the date picker's panel) take their field's look in the active state,
+  with no glass background of their own; the dialog is outlined and active, its close button transparent; a tip's
+  button is active while its tip is open. The time selector is centered, its 12-hour switch small; long options grow
+  with their wrapped lines.
+- Notifications share one store: ordered by time (newest first at the top and the center, last at the bottom), five
+  per stack whatever their colors, kept while hovered or focused. The navigation bar is a box like any other (outlined,
+  foreground, active by default), its only line the one parting it from the page; opening its phone menu keeps the
+  page's scrollbar room.
 - Notifications: `notify(message, color?)` takes any color (success, information, warn and error keep their icons;
   `tone` and `"plain"` are gone: leave the color out for index). Every provider's notifications at one position share
   one stack (`data-notification-stack`), so they never overlap; padding 8, gap 8, 16 from the page's edges and the

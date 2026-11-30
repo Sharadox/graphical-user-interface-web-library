@@ -46,12 +46,17 @@
   );
   // Sections hold the edge's padding themselves (only an outlined box's border stays outside them).
   --section-minimum-size: calc(var(--box-minimum-size) - 2 * var(--box-border-thickness));
-  // Sections are parted like the box's edge: by a border on outlined boxes, by as much space on the others.
-  --section-border-thickness: var(--box-border-thickness);
-  --section-border-color: var(--box-border-color);
-  --section-border-paint: var(--box-border-paint);
-  --section-border-gradient-weight: var(--box-border-gradient-weight);
+  // Sections are parted by the box's separator: a line like the border on outlined boxes, in the text's color on filled
+  // ones, only the edge's space on the others.
+  --section-border-thickness: var(--box-separator-thickness);
+  --section-border-color: var(--box-separator-color);
+  --section-border-paint: var(--box-separator-paint);
+  --section-border-gradient-weight: var(--box-separator-gradient-weight);
+  --section-outer-border-thickness: var(--box-border-thickness);
   --section-edge: calc(var(--box-edge-thickness) - var(--box-border-thickness));
+  // How much of a section's edge the line takes where it parts it: none on outlined (its border is the edge), all of
+  // it on filled (no border, its edge is padding), so a line never adds size.
+  --section-separator-room: calc(var(--box-separator-thickness) - var(--box-border-thickness));
   // The side the box's direction leads from (1 there, 0 elsewhere), so the lines part sections on the right side.
   --section-leading-inline-start: var(--box-leading-inline-start);
   --section-leading-inline-end: var(--box-leading-inline-end);
@@ -262,6 +267,10 @@
     calc(var(--section-border-thickness) * var(--section-leading-block-start));
   border-inline-width: calc(var(--section-border-thickness) * var(--section-leading-inline-end))
     calc(var(--section-border-thickness) * var(--section-leading-inline-start));
+  --section-room-block-start: calc(var(--section-separator-room) * var(--section-leading-block-end));
+  --section-room-block-end: calc(var(--section-separator-room) * var(--section-leading-block-start));
+  --section-room-inline-start: calc(var(--section-separator-room) * var(--section-leading-inline-end));
+  --section-room-inline-end: calc(var(--section-separator-room) * var(--section-leading-inline-start));
   @include gradient-line.painted(
     var(--section-border-color),
     var(--section-border-paint),
@@ -276,6 +285,10 @@
     calc(var(--section-border-thickness) * var(--section-leading-block-end));
   border-inline-width: calc(var(--section-border-thickness) * var(--section-leading-inline-start))
     calc(var(--section-border-thickness) * var(--section-leading-inline-end));
+  --section-room-block-start: calc(var(--section-separator-room) * var(--section-leading-block-start));
+  --section-room-block-end: calc(var(--section-separator-room) * var(--section-leading-block-end));
+  --section-room-inline-start: calc(var(--section-separator-room) * var(--section-leading-inline-start));
+  --section-room-inline-end: calc(var(--section-separator-room) * var(--section-leading-inline-end));
   @include gradient-line.painted(
     var(--section-border-color),
     var(--section-border-paint),
@@ -283,7 +296,8 @@
   );
 }
 
-// A prefix or a suffix pads by the edge on every side, the one parting it from the content included.
+// A prefix or a suffix pads by the edge on every side, the one parting it from the content included, less the room its
+// line takes there (`--section-room-*`, set by the prefix's and the suffix's rules above).
 :where(.section) {
   box-sizing: border-box;
   display: flex;
@@ -294,10 +308,14 @@
   align-self: stretch;
   min-block-size: var(--section-minimum-size);
   min-inline-size: var(--section-minimum-size);
-  --control-padding-block-start: calc(var(--section-box-padding) + var(--section-edge));
-  --control-padding-block-end: calc(var(--section-box-padding) + var(--section-edge));
-  --control-padding-inline-start: calc(var(--section-box-padding) + var(--section-edge));
-  --control-padding-inline-end: calc(var(--section-box-padding) + var(--section-edge));
+  --control-padding-block-start: calc(
+    var(--section-box-padding) + var(--section-edge) - var(--section-room-block-start)
+  );
+  --control-padding-block-end: calc(var(--section-box-padding) + var(--section-edge) - var(--section-room-block-end));
+  --control-padding-inline-start: calc(
+    var(--section-box-padding) + var(--section-edge) - var(--section-room-inline-start)
+  );
+  --control-padding-inline-end: calc(var(--section-box-padding) + var(--section-edge) - var(--section-room-inline-end));
   padding-block: var(--control-padding-block-start) var(--control-padding-block-end);
   padding-inline: var(--control-padding-inline-start) var(--control-padding-inline-end);
   transition: opacity var(--quick-duration) var(--easing);
@@ -349,7 +367,7 @@
 // The section passes down the box's corner inside its border: a control that is a box itself (a Button) would read
 // its own values.
 :where(.content, .section) {
-  --control-radius: max(0px, calc(var(--corner-radius) - var(--section-border-thickness)));
+  --control-radius: max(0px, calc(var(--corner-radius) - var(--section-outer-border-thickness)));
 }
 
 :where(.box > :is(.content, .section) > :is(input, textarea, select, button):not(.box)) {

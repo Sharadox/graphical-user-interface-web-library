@@ -298,10 +298,52 @@ test("the edge is a border on outlined boxes and padding on the others, around t
   expect(box).toMatch(
     /\[data-section=prefix\]\)[^{]*\{[^}]*border-style: var\(--line-style\);[^}]*border-color: var\(--section-border-color\)/,
   );
-  // A prefix and a suffix pad by the edge on every side, the one parting them from the content included.
-  expect(box).toMatch(
-    /\.section\)[^{]*\{[^}]*--control-padding-block-start: calc\(var\(--section-box-padding\) \+ var\(--section-edge\)\);[^}]*--control-padding-inline-end: calc\(var\(--section-box-padding\) \+ var\(--section-edge\)\)/,
+  // A prefix and a suffix pad by the edge on every side, the one parting them from the content too, less the room
+  // the line between them takes there (a filled box's line replaces its edge's padding, so it adds no size).
+  expect(box.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")")).toMatch(
+    /\.section\)[^{]*\{[^}]*--control-padding-block-start: calc\(var\(--section-box-padding\) \+ var\(--section-edge\) - var\(--section-room-block-start\)\);[^}]*--control-padding-inline-end: calc\(var\(--section-box-padding\) \+ var\(--section-edge\) - var\(--section-room-inline-end\)\)/,
   );
+});
+
+test("the line between sections is the box's separator: outlined's border, filled's text color, in the edge's place", () => {
+  const box = css().replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+  expect(box).toContain("--section-border-thickness: var(--box-separator-thickness);");
+  expect(box).toContain("--section-border-color: var(--box-separator-color);");
+  expect(box).toContain("--section-border-paint: var(--box-separator-paint);");
+  expect(box).toContain("--section-border-gradient-weight: var(--box-separator-gradient-weight);");
+  // The part of the edge the line takes: none on outlined (its border is the edge), all of it on filled.
+  expect(box).toContain(
+    "--section-separator-room: calc(var(--box-separator-thickness) - var(--box-border-thickness));",
+  );
+  const room = (side: string, leading: string) =>
+    `--section-room-${side}: calc(var(--section-separator-room) * var(--section-leading-${leading}));`;
+  // A prefix's line is on the side away from where the direction leads, a suffix's toward it.
+  expect(box).toMatch(
+    new RegExp(
+      `\\[data-section=prefix\\]\\) \\{[^}]*${[
+        room("block-start", "block-end"),
+        room("block-end", "block-start"),
+        room("inline-start", "inline-end"),
+        room("inline-end", "inline-start"),
+      ]
+        .join(" ")
+        .replace(/[()*+]/g, "\\$&")}`,
+    ),
+  );
+  expect(box).toMatch(
+    new RegExp(
+      `\\[data-section=suffix\\]\\) \\{[^}]*${[
+        room("block-start", "block-start"),
+        room("block-end", "block-end"),
+        room("inline-start", "inline-start"),
+        room("inline-end", "inline-end"),
+      ]
+        .join(" ")
+        .replace(/[()*+]/g, "\\$&")}`,
+    ),
+  );
+  // A control's corners follow the box's own border, not the line between sections.
+  expect(box).toContain("--section-outer-border-thickness: var(--box-border-thickness);");
 });
 
 test("the elements inside a section sit 8 pixels apart, 4 in running text, where the sections also sit 4 from the text; a gap given wins", () => {
@@ -390,7 +432,7 @@ test("a control alone in a section fills it to the box's edge, taking the sectio
   // The radius comes from the section (the box's corner inside its border): a control that is a box itself (a
   // Button) would read its own values otherwise.
   expect(box).toMatch(
-    /\.content, \.section\) \{\s*--control-radius: max\(0px, calc\(var\(--corner-radius\) - var\(--section-border-thickness\)\)\);/,
+    /\.content, \.section\) \{\s*--control-radius: max\(0px, calc\(var\(--corner-radius\) - var\(--section-outer-border-thickness\)\)\);/,
   );
   // A control beside others (an icon) takes none of the browser's padding.
   expect(box).toMatch(
@@ -477,8 +519,8 @@ test("where a background clips to a border's dots and dashes, a gradient color's
     /:where\(\.box\)::after \{ border-color: color-mix\(in srgb, transparent 100%, transparent\); background: var\(--ring-paint\) border-box; background-clip: border-area; border-style: var\(--line-style\); mask: none; opacity: 1; \}/,
   );
   // The lines between sections take the box's gradient the same way, where it's drawn.
-  expect(sheet).toMatch(/--section-border-paint: var\(--box-border-paint\);/);
-  expect(sheet).toMatch(/--section-border-gradient-weight: var\(--box-border-gradient-weight\);/);
+  expect(sheet).toMatch(/--section-border-paint: var\(--box-separator-paint\);/);
+  expect(sheet).toMatch(/--section-border-gradient-weight: var\(--box-separator-gradient-weight\);/);
   for (const section of ["prefix", "suffix"])
     expect(supported).toContain(
       `:where(.box) > :where([data-section=${section}]) { border-color: color-mix(in srgb, transparent var(--section-border-gradient-weight), var(--section-border-color)); background: var(--section-border-paint) border-box; background-clip: border-area; }`,

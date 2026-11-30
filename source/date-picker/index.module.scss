@@ -44,15 +44,14 @@
   opacity: 0.6;
 }
 
-// Under the field (above it without room below), in the top layer, glass.
+// Under the field (above it without room below), in the top layer. Its background and glass are its variant's, in its
+// state (active by default), like every box's.
 .panel {
   @include top-layer.panel;
 
   margin-block: var(--scale-4);
   inline-size: max-content;
   max-inline-size: calc(100vw - 2 * var(--scale-16));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
   --presence-translate: 0 calc(-1 * var(--scale-4));
 
   @include presence.presence;
@@ -70,11 +69,6 @@
     max-block-size: calc(100dvh - 2 * var(--scale-8));
     overflow-y: auto;
   }
-}
-
-// Unless it is filled, a nearly opaque background behind the glass, so what is in it reads.
-.frosted {
-  background: rgb(var(--background-color-rgb) / 90%);
 }
 
 // As wide as a week of days and their gaps in every view (days, months, years), so it never jumps.
@@ -140,9 +134,12 @@
   overflow-y: auto;
   // Room for the keyboard's ring, drawn outside the focused year, which the scrolling would cut.
   padding: calc(var(--focus-offset) + var(--focus-thickness));
-  scrollbar-width: thin;
-  scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;
+}
+
+// The time takes the room left beside the calendar (or the whole row under it), its columns and switch centered in it.
+:where(.time) {
+  flex: 1 1 auto;
 }
 
 // The time's columns scroll on their own, as tall as seven options 4px apart.
@@ -157,8 +154,6 @@
   overflow-y: auto;
   // Room for the keyboard's ring, drawn outside the focused option, which the scrolling would cut.
   padding: calc(var(--focus-offset) + var(--focus-thickness));
-  scrollbar-width: thin;
-  scrollbar-color: var(--foreground-border-color) transparent;
   overscroll-behavior: contain;
 }
 
