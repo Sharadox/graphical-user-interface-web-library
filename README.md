@@ -299,8 +299,8 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   room), take their color down to their index-colored children (`data-index-inherits`), write running text in
   middleground when index, sit over a backdrop like the bar's (the background's 15% tint and the glass blur) and leave
   as they came (only the panel and backdrop fade). The phone menu wears the bar's look, padded 16 above and a side.
-- **Scrollbars:** the page always shows its scrollbar (track line and up/down buttons), the thumb 4px from the line and
-  the edge.
+- **Scrollbars:** the page always shows its scrollbar (its line and up/down buttons), even with nothing to scroll (the
+  line is the scrollbar's own edge, always drawn), the thumb 4px from the line and the edge.
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.

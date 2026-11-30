@@ -34,12 +34,17 @@ test("scrollbars, the page's and every scrolling box's: a thumb in the foregroun
     "background:transparent",
   ]);
   expect(rule(sheet, "::-webkit-scrollbar-track")).toEqual(["background:transparent"]);
-  expect(rule(sheet, "::-webkit-scrollbar-track:vertical")).toEqual([
+  // The line is the scrollbar's own edge, not its track's or its buttons': a scrollbar with nothing to scroll (the page
+  // always shows one) draws no track in every browser, but it is always drawn itself, so its line always shows, along
+  // its whole length, past the buttons.
+  expect(rule(sheet, "::-webkit-scrollbar:vertical")).toEqual([
     "border-inline-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
   ]);
-  expect(rule(sheet, "::-webkit-scrollbar-track:horizontal")).toEqual([
+  expect(rule(sheet, "::-webkit-scrollbar:horizontal")).toEqual([
     "border-block-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
   ]);
+  expect(sheet).not.toContain("::-webkit-scrollbar-track:vertical{");
+  expect(sheet).not.toContain("::-webkit-scrollbar-track:horizontal{");
   // The thumb keeps 4px from the line, from the page's edge and from the buttons: a see-through border it doesn't paint.
   expect(rule(sheet, "::-webkit-scrollbar-thumb")).toEqual([
     "background:var(--foreground-border-color)",
@@ -63,12 +68,10 @@ test("scrollbars, the page's and every scrolling box's: a thumb in the foregroun
   ]);
   expect(rule(sheet, "::-webkit-scrollbar-button:single-button:vertical")).toEqual([
     "height:var(--scale-16)",
-    "border-inline-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
     "background-size:var(--scale-8) var(--scale-4)",
   ]);
   expect(rule(sheet, "::-webkit-scrollbar-button:single-button:horizontal")).toEqual([
     "width:var(--scale-16)",
-    "border-block-start:var(--line-thickness) var(--line-style) var(--foreground-border-color)",
     "background-size:var(--scale-4) var(--scale-8)",
   ]);
   const triangle = (from: string, at: string) =>

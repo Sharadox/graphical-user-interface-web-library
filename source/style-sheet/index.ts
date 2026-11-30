@@ -238,7 +238,7 @@ const INHERITING: Declarations = [
   ...SOURCES.map((source) => `--inherited-${source}:inherit`),
 ];
 
-/** The line a scrollbar's track draws on the edge toward the content, in the foreground's border color. */
+/** The line a scrollbar draws on its edge toward the content, in the foreground's border color. */
 const SCROLLBAR_LINE = "var(--line-thickness) var(--line-style) var(--foreground-border-color)";
 
 /** A small triangle in the thumb's color: a right-angled wedge from its tip at `at`, opening toward `from` + 45deg. */
@@ -252,11 +252,12 @@ const SCROLLBAR_THICKNESS = "calc(var(--scale-16) + var(--line-thickness))";
 const SCROLLBAR_THUMB_GAP = "calc(var(--scale-4) + var(--line-thickness))";
 
 /**
- * The page's scrollbars and every scrolling box's, in one place: no background, the thumb and a line on the track's
- * inner edge in the foreground's border color, in each scope's color style. The page always shows its scrollbar (its
- * line too), even with nothing to scroll. Chromium and Safari draw the WebKit scrollbar (which the standard properties
- * would switch off in Chromium): the thumb 4px from the line, the page's edge and the buttons, and a button at each
- * end with a small triangle in the thumb's color, the line running past it. The others take the standard properties
+ * The page's scrollbars and every scrolling box's, in one place: no background, the thumb and a line on the
+ * scrollbar's inner edge in the foreground's border color, in each scope's color style. The page always shows its
+ * scrollbar (its line too), even with nothing to scroll: the line is the scrollbar's own edge, which is always drawn,
+ * not its track's, which isn't when there is nothing to scroll. Chromium and Safari draw the WebKit scrollbar (which
+ * the standard properties would switch off in Chromium): the thumb 4px from the line, the page's edge and the buttons,
+ * and a button at each end with a small triangle in the thumb's color, the line running past it. The others take the standard properties
  * (thin, the thumb's color), which draw no buttons, line or gaps.
  */
 const SCROLLBAR_RULES = [
@@ -269,8 +270,9 @@ const SCROLLBAR_RULES = [
     "background:transparent",
   ]),
   block("::-webkit-scrollbar-track", ["background:transparent"]),
-  block("::-webkit-scrollbar-track:vertical", [`border-inline-start:${SCROLLBAR_LINE}`]),
-  block("::-webkit-scrollbar-track:horizontal", [`border-block-start:${SCROLLBAR_LINE}`]),
+  // The line is the scrollbar's own edge: with nothing to scroll a scrollbar draws no track, but always itself.
+  block("::-webkit-scrollbar:vertical", [`border-inline-start:${SCROLLBAR_LINE}`]),
+  block("::-webkit-scrollbar:horizontal", [`border-block-start:${SCROLLBAR_LINE}`]),
   block("::-webkit-scrollbar-thumb", [
     "background:var(--foreground-border-color)",
     "background-clip:padding-box",
@@ -289,12 +291,10 @@ const SCROLLBAR_RULES = [
   ]),
   block("::-webkit-scrollbar-button:single-button:vertical", [
     "height:var(--scale-16)",
-    `border-inline-start:${SCROLLBAR_LINE}`,
     "background-size:var(--scale-8) var(--scale-4)",
   ]),
   block("::-webkit-scrollbar-button:single-button:horizontal", [
     "width:var(--scale-16)",
-    `border-block-start:${SCROLLBAR_LINE}`,
     "background-size:var(--scale-4) var(--scale-8)",
   ]),
   block("::-webkit-scrollbar-button:single-button:vertical:decrement", [SCROLLBAR_TRIANGLE("135deg", "50% 0")]),
