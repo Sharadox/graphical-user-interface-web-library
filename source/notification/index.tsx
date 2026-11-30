@@ -54,6 +54,8 @@ interface Store {
   shown: readonly Shown[];
   listeners: Set<() => void>;
   positions: WeakMap<Owner, string>;
+  /** The notifications under the pointer or holding the keyboard's focus: while any is, none on the page leaves. */
+  held: Set<object>;
 }
 const STORE = Symbol.for("@sharadox/graphical-user-interface-web-library/notification/store");
 const store: Store = ((globalThis as { [STORE]?: Store })[STORE] ??= {
@@ -61,6 +63,7 @@ const store: Store = ((globalThis as { [STORE]?: Store })[STORE] ??= {
   shown: [],
   listeners: new Set(),
   positions: new WeakMap(),
+  held: new Set(),
 });
 const NONE: readonly Shown[] = [];
 
@@ -74,13 +77,19 @@ function change(shown: readonly Shown[]): void {
     counts.set(stackOf(each), count - 1);
     return count <= LIMIT;
   });
-  for (const listener of store.listeners) listener();
+  tell();
 }
 
 const subscribe = (listener: () => void) => {
   store.listeners.add(listener);
   return () => void store.listeners.delete(listener);
 };
+
+const tell = () => {
+  for (const listener of store.listeners) listener();
+};
+/** Whether any notification on the page is held (hovered or focused), so that none leaves. */
+const anyHeld = () => store.held.size > 0;
 
 /** Whether a stack at this vertical position grows up from the bottom, so its newest notification comes last. */
 const fromTheBottom = (vertical: string) => vertical === "end" || vertical === "bottom";
@@ -127,7 +136,8 @@ export function useNotification(): NotificationContextValue {
 }
 
 /**
- * One notification: hides itself after `duration` (not while the pointer is on it), or with its close button, leaving
+ * One notification: hides itself after `duration` (not while the pointer is on any notification on the page, or the
+ * keyboard's focus is in one), or with its close button, leaving
  * the way it came before it goes.
  */
 function NotificationItem({
@@ -152,7 +162,19 @@ function NotificationItem({
   const [focused, setFocused] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const element = useRef<HTMLElement>(null);
-  const paused = hovered || focused;
+  const held = hovered || focused;
+  // Held, it holds every notification on the page; released (or gone), it lets them go on.
+  useEffect(() => {
+    if (!held) return;
+    const token = {};
+    store.held.add(token);
+    tell();
+    return () => {
+      store.held.delete(token);
+      tell();
+    };
+  }, [held]);
+  const paused = useSyncExternalStore(subscribe, anyHeld, anyHeld);
   const presence = usePresence(!leaving);
   const error = notification.color === "error";
   useEffect(() => {
@@ -216,7 +238,8 @@ function NotificationItem({
  * The role colors show their icon (`success`, `information`, `warn`, `error`); any other color, and none, shows none.
  * At most five at once in each stack, whatever their colors and providers (a sixth sends the oldest away), 8 apart, by
  * time: a new one comes first at the top and the center, pushing the others down, and last at the bottom, pushing them
- * up. One stays while the pointer is on it or the keyboard's focus is in it; its whole time starts again once they leave.
+ * up. While the pointer is on any notification on the page, or the keyboard's focus is in one, none leaves, in any stack;
+each one's whole time starts again once none is held.
  *
  * Every provider's notifications at the same position share one stack (a column on the page's body, made by the
  * first provider there and removed by the last), so notifications from several providers line up together by time

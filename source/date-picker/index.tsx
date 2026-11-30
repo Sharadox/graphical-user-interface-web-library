@@ -215,7 +215,9 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
  * color, color style, corner, line, size and glass) and is active, like every floating panel (its variant's active
  * look, glassed like any box; a `panel` state wins); inside a filled one everything takes
- * the fill's text color. Its parts, each taking the look of the box it sits in first: `openButton` (a square
+ * the fill's text color. A large picker's calendar (its days, arrows, months and years) is medium below 640 pixels
+ * wide, where the panel is a sheet across the screen, so a whole week fits; large from 640 (a size its parts give
+ * wins). Its parts, each taking the look of the box it sits in first: `openButton` (a square
  * `Button` with no background, index or the error's color, in the index state); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
  * active); `timeBox` (its columns and switch centered); `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a small
@@ -294,7 +296,12 @@ export function DatePicker(properties: DatePickerProperties) {
   const panel = partProperties(base, { variant: base.variant, ...defined(panelPart ?? {}) });
   const filled = isFilled(panel.variant);
   const inside: PartProperties = filled ? { ...panel, color: "inherit" } : panel;
-  const calendar = partProperties(inside, calendarPart);
+  // Large, a week of days doesn't fit across a phone's sheet (below 640 pixels wide): the calendar (its days, arrows,
+  // months and years) is medium there, large from 640. A size given to the calendar, or to any of its parts, wins.
+  const calendar = partProperties(
+    inside.size === "large" ? { ...inside, size: { base: "medium", 640: "large" } } : inside,
+    calendarPart,
+  );
   const navigation = partProperties(calendar, navigationPart);
   const time = partProperties(inside, timeBox);
   const column = partProperties(time, timeColumn);

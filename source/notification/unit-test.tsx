@@ -362,6 +362,56 @@ test("kept while the pointer is on it or the keyboard is in it; its whole time s
   expect(notification.hasAttribute("data-leaving")).toBe(true);
 });
 
+test("while any notification is hovered or focused, none on the page leaves; their whole time starts again after", () => {
+  function Notifies({ message, color }: { message: string; color?: string }) {
+    const { notify } = useNotification();
+    useEffect(() => notify(message, color), [notify, message, color]);
+    return null;
+  }
+  render(
+    <>
+      <NotificationProvider label="First" dismissLabel="Dismiss" duration={1000}>
+        <Notifies message="One." />
+        <Notifies message="Two." color="error" />
+      </NotificationProvider>
+      <NotificationProvider label="Elsewhere" dismissLabel="Dismiss" duration={1000} vertical="end">
+        <Notifies message="Three." />
+      </NotificationProvider>
+    </>,
+  );
+  const card = (message: string) => screen.getByText(message).closest<HTMLElement>("[role]")!;
+  const leaving = () => ["One.", "Two.", "Three."].map((message) => card(message).hasAttribute("data-leaving"));
+  // The pointer on one keeps every notification, in its stack and in every other.
+  fireEvent.mouseEnter(card("One."));
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(leaving()).toEqual([false, false, false]);
+  // The keyboard in another keeps them all too, after the pointer has gone.
+  fireEvent.focus(card("Three.").querySelector("button")!);
+  fireEvent.mouseLeave(card("One."));
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(leaving()).toEqual([false, false, false]);
+  // Once none is held, each one's whole time starts again (an error's twice as long).
+  fireEvent.blur(card("Three.").querySelector("button")!, { relatedTarget: document.body });
+  act(() => void vi.advanceTimersByTime(900));
+  expect(leaving()).toEqual([false, false, false]);
+  act(() => void vi.advanceTimersByTime(100));
+  expect(leaving()).toEqual([true, false, true]);
+  act(() => void vi.advanceTimersByTime(400));
+  expect(screen.queryByText("One.")).toBeNull();
+  // Closed while hovered, a notification holds the others no more.
+  fireEvent.mouseEnter(card("Two."));
+  fireEvent.click(card("Two.").querySelector("button")!);
+  act(() => void vi.advanceTimersByTime(400));
+  expect(screen.queryByText("Two.")).toBeNull();
+  render(
+    <NotificationProvider label="Later" dismissLabel="Dismiss" duration={1000}>
+      <Notifies message="Four." />
+    </NotificationProvider>,
+  );
+  act(() => void vi.advanceTimersByTime(1000));
+  expect(card("Four.").hasAttribute("data-leaving")).toBe(true);
+});
+
 test("its background is any outlined active piece's (its tint, under the glass blur): none of its own", () => {
   const sheet = compile(join(process.cwd(), "source/notification/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],

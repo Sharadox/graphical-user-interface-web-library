@@ -1312,3 +1312,34 @@ test("the time zone list is active like every floating list, in the panel's look
   expect(list.getAttribute("data-variant")).toBe("outlined");
   expect(list.getAttribute("data-state")).toBe("active");
 });
+
+test("a large picker's calendar is medium on a phone (its sheet), so a week fits, and large from 640; parts win", () => {
+  render(<DatePicker label="Visit" size="large" defaultValue={FEBRUARY_10} {...WORDS} {...TIME} />);
+  open();
+  const calendar = screen.getByRole("dialog").querySelector("[data-calendar]")!;
+  const day = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
+  const phoneThenLarge = (each: Element) => [each.getAttribute("data-size"), each.getAttribute("data-size-640")];
+  // The calendar, its days and its arrows: medium below 640 pixels wide, large from there.
+  for (const each of [calendar, day, screen.getByRole("button", { name: "Previous month" })])
+    expect(phoneThenLarge(each)).toEqual(["medium", "large"]);
+  // The months and the years too.
+  fireEvent.click(screen.getByRole("button", { name: /Choose a Month/ }));
+  const month = within(screen.getByRole("grid", { name: "Choose a Month" })).getAllByRole("button")[0]!;
+  expect(phoneThenLarge(month)).toEqual(["medium", "large"]);
+  // The field, the panel and the time (it fits) stay large at every width.
+  for (const each of [fieldBox(), screen.getByRole("dialog"), screen.getAllByRole("option")[0]!])
+    expect(phoneThenLarge(each)).toEqual(["large", null]);
+  cleanup();
+  // A size given to the calendar or its days wins; a picker that isn't large keeps its size everywhere.
+  render(<DatePicker label="Visit" size="large" calendar={{ size: "large" }} {...WORDS} />);
+  open();
+  expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["large", null]);
+  cleanup();
+  render(<DatePicker label="Visit" size="large" day={{ size: "small" }} {...WORDS} />);
+  open();
+  expect(phoneThenLarge(screen.getAllByRole("gridcell")[0]!.querySelector("button")!)).toEqual(["small", null]);
+  cleanup();
+  render(<DatePicker label="Visit" size="small" {...WORDS} />);
+  open();
+  expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["small", null]);
+});
