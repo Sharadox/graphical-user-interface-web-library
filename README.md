@@ -71,7 +71,8 @@ everything below it: on the page, in one part of it, or on one piece.
   one flat color is needed (icons, focus rings) it is foreground, and text on its fill is foreground.
 - **A new color** needs only its channels: `defineInterface({ colors: { gold: { rgb: { white, black } } } })`,
   optionally a `gradient` (color names) and its parts: `on`, `hover`, `active` (its hover color by default),
-  `background` and `border` (its background color by default), each another color's name.
+  `background`, `border` and `highlight` (a mark's tint; both its background color by default), each another color's
+  name. Index's highlight is the brand: a mark in index text sits on the brand's 15% tint.
 - **The focus ring** shows only for the keyboard (`:focus-visible`; a field's only when its control was reached by
   the keyboard, `…/focus-source`): outside the piece, 4px away (`--focus-offset`), twice a line thick
   (`--focus-thickness`), in the `focus` color (cyan by default, `colors: { focus: { of: "blue" } }` to change it),
@@ -116,7 +117,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/choice`                  | `Choice({ label, options (value, label, icon?), value, onChange, …look })`                                                           | A segmented choice: a radio group, one tab stop, arrow keys                                                                                                                                                    |
 | `…/interface-styles`        | `interfaceStyles(configuration)`                                                                                                     | The color, corner and line styles as remembered `style-web-library` groups                                                                                                                                     |
 | `…/style-switch`            | `StyleSwitch({ configuration, group, label, labels? })`                                                                              | A `Choice` that switches a style group for the whole page                                                                                                                                                      |
-| `…/field`                   | `Field({ label, hideLabel?, hint?, error?, id?, children: (control) => … })`                                                         | A control's label, hint and error, linked for assistive technology                                                                                                                                             |
+| `…/field`                   | `Field({ label, hideLabel?, hint?, error?, rules?, value?, id?, children: (control) => … })`, `fieldErrors`, `useFieldCheck`         | A control's label, hint and live error list, linked for assistive technology                                                                                                                                   |
 | `…/text-field`              | `TextField({ label, hint?, error?, prefix?, suffix?, multiline?, …input })`                                                          | A text field (or with `multiline` a text area) in an outlined field box                                                                                                                                        |
 | `…/toggle-mark`             | `ToggleMark({ type, label, checked, onChange })`                                                                                     | A drawn mark that follows the pointer (and its words), a native checkbox or radio inside (used by the two below)                                                                                               |
 | `…/checkbox`                | `Checkbox({ label, value?, checked?, defaultChecked?, onChange?, …look })`                                                           | Any variant, kept when checked (only the check shows); a radio inside a `RadioGroup`                                                                                                                           |
@@ -133,7 +134,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/combobox`                | `Combobox({ label, options, … , empty? })`, `matches(label, typed)`                                                                  | A text field that filters its options as you type                                                                                                                                                              |
 | `…/number-field`            | `NumberField({ label, value?, min?, max?, step?, decreaseLabel, increaseLabel })`                                                    | A number between a minus and a plus section                                                                                                                                                                    |
 | `…/search-field`            | `SearchField({ label, value?, defaultValue?, onChange?, onDebouncedChange?, debounceDelay?, onSearch?, suggestions? })`              | A search input in a search landmark: a clear button, Escape clears, Enter searches, optional suggestions                                                                                                       |
-| `…/phone-field`             | `PhoneField({ label, value? (E.164), defaultValue?, onChange?(value, parts), defaultCountry?, countries?, locale?, name? })`         | A national number and a country button (flag and code) opening a searchable country list; E.164 value                                                                                                          |
+| `…/phone-field`             | `PhoneField({ label, value? (E.164), defaultValue?, onChange?(value, parts), fallbackCountry?, countries?, locale?, name? })`        | A national number and a country button (flag and code) opening a searchable country list; E.164 value                                                                                                          |
 | `…/phone-number`            | `DIAL_CODES`, `internationalPhoneNumber(country, national)`, `readPhoneNumber(text, preferred?)`                                     | Every country's calling code (a compact table), E.164 numbers, and reading international ones                                                                                                                  |
 | `…/tag-input`               | `TagInput({ label, value?, defaultValue?, onChange?, name?, maxTags?, allowDuplicates?, validate?, onReject?, suggestions? })`       | Tags as small badges before an input: Enter or a comma adds, Backspace removes, paste splits, the arrows move                                                                                                  |
 | `…/dialog`                  | `Dialog({ open, onClose, title, closeLabel, children, …look })`                                                                      | A modal in the middle of the screen that leaves the way it came                                                                                                                                                |
@@ -142,7 +143,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/skeleton`                | `Skeleton({ label, shape?, lines?, rows?, height?, color?, colorStyle?, corner? })`                                                  | Shimmering shapes like what is loading                                                                                                                                                                         |
 | `…/skeleton-value`          | `SkeletonValue({ label?, width?, circle?, color?, colorStyle?, corner? })`                                                           | A shimmering shape for one value                                                                                                                                                                               |
 | `…/copy-button`             | `CopyButton({ value, label, copiedLabel, onCopied?, …look })`                                                                        | Copies a value and says so for two seconds; `square` shows only its icon (its label its name)                                                                                                                  |
-| `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete?, …look })`                                                      | One field box per digit of a one-time code                                                                                                                                                                     |
+| `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete?, …look })`                                                      | One field box per digit of a one-time code; typing on a filled box replaces it, Delete removes the next character like a text editor                                                                           |
 | `…/navigation`              | `Navigation({ brand, label, links, actions?, menuLabel, closeLabel, collapse? })`                                                    | The sticky bar, edge to edge with its content in a wrapper, and a phone menu in its own box below `collapse` (960)                                                                                             |
 | `…/bar-surface`             | `BAR_SURFACE`, the `glass` style mixin (`@use "bar-surface"`)                                                                        | The surface of what floats over the scrolling page (the bar and its menu, a sticky side menu): one source                                                                                                      |
 | `…/skip-link`               | `SkipLink({ label, href? })`                                                                                                         | The first link, to the main content, shown only to the keyboard                                                                                                                                                |
@@ -363,6 +364,10 @@ The skip link goes straight to the main content and shows only when the keyboard
 
 ```tsx
 <TextField label="Email" type="email" name="email" hint="We never share it." error={error} />
+<TextField label="Password" type="password" rules={[
+  { test: (value) => value.length >= 8, message: "At least 8 characters." },
+  { test: (value) => /\d/.test(value), message: "At least one digit." },
+]} />
 <TextField label="Price" type="number" prefix="€" suffix=".00" />
 <TextField label="Message" multiline rows={6} />
 <Checkbox label="Remember me" name="remember" />
@@ -381,6 +386,18 @@ never closing (what is chosen stays shown; Escape only leaves the months or the 
 `group` named by the label and described by the hint and error, outlined, index, enabled and medium by default, and
 takes every base property, then `panel`'s; `value`, `defaultValue`, `onChange` and `name` (hidden fields) work the
 same.
+
+**Errors.** Every field built on `Field` (text, number, phone, search and tag fields, selects, comboboxes, date
+pickers) lists what is wrong under it: a `ul` in the error color, one item per problem, describing the control
+(`aria-describedby`) and marking it invalid (`aria-invalid`, the field box in the error color). It holds the `error`
+passed (it always shows, first), then the message of every `rules` entry (`{ test: (value) => boolean, message }`,
+`test` true when the value passes) the field's value breaks: a text, a number (or `undefined`), the E.164 number, the
+tags, the chosen value, the date's parts. Nothing shows while a field is only focused and left empty: the rules are
+checked once something was typed (or the value changed) and the field is left, or once its form's submit is attempted
+(or the browser finds a control in it invalid); from then on on every change, so a solved problem leaves the list and a
+new one joins it, and the list goes once nothing is wrong. A submit isn't stopped: check the form with
+`fieldErrors(value, rules)` (the same messages) before sending it. `useFieldCheck` gives a piece of your own the same
+check before it draws (pass it to `Field` as `check`).
 
 A field box (`Box field`) is interactive with a text cursor and the field's font weight. It is active while its control has focus (typing
 shows it), its keyboard ring circles the whole field, and a line parts each prefix and suffix from the input. Text fields are outlined index by default, and
@@ -405,7 +422,7 @@ jumps. In your own pieces: `usePresence(open)` keeps one on the page while it le
 
 ```tsx
 <SearchField label="Search" hideLabel name="query" onSearch={search} onDebouncedChange={suggest} suggestions={found} />
-<PhoneField label="Phone" name="phone" defaultCountry="PT" countryLabel="Country" />
+<PhoneField label="Phone" name="phone" fallbackCountry="PT" countryLabel="Country" />
 <TagInput label="Skills" name="skill" maxTags={5} suggestions={skills} onReject={(tag, reason) => say(reason)} />
 ```
 
@@ -425,13 +442,20 @@ flag and code: a name or a code finds one, choosing it puts the focus back in th
 leaving close it. A full international number typed, pasted or filled in (`+44 7911…`, `0044…`) picks its country.
 The value is E.164 (`+351912345678`, a trunk zero dropped where it isn't dialled), given with its parts
 (`onChange(value, { country, dialCode, nationalNumber })`) and in a hidden input named `name`. The country at first is
-`defaultCountry`, else the locale's region, else the United States. No phone library: `…/phone-number` is a compact
+guessed: the first of the browser's languages naming a region (`en-GB`), else the region of `locale` or the page's
+language (`pt-PT`); a language alone (`pt`) names none. Without a guess (on the server too), `fallbackCountry` (a local
+company's own, `"PT"`), else none: the button shows a phone and no code, the value is `""` until a country is picked or
+a full international number typed, and `country` is `undefined` in its parts. `defaultCountry` forces one over any
+guess. No phone library: `…/phone-number` is a compact
 table of the 245 calling codes. Parts: `container`, `labelBox`, `hintBox`, `errorBox`, `countryButton`, `countryPanel`,
 `countryCombobox`.
 
-A **tag input** shows its tags as small outlined `Badge`s in a list, then an input, wrapping in its field box. Enter
+A **tag input** shows its tags as outlined `Badge`s in a list (a size under the field's, small at the least, per
+breakpoint), then an input, wrapping in its field box's main section, padded like every field's and spaced by the
+section's element gap (the field's `gap` when given). Enter
 or a comma adds the typed words (trimmed), a paste with commas, semicolons, tabs or lines adds each piece, Backspace in
-the empty input removes the last tag. Each tag's remove button sits in its suffix, out of the tab order: from the start
+the empty input removes the last tag. Each tag's remove button (the tag's size) sits in its suffix, each its own tab
+stop; from the start
 of the input the arrow toward the start (or Up) reaches the last tag; the arrows (following the reading direction),
 Home and End move between tags and back; Backspace or Delete removes the focused one. Duplicates (ignoring case and
 accents, unless `allowDuplicates`), tags `validate` refuses and tags past `maxTags` are rejected through
@@ -483,7 +507,7 @@ property overrides it.
 | `abbreviation` (with `title`)                    | `abbr`                              | dotted underline                                                       |
 | `time` (with `dateTime`)                         | `time`                              | as the text around it                                                  |
 | `code`, `keyboard`, `sample`                     | `code`, `kbd`, `samp`               | monospace, 0.875 ×, on the color's 15% tint, 4 a side (a key outlined) |
-| `mark`                                           | `mark`                              | on the color's 15% tint, 4 a side                                      |
+| `mark`                                           | `mark`                              | on the color's highlight (its 15% tint; index: brand's), 4 a side      |
 | `deleted`, `inserted`                            | `del`, `ins`                        | struck through, underlined                                             |
 | `small-print`                                    | `small`                             | 0.875 ×                                                                |
 | `subscript`, `superscript`                       | `sub`, `sup`                        | 0.75 ×, below or above the line                                        |
@@ -569,8 +593,9 @@ footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (it
   submenu and the one back closing it, Escape (the focus going back), Tab, a press outside. In the top layer like
   every floating panel.
 - **`Steps`** (`…/steps`): `label`, `steps` (`{ label, description? }`), `current` (its index), `doneLabel` (what a
-  done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation` (or per breakpoint:
-  `{ base: "vertical", 640: "horizontal" }`). An `ol`, the current step `aria-current="step"` and active, done ones a
+  done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation` (by default
+  `{ base: "vertical", 640: "horizontal" }`: a column on phones, each step on its own line, a row from 640; one value
+  for every width, or any per breakpoint). An `ol`, the current step `aria-current="step"` and active, done ones a
   check, connectors in the line style. Across, a connector takes only the room between its step and the next (at least
   16, at the marker's middle, never over a marker or words); a step's words go under its marker once they don't fit
   beside it, and the next steps go on a new row once the row can't hold them.
@@ -594,7 +619,6 @@ uploading.
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `…/alert`             | `Alert({ title?, actions?, onClose?, closeLabel?, banner?, children, …look })`                                                                                            | A message in the page (not floating): any color, the role colors' icons; warn and error are alerts, the others statuses             |
 | `…/countdown`         | `Countdown({ to, locale?, onEnd?, announce?, endLabel?, …look })`, `formatCountdown`, `countdownDuration`, `countdownAnnouncement`, `isCheckpoint`                        | Counts down to a time in a `time` element, `mm:ss` or `h:mm:ss`; heard only at checkpoints                                          |
-| `…/description-list`  | `DescriptionList({ items (id, label, value?, loading?, skeletonWidth?, action?), orientation?, loadingLabel?, …base })`                                                   | Read-only rows of a label and its value in a `dl`; a skeleton for a value on its way; an action per row                             |
 | `…/file-drop`         | `FileDrop({ label, description?, accept?, multiple?, maxSize?, maxFiles?, onFiles, onReject?, errors?, showFiles?, … })`, `acceptsFile`, `sortFiles`, `formatFileSize`    | A drop zone with a real file input behind its choose button; active while files are over it; messages for files turned away         |
 | `…/crop-rectangle`    | `cropRectangle(picture, aspectRatio, zoom, center)`, `roundRectangle(rectangle, picture)`                                                                                 | The part of a picture a crop frame shows, held inside it                                                                            |
 | `…/picture-picker`    | `PicturePicker({ name, chooseLabel, frameLabel, zoomLabel, saveLabel, cancelLabel, shape?, aspectRatio?, outputWidth?, type?, onCrop, … })`                               | Picks a picture (a FileDrop), crops it in a frame (drag, pinch, wheel, range, keys), previews it in an Avatar, hands out a Blob     |
@@ -606,7 +630,6 @@ uploading.
 | ---------------- | ------------------------------------ | -------------------------------------------------------------------------------------------- |
 | Alert            | the message                          | `contentBox`, `body`, `actionsBox`, `closeButton`                                            |
 | Countdown        | the `time`                           | —                                                                                            |
-| DescriptionList  | the `dl`                             | `row`, `labelBox` (`dt`), `valueBox` (`dd`), `actionBox`                                     |
 | FileDrop         | the zone                             | `button`, `fileList`, `errorBox`                                                             |
 | PicturePicker    | its column                           | `dropZone`, `frame`, `zoomBox`, `preview`, `saveButton`, `cancelButton`                      |
 | SideMenu         | the `nav`                            | `list`, `item`                                                                               |
@@ -619,15 +642,6 @@ uploading.
 <Alert banner color="information">The service is under maintenance tonight.</Alert>
 
 <Countdown to={code.expiresAt} locale="pt" endLabel="O código expirou." onEnd={() => setExpired(true)} />
-
-<DescriptionList
-  loadingLabel="Loading…"
-  items={[
-    { id: "name", label: "Name", value: account?.name, loading: !account },
-    { id: "id", label: "Identifier", value: id, action: <CopyButton value={id} label="Copy" copiedLabel="Copied." /> },
-  ]}
-  orientation={{ base: "vertical", 640: "horizontal" }}
-/>
 
 <FileDrop label="Choose Files" description="Drop files here, or" accept="image/*,.pdf" multiple maxFiles={3}
   maxSize={5_000_000} errors={{ type: "Only pictures and PDFs.", size: "Up to 5 MB.", count: "Up to 3 files." }}
@@ -654,9 +668,6 @@ uploading.
   (the size's section padding, 8 at medium, and the edge) until given a padding; tabular digits in the locale's numbering. It redraws on each second's boundary,
   only its end while the page is hidden; `onEnd` runs once. Its polite live region speaks at each whole minute, at 30
   and 10 seconds (`Intl.DurationFormat`, or `announce(seconds)`), and says `endLabel` at the end.
-- **DescriptionList:** a plain index `dl` (no box of its own; give it a variant if it needs one), its rows 4 apart.
-  Horizontal: the labels in one column as wide as the widest (a subgrid), the values beside, the actions at the end;
-  vertical: each label above its value, the action beside both. Values are in their color's active color, 600.
 - **FileDrop:** outlined, index, medium, padded 24, a column 8 apart, enabled; active while files are dragged over it
   (text and links change nothing), disabled with `disabled`. One file unless `multiple` (`maxFiles` 1). The input is
   out of sight and out of the tab order: the button is what the keyboard reaches. Messages (one per reason, passed in)
@@ -703,22 +714,22 @@ uploading.
 <LineChart label="Visits" labels={["Mon", "Tue"]} series={[{ label: "Visits", values: [120, 180] }]} area />
 ```
 
-| Import            | Export                                                                                                                                                                                                                                                   |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `…/progress`      | `Progress({ label, value?, defaultValue?, onChange?(value), minimum? (0), maximum? (100), step? (1), adjustable?, indeterminate?, name?, showValue?, valuePosition?, orientation?, disabled?, …format, container?, fill?, thumb?, valueBox?, …base })`   |
-| `…/range`         | `Range({ label, lowLabel, highLabel, value? ([low, high]), defaultValue?, onChange?([low, high]), minimum?, maximum?, step?, name? (<name>-low, <name>-high), showValue?, valuePosition?, orientation?, disabled?, …format, parts as Progress, …base })` |
-| `…/track`         | `Track(…)`: the body Progress and Range share (one or more values, thumbs, fill between)                                                                                                                                                                 |
-| `…/track-value`   | `shareOf(value, minimum, maximum)`, `snap(value, range)`, `keyboardValue(key, value, keys)`, `pointerValue(position, length, thumb, range)`                                                                                                              |
-| `…/value-format`  | `formatValue(value, format, share?)`, `formatShare(share, format?)`; format: `{ locale?, currency?, unit?, unitDisplay?, fractionDigits?, format?(value) }`                                                                                              |
-| `…/pie-chart`     | `PieChart({ label, description?, data ({ label, value, color? }[]), donut?, innerRadius?, legend? (true), legendPosition?, height?, …format, mark?, legendBox?, legendItem?, bubble?, …base })`                                                          |
-| `…/bar-chart`     | `BarChart({ label, description?, labels, series ({ label, values, color? }[]), orientation? (vertical), stacked?, axes? (true), grid? (true), legend? (several series), legendPosition?, height?, …format, parts as PieChart, …base })`                  |
-| `…/line-chart`    | `LineChart({ label, description?, labels, series, area?, points? (true), axes?, grid?, legend?, legendPosition?, height?, …format, parts as PieChart, …base })`                                                                                          |
-| `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part, variant)`, `markVariant(variant)`: the frame every chart draws in; marks are filled on a filled chart, else transparent and pressed (their color's tint), the one hovered or reached filled                 |
-| `…/chart-palette` | `CHART_PALETTE` (index, blue, green, yellow, red, magenta, cyan), `chartColors(own, given, { filled? })`                                                                                                                                                 |
-| `…/chart-paint`   | `parseGradient(css)`, `gradientLine(angle, width, height)`: a gradient color's CSS gradient as an SVG one                                                                                                                                                |
-| `…/chart-scale`   | `niceTicks(lowest, highest, count? (5))`, `scale(domain, range)`                                                                                                                                                                                         |
-| `…/chart-axis`    | `chartAxes(options)`: ticks, bands, grid and the axes' words                                                                                                                                                                                             |
-| `…/chart-series`  | `seriesValue`, `seriesTip`, `seriesTable`                                                                                                                                                                                                                |
+| Import            | Export                                                                                                                                                                                                                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `…/progress`      | `Progress({ label, hideLabel?, value?, defaultValue?, onChange?(value), minimum? (0), maximum? (100), step? (1), adjustable?, indeterminate?, name?, showValue?, valuePosition?, orientation?, disabled?, …format, column?, header?, labelBox?, headerValueBox?, container?, fill?, thumb?, valueBox?, …base })` |
+| `…/range`         | `Range({ label, lowLabel, highLabel, value? ([low, high]), defaultValue?, onChange?([low, high]), minimum?, maximum?, step?, name? (<name>-low, <name>-high), showValue?, valuePosition?, orientation?, disabled?, …format, parts as Progress, …base })`                                                         |
+| `…/track`         | `Track(…)`: the body Progress and Range share (one or more values, thumbs, fill between)                                                                                                                                                                                                                         |
+| `…/track-value`   | `shareOf(value, minimum, maximum)`, `snap(value, range)`, `keyboardValue(key, value, keys)`, `pointerValue(position, length, thumb, range)`                                                                                                                                                                      |
+| `…/value-format`  | `formatValue(value, format, share?)`, `formatShare(share, format?)`; format: `{ locale?, currency?, unit?, unitDisplay?, fractionDigits?, format?(value) }`                                                                                                                                                      |
+| `…/pie-chart`     | `PieChart({ label, description?, data ({ label, value, color? }[]), donut?, innerRadius?, legend? (true), legendPosition?, height?, …format, mark?, legendBox?, legendItem?, bubble?, …base })`                                                                                                                  |
+| `…/bar-chart`     | `BarChart({ label, description?, labels, series ({ label, values, color? }[]), orientation? (vertical), stacked?, axes? (true), grid? (true), legend? (several series), legendPosition?, height?, …format, parts as PieChart, …base })`                                                                          |
+| `…/line-chart`    | `LineChart({ label, description?, labels, series, area?, points? (true), axes?, grid?, legend?, legendPosition?, height?, …format, parts as PieChart, …base })`                                                                                                                                                  |
+| `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part, variant)`, `markVariant(variant)`: the frame every chart draws in; marks are filled on a filled chart, else transparent and pressed (their color's tint), the one hovered or reached filled                                                                         |
+| `…/chart-palette` | `CHART_PALETTE` (index, blue, green, yellow, red, magenta, cyan), `chartColors(own, given, { filled? })`                                                                                                                                                                                                         |
+| `…/chart-paint`   | `parseGradient(css)`, `gradientLine(angle, width, height)`: a gradient color's CSS gradient as an SVG one                                                                                                                                                                                                        |
+| `…/chart-scale`   | `niceTicks(lowest, highest, count? (5))`, `scale(domain, range)`                                                                                                                                                                                                                                                 |
+| `…/chart-axis`    | `chartAxes(options)`: ticks, bands, grid and the axes' words                                                                                                                                                                                                                                                     |
+| `…/chart-series`  | `seriesValue`, `seriesTip`, `seriesTable`                                                                                                                                                                                                                                                                        |
 
 **Progress** fills its track (the main box: outlined index medium) with a fill (a part, filled in the track's color; on
 a filled track, in the text on its fill) up to the value's share of `minimum`–`maximum`. It is a `progressbar`, or
@@ -729,7 +740,11 @@ Down by a tenth, Home and End; right to left, the left arrow raises it), with `v
 hidden input named `name`. `showValue` shows the value, a percent of the range by default, or a `currency`, a `unit`
 (any `Intl.NumberFormat` unit) or a `format` of your own, in the `locale`; at the `end` (default horizontal), `start`,
 `above`, `below` (default vertical) or `inside` (in the track's color over the track and the fill's text over the fill).
-`orientation="vertical"` fills upward; horizontal fills from where the text starts. **Range** is the same with two
+`orientation="vertical"` fills upward; horizontal fills from where the text starts. Like a field, it shows its `label`
+above it, in a row with the formatted value at its end (none while indeterminate): the label names the progress bar,
+the slider or the range's group (`aria-labelledby`), and `hideLabel` hides the row from sight only. The column around
+everything (`column`), the row (`header`), the label (`labelBox`, the track's look first, like a field's label) and
+the value in it (`headerValueBox`) are parts. **Range** is the same with two
 thumbs, the fill between them, neither passing the other. `prefix`, `suffix` and `icon` go to the `container` part (the
 track holds only its fill); every `aria-*` goes to the progress bar or the sliders.
 

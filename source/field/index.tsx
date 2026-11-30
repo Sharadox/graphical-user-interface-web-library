@@ -1,11 +1,14 @@
-import { useId } from "react";
+"use client";
+import { useCallback, useEffect, useId, useState, type FocusEvent, type ReactNode } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insideLook, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type {
+  FieldCheck,
   FieldControl,
   FieldParts,
   FieldProperties,
+  FieldRule,
 } from "@sharadox/graphical-user-interface-web-library/field/type";
 import styles from "./index.module.scss";
 
@@ -29,9 +32,60 @@ export function fieldParts(
 }
 
 /**
- * A form control with its label above it and its hint and error under it, all linked for assistive technology: the
- * label names the control, the hint and error describe it, and an error marks it invalid. The control is drawn by
- * `children`, which receives the attributes to spread on it. The label's id is the control's plus `-label`.
+ * What a value breaks of the rules: the message of every rule it doesn't pass, in the rules' order (none for a value
+ * that passes them all). The same check a field shows, for checking a whole form before sending it.
+ *
+ * @example
+ * fieldErrors("abc", [{ test: (value) => value.length >= 8, message: "At least 8 characters." }]); // ["At least 8 characters."]
+ */
+export function fieldErrors<Value>(value: Value, rules: ReadonlyArray<FieldRule<Value>> = []): ReactNode[] {
+  return rules.filter((rule) => !rule.test(value)).map((rule) => rule.message);
+}
+
+/**
+ * When a field's rules show, and what its error list holds: the `error` passed (always), then, once checking, the
+ * message of every rule the `value` breaks. Checking starts once the value has changed (or something was typed) and
+ * the field is left (`leave`, with the focus going outside the field's box), or on `reveal` (a submit attempt); from
+ * then on every change is checked. `Field` uses it itself; a piece that needs to know before drawing its field
+ * whether it is invalid (to color more than the field box) calls it and passes the result as the field's `check`.
+ *
+ * @example
+ * const check = useFieldCheck({ error, rules, value });
+ * <Field label="Visit" check={check}>…</Field>
+ */
+export function useFieldCheck<Value>({
+  error,
+  rules,
+  value,
+}: Pick<FieldProperties<Value>, "error" | "rules" | "value">): FieldCheck {
+  const [first] = useState(value);
+  const [changed, setChanged] = useState(false);
+  if (!changed && !Object.is(value, first)) setChanged(true);
+  const [checking, setChecking] = useState(false);
+  const reveal = useCallback(() => setChecking(true), []);
+  const messages = [...(error === undefined ? [] : [error]), ...(checking ? fieldErrors(value as Value, rules) : [])];
+  return {
+    messages,
+    invalid: messages.length > 0,
+    reveal,
+    // Left for somewhere outside it, after a change: the rules start to show.
+    leave: (event) => {
+      if (changed && !event.currentTarget.contains(event.relatedTarget as Node | null)) setChecking(true);
+    },
+    // Typing counts as a change, even when the value stays the same (words typed in a combobox, nothing chosen).
+    typed: () => setChanged(true),
+  };
+}
+
+/**
+ * A form control with its label above it and its hint and error list under it, all linked for assistive technology:
+ * the label names the control, the hint and the error list describe it, and an error marks it invalid. The control is
+ * drawn by `children`, which receives the attributes to spread on it. The label's id is the control's plus `-label`.
+ *
+ * The error list (a `ul`, an item per thing wrong, in the error color) holds the `error` passed, which always shows,
+ * then the message of every `rule` the `value` breaks. The rules are checked once the value has changed and the field
+ * was left (focused and left untouched, nothing shows), or once its form is submitted or the browser finds a control
+ * in it invalid; from then on on every change, so the list follows what is still wrong, and goes once nothing is.
  *
  * It builds on Box: its box (a column around the label, the control and the messages) takes every base property,
  * which wins over its defaults. Its parts, each with every base property after the field's color, color style,
@@ -39,33 +93,60 @@ export function fieldParts(
  *
  * @example
  * <Field label="Email" hint="We never share it." error={error}>{(control) => <input {...control} type="email" />}</Field>
+ * <Field label="Password" value={password} rules={[{ test: (value) => value.length >= 8, message: "At least 8 characters." }]}>
+ *   {(control) => <input {...control} value={password} onChange={(event) => setPassword(event.target.value)} />}
+ * </Field>
  */
-export function Field({
+export function Field<Value = string>({
   label,
   hideLabel,
   hint,
   error,
+  rules,
+  value,
+  check,
   id,
   labelBox,
   hintBox,
   errorBox,
   children,
   ...base
-}: FieldProperties) {
+}: FieldProperties<Value>) {
   const made = useId();
   const controlId = id ?? made;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
-  const describedBy = [hint !== undefined && hintId, error !== undefined && errorId].filter(Boolean).join(" ");
+  const own = useFieldCheck({ error, rules, value });
+  const { messages, invalid, reveal, leave, typed } = check ?? own;
+  useEffect(() => {
+    const form = document.getElementById(controlId)?.closest("form");
+    if (!form) return;
+    form.addEventListener("submit", reveal);
+    return () => form.removeEventListener("submit", reveal);
+  }, [controlId, reveal]);
+  const describedBy = [hint !== undefined && hintId, invalid && errorId].filter(Boolean).join(" ");
   const control: FieldControl = {
     id: controlId,
     ...(describedBy && { "aria-describedby": describedBy }),
-    ...(error !== undefined && { "aria-invalid": true }),
+    ...(invalid && { "aria-invalid": true }),
   };
+  const onBlur = base.onBlur as ((event: FocusEvent<HTMLElement>) => void) | undefined;
   // Its label and hint sit inside it: on its fill, they take the text on it.
   const parts = fieldParts(insideLook(base), { labelBox, hintBox, errorBox });
   return (
-    <Box direction="top-to-bottom" align="stretch" textAlign="start" gap={8} {...defined(base)}>
+    <Box
+      direction="top-to-bottom"
+      align="stretch"
+      textAlign="start"
+      gap={8}
+      {...defined(base)}
+      onBlur={(event: FocusEvent<HTMLElement>) => {
+        onBlur?.(event);
+        leave(event);
+      }}
+      onInputCapture={typed}
+      onInvalidCapture={reveal}
+    >
       <Box
         justify="start"
         textAlign="start"
@@ -91,17 +172,23 @@ export function Field({
           {hint}
         </Box>
       )}
-      {error !== undefined && (
+      {invalid && (
         <Box
-          as="p"
+          as="ul"
+          role="list"
           color="error"
+          direction="top-to-bottom"
+          align="stretch"
           justify="start"
           textAlign="start"
+          gap={4}
           {...parts.errorBox}
           id={errorId}
-          className={classNames(styles.message, errorBox?.className)}
+          className={classNames(styles.message, styles.errors, errorBox?.className)}
         >
-          {error}
+          {messages.map((message, index) => (
+            <li key={index}>{message}</li>
+          ))}
         </Box>
       )}
     </Box>

@@ -326,3 +326,68 @@ test("its style: logical sides, sized by its size, a percent fill and thumb from
   expect(sheet).toMatch(/cursor: grab/);
   expect(fontSizes(sheet, ".value")).toEqual(["var(--current-font-size)"]);
 });
+
+const header = (container: HTMLElement) => container.querySelector<HTMLElement>("[data-header]")!;
+
+test("a visible label above the bar, like a field's: its words at the start, the value at the end; it names the bar", () => {
+  const { container } = render(<Progress label="Upload" value={40} />);
+  const column = container.firstElementChild!;
+  expect(column.getAttribute("data-direction")).toBe("top-to-bottom");
+  expect(column.getAttribute("data-align")).toBe("stretch");
+  expect(column.firstElementChild).toBe(header(container));
+  expect(header(container).nextElementSibling).toBe(container.querySelector("[data-progress]"));
+  expect(header(container).getAttribute("data-justify")).toBe("space-between");
+  const label = header(container).querySelector("[data-label]")!;
+  expect(label.textContent).toBe("Upload");
+  const value = header(container).querySelector("[data-header-value]")!;
+  expect(value.textContent).toBe("40%");
+  // The bar says its value itself (aria-valuetext): the words shown are for the eyes.
+  expect(value.getAttribute("aria-hidden")).toBe("true");
+  const bar = screen.getByRole("progressbar", { name: "Upload" });
+  expect(bar.getAttribute("aria-labelledby")).toBe(label.id);
+  expect(bar.hasAttribute("aria-label")).toBe(false);
+});
+
+test("hideLabel hides the label's row from sight; it still names the bar", () => {
+  const { container } = render(<Progress label="Upload" value={40} hideLabel />);
+  expect(header(container).getAttribute("data-hidden")).toBe("");
+  expect(screen.getByRole("progressbar", { name: "Upload" })).toBeTruthy();
+  expect(compiledStyle("track")).toMatch(/\.header\[data-hidden\][^{]*\{[^}]*clip/);
+});
+
+test("its label's row takes the size's text, its value tabular; indeterminate, only the label", () => {
+  expect(fontSizes(compiledStyle("track"), ".label")).toEqual(["var(--current-font-size)"]);
+  const { container } = render(<Progress label="Loading" indeterminate />);
+  expect(header(container).querySelector("[data-label]")!.textContent).toBe("Loading");
+  expect(header(container).querySelector("[data-header-value]")).toBeNull();
+});
+
+test("an adjustable bar's slider is named by the visible label", () => {
+  render(<Progress label="Volume" adjustable defaultValue={30} />);
+  expect(screen.getByRole("slider", { name: "Volume" }).hasAttribute("aria-label")).toBe(false);
+});
+
+test("its label's row, the label and the value in it, and the column are parts, each building on Box", () => {
+  const marks = {
+    column: ":scope > *",
+    header: "[data-header]",
+    labelBox: "[data-label]",
+    headerValueBox: "[data-header-value]",
+  };
+  for (const part of Object.keys(marks) as (keyof typeof marks)[])
+    buildsOnBox(
+      (base) => <Progress label="Volume" value={40} {...{ [part]: base }} />,
+      (container) => container.querySelector(marks[part])!,
+    );
+});
+
+test("its label and value take the track's color, corner and size first, then their own", () => {
+  const { container } = render(
+    <Progress label="Upload" value={40} color="brand" size="large" labelBox={{ color: "blue" }} />,
+  );
+  const label = header(container).querySelector("[data-label]")!;
+  expect(label.getAttribute("data-color")).toBe("blue");
+  expect(label.getAttribute("data-size")).toBe("large");
+  const value = header(container).querySelector("[data-header-value]")!;
+  expect(value.getAttribute("data-color")).toBe("brand");
+});

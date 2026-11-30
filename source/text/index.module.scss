@@ -115,6 +115,11 @@ $heading-scales: (2, 1.75, 1.5, 1.25, 1.125, 1);
   background-color: var(--current-transparent-color);
 }
 
+// A highlight sits on its color's highlight: its 15% tint, the brand's for index (whose highlight mirrors the brand).
+:where(.text[data-text-kind="mark"][data-tinted]:not([data-background="none"])) {
+  background-color: var(--current-highlight-color);
+}
+
 // Code, keys and samples: monospace, a little smaller (monospace letters look larger).
 :where(.text[data-text-kind="code"], .text[data-text-kind="keyboard"], .text[data-text-kind="sample"]) {
   --text-scale: 0.875;

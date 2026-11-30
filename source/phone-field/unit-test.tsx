@@ -3,10 +3,12 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, expect, test, vi } from "vitest";
 import { PhoneField } from "@sharadox/graphical-user-interface-web-library/phone-field";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
 
 afterEach(() => {
   cleanup();
   document.documentElement.lang = "";
+  vi.restoreAllMocks();
 });
 const box = (control: Element) => control.closest("[data-field]")!;
 const hidden = (name: string) => document.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`)!;
@@ -133,21 +135,72 @@ test("Escape closes the panel and gives the focus back to its button; a press ou
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
 
-test("the country at first: the one given, else the region of the locale given, else of the page's, else the United States", () => {
-  render(<PhoneField label="Phone" locale="en-GB" />);
-  expect(countryButton().getAttribute("aria-label")).toBe("Country: United Kingdom (+44)");
+/** The browser's languages, for one test. */
+const browserLanguages = (languages: string[]) => vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
+
+test("the country at first: the browser's region, else the region of the locale given or the page's, else the fallback", () => {
+  const languages = browserLanguages(["fr", "en-GB", "pt-PT"]);
+  render(<PhoneField label="Phone" locale="pt-PT" fallbackCountry="ES" />);
+  // The first of the browser's languages that names a region (named in the locale's language).
+  expect(countryButton().getAttribute("aria-label")).toBe("Country: Reino Unido (+44)");
   cleanup();
-  document.documentElement.lang = "fr";
-  render(<PhoneField label="Phone" />);
-  expect(countryButton().getAttribute("aria-label")).toBe("Country: France (+33)");
+  languages.mockReturnValue(["fr"]);
+  render(<PhoneField label="Phone" locale="pt-PT" fallbackCountry="ES" />);
+  expect(countryButton().getAttribute("aria-label")).toBe("Country: Portugal (+351)");
   cleanup();
+  document.documentElement.lang = "de-AT";
+  render(<PhoneField label="Phone" fallbackCountry="ES" />);
+  expect(countryButton().getAttribute("aria-label")).toBe("Country: Österreich (+43)");
+  cleanup();
+  // A language alone says no country: the fallback a local company passes.
+  document.documentElement.lang = "pt";
+  render(<PhoneField label="Telefone" fallbackCountry="PT" />);
+  expect(countryButton().getAttribute("aria-label")).toBe("Country: Portugal (+351)");
+  cleanup();
+  // No page language: the countries are named in the browser's first language.
   document.documentElement.lang = "";
-  render(<PhoneField label="Phone" locale="und" />);
-  expect(countryButton().getAttribute("aria-label")).toBe("Country: United States (+1)");
+  render(<PhoneField label="Phone" fallbackCountry="ES" />);
+  expect(countryButton().getAttribute("aria-label")).toBe("Country: Espagne (+34)");
   cleanup();
-  // A locale the browser can't read: English names, the United States.
+  // The one given wins over every guess.
+  languages.mockReturnValue(["en-GB"]);
+  render(<PhoneField label="Phone" defaultCountry="FR" />);
+  expect(countryButton().getAttribute("aria-label")).toBe("Country: France (+33)");
+});
+
+test("without a guess or a fallback, no country: the person picks one, or types a full international number", () => {
+  browserLanguages(["fr"]);
+  document.documentElement.lang = "pt";
+  const change = vi.fn();
+  render(<PhoneField label="Phone" name="phone" countryLabel="Country" onChange={change} />);
+  const button = screen.getByRole("button", { name: "Country" });
+  expect(button.textContent).not.toContain("+");
+  expect(button.querySelector("svg")).not.toBeNull();
+  const input = screen.getByRole("textbox", { name: "Phone" });
+  // A national number with no country is no number yet.
+  fireEvent.change(input, { target: { value: "912345678" } });
+  expect(hidden("phone").value).toBe("");
+  expect(change).toHaveBeenLastCalledWith("", { country: undefined, dialCode: "", nationalNumber: "912345678" });
+  // Choosing a country makes it one.
+  fireEvent.click(button);
+  fireEvent.click(screen.getByRole("option", { name: /^Portugal/ }));
+  expect(change).toHaveBeenLastCalledWith("+351912345678", {
+    country: "PT",
+    dialCode: "351",
+    nationalNumber: "912345678",
+  });
+  expect(hidden("phone").value).toBe("+351912345678");
+  cleanup();
+  render(<PhoneField label="Phone" name="phone" />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Phone" }), { target: { value: "+44 7911 123456" } });
+  expect(screen.getByRole("button", { name: /^Country: / }).getAttribute("aria-label")).toBe(
+    "Country: Reino Unido (+44)",
+  );
+  expect(hidden("phone").value).toBe("+447911123456");
+  cleanup();
+  // A locale the browser can't read: English names, and no country.
   render(<PhoneField label="Phone" locale="not a locale!" />);
-  expect(countryButton().getAttribute("aria-label")).toBe("Country: United States (+1)");
+  expect(screen.getByRole("button", { name: "Country" })).toBeTruthy();
 });
 
 test("only the countries given, in the order of their names", () => {
@@ -265,10 +318,9 @@ test("aria attributes go to the input", () => {
   ]);
 });
 
-test("on the server, the countries are named in English; a locale with no country's region gives the United States", () => {
-  expect(renderToString(<PhoneField label="Phone" />)).toContain("Country: United States (+1)");
-  render(<PhoneField label="Phone" locale="eo" />);
-  expect(countryButton().getAttribute("aria-label")).toMatch(/\(\+1\)$/);
+test("on the server, no guess: the fallback, else no country (the browser's guess comes once it runs)", () => {
+  expect(renderToString(<PhoneField label="Phone" />)).toContain('aria-label="Country"');
+  expect(renderToString(<PhoneField label="Phone" fallbackCountry="PT" />)).toContain("Country: Portugal (+351)");
 });
 
 test("other keys in the panel leave it open", () => {
@@ -292,4 +344,24 @@ test("filled, its country panel fills in its own color, ignoring a background co
   render(<PhoneField label="Phone" defaultCountry="PT" countryPanel={{ backgroundColor: "red" }} />);
   fireEvent.click(screen.getByRole("button", { name: /^Country/ }));
   expect(screen.getByRole("dialog").getAttribute("data-background-color")).toBe("red");
+});
+
+test("its rules check its E.164 value once something was typed and it was left, live from then on", () => {
+  checksRules(
+    (value, rules) => <PhoneField label="Phone" defaultCountry="PT" value={value} rules={rules} onChange={() => {}} />,
+    { values: ["", "+351212345678", "+351912345678"], right: (value) => value === "" || value.startsWith("+3519") },
+  );
+  render(
+    <PhoneField
+      label="Phone"
+      defaultCountry="PT"
+      rules={[{ test: (value) => value.startsWith("+3519"), message: "A mobile number." }]}
+    />,
+  );
+  const input = screen.getByRole("textbox", { name: "Phone" });
+  fireEvent.change(input, { target: { value: "212" } });
+  fireEvent.blur(input);
+  expect(screen.getByText("A mobile number.").tagName).toBe("LI");
+  expect(box(input).getAttribute("data-color")).toBe("error");
+  expect(countryButton().getAttribute("data-color")).toBe("error");
 });

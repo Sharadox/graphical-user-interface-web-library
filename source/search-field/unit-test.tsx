@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { SearchField } from "@sharadox/graphical-user-interface-web-library/search-field";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { ICON_PATHS } from "@sharadox/icon-web-library/icon-path";
+import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
 
 afterEach(() => {
   cleanup();
@@ -312,4 +313,17 @@ test("the landmark's own submit handler runs first; prevented, nothing is search
   rerender(<SearchField label="Search" onSearch={search} container={{ onSubmit: () => {} }} />);
   fireEvent.submit(screen.getByRole("search"));
   expect(search).toHaveBeenCalledOnce();
+});
+
+test("its rules show under it once something was typed and it was left, live from then on", () => {
+  checksRules((value, rules) => <SearchField label="Search" value={value} rules={rules} onChange={() => {}} />, {
+    values: ["", "a", "ab"],
+    right: (value) => value.length !== 1,
+  });
+  render(<SearchField label="Search" rules={[{ test: (value) => value.length > 2, message: "Three letters." }]} />);
+  const input = screen.getByRole("searchbox", { name: "Search" });
+  fireEvent.change(input, { target: { value: "ab" } });
+  fireEvent.blur(input);
+  expect(screen.getByText("Three letters.").tagName).toBe("LI");
+  expect(box(input).getAttribute("data-color")).toBe("error");
 });

@@ -7,7 +7,9 @@ import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/
  * sections are its minus and plus buttons), and wins over its defaults.
  */
 export interface NumberFieldProperties
-  extends Omit<BaseProperties, "children" | "id" | "prefix" | "suffix" | "defaultValue" | "onChange">, FieldParts {
+  extends
+    Omit<BaseProperties, "children" | "id" | "prefix" | "suffix" | "defaultValue" | "onChange">,
+    FieldParts<number | undefined> {
   /** Controlled: the number (or `undefined` while empty). */
   value?: number;
   /** Uncontrolled: the number at first. */

@@ -1,5 +1,5 @@
 "use client";
-import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useId, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { clamp } from "@sharadox/web-library/math/clamp";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
+import { fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import { keyboardValue, pointerValue, shareOf, snap } from "@sharadox/graphical-user-interface-web-library/track-value";
 import type { TrackProperties } from "@sharadox/graphical-user-interface-web-library/track/type";
 import { formatValue } from "@sharadox/graphical-user-interface-web-library/value-format";
@@ -26,6 +27,8 @@ const readsRightToLeft = (element: Element) => getComputedStyle(element).directi
  * the pointer drags (a press anywhere on the track moves the nearest one there) and the keyboard moves (arrows,
  * Page Up and Page Down, Home and End, by `step`), never past its neighbor. Logical: a horizontal track fills from the
  * end the text starts at, a vertical one from the bottom. The value can show beside it, above, below or inside it.
+ * Like a field, its label shows above it (`hideLabel` hides it from sight only), in a row with the value at its end;
+ * the label names the bar, its sliders (but those given `thumbLabels`) and the range's group.
  *
  * @example
  * <Track label="Volume" adjustable defaultValue={[40]} onChange={([volume]) => setVolume(volume)} />
@@ -33,6 +36,7 @@ const readsRightToLeft = (element: Element) => getComputedStyle(element).directi
 export function Track(properties: TrackProperties) {
   const {
     label,
+    hideLabel = false,
     minimum = 0,
     maximum = 100,
     step = 1,
@@ -40,6 +44,10 @@ export function Track(properties: TrackProperties) {
     showValue = false,
     valuePosition = orientation === "horizontal" ? "end" : "below",
     disabled = false,
+    column,
+    header,
+    labelBox,
+    headerValueBox,
     container,
     fill,
     thumb,
@@ -63,6 +71,8 @@ export function Track(properties: TrackProperties) {
   } = properties;
   // Aria attributes go to what a screen reader reads: the progress bar, or each slider.
   const { aria, rest: base } = splitAria(given);
+  // The visible label (or, hidden, the one screen readers read) names the bar, the sliders and the group.
+  const labelId = `${useId()}-label`;
   const [own, setOwn] = useState<readonly number[]>(defaultValue);
   const [dragging, setDragging] = useState<number | undefined>(undefined);
   const current = value ?? own;
@@ -144,7 +154,7 @@ export function Track(properties: TrackProperties) {
   const besideValue = showValue && !indeterminate && valuePosition !== "inside";
   const insideValue = showValue && !indeterminate && valuePosition === "inside";
   const first = valuePosition === "start" || valuePosition === "above";
-  const column = valuePosition === "above" || valuePosition === "below";
+  const inColumn = valuePosition === "above" || valuePosition === "below";
   const trackState = disabled ? "disabled" : adjustable ? "index" : "enabled";
 
   const trackBox = (
@@ -156,7 +166,7 @@ export function Track(properties: TrackProperties) {
       {...ownProperties(base, {
         ...(!adjustable && {
           role: "progressbar",
-          "aria-label": label,
+          "aria-labelledby": labelId,
           "aria-valuemin": minimum,
           "aria-valuemax": maximum,
           ...(!indeterminate && { "aria-valuenow": current[0], "aria-valuetext": shown }),
@@ -198,7 +208,9 @@ export function Track(properties: TrackProperties) {
                 {...thumbLook}
                 role="slider"
                 {...(!disabled && { tabIndex: 0 })}
-                aria-label={thumbLabels[index] ?? label}
+                {...(thumbLabels[index] === undefined
+                  ? { "aria-labelledby": labelId }
+                  : { "aria-label": thumbLabels[index] })}
                 aria-valuemin={current[index - 1] ?? minimum}
                 aria-valuemax={current[index + 1] ?? maximum}
                 aria-valuenow={each}
@@ -229,22 +241,63 @@ export function Track(properties: TrackProperties) {
 
   return (
     <Box
-      direction={column ? "top-to-bottom" : "left-to-right"}
-      align={column && orientation === "horizontal" ? "stretch" : "center"}
+      direction="top-to-bottom"
+      align="stretch"
       gap={8}
-      {...partProperties(base, container)}
-      {...(containerRole && { role: containerRole, "aria-label": label })}
-      data-progress=""
+      {...partProperties(base, column)}
       data-orientation={orientation}
-      className={classNames(styles.container, container?.className)}
+      className={classNames(styles.column, column?.className)}
     >
-      {besideValue && first && valueWords("beside")}
-      {trackBox}
-      {besideValue && !first && valueWords("beside")}
-      {names.map(
-        (name, index) =>
-          name && <input key={name} type="hidden" name={name} value={current[index]} disabled={disabled} />,
-      )}
+      <Box
+        justify="space-between"
+        align="baseline"
+        gap={8}
+        {...partProperties(base, header)}
+        data-header=""
+        {...(hideLabel && { "data-hidden": "" })}
+        className={classNames(styles.header, header?.className)}
+      >
+        <Box
+          as="span"
+          justify="start"
+          textAlign="start"
+          {...fieldParts(base, { labelBox }).labelBox}
+          id={labelId}
+          data-label=""
+          className={classNames(styles.label, labelBox?.className)}
+        >
+          {label}
+        </Box>
+        {!indeterminate && (
+          <Box
+            as="span"
+            {...partProperties(base, headerValueBox)}
+            aria-hidden="true"
+            data-header-value=""
+            className={classNames(styles.value, headerValueBox?.className)}
+          >
+            {shown}
+          </Box>
+        )}
+      </Box>
+      <Box
+        direction={inColumn ? "top-to-bottom" : "left-to-right"}
+        align={inColumn && orientation === "horizontal" ? "stretch" : "center"}
+        gap={8}
+        {...partProperties(base, container)}
+        {...(containerRole && { role: containerRole, "aria-labelledby": labelId })}
+        data-progress=""
+        data-orientation={orientation}
+        className={classNames(styles.container, container?.className)}
+      >
+        {besideValue && first && valueWords("beside")}
+        {trackBox}
+        {besideValue && !first && valueWords("beside")}
+        {names.map(
+          (name, index) =>
+            name && <input key={name} type="hidden" name={name} value={current[index]} disabled={disabled} />,
+        )}
+      </Box>
     </Box>
   );
 }

@@ -29,7 +29,8 @@ export function matches(label: string, typed: string): boolean {
 /**
  * A combobox: a text field that filters its options as you type (ignoring case and accents) and opens a `Listbox`
  * of the ones that match. The arrows, Home and End move, Enter chooses, Escape closes and puts back the chosen
- * option's words, and a click outside closes. With a `name`, the chosen value goes in a hidden field for forms.
+ * option's words, and a click outside closes. With a `name`, the chosen value goes in a hidden field for forms. Its
+ * `rules` check the chosen value, once something was typed and it was left (see `Field`).
  *
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its input, an
  * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
@@ -49,6 +50,7 @@ export function Combobox(properties: ComboboxProperties) {
     hideLabel,
     hint,
     error,
+    rules,
     options,
     value,
     defaultValue,
@@ -129,63 +131,67 @@ export function Combobox(properties: ComboboxProperties) {
   };
 
   return (
-    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
-      {(control) => (
-        <div ref={root} className={styles.anchor}>
-          {name && <input type="hidden" name={name} value={chosen} />}
-          <Box
-            field
-            variant="outlined"
-            color={error === undefined ? "index" : "error"}
-            size="medium"
-            // Pressed while its list is open.
-            state={disabled ? "disabled" : open ? "active" : undefined}
-            // Its chevron only shows what it does, so it sits in the content, at the end.
-            justify="space-between"
-            {...defined(base)}
-            className={className}
-          >
-            <input
-              {...controlAria(aria, control)}
-              type="text"
-              role="combobox"
-              autoComplete="off"
-              aria-autocomplete="list"
-              aria-expanded={open}
-              aria-controls={`${control.id}-list`}
-              aria-activedescendant={open && shown.length > 0 ? `${control.id}-list-${active}` : undefined}
-              placeholder={placeholder}
-              value={typed}
-              disabled={disabled}
-              onFocus={show}
-              onChange={(event) => {
-                setTyped(event.target.value);
-                setActive(0);
-                setOpen(true);
-              }}
-              onKeyDown={keyDown}
-              className={styles.input}
+    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} rules={rules} value={chosen} id={id}>
+      {(control) => {
+        // Index by default, the error's color while the error list shows.
+        const invalid = control["aria-invalid"] === true;
+        return (
+          <div ref={root} className={styles.anchor}>
+            {name && <input type="hidden" name={name} value={chosen} />}
+            <Box
+              field
+              variant="outlined"
+              color={invalid ? "error" : "index"}
+              size="medium"
+              // Pressed while its list is open.
+              state={disabled ? "disabled" : open ? "active" : undefined}
+              // Its chevron only shows what it does, so it sits in the content, at the end.
+              justify="space-between"
+              {...defined(base)}
+              className={className}
+            >
+              <input
+                {...controlAria(aria, control)}
+                type="text"
+                role="combobox"
+                autoComplete="off"
+                aria-autocomplete="list"
+                aria-expanded={open}
+                aria-controls={`${control.id}-list`}
+                aria-activedescendant={open && shown.length > 0 ? `${control.id}-list-${active}` : undefined}
+                placeholder={placeholder}
+                value={typed}
+                disabled={disabled}
+                onFocus={show}
+                onChange={(event) => {
+                  setTyped(event.target.value);
+                  setActive(0);
+                  setOpen(true);
+                }}
+                onKeyDown={keyDown}
+                className={styles.input}
+              />
+              {children}
+              <Icon name="chevron-down" className={styles.chevron} />
+            </Box>
+            <Listbox
+              // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box, the error color with an error), active on the background color's tint like every floating panel; its own win.
+              variant={floatingVariant(base)}
+              {...partProperties({ ...(invalid && { color: "error" }), ...defined(base) }, listbox)}
+              option={{ ...listbox?.option, ...option }}
+              open={open}
+              id={`${control.id}-list`}
+              labelledBy={`${control.id}-label`}
+              options={shown}
+              chosen={chosen}
+              active={active}
+              onActive={setActive}
+              onChoose={choose}
+              empty={empty}
             />
-            {children}
-            <Icon name="chevron-down" className={styles.chevron} />
-          </Box>
-          <Listbox
-            // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box, the error color with an error), active on the background color's tint like every floating panel; its own win.
-            variant={floatingVariant(base)}
-            {...partProperties({ ...(error !== undefined && { color: "error" }), ...defined(base) }, listbox)}
-            option={{ ...listbox?.option, ...option }}
-            open={open}
-            id={`${control.id}-list`}
-            labelledBy={`${control.id}-label`}
-            options={shown}
-            chosen={chosen}
-            active={active}
-            onActive={setActive}
-            onChoose={choose}
-            empty={empty}
-          />
-        </div>
-      )}
+          </div>
+        );
+      }}
     </Field>
   );
 }

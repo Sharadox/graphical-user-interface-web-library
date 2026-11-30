@@ -19,11 +19,11 @@ import type {
 } from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
 
 /**
- * The parts of a color: its text on a fill, its text hovered and pressed, its fill (and tint), its border. A reference
- * takes each from the color it points to, unless it sets it (or the part it follows: pressed follows hovered, the
- * border the fill).
+ * The parts of a color: its text on a fill, its text hovered and pressed, its fill (and tint), its border, its
+ * highlight (a mark's tint). A reference takes each from the color it points to, unless it sets it (or the part it
+ * follows: pressed follows hovered, the border and the highlight the fill).
  */
-const PARTS = ["on", "hover", "active", "background", "border"] as const;
+const PARTS = ["on", "hover", "active", "background", "border", "highlight"] as const;
 type Part = (typeof PARTS)[number];
 /** What a gradient gives a color, each taken whole by a reference without its own gradient. */
 const GRADIENT_VALUES = [
@@ -37,7 +37,7 @@ const GRADIENT_VALUES = [
   "text-clip",
 ] as const;
 /** The part a part follows when a color doesn't set it. */
-const FOLLOWS: Partial<Record<Part, Part>> = { active: "hover", border: "background" };
+const FOLLOWS: Partial<Record<Part, Part>> = { active: "hover", border: "background", highlight: "background" };
 
 type Declarations = string[];
 const block = (selector: string, declarations: Declarations) => `${selector}{${declarations.join(";")}}`;
@@ -131,6 +131,7 @@ function formulas(name: string, alphas = ""): Declarations {
       `${color_}-transparent-${state}-color:rgb(var(${color_}-background-color-rgb) / var(${color_}-transparent-${state}-color-rgb-alpha))`,
     ]),
     `${color_}-border-color:rgb(var(${color_}-border-color-rgb) / var(${color_}-transparent-color-rgb-alpha))`,
+    `${color_}-highlight-color:rgb(var(${color_}-highlight-color-rgb) / var(${color_}-transparent-color-rgb-alpha))`,
     `${color_}-on-color:rgb(var(${color_}-on-color-rgb))`,
     opaque("hover"),
     opaque("active"),

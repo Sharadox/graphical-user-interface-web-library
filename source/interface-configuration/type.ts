@@ -25,6 +25,8 @@ export interface ConstantColor {
   background?: string;
   /** The color of its border, at the transparent alpha; its background color by default. */
   border?: string;
+  /** The color it highlights with (a mark's tint), at the transparent alpha; its background color by default. */
+  highlight?: string;
 }
 
 /**
@@ -40,6 +42,8 @@ export interface ColorReference {
   background?: string;
   /** Its background color when it sets one; the referred color's otherwise. */
   border?: string;
+  /** Its background color when it sets one; the referred color's otherwise. */
+  highlight?: string;
   /** Its own gradient (the rainbow is foreground, painted with the six hues); the referred color's otherwise. */
   gradient?: readonly string[];
 }

@@ -36,10 +36,11 @@ import styles from "./index.module.scss";
 
 const EVERY_COUNTRY = Object.keys(DIAL_CODES) as FlagCountry[];
 
-// The page's language never changes under a mounted field; read on the client, English on the server.
+// The page's language and the browser's never change under a mounted field; read on the client, none on the server.
 const unsubscribed = () => () => {};
-const pageLocale = () => document.documentElement.lang || navigator.language;
-const serverLocale = () => "en";
+const pageLanguage = () => document.documentElement.lang;
+const browserLanguages = () => navigator.languages.join(",");
+const serverLanguage = () => "";
 
 /** A locale the browser can read: the one given, or English. */
 function readable(locale: string): Intl.Locale {
@@ -50,11 +51,15 @@ function readable(locale: string): Intl.Locale {
   }
 }
 
-/** The country a locale's region is (`pt-PT`, or `pt` at its likeliest, Brazil), else the United States. */
-function regionOf(locale: Intl.Locale): FlagCountry {
-  const region = locale.maximize().region;
-  return region !== undefined && region in DIAL_CODES ? (region as FlagCountry) : "US";
+/** The country a language tag names (`pt-PT`, `en-GB`); none for a language alone (`pt`) or one it can't read. */
+function regionOf(language: string): FlagCountry | undefined {
+  const region = readable(language).region;
+  return region !== undefined && region in DIAL_CODES ? (region as FlagCountry) : undefined;
 }
+
+/** The number in E.164 of a country and a national number; none without a country. */
+const numberOf = (country: FlagCountry | undefined, text: string) =>
+  country ? internationalPhoneNumber(country, text) : "";
 
 /**
  * A phone field: the national number in a `tel` input (`autoComplete="tel"`, `inputMode="tel"`), its country in a
@@ -64,7 +69,11 @@ function regionOf(locale: Intl.Locale): FlagCountry {
  * closes the panel and puts the focus back in the number. Escape, a press outside or the focus leaving close it. A full
  * international number typed, pasted or filled in by the browser (`+44 7911…`, `0044…`) picks its country and keeps
  * the national number. The value is E.164 (`+351912345678`), with its parts (`onChange(value, parts)`), and goes in a
- * hidden field named `name`. No formatting library: a compact table of calling codes (`phone-number`).
+ * hidden field named `name`. The country at first is guessed: the first of the browser's languages naming a region
+ * (`en-GB`), else the region of `locale` or the page's language (`pt-PT`; a language alone names none); else
+ * `fallbackCountry` (a local company's own); else none (a phone where the flag goes, no code, the value `""` until a
+ * country is picked or a full international number typed). `defaultCountry` forces one. Its `rules` check the E.164
+ * value (see `Field`). No formatting library: a compact table of calling codes (`phone-number`).
  *
  * It builds on Box: every base property goes to its outlined index field box and wins over its defaults (but `prefix`,
  * its country button); every `aria-*` goes to the input. Its parts, each with every base property after the field
@@ -74,7 +83,7 @@ function regionOf(locale: Intl.Locale): FlagCountry {
  * like every floating panel) and `countryCombobox`.
  *
  * @example
- * <PhoneField label="Phone" name="phone" defaultCountry="PT" countryLabel="Country" />
+ * <PhoneField label="Phone" name="phone" fallbackCountry="PT" countryLabel="Country" />
  */
 export function PhoneField(properties: PhoneFieldProperties) {
   const {
@@ -82,11 +91,13 @@ export function PhoneField(properties: PhoneFieldProperties) {
     hideLabel,
     hint,
     error,
+    rules,
     id,
     value,
     defaultValue,
     onChange,
     defaultCountry,
+    fallbackCountry,
     countries = EVERY_COUNTRY,
     locale: givenLocale,
     name,
@@ -106,20 +117,28 @@ export function PhoneField(properties: PhoneFieldProperties) {
   } = properties;
   // Aria attributes go to the input, which a screen reader reads; everything else to the field box.
   const { aria, rest: base } = splitAria(given);
-  const page = useSyncExternalStore(unsubscribed, pageLocale, serverLocale);
-  const locale = readable(givenLocale ?? page);
+  const page = useSyncExternalStore(unsubscribed, pageLanguage, serverLanguage);
+  const browser = useSyncExternalStore(unsubscribed, browserLanguages, serverLanguage);
+  const locale = readable(givenLocale || page || browser.split(",")[0] || "en");
   const tag = locale.toString();
-  const read = (number: string | undefined, fallback: FlagCountry) => {
-    const found = readPhoneNumber(number ?? "", fallback);
-    return { country: found?.country ?? fallback, text: found?.nationalNumber ?? "" };
+  // The country guessed: the first of the browser's languages naming one, else the locale's (given, or the page's).
+  const guessed = [...browser.split(","), givenLocale ?? page].map(regionOf).find(Boolean);
+  const read = (number: string | undefined, preferred?: FlagCountry) => {
+    const found = readPhoneNumber(number ?? "", preferred);
+    return { country: found?.country ?? preferred, text: found?.nationalNumber ?? "" };
   };
-  const [state, setState] = useState(() => read(value ?? defaultValue, defaultCountry ?? regionOf(locale)));
-  const { country, text } = state;
+  // Its country stays unset (following the guess, which the browser only gives once it runs) until one is chosen,
+  // typed or given.
+  const [state, setState] = useState<{ country?: FlagCountry; text: string }>(() =>
+    read(value ?? defaultValue, defaultCountry),
+  );
+  const country = state.country ?? guessed ?? fallbackCountry;
+  const { text } = state;
   // Controlled: a value from outside that isn't what the field holds is read again.
   const [seen, setSeen] = useState(value);
   if (value !== seen) {
     setSeen(value);
-    if (value !== undefined && value !== internationalPhoneNumber(country, text)) setState(read(value, country));
+    if (value !== undefined && value !== numberOf(country, text)) setState(read(value, country));
   }
   const [open, setOpen] = useState(false);
   const presence = usePresence(open);
@@ -163,25 +182,15 @@ export function PhoneField(properties: PhoneFieldProperties) {
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
-  const update = (next: { country: FlagCountry; text: string }) => {
+  const update = (next: { country?: FlagCountry; text: string }) => {
     setState(next);
-    onChange?.(internationalPhoneNumber(next.country, next.text), {
+    onChange?.(numberOf(next.country, next.text), {
       country: next.country,
-      dialCode: DIAL_CODES[next.country],
+      dialCode: next.country ? DIAL_CODES[next.country] : "",
       nationalNumber: next.text,
     });
   };
-  const color = error === undefined ? "index" : "error";
-  const e164 = internationalPhoneNumber(country, text);
-  const dial = DIAL_CODES[country];
-  const panelProperties = partProperties(
-    { ...(error !== undefined && { color: "error" }), ...defined(base) },
-    { variant: floatingVariant(base), ...defined(countryPanel ?? {}) },
-  );
-  // Inside a filled panel, its search takes the text on the fill.
-  const inside: PartProperties = isFilled(panelProperties.variant)
-    ? { ...panelProperties, color: "inherit" }
-    : panelProperties;
+  const e164 = numberOf(country, text);
 
   return (
     <Field
@@ -190,113 +199,137 @@ export function PhoneField(properties: PhoneFieldProperties) {
       hideLabel={hideLabel}
       hint={hint}
       error={error}
+      rules={rules}
+      value={e164}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}
     >
-      {(control) => (
-        <div ref={root} className={styles.anchor}>
-          {name && <input type="hidden" name={name} value={e164} />}
-          <Box
-            field
-            variant="outlined"
-            color={color}
-            size="medium"
-            state={disabled ? "disabled" : undefined}
-            {...defined(base)}
-            prefix={
-              <Button
-                variant="transparent"
-                background="none"
-                color={color}
-                size="medium"
-                state="index"
-                gap={4}
-                {...(ownProperties(insidePartProperties(base, countryButton as PartProperties), {
-                  ref: button,
-                  disabled: Boolean(disabled || countryButton?.disabled),
-                  "aria-label": `${countryLabel}: ${nameOf(country)} (+${dial})`,
-                  "aria-haspopup": "dialog",
-                  "aria-expanded": open,
-                  "aria-controls": `${control.id}-countries`,
-                  onClick: () => setOpen(!open),
-                }) as Partial<ButtonProperties>)}
-              >
-                <Flag country={country} />
-                <span className={styles.code}>+{dial}</span>
-                <Icon name="chevron-down" />
-              </Button>
-            }
-            className={classNames(styles.field, base.className)}
-          >
-            <input
-              {...controlAria(aria, control)}
-              ref={input}
-              type="tel"
-              autoComplete="tel"
-              inputMode="tel"
-              placeholder={placeholder}
-              disabled={disabled}
-              required={required}
-              value={text}
-              onChange={(event) => {
-                const typed = event.target.value;
-                const found = readPhoneNumber(typed, country);
-                update(found ? { country: found.country, text: found.nationalNumber } : { country, text: typed });
-              }}
-              className={styles.input}
-            />
-          </Box>
-          {presence.present && (
+      {(control) => {
+        // Index by default, the error's color while the error list shows.
+        const invalid = control["aria-invalid"] === true;
+        const color = invalid ? "error" : "index";
+        const panelProperties = partProperties(
+          { ...(invalid && { color: "error" }), ...defined(base) },
+          { variant: floatingVariant(base), ...defined(countryPanel ?? {}) },
+        );
+        // Inside a filled panel, its search takes the text on the fill.
+        const inside: PartProperties = isFilled(panelProperties.variant)
+          ? { ...panelProperties, color: "inherit" }
+          : panelProperties;
+        return (
+          <div ref={root} className={styles.anchor}>
+            {name && <input type="hidden" name={name} value={e164} />}
             <Box
+              field
               variant="outlined"
-              color="index"
+              color={color}
               size="medium"
-              state="active"
-              direction="top-to-bottom"
-              align="stretch"
-              padding={12}
-              ref={panel}
-              {...ownProperties(panelProperties, {
-                role: "dialog",
-                id: `${control.id}-countries`,
-                popover: "manual",
-                "aria-label": countryLabel,
-                ...(presence.leaving && { "data-leaving": "" }),
-                onAnimationEnd: presence.onAnimationEnd,
-                onKeyDown: (event: KeyboardEvent) => {
-                  if (event.key !== "Escape") return;
-                  event.preventDefault();
-                  setOpen(false);
-                  button.current!.focus();
-                },
-                onBlur: (event: FocusEvent) => {
-                  if (!panel.current!.contains(event.relatedTarget as Node | null)) setOpen(false);
-                },
-                className: classNames(styles.panel, countryPanel?.className),
-              })}
-              backgroundColor={floatingBackgroundColor({
-                variant: panelProperties.variant ?? "outlined",
-                color: panelProperties.color,
-                backgroundColor: panelProperties.backgroundColor,
-              })}
+              state={disabled ? "disabled" : undefined}
+              {...defined(base)}
+              prefix={
+                <Button
+                  variant="transparent"
+                  background="none"
+                  color={color}
+                  size="medium"
+                  state="index"
+                  gap={4}
+                  {...(ownProperties(insidePartProperties(base, countryButton as PartProperties), {
+                    ref: button,
+                    disabled: Boolean(disabled || countryButton?.disabled),
+                    // Without a country, it is just the country button: a phone where the flag goes, no code.
+                    "aria-label": country
+                      ? `${countryLabel}: ${nameOf(country)} (+${DIAL_CODES[country]})`
+                      : countryLabel,
+                    "aria-haspopup": "dialog",
+                    "aria-expanded": open,
+                    "aria-controls": `${control.id}-countries`,
+                    onClick: () => setOpen(!open),
+                  }) as Partial<ButtonProperties>)}
+                >
+                  {country ? (
+                    <>
+                      <Flag country={country} />
+                      <span className={styles.code}>+{DIAL_CODES[country]}</span>
+                    </>
+                  ) : (
+                    <Icon name="call" />
+                  )}
+                  <Icon name="chevron-down" />
+                </Button>
+              }
+              className={classNames(styles.field, base.className)}
             >
-              <Combobox
-                label={countryLabel}
-                options={options}
-                empty={countryEmpty}
-                {...(ownProperties(partProperties(inside, countryCombobox as PartProperties), {
-                  value: country,
-                  onChange: (chosen: string) => {
-                    update({ country: chosen as FlagCountry, text });
-                    setOpen(false);
-                    input.current!.focus();
-                  },
-                }) as Partial<ComboboxProperties>)}
+              <input
+                {...controlAria(aria, control)}
+                ref={input}
+                type="tel"
+                autoComplete="tel"
+                inputMode="tel"
+                placeholder={placeholder}
+                disabled={disabled}
+                required={required}
+                value={text}
+                onChange={(event) => {
+                  const typed = event.target.value;
+                  const found = readPhoneNumber(typed, country);
+                  update(found ? { country: found.country, text: found.nationalNumber } : { country, text: typed });
+                }}
+                className={styles.input}
               />
             </Box>
-          )}
-        </div>
-      )}
+            {presence.present && (
+              <Box
+                variant="outlined"
+                color="index"
+                size="medium"
+                state="active"
+                direction="top-to-bottom"
+                align="stretch"
+                padding={12}
+                ref={panel}
+                {...ownProperties(panelProperties, {
+                  role: "dialog",
+                  id: `${control.id}-countries`,
+                  popover: "manual",
+                  "aria-label": countryLabel,
+                  ...(presence.leaving && { "data-leaving": "" }),
+                  onAnimationEnd: presence.onAnimationEnd,
+                  onKeyDown: (event: KeyboardEvent) => {
+                    if (event.key !== "Escape") return;
+                    event.preventDefault();
+                    setOpen(false);
+                    button.current!.focus();
+                  },
+                  onBlur: (event: FocusEvent) => {
+                    if (!panel.current!.contains(event.relatedTarget as Node | null)) setOpen(false);
+                  },
+                  className: classNames(styles.panel, countryPanel?.className),
+                })}
+                backgroundColor={floatingBackgroundColor({
+                  variant: panelProperties.variant ?? "outlined",
+                  color: panelProperties.color,
+                  backgroundColor: panelProperties.backgroundColor,
+                })}
+              >
+                <Combobox
+                  label={countryLabel}
+                  options={options}
+                  empty={countryEmpty}
+                  {...(ownProperties(partProperties(inside, countryCombobox as PartProperties), {
+                    value: country ?? "",
+                    onChange: (chosen: string) => {
+                      update({ country: chosen as FlagCountry, text });
+                      setOpen(false);
+                      input.current!.focus();
+                    },
+                  }) as Partial<ComboboxProperties>)}
+                />
+              </Box>
+            )}
+          </div>
+        );
+      }}
     </Field>
   );
 }

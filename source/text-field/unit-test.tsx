@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { TextField } from "@sharadox/graphical-user-interface-web-library/text-field";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { ICON_PATHS } from "@sharadox/icon-web-library/icon-path";
+import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
 
 afterEach(cleanup);
 const box = (control: HTMLElement) => control.closest("[data-field]")!;
@@ -253,4 +254,34 @@ test("the password's button is named in English by default, takes the field's lo
   cleanup();
   render(<TextField label="Name" type="text" />);
   expect(screen.queryByRole("button")).toBeNull();
+});
+
+test("its rules show under it once something was typed and it was left, live from then on", () => {
+  checksRules((value, rules) => <TextField label="Name" value={value} rules={rules} onChange={() => {}} />, {
+    values: ["", "A", "Ana"],
+    right: (value) => value.length > 1,
+  });
+  // Uncontrolled: what is typed is what the rules check.
+  const change = vi.fn();
+  render(
+    <TextField
+      label="Name"
+      defaultValue="A"
+      onChange={change}
+      rules={[{ test: (value) => value.length > 1, message: "Too short." }]}
+    />,
+  );
+  const input = screen.getByRole("textbox", { name: "Name" });
+  fireEvent.change(input, { target: { value: "B" } });
+  expect(change).toHaveBeenCalled();
+  fireEvent.blur(input);
+  expect(screen.getByText("Too short.").tagName).toBe("LI");
+  expect(box(input).getAttribute("data-color")).toBe("error");
+  fireEvent.change(input, { target: { value: "Bo" } });
+  expect(screen.queryByText("Too short.")).toBeNull();
+  cleanup();
+  render(<TextField label="Notes" multiline rules={[{ test: (value) => value.length > 1, message: "Too short." }]} />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Notes" }), { target: { value: "x" } });
+  fireEvent.blur(screen.getByRole("textbox", { name: "Notes" }));
+  expect(screen.getByText("Too short.")).toBeTruthy();
 });

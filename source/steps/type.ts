@@ -8,6 +8,9 @@ export interface Step {
   description?: ReactNode;
 }
 
+/** A row of steps, or a column. */
+export type StepsOrientation = "horizontal" | "vertical";
+
 /** Whether a step is behind, at or ahead of the current one. */
 export type StepStatus = "done" | "current" | "upcoming";
 
@@ -25,8 +28,11 @@ export interface StepsProperties extends Omit<BaseProperties, "onChange"> {
   doneLabel: string;
   /** Going back: done steps become buttons, telling which one was pressed. */
   onStepClick?: (index: number) => void;
-  /** A row (the default) or a column, for every width or per breakpoint. */
-  orientation?: Responsive<"horizontal" | "vertical">;
+  /**
+   * A row or a column, for every width or per breakpoint: by default a column on phones and a row from 640 pixels wide
+   * (`{ base: "vertical", 640: "horizontal" }`).
+   */
+  orientation?: Responsive<StepsOrientation>;
   /** Every step's box (an `li`). */
   step?: PartProperties;
   /** What every step shows (its marker, its label and description): a row; a button for done steps when clickable. */
