@@ -227,12 +227,13 @@ test("in strict mode too (joining twice), one stack holds the region, and goes w
   expect(document.body.querySelectorAll(":scope > [data-notification-stack]")).toHaveLength(0);
 });
 
-test("the stack sits 16 from the page's edges and below the site's bar; notifications 8 apart, padded 8", () => {
+test("the stack sits 16 from the page's edges and clear of the site's bar on its edge; notifications 8 apart", () => {
   const sheet = compile(join(process.cwd(), "source/notification/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
+  // Below a bar at the top (the default, `--bar-height` tall), clear of one at the bottom or a side.
   expect(sheet).toMatch(
-    /\.stack \{[^}]*position: fixed;[^}]*inset: calc\(var\(--bar-height, 64px\) \+ var\(--scale-16\)\) var\(--scale-16\) var\(--scale-16\)/,
+    /\.stack \{[^}]*position: fixed;[^}]*inset-block-start: calc\(var\(--bar-inset-block-start, var\(--bar-height, 64px\)\) \+ var\(--scale-16\)\);[^}]*inset-block-end: calc\(var\(--bar-inset-block-end, 0px\) \+ var\(--scale-16\)\);[^}]*inset-inline-start: calc\(var\(--bar-inset-inline-start, 0px\) \+ var\(--scale-16\)\);[^}]*inset-inline-end: calc\(var\(--bar-inset-inline-end, 0px\) \+ var\(--scale-16\)\);/,
   );
   expect(sheet).toMatch(/\.stack \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: var\(--scale-8\)/);
   // A region takes no room of its own, so the gap between two providers' notifications stays 8; each notification is

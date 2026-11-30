@@ -12,7 +12,10 @@ import {
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
-import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
+import type {
+  NavigationPosition,
+  NavigationProperties,
+} from "@sharadox/graphical-user-interface-web-library/navigation/type";
 import styles from "./index.module.scss";
 
 /**
@@ -55,23 +58,43 @@ function useBarAboveFloating(bar: RefObject<HTMLElement | null>, room: RefObject
     const space = room.current!;
     element.showPopover();
     element.setAttribute("data-above-floating", "");
-    const measure = () => space.style.setProperty("block-size", `${element.offsetHeight}px`);
+    const root = document.documentElement;
+    // Its room above the page (a bar at the top), and its height for the whole page: a bar at the bottom keeps the
+    // page's end clear by it, and the phone menu sits beside it.
+    const measure = () => {
+      const size = `${element.offsetHeight}px`;
+      space.style.setProperty("block-size", size);
+      root.style.setProperty("--bar-block-size", size);
+    };
     measure();
     const resized = new ResizeObserver(measure);
     resized.observe(element);
     return () => {
       resized.disconnect();
+      root.style.removeProperty("--bar-block-size");
       element.removeAttribute("data-above-floating");
       if (element.isConnected) element.hidePopover();
     };
   }, [bar, room]);
 }
 
+/** The edge each position takes: the block's start (the top), its end (the bottom), or a side. */
+const EDGES: Record<NavigationPosition, "block-start" | "block-end" | "side"> = {
+  top: "block-start",
+  "vertical-start": "block-start",
+  bottom: "block-end",
+  "vertical-end": "block-end",
+  left: "side",
+  right: "side",
+  "horizontal-start": "side",
+  "horizontal-end": "side",
+};
+
 /** The buttons among the actions: transparent, like the bar's links, unless they say otherwise. */
 const ACTION_DEFAULT = { variant: "transparent" } as const;
 
 /**
- * The site's bar, sticky at the top and as wide as the screen (its line goes from edge to edge, its content sits in a
+ * The site's bar, sticky at the top (or at another edge, see `position`) and as wide as the screen (its line goes from edge to edge, its content sits in a
  * wrapper): the brand at its start, the links, and the actions at its end. Below `collapse`
  * pixels wide the links and actions move into a phone menu, opened by a button: it covers the page under the bar,
  * scrolls when it doesn't fit (a phone held sideways), keeps the page behind still (its scrollbar's room kept, so nothing moves), and closes on Escape, on anything
@@ -81,10 +104,18 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
  * actions (their box, which the actions inside take), the menu button and the phone menu's links are medium, unless
  * the bar or a part is given a size.
  *
- * The bar is a box like any other, outlined in foreground, enabled and opaque (its see-through tint made whole) by
- * default, but its line runs only along its edge on the page (the bottom), from edge to edge of the screen, whatever its
- * variant. It stays above every floating panel (in the browser's top layer, raised again after each), under a modal
- * dialog.
+ * The bar is a box like any other and floats like the other floating pieces: outlined in foreground, active, on the
+ * page's background color (`backgroundColor="background"`) by default, but its line runs only along its edge on the
+ * page, from edge to edge of the screen, whatever its variant. It stays above every floating panel (in the browser's
+ * top layer, raised again after each), under a modal dialog.
+ *
+ * It sits at the top, or at any edge (`position`: `top`, `bottom`, `left`, `right`, or following the page's writing,
+ * `vertical-start`, `vertical-end`, `horizontal-start`, `horizontal-end`). At the bottom its line is on its top edge
+ * and its phone menu opens above it. At a side it is a full-height sidebar `--bar-width` wide (256 by default), its
+ * links stacked, its actions at its foot, its line on its inner edge; below `collapse` it is a bar at the top with the
+ * menu button. The page keeps room for it on its edge (an empty box above the page at the top, the root's padding
+ * elsewhere), and sets `--bar-inset-block-start`, `-block-end`, `-inline-start` and `-inline-end` on the root for what
+ * keeps clear of it (notifications), and `--bar-block-size` (its measured height).
  *
  * It builds on Box: every base property reaches the bar (a `header`) and wins: its variant, color and state, its
  * square corners to a corner, its padding to a padding (the menu's background and padding, likewise, to its own). Its parts take the bar's color, color
@@ -102,6 +133,7 @@ export function Navigation({
   menuLabel,
   closeLabel,
   collapse = 960,
+  position = "top",
   wrapper,
   brandBox,
   list,
@@ -145,11 +177,14 @@ export function Navigation({
         as="header"
         variant="outlined"
         color="foreground"
-        state="enabled"
-        background="opaque"
+        state="active"
+        background="index"
+        backgroundColor="background"
         {...ownProperties(base, {
           popover: "manual",
           "data-collapse": collapse,
+          "data-position": position,
+          "data-edge": EDGES[position],
           className: classNames(
             styles.bar,
             base.corner === undefined && styles.straight,
@@ -176,7 +211,7 @@ export function Navigation({
             wrap="wrap"
             {...onBar(list)}
             aria-label={label}
-            className={classNames(styles.wide, list?.className)}
+            className={classNames(styles.wide, styles.list, list?.className)}
           >
             {drawLinks("left-to-right")}
           </Box>
@@ -187,7 +222,7 @@ export function Navigation({
               justify="end"
               size="medium"
               {...onBar(actionsBox)}
-              className={classNames(styles.wide, actionsBox?.className)}
+              className={classNames(styles.wide, styles.actions, actionsBox?.className)}
             >
               <ButtonDefault.Provider value={ACTION_DEFAULT}>{actions}</ButtonDefault.Provider>
             </Box>
