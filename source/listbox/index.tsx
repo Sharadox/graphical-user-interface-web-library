@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import type { ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
@@ -9,9 +10,9 @@ import styles from "./index.module.scss";
 /**
  * The list a select or a combobox opens, under its field (its parent element), in the browser's top layer so no
  * ancestor that scrolls or clips can cut it (above the field when there is no room below; exactly as wide as it, long
- * options wrapping and growing taller; coming in with a fade and leaving the same way): an outlined panel, enabled
- * and opaque like every floating panel (its see-through tint made whole, so nothing behind it shows through; a
- * `state` or `background` passed wins),
+ * options wrapping and growing taller; coming in with a fade and leaving the same way): an outlined panel, active and
+ * on the `background` color's see-through tint like every floating panel (a filled one in its own fill; a `state`,
+ * `background` or `backgroundColor` passed wins),
  * of transparent options 4px apart (a `gap` passed wins), the chosen one active (in the others' variant, over their state, no check mark),
  * the keyboard's one lit (`aria-activedescendant` points at it, and it scrolls into view). The pointer moves the
  * light; a click chooses. Focus stays on the field.
@@ -54,8 +55,8 @@ export function Listbox({
       variant="outlined"
       color="index"
       size="medium"
-      state="enabled"
-      background="opaque"
+      state="active"
+      backgroundColor={floatingBackgroundColor({ variant: base.variant ?? "outlined", color: base.color })}
       direction="top-to-bottom"
       align="stretch"
       padding={4}

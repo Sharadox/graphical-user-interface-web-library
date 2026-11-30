@@ -256,8 +256,9 @@ test("its panel is outlined, index and active by default; its close button trans
   const panel = document.querySelector("dialog > *")!;
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-color")).toBe("index");
-  expect(panel.getAttribute("data-state")).toBe("enabled");
-  expect(panel.getAttribute("data-background")).toBe("opaque");
+  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-background")).toBeNull();
+  expect(panel.getAttribute("data-background-color")).toBe("background");
   // What is passed wins: the panel's variant and state, the close button's own variant.
   rerender(
     <Dialog
@@ -266,7 +267,7 @@ test("its panel is outlined, index and active by default; its close button trans
       title="T"
       closeLabel="Close"
       variant="filled"
-      state="active"
+      state="enabled"
       background="index"
       closeButton={{ variant: "outlined" }}
     >
@@ -274,7 +275,9 @@ test("its panel is outlined, index and active by default; its close button trans
     </Dialog>,
   );
   expect(panel.getAttribute("data-variant")).toBe("filled");
-  expect(panel.getAttribute("data-state")).toBe("active");
+  expect(panel.getAttribute("data-state")).toBe("enabled");
+  // A filled panel is filled in its own color.
+  expect(panel.getAttribute("data-background-color")).toBeNull();
   expect(panel.getAttribute("data-background")).toBe("index");
   expect(button.getAttribute("data-variant")).toBe("outlined");
 });
@@ -342,14 +345,14 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByText("Inside").closest("[data-padding]")!.getAttribute("data-padding")).toBe("24");
 });
 
-test("its panel is enabled by default (a state passed stays), without the hand cursor; its header enabled", () => {
+test("its panel is active by default (a state passed stays), without the hand cursor; its header enabled", () => {
   const { rerender } = render(
     <Dialog open onClose={() => {}} title="T" closeLabel="Close">
       Body
     </Dialog>,
   );
   const panel = document.querySelector("dialog > *")!;
-  expect(panel.getAttribute("data-state")).toBe("enabled");
+  expect(panel.getAttribute("data-state")).toBe("active");
   expect(panel.hasAttribute("data-pressable")).toBe(false);
   rerender(
     <Dialog open onClose={() => {}} title="T" closeLabel="Close" state="index">

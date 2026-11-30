@@ -9,6 +9,57 @@ import { followsThePointer } from "@sharadox/graphical-user-interface-web-librar
 
 afterEach(cleanup);
 
+/** A mouse's pointer, which hovers (a finger's doesn't). */
+const MOUSE = { pointerType: "mouse" };
+const TOUCH = { pointerType: "touch" };
+
+test("on a phone one tap opens it, and another tap, a tap outside or Escape closes it", () => {
+  vi.useFakeTimers();
+  try {
+    render(<Tip label="Help" text="A tip." />);
+    const button = screen.getByRole("button", { name: "Help" });
+    const around = button.parentElement!;
+    const open = () => screen.getByRole("tooltip", { hidden: true }).hasAttribute("data-open");
+    // A tap: the finger comes and goes (no hover), the browser's mouse events follow, the button is focused (by the
+    // pointer), then clicked: it opens, and stays once the finger has gone.
+    const tap = () => {
+      fireEvent.pointerEnter(around, TOUCH);
+      fireEvent.pointerDown(button, TOUCH);
+      fireEvent.pointerLeave(around, TOUCH);
+      fireEvent.mouseEnter(around);
+      fireEvent.mouseDown(button);
+      fireEvent.focus(button);
+      fireEvent.click(button);
+      act(() => void vi.advanceTimersByTime(1000));
+    };
+    tap();
+    expect(open()).toBe(true);
+    tap();
+    expect(open()).toBe(false);
+    tap();
+    // A tap elsewhere on the page closes it; one on the tip itself (its bubble) doesn't.
+    fireEvent.pointerDown(screen.getByRole("tooltip", { hidden: true }), TOUCH);
+    expect(open()).toBe(true);
+    fireEvent.pointerDown(document.body, TOUCH);
+    expect(open()).toBe(false);
+    tap();
+    fireEvent.keyDown(document, { key: "a" });
+    expect(open()).toBe(true);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(open()).toBe(false);
+    // Closed, a press or a key elsewhere changes nothing.
+    fireEvent.pointerDown(document.body, TOUCH);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(open()).toBe(false);
+    // Reached by the keyboard, focus opens it.
+    fireEvent.keyDown(document, { key: "Tab" });
+    fireEvent.focus(button);
+    expect(open()).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test("it builds on Box: every base property reaches its trigger and wins over its defaults", () => {
   buildsOnBox(
     (base) => <Tip label="Help" text="A tip." {...base} />,
@@ -36,9 +87,9 @@ test("shows its tip on hover, focus and tap, and hides it on Escape", () => {
   const tip = screen.getByRole("tooltip", { hidden: true });
   expect(button.getAttribute("aria-describedby")).toBe(tip.id);
   expect(tip.hasAttribute("data-open")).toBe(false);
-  fireEvent.mouseEnter(button.parentElement!);
+  fireEvent.pointerEnter(button.parentElement!, MOUSE);
   expect(tip.hasAttribute("data-open")).toBe(true);
-  fireEvent.mouseLeave(button.parentElement!);
+  fireEvent.pointerLeave(button.parentElement!, MOUSE);
   act(() => void vi.advanceTimersByTime(200));
   expect(tip.hasAttribute("data-open")).toBe(false);
   vi.useRealTimers();
@@ -225,29 +276,34 @@ test("its button follows the pointer by default, with the hand cursor", () => {
   );
 });
 
-test("its bubble is its button's variant and color, enabled and opaque, unless the bubble sets its own", () => {
+test("its bubble is its button's variant and color, active on the background color's tint, unless the bubble sets its own", () => {
   const { rerender } = render(<Tip label="Help" text="A tip." />);
   const bubble = () => screen.getByRole("tooltip", { hidden: true });
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   expect(bubble().getAttribute("data-color")).toBe("index");
-  expect(bubble().getAttribute("data-state")).toBe("enabled");
-  expect(bubble().getAttribute("data-background")).toBe("opaque");
+  expect(bubble().getAttribute("data-state")).toBe("active");
+  expect(bubble().getAttribute("data-background")).toBeNull();
+  expect(bubble().getAttribute("data-background-color")).toBe("background");
   expect(bubble().hasAttribute("data-pressable")).toBe(false);
   rerender(<Tip label="Help" text="A tip." variant="transparent" color="red" />);
   expect(bubble().getAttribute("data-variant")).toBe("transparent");
   expect(bubble().getAttribute("data-color")).toBe("red");
-  expect(bubble().getAttribute("data-state")).toBe("enabled");
+  expect(bubble().getAttribute("data-state")).toBe("active");
   rerender(
     <Tip
       label="Help"
       text="A tip."
       variant="filled"
-      bubble={{ variant: "outlined", state: "hover", background: "index" }}
+      bubble={{ variant: "outlined", state: "hover", background: "opaque", backgroundColor: "red" }}
     />,
   );
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
   expect(bubble().getAttribute("data-state")).toBe("hover");
-  expect(bubble().getAttribute("data-background")).toBe("index");
+  expect(bubble().getAttribute("data-background")).toBe("opaque");
+  expect(bubble().getAttribute("data-background-color")).toBe("red");
+  // A filled bubble is filled in its own color.
+  rerender(<Tip label="Help" text="A tip." variant="filled" color="green" />);
+  expect(bubble().getAttribute("data-background-color")).toBeNull();
 });
 
 test("an inline button's bubble (or a transparent one's with no background) is outlined: it floats by the text, never in it", () => {
@@ -255,11 +311,12 @@ test("an inline button's bubble (or a transparent one's with no background) is o
   const bubble = () => screen.getByRole("tooltip", { hidden: true });
   expect(screen.getByRole("button", { name: "Help" }).getAttribute("data-variant")).toBe("inline");
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
-  expect(bubble().getAttribute("data-state")).toBe("enabled");
-  // A transparent button with no background has no box either: its bubble is outlined, opaque (not the button's none).
+  expect(bubble().getAttribute("data-state")).toBe("active");
+  // A transparent button with no background has no box either: its bubble is outlined, on the background color's tint (not the button's none).
   rerender(<Tip label="Help" text="A tip." variant="transparent" background="none" />);
   expect(bubble().getAttribute("data-variant")).toBe("outlined");
-  expect(bubble().getAttribute("data-background")).toBe("opaque");
+  expect(bubble().getAttribute("data-background")).toBeNull();
+  expect(bubble().getAttribute("data-background-color")).toBe("background");
   // A bubble's own variant still wins.
   rerender(<Tip label="Help" text="A tip." variant="inline" bubble={{ variant: "filled" }} />);
   expect(bubble().getAttribute("data-variant")).toBe("filled");
@@ -291,33 +348,33 @@ test("the pointer can go from its button to its bubble: leaving waits a moment, 
     const button = screen.getByRole("button", { name: "Help" });
     const tip = screen.getByRole("tooltip", { hidden: true });
     const around = button.parentElement!;
-    fireEvent.mouseEnter(around);
+    fireEvent.pointerEnter(around, MOUSE);
     // Out of the button, across the gap…
-    fireEvent.mouseLeave(around);
+    fireEvent.pointerLeave(around, MOUSE);
     act(() => void vi.advanceTimersByTime(150));
     expect(tip.hasAttribute("data-open")).toBe(true);
     // …onto the bubble (inside the tip's element): it stays, however long.
-    fireEvent.mouseEnter(around);
+    fireEvent.pointerEnter(around, MOUSE);
     act(() => void vi.advanceTimersByTime(1000));
     expect(tip.hasAttribute("data-open")).toBe(true);
     // Leaving both hides it, after the moment.
-    fireEvent.mouseLeave(around);
+    fireEvent.pointerLeave(around, MOUSE);
     act(() => void vi.advanceTimersByTime(199));
     expect(tip.hasAttribute("data-open")).toBe(true);
     act(() => void vi.advanceTimersByTime(1));
     expect(tip.hasAttribute("data-open")).toBe(false);
     // Escape and leaving the keyboard hide it at once, a waiting hide included.
-    fireEvent.mouseEnter(around);
-    fireEvent.mouseLeave(around);
+    fireEvent.pointerEnter(around, MOUSE);
+    fireEvent.pointerLeave(around, MOUSE);
     fireEvent.keyDown(button, { key: "Escape" });
     expect(tip.hasAttribute("data-open")).toBe(false);
     fireEvent.focus(button);
-    fireEvent.mouseLeave(around);
+    fireEvent.pointerLeave(around, MOUSE);
     fireEvent.blur(button);
     expect(tip.hasAttribute("data-open")).toBe(false);
     // Gone from the page, it waits for nothing.
-    fireEvent.mouseEnter(around);
-    fireEvent.mouseLeave(around);
+    fireEvent.pointerEnter(around, MOUSE);
+    fireEvent.pointerLeave(around, MOUSE);
     unmount();
     act(() => void vi.advanceTimersByTime(1000));
   } finally {

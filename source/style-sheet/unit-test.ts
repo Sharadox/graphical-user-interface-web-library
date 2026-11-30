@@ -402,19 +402,19 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
 
 test("the background axis: the variant's own tints (index), none in any state, or opaque ones in every state", () => {
   const tint = (state: string) =>
-    `color-mix(in srgb, transparent var(--current-color-gradient-weight), var(--current-${state}-color))`;
+    `color-mix(in srgb, transparent var(--backing-color-gradient-weight), var(--backing-${state}-color))`;
   const index = rule(sheet, '[data-background="index"]');
   expect(index).toEqual([
-    "--box-fill-color:var(--current-background-color)",
-    "--box-fill-image:var(--current-color-gradient, none)",
-    "--box-tint-rest-color:transparent",
-    "--box-tint-rest-image:none",
-    "--box-tint-rest-backdrop:none",
+    "--box-fill-color:var(--backing-background-color)",
+    "--box-fill-image:var(--backing-color-gradient, none)",
+    "--box-tint-rest-color:var(--backing-rest-color)",
+    "--box-tint-rest-image:var(--backing-rest-image)",
+    "--box-tint-rest-backdrop:var(--backing-rest-backdrop)",
     `--box-tint-hover-color:${tint("transparent-hover")}`,
-    "--box-tint-hover-image:var(--current-transparent-hover-color-gradient, none)",
+    "--box-tint-hover-image:var(--backing-transparent-hover-color-gradient, none)",
     "--box-tint-hover-backdrop:blur(var(--glass-blur))",
     `--box-tint-active-color:${tint("transparent-active")}`,
-    "--box-tint-active-image:var(--current-transparent-active-color-gradient, none)",
+    "--box-tint-active-image:var(--backing-transparent-active-color-gradient, none)",
     "--box-tint-active-backdrop:blur(var(--glass-blur))",
     // Inline has no background of its own.
     ...["rest", "hover", "active"].flatMap((state) => [
@@ -446,19 +446,19 @@ test("the background axis: the variant's own tints (index), none in any state, o
     expect(opaque).toEqual(
       expect.arrayContaining([
         `--${prefix}-rest-color:${tint("opaque")}`,
-        `--${prefix}-rest-image:var(--current-opaque-color-gradient, none)`,
+        `--${prefix}-rest-image:var(--backing-opaque-color-gradient, none)`,
         `--${prefix}-rest-backdrop:blur(var(--glass-blur))`,
         `--${prefix}-hover-color:${tint("opaque-hover")}`,
-        `--${prefix}-hover-image:var(--current-opaque-hover-color-gradient, none)`,
+        `--${prefix}-hover-image:var(--backing-opaque-hover-color-gradient, none)`,
         `--${prefix}-active-color:${tint("opaque-active")}`,
-        `--${prefix}-active-image:var(--current-opaque-active-color-gradient, none)`,
+        `--${prefix}-active-image:var(--backing-opaque-active-color-gradient, none)`,
         `--${prefix}-active-backdrop:blur(var(--glass-blur))`,
       ]),
     );
   expect(opaque).toEqual(
     expect.arrayContaining([
-      "--box-fill-color:var(--current-background-color)",
-      "--box-fill-image:var(--current-color-gradient, none)",
+      "--box-fill-color:var(--backing-background-color)",
+      "--box-fill-image:var(--backing-color-gradient, none)",
     ]),
   );
   // The opaque colors: each tint as it looks on what it sits on (the page's background, or a fill), at 100% less its
@@ -491,6 +491,76 @@ test("the background axis: the variant's own tints (index), none in any state, o
   expect(sheet).toContain('@property --box-tint-hover-color{syntax:"*";inherits:false;initial-value:transparent}');
   expect(sheet).toContain('@property --box-fill-image{syntax:"*";inherits:false;initial-value:none}');
   expect(sheet.indexOf(":where([data-variant],")).toBeLessThan(sheet.indexOf('[data-background="none"]{'));
+});
+
+test("a box's background color: its background (tints and fill) in another color's profile, text and border in its own", () => {
+  const BACKING = [
+    "color-rgb",
+    "on-color-rgb",
+    "hover-color-rgb",
+    "active-color-rgb",
+    "background-color-rgb",
+    "border-color-rgb",
+    "color-gradient",
+    "transparent-color-gradient",
+    "transparent-hover-color-gradient",
+    "transparent-active-color-gradient",
+    "opaque-color-gradient",
+    "opaque-hover-color-gradient",
+    "opaque-active-color-gradient",
+    "color-gradient-weight",
+    "color-gradient-display",
+    "text-fill",
+    "text-clip",
+  ];
+  const restTint = [
+    "--backing-rest-color:color-mix(in srgb, transparent var(--backing-color-gradient-weight), var(--backing-transparent-color))",
+    "--backing-rest-image:var(--backing-transparent-color-gradient, none)",
+    "--backing-rest-backdrop:blur(var(--glass-blur))",
+  ];
+  // By default a box's background is in its own color, with no tint at rest; derived on the box (its alphas its
+  // color's, so an alpha changed on one piece changes its background too).
+  const widths = ["", "-640", "-960", "-1280"];
+  const defaults = rule(
+    sheet,
+    `:where(${[...widths.map((width) => `[data-variant${width}]`), ...widths.map((width) => `[data-background-color${width}]`)].join(",")})`,
+  );
+  expect(defaults).toEqual(
+    expect.arrayContaining([
+      ...BACKING.map((source) => `--backing-${source}:var(--current-${source})`),
+      "--backing-rest-color:transparent",
+      "--backing-rest-image:none",
+      "--backing-rest-backdrop:none",
+      "--backing-transparent-color-rgb-alpha:var(--current-transparent-color-rgb-alpha)",
+      "--backing-transparent-color:rgb(var(--backing-background-color-rgb) / var(--backing-transparent-color-rgb-alpha))",
+      "--backing-transparent-hover-color:rgb(var(--backing-background-color-rgb) / var(--backing-transparent-hover-color-rgb-alpha))",
+      "--backing-background-color:rgb(var(--backing-background-color-rgb) / var(--backing-color-rgb-alpha))",
+      `--backing-opaque-color:rgb(from color-mix(in srgb, rgb(var(--backing-background-color-rgb)) var(--backing-transparent-color-rgb-alpha), rgb(var(--surface-color-rgb))) r g b / calc(100% - var(--backing-transparent-color-rgb-alpha)))`,
+    ]),
+  );
+  // A color given points the background at that color's sources, and tints it at rest with its transparent color.
+  expect(rule(sheet, '[data-background-color="red"]')).toEqual([
+    ...BACKING.map((source) => `--backing-${source}:var(--red-${source})`),
+    ...restTint,
+  ]);
+  expect(rule(sheet, '[data-background-color="background"]')).toContain(
+    "--backing-background-color-rgb:var(--background-background-color-rgb)",
+  );
+  expect(rule(sheet, '[data-background-color="index"]')).toContain("--backing-color-rgb:var(--index-color-rgb)");
+  // Inherit: what the parent handed down (its color, or the text on its fill), passed on as it is.
+  expect(rule(sheet, '[data-background-color="inherit"]')).toEqual([
+    ...BACKING.map((source) => `--inherited-${source}:inherit`),
+    ...BACKING.map((source) => `--backing-${source}:var(--inherited-${source})`),
+    ...restTint,
+  ]);
+  // Responsive, like every look; after the defaults, at a color's weight.
+  expect(inBreakpoint(960, '[data-background-color-960="blue"]{--backing-color-rgb:var(--blue-color-rgb);')).toBe(true);
+  expect(sheet.indexOf(":where([data-variant],[data-variant-640]")).toBeLessThan(
+    sheet.indexOf('[data-background-color="red"]{'),
+  );
+  // The variants are untouched: their text and border stay the box's color.
+  expect(rule(sheet, '[data-variant="outlined"]')).toContain("--box-border-color:var(--current-border-color)");
+  expect(rule(sheet, '[data-variant="outlined"]')).toContain("--box-text-color:var(--current-color)");
 });
 
 test("the line between sections: outlined in its border's look, filled in its fill's text color, none on the others", () => {
@@ -615,7 +685,7 @@ test("color inherit follows the parent: its current color, or the text on its fi
   // A filled box hands down the text on its fill: flat, with its fill as the text on it.
   expect(rule(sheet, ':where([data-variant="filled"])')).toEqual([
     "--inherited-color-rgb:var(--current-on-color-rgb)",
-    "--inherited-on-color-rgb:var(--current-background-color-rgb)",
+    "--inherited-on-color-rgb:var(--backing-background-color-rgb)",
     "--inherited-hover-color-rgb:var(--current-on-color-rgb)",
     "--inherited-active-color-rgb:var(--current-on-color-rgb)",
     "--inherited-background-color-rgb:var(--current-on-color-rgb)",
@@ -632,7 +702,7 @@ test("color inherit follows the parent: its current color, or the text on its fi
     "--inherited-text-fill:currentcolor",
     "--inherited-text-clip:border-box",
     // What an opaque background inside sits on: the fill.
-    "--surface-color-rgb:var(--current-background-color-rgb)",
+    "--surface-color-rgb:var(--backing-background-color-rgb)",
   ]);
   // The other variants hand down their color again, so one set at a breakpoint replaces a filled one.
   expect(rule(sheet, ':where([data-variant="outlined"])')).toEqual(handing);
@@ -669,7 +739,7 @@ test("inside a filled box, index (every piece's color by default) is the text on
   // An opaque background mixes its tint over what it sits on: the page's background, or a fill it is inside.
   expect(rule(sheet, SCOPE)).toContain("--surface-color-rgb:var(--background-color-rgb)");
   expect(rule(sheet, ':where([data-variant="filled"])')).toContain(
-    "--surface-color-rgb:var(--current-background-color-rgb)",
+    "--surface-color-rgb:var(--backing-background-color-rgb)",
   );
   expect(sheet).not.toContain("rgb(var(--background-color-rgb))) r g b");
 });

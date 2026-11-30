@@ -17,6 +17,7 @@ import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
 import type {
@@ -194,8 +195,11 @@ function NotificationItem({
     <Box
       variant="outlined"
       color={notification.color ?? "index"}
-      state="enabled"
-      background="opaque"
+      state="active"
+      backgroundColor={floatingBackgroundColor({
+        variant: base.variant ?? "outlined",
+        color: base.color ?? notification.color,
+      })}
       gap={8}
       justify="start"
       textAlign="start"
@@ -235,7 +239,7 @@ function NotificationItem({
  * Shows a notification after every action, at the end of the top (the right, 16 below the site's bar) or anywhere
  * along each axis (`horizontal`, `vertical`), 16 from the page's edges: it goes after a few seconds, or when closed.
  * Each is an outlined card in its color, any of the interface's (`notify("Saved.", "success")`, `"red"`, `"brand"`…;
- * index when none is given), enabled and opaque like every floating piece (its see-through tint made whole).
+ * index when none is given), active on the `background` color's see-through tint like every floating piece.
  * The role colors show their icon (`success`, `information`, `warn`, `error`); any other color, and none, shows none.
  * At most five at once in each stack, whatever their colors and providers (a sixth sends the oldest away), 8 apart, by
  * time: a new one comes first at the top and the center, pushing the others down, and last at the bottom, pushing them

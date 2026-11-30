@@ -121,6 +121,8 @@ test("controlled choices wait for the owner; a press inside keeps it open; an er
   expect(select.closest("[data-field]")!.getAttribute("data-color")).toBe("error");
   fireEvent.click(select);
   fireEvent.pointerDown(screen.getByRole("listbox"));
+  // Its list opens in the error color too (a color given to the field, or to the list, wins).
+  expect(screen.getByRole("listbox").getAttribute("data-color")).toBe("error");
   expect(screen.getByRole("listbox")).toBeDefined();
   fireEvent.click(screen.getByRole("option", { name: "July" }));
   expect(change).toHaveBeenLastCalledWith("7");
@@ -187,13 +189,14 @@ test("its list follows its field's look by default (a filled red select opens a 
   const field = select.closest("[data-field]")!;
   expect(field.getAttribute("data-state")).toBe("index");
   fireEvent.click(select);
-  // While its list is open, the field looks pressed; the list is at rest (enabled) and opaque, like every floating panel.
+  // While its list is open, the field looks pressed; the list is active, like every floating panel, in its own fill (filled).
   expect(field.getAttribute("data-state")).toBe("active");
   const list = screen.getByRole("listbox");
   expect(list.getAttribute("data-variant")).toBe("filled");
   expect(list.getAttribute("data-color")).toBe("red");
-  expect(list.getAttribute("data-state")).toBe("enabled");
-  expect(list.getAttribute("data-background")).toBe("opaque");
+  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-background")).toBeNull();
+  expect(list.getAttribute("data-background-color")).toBeNull();
   // Its options keep their transparent look, in the text on the list's fill, so they show on it.
   for (const option of screen.getAllByRole("option")) {
     expect(option.getAttribute("data-variant")).toBe("transparent");
@@ -205,13 +208,14 @@ test("its list follows its field's look by default (a filled red select opens a 
       options={MONTHS}
       variant="filled"
       color="red"
-      listbox={{ variant: "transparent", color: "blue", state: "active", background: "index" }}
+      listbox={{ variant: "transparent", color: "blue", state: "enabled", background: "index" }}
       option={{ color: "green" }}
     />,
   );
   expect(list.getAttribute("data-variant")).toBe("transparent");
   expect(list.getAttribute("data-color")).toBe("blue");
-  expect(list.getAttribute("data-state")).toBe("active");
+  expect(list.getAttribute("data-state")).toBe("enabled");
+  expect(list.getAttribute("data-background-color")).toBe("background");
   expect(list.getAttribute("data-background")).toBe("index");
   expect(screen.getAllByRole("option")[0]!.getAttribute("data-color")).toBe("green");
   // A state given to the field stays, open or not; closed, the field is left to the pointer again.
