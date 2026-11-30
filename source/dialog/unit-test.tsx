@@ -179,6 +179,17 @@ test("takes every look: its panel's variant, color, line and size, its corners a
 const dialogSheet = () =>
   compile(join(process.cwd(), "source/dialog/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] }).css;
 
+test("its whole line shows: the panel scrolls itself, the dialog around it clips nothing", () => {
+  // A dialog that clipped its panel cut the panel's bottom line off wherever the dialog's edge fell between two pixels
+  // (centered on a screen an odd number of pixels tall, a content height with a half pixel).
+  const sheet = dialogSheet();
+  expect(sheet).toMatch(/\.dialog\) \{[^}]*overflow: visible;/);
+  expect(sheet).not.toMatch(/\.dialog\) \{[^}]*overflow: auto;/);
+  expect(sheet).toMatch(
+    /\.panel\) \{[^}]*max-block-size: calc\(100dvh - 2 \* var\(--scale-16\)\);[^}]*overflow-y: auto;[^}]*overscroll-behavior: contain;/,
+  );
+});
+
 test("it leaves through keyframes of its own (a finished animation run backwards wouldn't restart: it would vanish)", () => {
   const sheet = dialogSheet();
   expect(sheet).toMatch(/\[data-closing\] \{\s*animation: rise-out var\(--duration\) var\(--leaving-easing\) forwards/);

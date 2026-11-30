@@ -289,7 +289,9 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   color set a piece is index, as always.
 - **What floats** (the bar, dialogs, notifications, tips' bubbles, the date picker's panel, lists) is active, in its
   piece's variant and color, on the `background` color's 15% tint when outlined or transparent
-  (`backgroundColor="background"`; `floatingBackgroundColor`); a field with an error opens its panel in the error color (an inline piece opens an outlined panel); the bar
+  (`backgroundColor="background"`, or the one passed; `floatingBackgroundColor`). A filled one always fills in its own
+  color, in its color style, ignoring any `backgroundColor` passed (a filled dialog given `backgroundColor="background"`
+  is never black). A field with an error opens its panel in the error color (an inline piece opens an outlined panel); the bar
   is above every floating panel (it lives in the top layer and is raised again after each), a modal dialog above it.
   Inside a filled piece, everything without a color of its own takes the fill's text color (`insidePartProperties`).
 - **Floating panels** (lists, the date picker's panel, tips) open in the browser's top layer, so nothing that scrolls
