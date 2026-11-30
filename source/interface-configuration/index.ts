@@ -4,6 +4,8 @@ import type {
   InterfaceConfiguration,
   InterfaceOverrides,
   Positions,
+  ScrollbarState,
+  ScrollbarVariant,
 } from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
 
 /** The color style that follows the device's light or dark preference. */
@@ -37,8 +39,8 @@ const interactiveSize = (minimum: string, font: string) => ({
  * The generic interface: white and black color styles (and `inherit`), the constant colors with their RGB channels,
  * the colors that refer to them (index, every component's color; focus, the keyboard's focus ring, cyan; the
  * rainbow, painted with the six hues), three corner
- * styles, three line styles, the scale, the breakpoints, three interactive sizes, every position and every shared
- * value, each pointing to its source.
+ * styles, three line styles, the scale, the breakpoints, three interactive sizes, every position, the scrollbars' look
+ * (brand, outlined, enabled) and every shared value, each pointing to its source.
  */
 export const DEFAULT_INTERFACE: InterfaceConfiguration = {
   colorStyles: { white: { scheme: "light" }, black: { scheme: "dark" } },
@@ -69,6 +71,8 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
       hover: "foreground",
       background: "foreground",
       border: "foreground",
+      // Its highlight (a mark's tint) mirrors the brand.
+      highlight: "brand",
     },
     rainbow: { of: "foreground", on: "foreground", gradient: ["red", "yellow", "green", "cyan", "blue", "magenta"] },
   },
@@ -86,6 +90,7 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
   defaultSize: "medium",
   positions: POSITIONS,
   defaultGlowPosition: { horizontal: "center", vertical: "end" },
+  defaultScrollbar: { color: "brand", variant: "outlined", state: "enabled" },
   values: {
     "color-rgb-alpha": "100%",
     "transparent-color-rgb-alpha": "15%",
@@ -144,6 +149,11 @@ export function isReference(color: ColorDefinition): color is ColorReference {
   return "of" in color;
 }
 
+/** The variants a scrollbar's thumb can wear. */
+const SCROLLBAR_VARIANTS: readonly ScrollbarVariant[] = ["filled", "outlined", "transparent"];
+/** The states a scrollbar can be in. */
+const SCROLLBAR_STATES: readonly ScrollbarState[] = ["index", "enabled", "hover", "active", "loading", "disabled"];
+
 const KEBAB_CASE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /** Every color a color refers to in each color style, for checks. */
@@ -200,6 +210,10 @@ function check(configuration: InterfaceConfiguration): InterfaceConfiguration {
     const chosen = configuration.defaultGlowPosition[axis];
     if (!(chosen in configuration.positions[axis])) throw new Error(`no ${axis} position "${chosen}"`);
   }
+  const { color, variant, state } = configuration.defaultScrollbar;
+  if (!configuration.colors[color]) throw new Error(`no scrollbar color "${color}"`);
+  if (!SCROLLBAR_VARIANTS.includes(variant)) throw new Error(`no scrollbar variant "${variant}"`);
+  if (!SCROLLBAR_STATES.includes(state)) throw new Error(`no scrollbar state "${state}"`);
   return configuration;
 }
 
@@ -211,6 +225,7 @@ function check(configuration: InterfaceConfiguration): InterfaceConfiguration {
  * export const INTERFACE = defineInterface({
  *   colors: { gold: { rgb: { white: "180 140 60", black: "212 175 90" } }, brand: { of: "gold" } },
  *   defaultCornerStyle: "circle",
+ *   defaultScrollbar: { variant: "filled" },
  * });
  */
 export function defineInterface(overrides: InterfaceOverrides = {}): InterfaceConfiguration {
@@ -231,6 +246,7 @@ export function defineInterface(overrides: InterfaceOverrides = {}): InterfaceCo
       vertical: { ...base.positions.vertical, ...overrides.positions?.vertical },
     },
     defaultGlowPosition: { ...base.defaultGlowPosition, ...overrides.defaultGlowPosition },
+    defaultScrollbar: { ...base.defaultScrollbar, ...overrides.defaultScrollbar },
     values: { ...base.values, ...overrides.values },
   });
 }

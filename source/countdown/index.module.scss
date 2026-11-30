@@ -12,6 +12,13 @@
   line-height: min(calc(var(--line-height) * 1em), var(--box-line-limit));
 }
 
+// Its padding along the line, while none is passed, like every box of its size (a button's content): its size's
+// section padding and its edge (an outlined box's border is the edge already). A plain class, to beat the box's own
+// (zero-weight) padding.
+.padded {
+  padding-inline: calc(var(--box-section-padding) + var(--box-edge-thickness) - var(--box-border-thickness));
+}
+
 // Heard, not seen: the time left at its checkpoints.
 :where(.status) {
   @include visually-hidden.visually-hidden;

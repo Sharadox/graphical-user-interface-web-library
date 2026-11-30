@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { useEffect } from "react";
+import { BAR_SURFACE } from "@sharadox/graphical-user-interface-web-library/bar-surface";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Navigation } from "@sharadox/graphical-user-interface-web-library/navigation";
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
@@ -80,9 +81,11 @@ test("buttons among the actions are transparent too, in the bar and the phone me
   expect(screen.getByRole("button", { name: "Alone" }).getAttribute("data-variant")).toBe("outlined");
 });
 
-test("its wrapper keeps the page's room on each side but none above and below: the bar pads itself", () => {
+test("its wrapper is the bar's row: the page's room on each side, 8 above and below (none with the bar's own padding)", () => {
   const { container, unmount } = render(draw({}));
   expect(container.querySelector("[data-wrapper]")!.className).toMatch("barWrapper");
+  // The row, whatever its padding: at least the bar's height, less the bar's line.
+  expect(container.querySelector("[data-wrapper]")!.className).toMatch("row");
   unmount();
   // A padding passed to the wrapper shows instead.
   const again = render(draw({ wrapper: { padding: 8 } }));
@@ -91,6 +94,9 @@ test("its wrapper keeps the page's room on each side but none above and below: t
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(/\.bar > \.barWrapper \{\s*padding-block: 0;/);
+  expect(sheet).toMatch(/\.padded > \.barWrapper \{\s*padding-block: var\(--scale-8\);/);
+  expect(sheet.indexOf(".padded > .barWrapper")).toBeGreaterThan(sheet.indexOf(".bar > .barWrapper"));
+  expect(sheet).toMatch(/\.row \{\s*min-block-size: calc\(var\(--bar-height, 64px\) - var\(--bar-line-thickness\)\);/);
 });
 
 test("on phones a button opens a menu with the links and the actions, and anything tapped in it closes it", () => {
@@ -146,6 +152,9 @@ test("the bar floats like other floating pieces: outlined foreground, active, on
   expect(bar.getAttribute("data-background")).toBe("index");
   // Box's background color (until Box knows it, the attribute passes through as it is).
   expect(bar.getAttribute("data-background-color")).toBe("background");
+  // Its surface is the one every piece floating over the scrolling page wears (a sticky side menu too).
+  for (const [name, value] of Object.entries(BAR_SURFACE))
+    expect(bar.getAttribute(`data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`)).toBe(value);
   // Its parts keep their own defaults: the bar's color is only its own.
   for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("index");
@@ -158,39 +167,66 @@ test("the bar floats like other floating pieces: outlined foreground, active, on
   expect(sheet).not.toMatch(/\.bar \{[^}]*(background:|padding|border-block-end)/);
   expect(sheet).toMatch(/\.bar \{[^}]*border-block-start-width: 0;[^}]*border-inline-width: 0;/);
   expect(sheet).toMatch(/\.straight \{[^}]*border-radius: 0/);
-  expect(sheet).toMatch(/\.padded \{[^}]*padding-block: var\(--scale-8\)/);
-  expect(sheet).not.toMatch(/\.menu \{[^}]*(background:|padding)/);
-  // The phone menu has no background of its own (it wears the bar's look), and no line: it lies under the bar's.
+  // Its padding is its row's (8 above and below), so the phone menu under it starts right at the bar's line.
+  expect(sheet).toMatch(/\.padded \{[^}]*padding: 0/);
+  expect(sheet).not.toMatch(/\.menu \{[^}]*(background|padding|backdrop-filter)/);
+  // The phone menu has no background or glass of its own (it lies on the bar's), and one line: the bar's, between them.
   expect(sheet).not.toMatch(/\.opaque/);
-  expect(sheet).toMatch(/\.menu \{[^}]*border-width: 0;/);
+  expect(sheet).toMatch(/\.menu \{[^}]*border-width: 0;[^}]*border-block-start: var\(--bar-line\);/);
   // 16 pixels above and on each side, none below.
   expect(sheet).toMatch(/\.menuPadded \{\s*padding: var\(--scale-16\) var\(--scale-16\) 0;/);
 });
 
-test("the phone menu wears the bar's normal background: its variant, color, state, background and its color", () => {
+test("the phone menu is part of the bar's own box: one background, one glass, the bar's line between them", () => {
   const { container, unmount } = render(opened({}));
+  const bar = screen.getByRole("banner");
   const menu = menuOf(container);
-  expect(looksOf(menu)).toEqual(looksOf(screen.getByRole("banner")));
-  expect(looksOf(menu)).toEqual(["outlined", "foreground", "active", "index", "background", null]);
+  // Inside the bar, after its row: the bar's box is the surface of both.
+  expect(menu.parentElement).toBe(bar);
+  expect(bar.firstElementChild!.hasAttribute("data-wrapper")).toBe(true);
+  expect(bar.lastElementChild).toBe(menu);
+  // The bar is a column: its row, then its menu, each as wide as it.
+  expect([
+    bar.getAttribute("data-direction"),
+    bar.getAttribute("data-align"),
+    bar.getAttribute("data-justify"),
+  ]).toEqual(["top-to-bottom", "stretch", "start"]);
+  expect(looksOf(bar)).toEqual(["outlined", "foreground", "active", "index", "background", null]);
+  // No look of its own: no variant or background (a layout part, enabled), so it paints nothing and blurs nothing.
+  expect(looksOf(menu)).toEqual([null, null, "enabled", null, null, null]);
   expect(menu.className).toMatch("straight");
   unmount();
-  // The bar's own look reaches it too, and the menu's own wins.
+  // The bar's own look reaches the bar only; the menu's own color shows.
   const again = render(
-    opened({
-      variant: "filled",
-      color: "brand",
-      state: "enabled",
-      background: "none",
-      backgroundColor: "red",
-      glass: false,
-      menu: { color: "blue" },
-    }),
+    opened({ variant: "filled", color: "brand", state: "enabled", backgroundColor: "red", menu: { color: "blue" } }),
   );
-  // Filled, its fill is its own color's: the background color passed is ignored.
-  expect(looksOf(menuOf(again.container))).toEqual(["filled", "blue", "enabled", "none", null, "false"]);
-  // On a filled menu, its links take the text on its fill.
+  expect(looksOf(screen.getByRole("banner"))).toEqual(["filled", "brand", "enabled", "index", null, null]);
+  expect(looksOf(menuOf(again.container))).toEqual([null, "blue", "enabled", null, null, null]);
+  // On a filled bar, the menu's links take the text on its fill.
   for (const link of menuOf(again.container).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("inherit");
+  const sheet = SHEET();
+  // One glass: the bar's. The line between them is the bar's own, carried down from its values.
+  expect(rule(sheet, ".bar")).toEqual(
+    expect.arrayContaining([
+      "backdrop-filter: blur(var(--glass-blur))",
+      "--bar-line-thickness: var(--box-border-thickness)",
+      "--bar-line: var(--box-border-thickness) var(--line-style) var(--box-border-color)",
+    ]),
+  );
+  expect(sheet).not.toMatch(/\.menu[^{]*\{[^}]*backdrop-filter/);
+  // It opens as the bar's surface unrolling from the row (and rolls back), unless motion is reduced.
+  const clip = "var(--bar-block-size, var(--bar-height, 64px))";
+  expect(rule(sheet, ".bar")).toContain(`--bar-menu-clip: inset(0 0 calc(100% - ${clip}) 0)`);
+  expect(rule(sheet, ".bar[data-edge=block-end]")).toContain(`--bar-menu-clip: inset(calc(100% - ${clip}) 0 0 0)`);
+  expect(rule(sheet, ".bar:has(> .menu)")).toEqual(["animation: bar-menu-open var(--duration) var(--easing) both"]);
+  expect(rule(sheet, ".bar:has(> .menu[data-leaving])")).toEqual([
+    "animation: bar-menu-close var(--duration) var(--leaving-easing) both",
+  ]);
+  expect(sheet).toMatch(/@keyframes bar-menu-open \{\s*from \{\s*clip-path: var\(--bar-menu-clip\);/);
+  expect(sheet).toMatch(/@keyframes bar-menu-close \{\s*to \{\s*clip-path: var\(--bar-menu-clip\);/);
+  const reduced = media(sheet, "(prefers-reduced-motion: reduce)");
+  expect(reduced).toMatch(/\.bar:has\(> \.menu\)[^{]*\{\s*animation: none;/);
 });
 
 test("a passed variant, corner or padding shows on the bar and the menu, in place of their defaults", () => {
@@ -276,7 +312,6 @@ test("each of its parts builds on Box, taking the bar's look first", () => {
   buildsOnBox(
     (menu) => opened({ menu }),
     (container) => menuOf(container),
-    { floating: true },
   );
   buildsOnBox(
     (menuList) => opened({ menuList }),
@@ -420,9 +455,9 @@ test("opening the phone menu keeps the page's scrollbar's room, so nothing behin
   Reflect.deleteProperty(root, "clientWidth");
 });
 
-test("the open menu is active by default, like the bar, without the hand cursor; the layout parts are enabled", () => {
+test("the open menu is a layout part on the bar's surface: enabled, without the hand cursor; the parts enabled too", () => {
   const { container } = render(opened({}));
-  expect(menuOf(container).getAttribute("data-state")).toBe("active");
+  expect(menuOf(container).getAttribute("data-state")).toBe("enabled");
   expect(menuOf(container).hasAttribute("data-pressable")).toBe(false);
   cleanup();
   const own = render(opened({ menu: { state: "index" } }));
@@ -499,6 +534,14 @@ test("the bar sits in the top layer above every floating panel, its room in the 
     // Its height reaches the whole page, for what keeps clear of it (a bottom bar's room, the phone menu).
     const size = () => document.documentElement.style.getPropertyValue("--bar-block-size");
     expect(size()).toBe("96px");
+    // The phone menu open in the bar's box: the bar's own height is still its row's, without the menu.
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.tagName === "HEADER" ? 800 : this.tagName === "NAV" ? 704 : 0;
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
+    observers[0]!([], {} as ResizeObserver);
+    expect(size()).toBe("96px");
+    expect(room.style.blockSize).toBe("96px");
     unmount();
     expect(size()).toBe("");
     expect(hide.mock.contexts).toEqual([bar]);
@@ -543,18 +586,18 @@ test("its style: fixed at the top in the top layer, over the browser's popover d
     expect(bar).toContain(reset);
   expect(sheet).toMatch(/\.room \{[^}]*display: none;/);
   expect(sheet).toMatch(/\.bar:popover-open \+ \.room \{[^}]*display: block;/);
-  // Unpadded inline (the wrapper pads it), not the browser's popover padding.
-  expect(sheet).toMatch(/\.padded \{[^}]*padding-inline: 0/);
+  // Unpadded (its row pads itself), not the browser's popover padding.
+  expect(sheet).toMatch(/\.padded \{[^}]*padding: 0/);
 });
 
-test("on a filled bar, what is drawn on it takes the text on its fill; the phone menu is filled alike", () => {
+test("on a filled bar, what is drawn on it takes the text on its fill, the phone menu's too (it lies on the fill)", () => {
   const { container } = render(opened({ variant: "filled", color: "red" }));
   const bar = container.querySelector("header")!;
   expect(bar.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("inherit");
   expect(bar.querySelector("nav")!.getAttribute("data-color")).toBe("inherit");
   expect(screen.getByRole("button", { name: "Close the menu" }).getAttribute("data-color")).toBe("inherit");
   const menu = menuOf(container);
-  expect([menu.getAttribute("data-variant"), menu.getAttribute("data-color")]).toEqual(["filled", "red"]);
+  expect([menu.getAttribute("data-variant"), menu.getAttribute("data-color")]).toEqual([null, "inherit"]);
   expect(menu.querySelector('a[href="/en/token"]')!.getAttribute("data-color")).toBe("inherit");
   // Filled in its own color, never the page's background color (its default) nor one passed.
   expect(bar.getAttribute("data-background-color")).toBeNull();
@@ -564,10 +607,10 @@ test("on a filled bar, what is drawn on it takes the text on its fill; the phone
   expect(passed.container.querySelector("header")!.getAttribute("data-background-color")).toBeNull();
   expect(menuOf(passed.container).getAttribute("data-background-color")).toBeNull();
   cleanup();
-  // Outlined, a background color passed is its tint's.
+  // Outlined, a background color passed is its tint's: the bar's, which the menu lies on.
   const outlined = render(opened({ backgroundColor: "green" }));
   expect(outlined.container.querySelector("header")!.getAttribute("data-background-color")).toBe("green");
-  expect(menuOf(outlined.container).getAttribute("data-background-color")).toBe("green");
+  expect(menuOf(outlined.container).getAttribute("data-background-color")).toBeNull();
   cleanup();
   // A menu of its own variant: what is on it follows the menu, not the bar.
   const own = render(opened({ variant: "filled", color: "red", menu: { variant: "outlined" } }));
@@ -646,18 +689,45 @@ test("at the bottom: fixed there, its line on its top edge, the page's room at i
     "--bar-inset-block-start: 0px",
     `--bar-inset-block-end: ${room}`,
   ]);
-  // Its phone menu opens above it, rising from it.
-  expect(rule(sheet, ".bar[data-edge=block-end] ~ .menu")).toEqual(
-    expect.arrayContaining([
-      `inset: 0 0 ${room}`,
-      `max-block-size: calc(100dvh - ${room})`,
-      "--presence-translate: 0 var(--scale-8)",
-    ]),
-  );
+  // Its phone menu opens above its row, rising from it, the bar's line between them.
+  expect(rule(sheet, ".bar[data-edge=block-end] > .menu")).toEqual([
+    "order: -1",
+    "border-block-start-width: 0",
+    "border-block-end: var(--bar-line)",
+    // The line is never curved, whatever corner the menu is given.
+    "border-end-start-radius: 0",
+    "border-end-end-radius: 0",
+    "--presence-translate: 0 var(--scale-8)",
+  ]);
   // At the top (and a side bar on a narrow screen), notifications keep clear of its height.
   expect(rule(sheet, ":root:has(.bar[data-edge=block-start])")).toEqual([
     "--bar-inset-block-start: var(--bar-height, 64px)",
   ]);
+});
+
+test("the bar's line is never curved, whatever corner it is given: the corners it runs between stay square", () => {
+  const sheet = SHEET();
+  // At the top its line is under it; at the bottom, over it (its other corners follow a corner passed).
+  expect(rule(sheet, ".bar")).toEqual(
+    expect.arrayContaining(["border-end-start-radius: 0", "border-end-end-radius: 0"]),
+  );
+  expect(rule(sheet, ".bar[data-edge=block-end]:not(.straight)")).toEqual([
+    "border-start-start-radius: 0",
+    "border-start-end-radius: 0",
+    "border-end-start-radius: var(--corner-radius)",
+    "border-end-end-radius: var(--corner-radius)",
+  ]);
+  // At a side, wide: on its inner edge.
+  for (const collapse of [640, 960, 1280]) {
+    const wide = media(sheet, `(min-width: ${collapse}px)`);
+    const bar = `.bar[data-collapse="${collapse}"]`;
+    expect(rule(wide, `${bar}[data-edge=side]:not(.straight)`)).toEqual(["border-radius: var(--corner-radius)"]);
+    const at = (position: string) => rule(wide, `${bar}[data-position=${position}]:not(.straight)`);
+    expect(at("left")).toEqual(["border-top-right-radius: 0", "border-bottom-right-radius: 0"]);
+    expect(at("right")).toEqual(["border-top-left-radius: 0", "border-bottom-left-radius: 0"]);
+    expect(at("horizontal-start")).toEqual(["border-start-end-radius: 0", "border-end-end-radius: 0"]);
+    expect(at("horizontal-end")).toEqual(["border-start-start-radius: 0", "border-end-start-radius: 0"]);
+  }
 });
 
 test("at a side, wide: full height, its own width, links stacked, its line on its inner edge, the page beside it", () => {
@@ -737,13 +807,20 @@ test("at a side, wide: full height, its own width, links stacked, its line on it
 test("the phone menu scrolls when it doesn't fit (a phone held sideways), the page behind it held", () => {
   const sheet = SHEET();
   const room = "var(--bar-block-size, var(--bar-height, 64px))";
+  // In the bar's box under its row, which stays at the top: the rest of the screen, and only it scrolls.
   expect(rule(sheet, ".menu")).toEqual(
     expect.arrayContaining([
-      `inset: ${room} 0 0`,
+      "flex: none",
+      `block-size: calc(100dvh - ${room})`,
       `max-block-size: calc(100dvh - ${room})`,
       "overflow-y: auto",
       "overscroll-behavior: contain",
     ]),
+  );
+  expect(rule(sheet, ".menu").join()).not.toMatch(/position|inset|z-index/);
+  // The line under the row is never curved, whatever corner the menu is given.
+  expect(rule(sheet, ".menu")).toEqual(
+    expect.arrayContaining(["border-start-start-radius: 0", "border-start-end-radius: 0"]),
   );
   // Its lists keep their height, so the menu scrolls rather than squeezing them.
   expect(rule(sheet, ".menu > *")).toContain("flex-shrink: 0");

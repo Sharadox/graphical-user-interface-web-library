@@ -2,7 +2,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
 import {
   Box,
   defined,
@@ -37,9 +36,6 @@ const UNITS: ReadonlyArray<[Intl.RelativeTimeFormatUnit, number]> = [
 /** How often the times are written again while the panel is open. */
 const REFRESH_MILLISECONDS = 60_000;
 
-/** The most the badge counts before it says "99+". */
-const MOST_SHOWN = 99;
-
 /**
  * How long ago a time was, in the locale's words ("5 minutes ago", "yesterday"), in the largest unit that fits.
  *
@@ -63,8 +59,9 @@ export function unreadCount(notifications: readonly BellNotification[]): number 
 }
 
 /**
- * The bell beside the profile picture, keeping the latest notifications: a button with the bell icon and the unread
- * count in a badge (99+ past 99; its name says how many, `unreadLabel`) that opens a panel beside it (below, at its
+ * The bell beside the profile picture, keeping the latest notifications: a square icon button like any other, with the
+ * unread count in its indicator over its corner (99+ past 99, the end of the end by default; its name says how many,
+ * `unreadLabel`, so the drawn count is never heard twice) that opens a panel beside it (below, at its
  * end, flipping where there is no room), in the browser's top layer. The panel is a non-modal dialog named `label`
  * that takes the focus as it opens; Escape closes it and gives the focus back to the bell, as does pressing the bell
  * again; a press outside or the focus leaving both closes it. It lists the notifications given (newest first), each
@@ -73,8 +70,9 @@ export function unreadCount(notifications: readonly BellNotification[]): number 
  * all as read and to clear them. Data only: where the notifications come from, and what reading does, is the site's.
  *
  * It builds on its button (and so on Box): every button property works and wins over its defaults (outlined, index,
- * medium; square without a count; active while open). Its parts: `panel` (the bell's variant, outlined for an inline
- * one, active, on the background's tint; padded 8), `header`, `badge`, `list`, `item` (transparent, in its
+ * medium, following the pointer, square unless given a prefix or a suffix; active while open). Its parts: `panel` (the
+ * bell's variant, outlined for an inline one, active, on the background's tint; padded 8), `header`, `indicator` (the
+ * `Indicator`'s own defaults and every one of its settings but the count, which is the bell's), `list`, `item` (transparent, in its
  * notification's color), `readButton`, `readAllButton`, `clearButton`, each taking the bell's color (inside a
  * filled panel, the text on its fill), color style, corner, line, size and glass, then its own.
  *
@@ -96,12 +94,12 @@ export function NotificationBell({
   locale = "en",
   panel,
   header,
-  badge,
   list,
   item,
   readButton,
   readAllButton,
   clearButton,
+  indicator,
   ...base
 }: NotificationBellProperties) {
   const [open, setOpen] = useState(false);
@@ -166,10 +164,11 @@ export function NotificationBell({
   return (
     <span ref={bellElement} className={styles.bell} data-bell="">
       <Button
-        square={count === 0 && base.prefix === undefined && base.suffix === undefined}
+        square={base.prefix === undefined && base.suffix === undefined}
         variant="outlined"
         color="index"
         size="medium"
+        state="index"
         {...ownProperties(base, {
           id: buttonId,
           icon: "bell" as const,
@@ -179,22 +178,13 @@ export function NotificationBell({
           "aria-controls": panelId,
           chosen: open,
           "data-notification-bell": "",
+          // Its name says the count: the drawn one is never heard.
+          indicator: count > 0 && { ...defined(indicator ?? {}), count, label: undefined },
           onClick: () => setOpen(!open),
           onKeyDown: escape,
           onBlur: leave,
         })}
-      >
-        {count > 0 && (
-          <Badge
-            {...partProperties(base, badge)}
-            size={badge?.size ?? "small"}
-            aria-hidden="true"
-            className={classNames(styles.badge, badge?.className)}
-          >
-            {count > MOST_SHOWN ? `${MOST_SHOWN}+` : count}
-          </Badge>
-        )}
-      </Button>
+      />
       <Box
         color="index"
         direction="top-to-bottom"

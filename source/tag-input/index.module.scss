@@ -4,12 +4,12 @@
   flex-direction: column;
 }
 
-// The tags and the input share the main section, 4px apart like any inline group, wrapping onto more lines.
+// The tags and the input share the main section, padded like every field's content and as far apart as the elements
+// of any section (the field's gap when given), wrapping onto more lines.
 :where(.field) > :where([data-section="content"]) {
   flex-wrap: wrap;
   justify-content: start;
-  gap: var(--scale-4);
-  padding-block: var(--scale-4);
+  gap: var(--section-element-gap);
 }
 
 // The list draws no box of its own: its tags sit in the main section beside the input.

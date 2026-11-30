@@ -6,6 +6,7 @@ import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-lib
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
 import { GlowLayer } from "@sharadox/graphical-user-interface-web-library/glow-layer";
+import { Indicator } from "@sharadox/graphical-user-interface-web-library/indicator";
 import type { BoxLook, BoxProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import styles from "./index.module.scss";
 
@@ -229,9 +230,11 @@ export function ownProperties<Caller extends object, Own extends object>(caller:
  * sections its content; while loading, the spinner covers its content, which keeps its size and its name. Each modification
  * adds to any look on its own: `glass` (on by default) and `glow`, a light that moves toward the pointer, outside the
  * box or inside it, resting where its `horizontal` and `vertical` positions say. An `icon` sits first in the content.
+ * An `indicator` (a dot, a count, any short content) sits over any corner or edge of it, its last child.
  *
  * @example
  * <Box variant="outlined" color="brand" padding={16} direction={{ base: "top-to-bottom", 960: "left-to-right" }}>…</Box>
+ * <Box as="button" aria-label="Inbox, 3 unread" indicator={{ count: 3 }}>Inbox</Box>
  */
 export function Box(properties: BoxProperties) {
   const {
@@ -244,6 +247,7 @@ export function Box(properties: BoxProperties) {
     glass = true,
     glow: glowing = false,
     icon,
+    indicator,
     className,
     children,
     ...rest
@@ -276,6 +280,19 @@ export function Box(properties: BoxProperties) {
     />
   );
   const inside = glowBoundary === "inside" && glow;
+  // An indicator over the box, last: the box's color style, corner, line and glass, then its own; a void element
+  // holds none.
+  const mark = indicator && !VOID_ELEMENTS.has(Element as string) && (
+    <Indicator
+      {...defined({
+        colorStyle: look.colorStyle,
+        corner: look.corner,
+        line: look.line,
+        glass: properties.glass,
+      })}
+      {...(indicator === true ? {} : indicator)}
+    />
+  );
   const onClick = element.onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined;
   const onFocus = element.onFocus as ((event: FocusEvent<HTMLElement>) => void) | undefined;
   const onBlur = element.onBlur as ((event: FocusEvent<HTMLElement>) => void) | undefined;
@@ -303,6 +320,7 @@ export function Box(properties: BoxProperties) {
       ) : (
         children
       )}
+      {mark}
     </>
   );
   const box = (
@@ -335,7 +353,7 @@ export function Box(properties: BoxProperties) {
       {...(currentState === "disabled" && { "aria-disabled": "true" })}
       {...(currentState === "loading" && { "aria-busy": "true" })}
       // Holding nothing, it passes no children at all, so it can be a void element (an hr, an img).
-      {...((inside || sectioned || children !== undefined) && { children: held })}
+      {...((inside || sectioned || mark || children !== undefined) && { children: held })}
     />
   );
   if (!glow || inside) return box;

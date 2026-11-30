@@ -25,7 +25,7 @@ const pointersOn = (frame: Element) => {
 };
 const distance = ([first, second]: CropPoint[]) => Math.hypot(first!.x - second!.x, first!.y - second!.y);
 
-/** The arrow keys, each with which way it moves the picture. */
+/** The arrow keys, each with which way it moves the crop. */
 const ARROWS: Record<string, CropPoint> = {
   ArrowLeft: { x: -1, y: 0 },
   ArrowRight: { x: 1, y: 0 },
@@ -38,11 +38,12 @@ const percent = (value: number) => `${value * 100}%`;
 
 /**
  * Picks a picture and crops it: first a drop zone for one picture (`FileDrop`: `accept`, `maxSize`, `errors`), then
- * the picture in a frame of `aspectRatio` (square by default; `shape="circle"` rounds it like a round avatar),
- * showing the largest part of it that fits, and a large `Avatar` previewing the result as it is moved. Drag to move
- * it, pinch or turn the wheel to zoom, or use the zoom range (1 to `maxZoom`); from the keyboard, the frame takes the
- * focus, the arrow keys move the picture and + and − zoom. It never leaves the picture's edges. Save draws the part
- * shown on a canvas, `outputWidth` wide in `type` (webp, 512, by default), and hands out the blob, the rectangle it
+ * the whole picture in a frame of its shape, the part it crops (of `aspectRatio`, square by default; at first the
+ * largest that fits, centered) outlined over it in cyan lines as each corner style would cut it (square, rounded and
+ * circle at once), and a large `Avatar` previewing the result as it is moved (`shape="circle"` rounds it like a round
+ * avatar). Drag to move the crop, pinch or turn the wheel to zoom, or use the zoom range (1 to `maxZoom`); from the
+ * keyboard, the frame takes the focus, the arrow keys move the crop and + and − zoom. It never leaves the picture's
+ * edges. Save draws the part cropped on a canvas, `outputWidth` wide in `type` (webp, 512, by default), and hands out the blob, the rectangle it
  * took (in the original's pixels) and the original file through `onCrop` (busy while a promise it returns runs); no
  * uploading. Choose Another goes back to the drop zone.
  *
@@ -146,7 +147,7 @@ export function PicturePicker({
       setSaving(false);
     }
   };
-  const move = (by: CropPoint, scale: number) => view(zoom, { x: center.x - by.x * scale, y: center.y - by.y * scale });
+  const move = (by: CropPoint, scale: number) => view(zoom, { x: center.x + by.x * scale, y: center.y + by.y * scale });
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     if (!rectangle) return;
     const arrow = ARROWS[event.key];
@@ -171,23 +172,24 @@ export function PicturePicker({
       view((zoom * distance([...pointers.values()])) / distance(was), center);
       return;
     }
-    // Frame pixels to picture pixels: the part shown is as wide as the frame.
-    const scale = rectangle!.width / event.currentTarget.getBoundingClientRect().width;
+    // Frame pixels to picture pixels: the whole picture is as wide as the frame.
+    const scale = size!.width / event.currentTarget.getBoundingClientRect().width;
     move({ x: event.clientX - before.x, y: event.clientY - before.y }, scale);
   };
   const release = (event: PointerEvent<HTMLElement>) => pointersOn(event.currentTarget).delete(event.pointerId);
   const inside = (part: typeof frame) => insidePartProperties(base, part);
   const framePart = inside(frame);
   const zoomPart = inside(zoomBox);
-  const imageStyle: CSSProperties | undefined = rectangle && {
-    width: percent(size!.width / rectangle.width),
-    height: percent(size!.height / rectangle.height),
-    left: percent(-rectangle.x / rectangle.width),
-    top: percent(-rectangle.y / rectangle.height),
+  // The part cropped, on the whole picture.
+  const cropStyle: CSSProperties | undefined = rectangle && {
+    width: percent(rectangle.width / size!.width),
+    height: percent(rectangle.height / size!.height),
+    left: percent(rectangle.x / size!.width),
+    top: percent(rectangle.y / size!.height),
   };
   const across = (offset: number, room: number) => percent(room > 0 ? offset / room : 0);
   const previewStyle: CSSProperties | undefined = rectangle && {
-    backgroundSize: `auto, ${imageStyle!.width} ${imageStyle!.height}, auto`,
+    backgroundSize: `auto, ${percent(size!.width / rectangle.width)} ${percent(size!.height / rectangle.height)}, auto`,
     backgroundPosition: `0 0, ${across(rectangle.x, size!.width - rectangle.width)} ${across(rectangle.y, size!.height - rectangle.height)}, 0 0`,
   };
   return (
@@ -220,9 +222,17 @@ export function PicturePicker({
               "aria-label": frameLabel,
               tabIndex: 0,
               "data-picture-frame": "",
-              "data-shape": shape,
               className: classNames(styles.frame, framePart.className),
-              style: { ...framePart.style, aspectRatio: String(aspectRatio) },
+              // The picture's own shape once known (the crop's until then).
+              style: {
+                ...framePart.style,
+                ...(size
+                  ? {
+                      aspectRatio: `${size.width} / ${size.height}`,
+                      "--picture-ratio": String(size.width / size.height),
+                    }
+                  : { aspectRatio: String(aspectRatio) }),
+              },
               onKeyDown: keys,
               onPointerDown: press,
               onPointerMove: drag,
@@ -238,7 +248,6 @@ export function PicturePicker({
               alt=""
               draggable={false}
               className={styles.image}
-              style={imageStyle}
               onLoad={(event) => {
                 const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
                 // Loaded: its largest part that fits, around its center.
@@ -246,6 +255,14 @@ export function PicturePicker({
                 setCenter({ x: width / 2, y: height / 2 });
               }}
             />
+            {/* The part cropped, outlined as each corner style would cut it. */}
+            {cropStyle && (
+              <span aria-hidden="true" data-picture-crop="" className={styles.crop} style={cropStyle}>
+                {(["square", "rounded", "circle"] as const).map((corner) => (
+                  <span key={corner} data-crop-corner={corner} className={styles.outline} />
+                ))}
+              </span>
+            )}
           </Box>
           <Box
             as="label"

@@ -1,11 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
-import { Field } from "@sharadox/graphical-user-interface-web-library/field";
+import { useState } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { Field, fieldErrors } from "@sharadox/graphical-user-interface-web-library/field";
+import type { FieldProperties, FieldRule } from "@sharadox/graphical-user-interface-web-library/field/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
+
+const errorBox = () => document.querySelector<HTMLElement>('[id$="-error"]')!;
 
 test("a label for the control, and its hint and error describing it", () => {
   render(
@@ -20,7 +24,7 @@ test("a label for the control, and its hint and error describing it", () => {
     .split(" ")
     .map((id) => document.getElementById(id)!.textContent);
   expect(described).toEqual(["We never share it.", "Enter an email."]);
-  expect(screen.getByText("Enter an email.").getAttribute("data-color")).toBe("error");
+  expect(errorBox().getAttribute("data-color")).toBe("error");
   // The hint is layout: no color of its own (the error's color is what it says).
   expect(screen.getByText("We never share it.").hasAttribute("data-color")).toBe(false);
 });
@@ -109,14 +113,14 @@ test("its error keeps the error color, unless its own part sets another", () => 
       {(control) => <input {...control} />}
     </Field>,
   );
-  expect(screen.getByText("Wrong.").getAttribute("data-color")).toBe("error");
+  expect(errorBox().getAttribute("data-color")).toBe("error");
   cleanup();
   render(
     <Field label="Name" error="Wrong." errorBox={{ color: "blue" }}>
       {(control) => <input {...control} />}
     </Field>,
   );
-  expect(screen.getByText("Wrong.").getAttribute("data-color")).toBe("blue");
+  expect(errorBox().getAttribute("data-color")).toBe("blue");
 });
 
 test("a property passed as undefined keeps its default", () => {
@@ -163,5 +167,149 @@ test("a filled field's label and hint take the text on its fill; its error keeps
   );
   expect(screen.getByText("Email").getAttribute("data-color")).toBe("inherit");
   expect(screen.getByText("Never shared.").getAttribute("data-color")).toBe("inherit");
-  expect(screen.getByText("Wrong.").getAttribute("data-color")).toBe("error");
+  expect(errorBox().getAttribute("data-color")).toBe("error");
+});
+
+const RULES: FieldRule<string>[] = [
+  { test: (value) => value.length >= 8, message: "At least 8 characters." },
+  { test: (value) => /\d/.test(value), message: "At least one digit." },
+  { test: (value) => /[A-Z]/.test(value), message: "At least one capital letter." },
+];
+
+/** A text input in a field that checks it with the rules, the way every field passes its value. */
+function Checked(properties: Partial<FieldProperties<string>> & { initial?: string }) {
+  const { initial = "", ...field } = properties;
+  const [value, setValue] = useState(initial);
+  return (
+    <Field label="Password" rules={RULES} value={value} {...field}>
+      {(control) => (
+        <>
+          <input {...control} value={value} onChange={(event) => setValue(event.target.value)} />
+          <button type="button">Inside</button>
+        </>
+      )}
+    </Field>
+  );
+}
+
+const input = () => screen.getByRole("textbox", { name: "Password" });
+const listed = () => [...(errorBox()?.querySelectorAll("li") ?? [])].map((item) => item.textContent);
+
+test("rules: nothing shows until something is typed and the field is left; then every broken rule, live", () => {
+  render(<Checked />);
+  // Focused and left empty: nothing.
+  fireEvent.focus(input());
+  fireEvent.blur(input());
+  expect(errorBox()).toBeNull();
+  expect(input().hasAttribute("aria-invalid")).toBe(false);
+  // Typing: still nothing while it has the focus.
+  fireEvent.change(input(), { target: { value: "abc" } });
+  expect(errorBox()).toBeNull();
+  // Left: every broken rule, one item each, in a real list in the error color.
+  fireEvent.blur(input());
+  expect(errorBox().tagName).toBe("UL");
+  expect(errorBox().getAttribute("role")).toBe("list");
+  expect(errorBox().getAttribute("data-color")).toBe("error");
+  expect(listed()).toEqual(["At least 8 characters.", "At least one digit.", "At least one capital letter."]);
+  expect(input().getAttribute("aria-invalid")).toBe("true");
+  expect(input().getAttribute("aria-describedby")).toBe(errorBox().id);
+  // From then on, live on every change: solved ones go, new ones come.
+  fireEvent.change(input(), { target: { value: "abcdefgh1" } });
+  expect(listed()).toEqual(["At least one capital letter."]);
+  fireEvent.change(input(), { target: { value: "A" } });
+  expect(listed()).toEqual(["At least 8 characters.", "At least one digit."]);
+  // None left: the list goes, and the control is valid again.
+  fireEvent.change(input(), { target: { value: "Abcdefgh1" } });
+  expect(errorBox()).toBeNull();
+  expect(input().hasAttribute("aria-invalid")).toBe(false);
+  expect(input().hasAttribute("aria-describedby")).toBe(false);
+});
+
+test("rules: moving the focus to something inside the field isn't leaving it", () => {
+  render(<Checked />);
+  fireEvent.change(input(), { target: { value: "abc" } });
+  fireEvent.blur(input(), { relatedTarget: screen.getByRole("button", { name: "Inside" }) });
+  expect(errorBox()).toBeNull();
+  fireEvent.blur(screen.getByRole("button", { name: "Inside" }), { relatedTarget: document.body });
+  expect(listed()).toHaveLength(3);
+});
+
+test("rules: a value given at first that is left without a change shows nothing", () => {
+  render(<Checked initial="abc" />);
+  fireEvent.blur(input());
+  expect(errorBox()).toBeNull();
+});
+
+test("a passed error always shows, first, with the broken rules after it", () => {
+  const { rerender } = render(<Checked error="Taken." />);
+  expect(listed()).toEqual(["Taken."]);
+  expect(input().getAttribute("aria-invalid")).toBe("true");
+  fireEvent.change(input(), { target: { value: "Abcdefgh" } });
+  fireEvent.blur(input());
+  expect(listed()).toEqual(["Taken.", "At least one digit."]);
+  rerender(<Checked error={undefined} />);
+  expect(listed()).toEqual(["At least one digit."]);
+});
+
+test("a form's submit attempt shows the broken rules, even of a field never touched", () => {
+  render(
+    <form aria-label="Sign Up">
+      <Checked />
+    </form>,
+  );
+  fireEvent.submit(screen.getByRole("form"));
+  expect(listed()).toHaveLength(3);
+});
+
+test("a control the browser finds invalid on a submit attempt shows the broken rules too", () => {
+  render(<Checked />);
+  fireEvent.invalid(input());
+  expect(listed()).toHaveLength(3);
+});
+
+test("outside a form, a field with rules works the same; its column's own blur still runs", () => {
+  const blur = vi.fn();
+  render(<Checked onBlur={blur} />);
+  fireEvent.change(input(), { target: { value: "x" } });
+  fireEvent.blur(input());
+  expect(blur).toHaveBeenCalled();
+  expect(listed()).toHaveLength(3);
+});
+
+test("the error list keeps the hint's place: described by the hint, then the list", () => {
+  render(<Checked hint="Choose a strong one." error="Taken." />);
+  expect(
+    input()
+      .getAttribute("aria-describedby")!
+      .split(" ")
+      .map((id) => document.getElementById(id)!.tagName),
+  ).toEqual(["P", "UL"]);
+});
+
+test("fieldErrors lists what a value breaks, for checking a form before sending it", () => {
+  expect(fieldErrors("abc", RULES)).toEqual([
+    "At least 8 characters.",
+    "At least one digit.",
+    "At least one capital letter.",
+  ]);
+  expect(fieldErrors("Abcdefgh1", RULES)).toEqual([]);
+  expect(fieldErrors("x")).toEqual([]);
+});
+
+test("the error list's items stack, each a line, without markers", () => {
+  const sheet = compiledStyle("field");
+  expect(sheet).toMatch(/\.errors[^{]*\{[^}]*list-style: none/);
+  expect(sheet).toMatch(/\.errors[^{]*\{[^}]*padding: 0/);
+});
+
+test("rules: typing counts even when the value stays the same (words typed in a combobox, nothing chosen)", () => {
+  render(
+    <Field label="City" value="" rules={[{ test: (value) => value !== "", message: "Choose a city." }]}>
+      {(control) => <input {...control} />}
+    </Field>,
+  );
+  const city = screen.getByRole("textbox", { name: "City" });
+  fireEvent.input(city, { target: { value: "Fa" } });
+  fireEvent.blur(city);
+  expect(listed()).toEqual(["Choose a city."]);
 });

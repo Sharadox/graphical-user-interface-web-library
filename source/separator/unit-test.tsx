@@ -57,7 +57,8 @@ test("it builds on Box: every base property reaches it and wins over its default
   buildsOnBox(
     (base) => <Separator {...base} />,
     (container) => container.querySelector("[role=separator]")!,
-    { without: ["prefix", "suffix", "icon", "glow"] },
+    // A line (an hr) holds nothing, not even an indicator.
+    { without: ["prefix", "suffix", "icon", "glow", "indicator"] },
   );
   const { container } = render(<Separator glow />);
   expect(container.querySelector("hr + [data-glow]")).not.toBeNull();
@@ -73,4 +74,12 @@ test("it is enabled by default (nothing presses it), without the hand cursor; a 
     (base) => <Separator {...base} />,
     (container) => container.querySelector("[role=separator]")!,
   );
+});
+
+test("its line is never curved, whatever corner it is given: only outlines follow the corner style", () => {
+  const sheet = compile(join(process.cwd(), "source/separator/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  // A plain class, beating the box's own (zero-weight) corners.
+  expect(sheet).toMatch(/(^|\n)\.separator \{[^}]*border-radius: 0;/);
 });

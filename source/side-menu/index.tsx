@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { BAR_SURFACE } from "@sharadox/graphical-user-interface-web-library/bar-surface";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { responsiveAttributes, responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
 import type { BoxDirection } from "@sharadox/graphical-user-interface-web-library/box/type";
@@ -35,7 +36,7 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
  * and a column from 640 by default, any orientation per breakpoint. Give the sections a `scroll-margin-top` clearing the
  * site's bar.
  *
- * It builds on Box: every base property reaches the `nav` and wins over its defaults (transparent on the background color's tint, index, medium, sticky). Its
+ * It builds on Box: every base property reaches the `nav` and wins over its defaults (transparent on the bar's surface, `BAR_SURFACE`, glassed like it, index, medium, sticky). Its
  * parts, `list` (the `ul`) and `item` (each link: transparent, from the start), take the menu's color (on a filled menu,
  * the text on its fill), color style, corner, line, size and glass, then their own.
  *
@@ -135,9 +136,9 @@ export function SideMenu({
   return (
     <Box
       as="nav"
-      // Sticky, it floats over the page as it scrolls: like the bar, on the background color's blurred tint.
+      // Sticky, it floats over the page as it scrolls: on exactly the bar's surface (and its glass, in its style).
       variant="transparent"
-      backgroundColor="background"
+      {...BAR_SURFACE}
       color="index"
       size="medium"
       direction="top-to-bottom"

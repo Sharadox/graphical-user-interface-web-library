@@ -15,13 +15,15 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   expect(DEFAULT_INTERFACE.colors.magenta).toMatchObject({ rgb: { black: "255 0 255" } });
   // Middleground is a color like any other.
   expect(DEFAULT_INTERFACE.colors.middleground).toEqual({ rgb: { white: "94 94 94", black: "161 161 161" } });
-  // Index, every component's color: middleground text that turns foreground, on foreground's fill and border.
+  // Index, every component's color: middleground text that turns foreground, on foreground's fill and border; its
+  // highlight (a mark's tint) mirrors the brand.
   expect(DEFAULT_INTERFACE.colors.index).toEqual({
     of: "middleground",
     on: "background",
     hover: "foreground",
     background: "foreground",
     border: "foreground",
+    highlight: "brand",
   });
   // The rainbow paints with the six hues; its flat color (icons, focus rings, dashed borders) is foreground's.
   expect(DEFAULT_INTERFACE.colors.rainbow).toEqual({
@@ -103,6 +105,23 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   });
   // A glow rests in the middle of the end (the bottom), named logically.
   expect(DEFAULT_INTERFACE.defaultGlowPosition).toEqual({ horizontal: "center", vertical: "end" });
+  // The scrollbars are brand, outlined and enabled, by the owner's choice.
+  expect(DEFAULT_INTERFACE.defaultScrollbar).toEqual({ color: "brand", variant: "outlined", state: "enabled" });
+});
+
+test("a brand changes the scrollbars' look one part at a time", () => {
+  expect(defineInterface({ defaultScrollbar: { variant: "filled" } }).defaultScrollbar).toEqual({
+    color: "brand",
+    variant: "filled",
+    state: "enabled",
+  });
+  expect(() => defineInterface({ defaultScrollbar: { color: "silver" } })).toThrow('no scrollbar color "silver"');
+  expect(() => defineInterface({ defaultScrollbar: { variant: "inline" as never } })).toThrow(
+    'no scrollbar variant "inline"',
+  );
+  expect(() => defineInterface({ defaultScrollbar: { state: "asleep" as never } })).toThrow(
+    'no scrollbar state "asleep"',
+  );
 });
 
 test("tells references from constant colors", () => {

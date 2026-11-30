@@ -4,9 +4,11 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, expect, test, vi } from "vitest";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { DatePicker } from "@sharadox/graphical-user-interface-web-library/date-picker";
+import type { DateTimeParts } from "@sharadox/graphical-user-interface-web-library/date-time/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
 
 afterEach(() => {
   cleanup();
@@ -1590,4 +1592,13 @@ test("standalone, it builds on Box: every base property reaches its box and wins
   render(<DatePicker standalone label="Visit" variant="filled" color="red" defaultValue={FEBRUARY_10} {...WORDS} />);
   expect(standalone().getAttribute("data-background-color")).toBeNull();
   expect(screen.getByRole("button", { name: "Previous month" }).getAttribute("data-color")).toBe("inherit");
+});
+
+test("its rules check its parts once a date was chosen and it was left, live from then on", () => {
+  checksRules<DateTimeParts>(
+    (value, rules) => (
+      <DatePicker label="Visit" locale="en" value={value} rules={rules} onChange={() => {}} {...WORDS} />
+    ),
+    { values: [{}, { year: 2026, month: 2, day: 14 }, FEBRUARY_10], right: (value) => value.day !== 14 },
+  );
 });

@@ -2,10 +2,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { TagInput } from "@sharadox/graphical-user-interface-web-library/tag-input";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
 
 afterEach(cleanup);
 const box = (control: Element) => control.closest("[data-field]")!;
-const tags = () => screen.queryAllByRole("listitem").map((each) => each.firstElementChild!.textContent);
+/** The tags' list (named by the field's label), apart from the error list. */
+const tagList = () => document.querySelector<HTMLElement>("[role=list][aria-labelledby]")!;
+const tags = () =>
+  [...tagList().querySelectorAll("[role=listitem]")].map((each) => each.firstElementChild!.textContent);
 const hidden = (name: string) =>
   [...document.querySelectorAll<HTMLInputElement>(`input[type="hidden"][name="${name}"]`)].map((each) => each.value);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -20,9 +24,9 @@ test("its tags are small badges in a list before the input, in an outlined index
   expect(field.getAttribute("data-variant")).toBe("outlined");
   expect(field.getAttribute("data-color")).toBe("index");
   expect(field.getAttribute("data-size")).toBe("medium");
-  expect(screen.getByRole("list").getAttribute("aria-labelledby")).toBe(`${input.id}-label`);
+  expect(tagList().getAttribute("aria-labelledby")).toBe(`${input.id}-label`);
   expect(tags()).toEqual(["faro", "lagos"]);
-  const badge = screen.getAllByRole("listitem")[0]!;
+  const badge = tagList().querySelector("[role=listitem]")!;
   expect(badge.hasAttribute("data-badge")).toBe(true);
   expect(badge.getAttribute("data-size")).toBe("small");
   expect(badge.getAttribute("data-variant")).toBe("outlined");
@@ -34,8 +38,9 @@ test("its tags are small badges in a list before the input, in an outlined index
   expect(remove.getAttribute("data-background")).toBe("none");
   expect(remove.getAttribute("data-size")).toBe("small");
   expect(remove.getAttribute("data-state")).toBe("index");
-  // Out of the tab order: the arrows reach it from the input.
-  expect(remove.getAttribute("tabindex")).toBe("-1");
+  // Each its own tab stop (the arrows reach them from the input too).
+  expect(remove.hasAttribute("tabindex")).toBe(false);
+  expect(remove.tabIndex).toBe(0);
   expect(hidden("tag")).toEqual(["faro", "lagos"]);
 });
 
@@ -245,7 +250,7 @@ test("disabled: nothing can be added or removed; an error turns it to the error 
   expect(box(input).getAttribute("data-state")).toBe("disabled");
   expect(box(input).getAttribute("data-color")).toBe("error");
   expect((screen.getByRole("button", { name: "Remove a" }) as HTMLButtonElement).disabled).toBe(true);
-  expect(screen.getByRole("listitem").getAttribute("data-color")).toBe("error");
+  expect(tagList().querySelector("[role=listitem]")!.getAttribute("data-color")).toBe("error");
 });
 
 test("its tags and remove buttons take the field's look, then their own; on a filled field, the text on its fill", () => {
@@ -343,4 +348,48 @@ test("a press on the field box but on a tag goes to the input; other keys on a t
   remove.focus();
   expect(fireEvent.keyDown(remove, { key: "x" })).toBe(true);
   expect(document.activeElement).toBe(remove);
+});
+
+test("its rules check its tags once one was added and it was left, live from then on", () => {
+  checksRules<readonly string[]>(
+    (value, rules) => <TagInput label="Tags" value={value} rules={rules} onChange={() => {}} />,
+    {
+      values: [[], ["faro"], ["faro", "lagos"]],
+      right: (value) => value.length !== 1,
+    },
+  );
+  render(<TagInput label="Tags" rules={[{ test: (value) => value.length >= 2, message: "Two tags at least." }]} />);
+  const input = screen.getByRole("textbox", { name: "Tags" });
+  fireEvent.change(input, { target: { value: "faro," } });
+  fireEvent.blur(input);
+  expect(screen.getByText("Two tags at least.").tagName).toBe("LI");
+  expect(box(input).getAttribute("data-color")).toBe("error");
+});
+
+test("its tags are a size under the field's (small at the least), their remove buttons the tags' size", () => {
+  render(<TagInput label="Tags" defaultValue={["faro"]} size={{ base: "small", 640: "medium", 960: "large" }} />);
+  const badge = tagList().querySelector("[role=listitem]")!;
+  expect(badge.getAttribute("data-size")).toBe("small");
+  expect(badge.getAttribute("data-size-640")).toBe("small");
+  expect(badge.getAttribute("data-size-960")).toBe("medium");
+  const remove = screen.getByRole("button", { name: "Remove faro" });
+  expect(remove.getAttribute("data-size")).toBe("small");
+  expect(remove.getAttribute("data-size-960")).toBe("medium");
+  cleanup();
+  render(<TagInput label="Tags" defaultValue={["faro"]} size="large" tagBox={{ size: "large" }} />);
+  expect(tagList().querySelector("[role=listitem]")!.getAttribute("data-size")).toBe("large");
+  expect(screen.getByRole("button", { name: "Remove faro" }).getAttribute("data-size")).toBe("large");
+});
+
+import { join } from "node:path";
+import { compile } from "sass";
+
+test("its tags and input are spaced like every field's content: the section's padding and element gap", () => {
+  const sheet = compile(join(process.cwd(), "source/tag-input/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  const content = /\.field\) > :where\(\[data-section=content\]\) \{([^}]*)\}/.exec(sheet)![1]!;
+  expect(content).toMatch(/gap: var\(--section-element-gap\)/);
+  expect(content).not.toMatch(/padding/);
+  expect(sheet).not.toMatch(/scale-4\b/);
 });

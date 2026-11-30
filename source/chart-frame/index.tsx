@@ -15,7 +15,8 @@ import {
   ownProperties,
   partProperties,
 } from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxVariant, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 import type { ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
 import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
 import type { ChartGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint/type";
@@ -31,18 +32,41 @@ import styles from "./index.module.scss";
 const FALLBACK = { width: 480, height: 256, fontSize: 14, rightToLeft: false };
 
 /**
- * A mark's properties (a slice, a bar, a point): filled, its item's state (hovered while its tip shows, else left to
- * the pointer), then the mark part's (its look, its state), its item's place and hover joining the part's handlers.
+ * A mark's variant on a chart of a variant (each breakpoint's): filled on a filled chart, transparent on any other.
  *
  * @example
- * <Box as="rect" {...markProperties(canvas.item(index), partProperties(base, mark))} color={colors[index]} />
+ * markVariant({ base: "outlined", 960: "filled" }); // { base: "transparent", 960: "filled" }
  */
-export function markProperties(item: Record<string, unknown>, part: PartProperties): PartProperties {
+export function markVariant(variant: unknown): Responsive<BoxVariant> {
+  const of = (each: unknown): BoxVariant => (each === "filled" ? "filled" : "transparent");
+  if (typeof variant !== "object" || variant === null) return of(variant);
+  return Object.fromEntries(
+    Object.entries(variant).map(([width, each]) => [width, of(each)]),
+  ) as Responsive<BoxVariant>;
+}
+
+/**
+ * A mark's properties (a slice, a bar, a point, an area) on a chart of `variant`: at rest, the chart's look
+ * (`markVariant`: filled on a filled chart, else transparent) pressed (`active`), so a transparent mark shows its
+ * color's pressed tint; the one interacted with (its item's state `hover`: the pointer on it, or the keyboard on its
+ * tip) filled and hovered. Then the mark part's (its look, its state), which win, its item's place and hover joining
+ * the part's handlers.
+ *
+ * @example
+ * <Box as="rect" {...markProperties(canvas.item(index), partProperties(base, mark), base.variant)} color={colors[index]} />
+ */
+export function markProperties(item: Record<string, unknown>, part: PartProperties, variant: unknown): PartProperties {
   const { state, ...own } = item;
+  const interacted = state === "hover";
   const style = own.style !== undefined && {
     style: { ...(part.style as CSSProperties), ...(own.style as CSSProperties) },
   };
-  return { variant: "filled", state, ...ownProperties(part, own), ...style } as PartProperties;
+  return {
+    variant: interacted ? "filled" : markVariant(variant),
+    state: interacted ? "hover" : "active",
+    ...ownProperties(part, own),
+    ...style,
+  } as PartProperties;
 }
 
 /**

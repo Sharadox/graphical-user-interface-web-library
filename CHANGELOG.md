@@ -2,6 +2,22 @@
 
 ## 0.2.0
 
+- Refinements. An `Indicator` any box carries (Box's `indicator`: a dot, a count with `maximum` (99+) or short
+  content, at any vertical and horizontal position, end and end by default; filled brand active small by default). The
+  `NotificationBell` is a plain icon button (outlined, index, medium) showing its unread count in an indicator (its
+  `badge` part is now `indicator`). The `Spinner` draws the icon library's `spinner` and animates its bars;
+  `Pagination` uses `chevron-first` and `chevron-last`, shown unless `firstAndLast={false}`. Fields list every
+  problem below them (`rules`, `fieldErrors`, `useFieldCheck`), checked once something was typed and the field left
+  (or on a submit attempt), then live. Code boxes: typing on a filled box replaces it and moves on; Delete removes the
+  next box's character. Tag input: every remove button is a Tab stop; sizes and gaps like the other fields. Phone
+  field: the guessed country, then `fallbackCountry`, else none. Progress and range show a visible label row
+  (`hideLabel`). Steps are vertical below 640. Every color has a `highlight` part (index: brand) for marks. Chart
+  marks are transparent and active except on a filled chart, the one interacted with turns filled; filled charts show
+  their grid. QR codes merge touching modules into shapes, rounding only outside corners (square 0, rounded 1/4,
+  circle 1/2 module). The picture picker shows the whole picture with cyan crop guides for every corner style. The
+  scrollbar defaults to brand, outlined, enabled (`defaultScrollbar`), its thumb filled on hover and grab. The phone
+  menu lives in the bar's own box (one surface); the side menu shares the bar's surface (`bar-surface`). The
+  countdown is padded. Divider, separator and indicator lines are never curved. `DescriptionList` is removed.
 - A `SearchField` (a search input in a search landmark, a clear button in its suffix, Escape clears, Enter searches,
   a debounced change, optional suggestions), a `PhoneField` (a country button with flag and calling code opening a
   searchable list named in the page's language, E.164 value and parts, a pasted international number picks its

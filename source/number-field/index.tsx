@@ -13,6 +13,7 @@ const decimals = (step: number) => (String(step).split(".")[1] ?? "").length;
 /**
  * A number field: a number input between a minus and a plus button (transparent with no background, index, in the index state and square by default; the error's color with an error; on a filled field the text on its fill), each its own section. The buttons add or take
  * away `step` and stop at `min` and `max`; typing sets any number, brought within the limits on leaving the field.
+ * Its `rules` check the number (`undefined` while empty; see `Field`).
  *
  * It builds on Box: every base property goes to its outlined field box and wins over its defaults, but `prefix` and
  * `suffix` (its sections hold the buttons); every `aria-*` goes to the input (an `aria-describedby` joins the hint's and
@@ -22,6 +23,7 @@ const decimals = (step: number) => (String(step).split(".")[1] ?? "").length;
  *
  * @example
  * <NumberField label="Guests" name="guests" defaultValue={2} min={1} max={12} decreaseLabel="Fewer" increaseLabel="More" />
+ * <NumberField label="Age" rules={[{ test: (age) => age !== undefined && age >= 16, message: "16 or older." }]} decreaseLabel="Younger" increaseLabel="Older" />
  */
 export function NumberField(properties: NumberFieldProperties) {
   const {
@@ -29,6 +31,7 @@ export function NumberField(properties: NumberFieldProperties) {
     hideLabel,
     hint,
     error,
+    rules,
     value,
     defaultValue,
     onChange,
@@ -53,7 +56,6 @@ export function NumberField(properties: NumberFieldProperties) {
   const [own, setOwn] = useState(defaultValue === undefined ? "" : String(defaultValue));
   const text = value === undefined ? own : String(value);
   const number = text === "" ? undefined : Number(text);
-  const color = error === undefined ? "index" : "error";
   const within = (candidate: number) =>
     Number(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, candidate)).toFixed(decimals(step)));
   const set = (next: number) => {
@@ -63,7 +65,7 @@ export function NumberField(properties: NumberFieldProperties) {
   // From empty, plus starts one step above the minimum (or zero) and minus at it.
   const by = (direction: 1 | -1) =>
     set(within(number === undefined ? (min ?? 0) + Math.max(0, direction) * step : number + direction * step));
-  const button = (direction: 1 | -1) => {
+  const button = (direction: 1 | -1, color: "index" | "error") => {
     const part = direction === 1 ? increaseButton : decreaseButton;
     const limited =
       disabled ||
@@ -77,7 +79,7 @@ export function NumberField(properties: NumberFieldProperties) {
         corner="square"
         // Index by default, the error's color with an error; a color given to the field wins; on a filled field, the
         // text on its fill.
-        color={error === undefined ? "index" : "error"}
+        color={color}
         size="medium"
         // Following the pointer, like every control in a section of its own.
         state="index"
@@ -101,42 +103,48 @@ export function NumberField(properties: NumberFieldProperties) {
       hideLabel={hideLabel}
       hint={hint}
       error={error}
+      rules={rules}
+      value={number}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}
     >
-      {(control) => (
-        <Box
-          field
-          variant="outlined"
-          color={color}
-          size="medium"
-          state={disabled ? "disabled" : undefined}
-          {...defined(base)}
-          prefix={button(-1)}
-          suffix={button(1)}
-        >
-          <input
-            {...controlAria(aria, control)}
-            type="number"
-            inputMode="decimal"
-            name={name}
-            min={min}
-            max={max}
-            step={step}
-            value={text}
-            disabled={disabled}
-            onChange={(event) => {
-              const typed = event.target.value;
-              if (value === undefined) setOwn(typed);
-              onChange?.(typed === "" ? undefined : Number(typed));
-            }}
-            onBlur={() => {
-              if (number !== undefined && within(number) !== number) set(within(number));
-            }}
-            className={styles.input}
-          />
-        </Box>
-      )}
+      {(control) => {
+        // Index by default, the error's color while the error list shows.
+        const color = control["aria-invalid"] ? "error" : "index";
+        return (
+          <Box
+            field
+            variant="outlined"
+            color={color}
+            size="medium"
+            state={disabled ? "disabled" : undefined}
+            {...defined(base)}
+            prefix={button(-1, color)}
+            suffix={button(1, color)}
+          >
+            <input
+              {...controlAria(aria, control)}
+              type="number"
+              inputMode="decimal"
+              name={name}
+              min={min}
+              max={max}
+              step={step}
+              value={text}
+              disabled={disabled}
+              onChange={(event) => {
+                const typed = event.target.value;
+                if (value === undefined) setOwn(typed);
+                onChange?.(typed === "" ? undefined : Number(typed));
+              }}
+              onBlur={() => {
+                if (number !== undefined && within(number) !== number) set(within(number));
+              }}
+              className={styles.input}
+            />
+          </Box>
+        );
+      }}
     </Field>
   );
 }

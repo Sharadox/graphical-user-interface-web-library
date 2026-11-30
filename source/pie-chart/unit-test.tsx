@@ -34,8 +34,9 @@ test("a figure whose drawing is an image named by its label and described, one s
   expect(slices(container).map((slice) => slice.tagName.toLowerCase())).toEqual(["path", "path", "path"]);
   // Colors in the palette's order from the piece's own, unless a slice has its own.
   expect(slices(container).map((slice) => slice.getAttribute("data-color"))).toEqual(["index", "blue", "brand"]);
-  expect(slices(container)[0]!.getAttribute("data-variant")).toBe("filled");
-  expect(slices(container)[0]!.getAttribute("data-state")).toBe("index");
+  // Off a fill, each slice rests transparent in its color's pressed tint.
+  expect(slices(container)[0]!.getAttribute("data-variant")).toBe("transparent");
+  expect(slices(container)[0]!.getAttribute("data-state")).toBe("active");
   expect(slices(container)[0]!.hasAttribute("data-pressable")).toBe(false);
 });
 
@@ -95,6 +96,10 @@ test("its table is heard, not seen, even in a gradient color (whose text paint w
 test("on its fill, the first slice (and its swatch) is the text on it, never the fill's own color", () => {
   const { container } = render(<PieChart label="Spending" data={data} variant="filled" color="red" />);
   expect(slices(container).map((slice) => slice.getAttribute("data-color"))).toEqual(["inherit", "blue", "brand"]);
+  // On a filled chart every slice is filled, hovered or not.
+  expect(slices(container).map((slice) => slice.getAttribute("data-variant"))).toEqual(["filled", "filled", "filled"]);
+  fireEvent.pointerEnter(slices(container)[0]!);
+  expect(slices(container)[0]!.getAttribute("data-variant")).toBe("filled");
   const swatches = [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
   expect(swatches.map((swatch) => swatch.getAttribute("data-color"))).toEqual(["inherit", "blue", "brand"]);
   // The legend is drawn on the fill: its words, and an inheriting swatch, take the text on it.
@@ -166,7 +171,14 @@ test("hovering a slice shows its value and share in a tip above it, and follows 
   expect(tip.getAttribute("data-variant")).toBe("outlined");
   expect(tip.getAttribute("data-background-color")).toBe("background");
   expect(slices(container)[1]!.getAttribute("data-state")).toBe("hover");
+  // Only the slice hovered fills.
+  expect(slices(container).map((slice) => slice.getAttribute("data-variant"))).toEqual([
+    "transparent",
+    "filled",
+    "transparent",
+  ]);
   fireEvent.pointerLeave(slices(container)[1]!);
+  expect(slices(container)[1]!.getAttribute("data-variant")).toBe("transparent");
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
 

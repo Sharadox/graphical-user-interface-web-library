@@ -1,5 +1,11 @@
 "use client";
-import { useState, type InputHTMLAttributes, type MouseEvent, type TextareaHTMLAttributes } from "react";
+import {
+  useState,
+  type ChangeEvent,
+  type InputHTMLAttributes,
+  type MouseEvent,
+  type TextareaHTMLAttributes,
+} from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BoxProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
@@ -79,8 +85,8 @@ const CONTROL_ATTRIBUTES: ReadonlySet<string> = new Set([
 
 /**
  * A text field: its label, an outlined field box (index by default, the error color with an error) with
- * optional prefix and suffix sections, and its hint and error under it. One line by default; `multiline` makes it a
- * text area.
+ * optional prefix and suffix sections, and its hint and error list under it. One line by default; `multiline` makes it
+ * a text area. Its `rules` check what is typed, live once it was typed into and left (see `Field`).
  *
  * It builds on Box: every base property goes to the field box and wins over its defaults, while the input's own
  * attributes (`name`, `type`, `value`, `placeholder`, `onChange`, `onFocus`…) and every `aria-*` go to the input (an
@@ -99,6 +105,7 @@ const CONTROL_ATTRIBUTES: ReadonlySet<string> = new Set([
  * <TextField label="Price" type="number" prefix="€" />
  * <TextField label="Message" multiline rows={6} />
  * <TextField label="Password" type="password" showPasswordLabel="Show Password" />
+ * <TextField label="Name" rules={[{ test: (value) => value.trim() !== "", message: "Write a name." }]} />
  */
 export function TextField(properties: TextFieldProperties) {
   const {
@@ -106,6 +113,7 @@ export function TextField(properties: TextFieldProperties) {
     hideLabel,
     hint,
     error,
+    rules,
     id,
     multiline,
     container,
@@ -123,7 +131,14 @@ export function TextField(properties: TextFieldProperties) {
   for (const [key, value] of Object.entries(rest))
     (CONTROL_ATTRIBUTES.has(key) || key.startsWith("aria-") ? control : base)[key] = value;
   const password = !multiline && control.type === "password";
-  const color = error === undefined ? "index" : "error";
+  // What is typed, which the rules check: the value given, or what the field holds.
+  const [own, setOwn] = useState(control.defaultValue === undefined ? "" : String(control.defaultValue));
+  const text = control.value === undefined ? own : String(control.value);
+  const onChange = control.onChange as ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
+  control.onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setOwn(event.target.value);
+    onChange?.(event);
+  };
   return (
     <Field
       {...container}
@@ -131,61 +146,67 @@ export function TextField(properties: TextFieldProperties) {
       hideLabel={hideLabel}
       hint={hint}
       error={error}
+      rules={rules}
+      value={text}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}
     >
-      {(attributes) => (
-        <Box
-          field
-          variant="outlined"
-          color={color}
-          size="medium"
-          state={control.disabled ? "disabled" : undefined}
-          {...defined(base)}
-          {...(password && {
-            suffix: (
-              <>
-                {base.suffix}
-                <Button
-                  variant="transparent"
-                  background="none"
-                  color={color}
-                  size="medium"
-                  state="index"
-                  square
-                  icon={shown ? "eye-off" : "eye"}
-                  {...(ownProperties(insidePartProperties(base, passwordButton as PartProperties), {
-                    ...(control.disabled === true && { disabled: true }),
-                    "aria-label": showPasswordLabel,
-                    "aria-pressed": shown,
-                    "aria-controls": attributes.id,
-                    // Pressed, it leaves the focus in the input, where the typing goes on.
-                    onMouseDown: (event: MouseEvent) => event.preventDefault(),
-                    onClick: () => setShown(!shown),
-                  }) as Partial<ButtonProperties>)}
-                />
-              </>
-            ),
-          })}
-          className={classNames(styles.field, multiline && styles.multiline, base.className)}
-          {...(multiline && { "data-multiline": "" })}
-        >
-          {multiline ? (
-            <textarea
-              rows={3}
-              {...(controlAria(control, attributes) as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-              className={styles.control}
-            />
-          ) : (
-            <input
-              type="text"
-              {...(controlAria(control, attributes) as InputHTMLAttributes<HTMLInputElement>)}
-              {...(password && shown && { type: "text" })}
-              className={styles.control}
-            />
-          )}
-        </Box>
-      )}
+      {(attributes) => {
+        // Index by default, the error's color while the error list shows.
+        const color = attributes["aria-invalid"] ? "error" : "index";
+        return (
+          <Box
+            field
+            variant="outlined"
+            color={color}
+            size="medium"
+            state={control.disabled ? "disabled" : undefined}
+            {...defined(base)}
+            {...(password && {
+              suffix: (
+                <>
+                  {base.suffix}
+                  <Button
+                    variant="transparent"
+                    background="none"
+                    color={color}
+                    size="medium"
+                    state="index"
+                    square
+                    icon={shown ? "eye-off" : "eye"}
+                    {...(ownProperties(insidePartProperties(base, passwordButton as PartProperties), {
+                      ...(control.disabled === true && { disabled: true }),
+                      "aria-label": showPasswordLabel,
+                      "aria-pressed": shown,
+                      "aria-controls": attributes.id,
+                      // Pressed, it leaves the focus in the input, where the typing goes on.
+                      onMouseDown: (event: MouseEvent) => event.preventDefault(),
+                      onClick: () => setShown(!shown),
+                    }) as Partial<ButtonProperties>)}
+                  />
+                </>
+              ),
+            })}
+            className={classNames(styles.field, multiline && styles.multiline, base.className)}
+            {...(multiline && { "data-multiline": "" })}
+          >
+            {multiline ? (
+              <textarea
+                rows={3}
+                {...(controlAria(control, attributes) as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+                className={styles.control}
+              />
+            ) : (
+              <input
+                type="text"
+                {...(controlAria(control, attributes) as InputHTMLAttributes<HTMLInputElement>)}
+                {...(password && shown && { type: "text" })}
+                className={styles.control}
+              />
+            )}
+          </Box>
+        );
+      }}
     </Field>
   );
 }

@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { Pagination, paginationRange } from "@sharadox/graphical-user-interface-web-library/pagination";
 import type { PaginationProperties } from "@sharadox/graphical-user-interface-web-library/pagination/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -26,7 +27,15 @@ test("the pages shown: the first and last, the current one's neighbors, an ellip
 });
 
 const draw = (properties: Partial<PaginationProperties> = {}) => (
-  <Pagination label="Pages" count={10} previousLabel="Previous Page" nextLabel="Next Page" {...properties} />
+  <Pagination
+    label="Pages"
+    count={10}
+    previousLabel="Previous Page"
+    nextLabel="Next Page"
+    firstLabel="First Page"
+    lastLabel="Last Page"
+    {...(properties as object)}
+  />
 );
 const pages = () => screen.getAllByRole("button").filter((each) => /^\d+$/.test(each.textContent!));
 
@@ -47,8 +56,8 @@ test("a navigation landmark named by its label: previous, the pages and next; th
   const previous = screen.getByRole("button", { name: "Previous Page" });
   expect(previous.querySelector("svg")).not.toBeNull();
   expect(screen.getByRole("button", { name: "Next Page" })).toBeDefined();
-  // No first and last buttons without their labels.
-  expect(screen.getAllByRole("button")).toHaveLength(7);
+  // First and last, shown by default.
+  expect(screen.getAllByRole("button")).toHaveLength(9);
 });
 
 test("uncontrolled: a page, previous and next move it and tell; previous and next stop at the ends", () => {
@@ -73,24 +82,32 @@ test("controlled: it shows the page given, telling the one asked for", () => {
   expect(screen.getByRole("button", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
 });
 
-test("first and last buttons with their labels", () => {
+test("first and last buttons (by default), each its own icon; firstAndLast={false} takes them away", () => {
   const change = vi.fn();
-  render(draw({ defaultPage: 5, firstLabel: "First Page", lastLabel: "Last Page", onChange: change }));
+  const { rerender } = render(draw({ defaultPage: 5, onChange: change }));
   fireEvent.click(screen.getByRole("button", { name: "Last Page" }));
   expect(change).toHaveBeenLastCalledWith(10);
   expect(screen.getByRole("button", { name: "Last Page" }).hasAttribute("disabled")).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "First Page" }));
   expect(change).toHaveBeenLastCalledWith(1);
   expect(screen.getByRole("button", { name: "First Page" }).hasAttribute("disabled")).toBe(true);
-  // A double chevron, unlike previous and next's single one.
-  for (const name of ["First Page", "Last Page"])
-    expect(screen.getByRole("button", { name }).querySelectorAll("[data-double-chevron] > svg")).toHaveLength(2);
-  for (const name of ["Previous Page", "Next Page"]) {
-    expect(screen.getByRole("button", { name }).querySelectorAll("svg")).toHaveLength(1);
-    expect(screen.getByRole("button", { name }).querySelector("[data-double-chevron]")).toBeNull();
-  }
+  // A chevron to a line: chevron-first and chevron-last (chevron-up-first and down-last don't exist: the same ones turned).
+  const drawn = (name: "chevron-first" | "chevron-last") => render(<Icon name={name} />).container.innerHTML;
+  const [first, last] = [drawn("chevron-first"), drawn("chevron-last")];
+  expect(screen.getByRole("button", { name: "First Page" }).querySelector("svg")!.outerHTML).toBe(first);
+  expect(screen.getByRole("button", { name: "Last Page" }).querySelector("svg")!.outerHTML).toBe(last);
+  expect(compiledStyle("pagination")).not.toContain("double");
+  rerender(draw({ defaultPage: 5, firstAndLast: false }));
+  expect(screen.queryByRole("button", { name: "First Page" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Last Page" })).toBeNull();
+  // Back on page 1: previous, 1, 2, 10 and next.
+  expect(screen.getAllByRole("button")).toHaveLength(5);
+});
+
+test("vertical: first up and last down, a quarter turn of their icons", () => {
+  render(draw({ orientation: "vertical" }));
   expect(compiledStyle("pagination")).toMatch(
-    /\.double\) \{[^}]*display: flex;[^}]*\}[^]*\.double\) > :where\(svg \+ svg\) \{[^}]*margin-inline-start: -0\.5em/,
+    /\.pagination\[data-orientation=vertical\]\) :where\(\.first, \.last\) svg \{[^}]*rotate: 90deg;/,
   );
 });
 
@@ -101,7 +118,7 @@ test("on a fill, where the chosen state doesn't change the look, the current pag
 });
 
 test("link mode: every page a link to its address; the ends' links lose theirs", () => {
-  render(draw({ page: 1, href: (page) => `/en/articles?page=${page}`, firstLabel: "First Page", lastLabel: "Last" }));
+  render(draw({ page: 1, href: (page) => `/en/articles?page=${page}`, lastLabel: "Last" }));
   expect(screen.getByRole("link", { name: "2" }).getAttribute("href")).toBe("/en/articles?page=2");
   expect(screen.getByRole("link", { name: "1" }).getAttribute("aria-current")).toBe("page");
   expect(screen.getByRole("link", { name: "Next Page" }).getAttribute("href")).toBe("/en/articles?page=2");

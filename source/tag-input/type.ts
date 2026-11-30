@@ -12,7 +12,7 @@ export type TagRejection = "duplicate" | "invalid" | "maximum";
  * (each tag, each remove button, the suggestions list and its options) take properties of their own.
  */
 export interface TagInputProperties
-  extends Omit<BaseProperties, "children" | "id" | "defaultValue" | "onChange">, FieldParts {
+  extends Omit<BaseProperties, "children" | "id" | "defaultValue" | "onChange">, FieldParts<readonly string[]> {
   /** Controlled: the tags. */
   value?: readonly string[];
   /** Uncontrolled: the tags at first. */

@@ -10,12 +10,12 @@ export interface CenterHole {
   size: number;
 }
 
-/**
- * A QR code's dark modules as path data: `runs` (each row's runs of dark modules, a zero-length line for a lone one)
- * and `dots` (one zero-length line per module), both meant for a 1-wide stroke whose caps draw the modules, around
- * module centers at `x + 0.5`, `y + 0.5` (translate the path by half a module).
- */
-export interface QrPaths {
-  runs: string;
-  dots: string;
+/** A corner of a shape's outline, in modules from the code's top left: `convex` on its outside, not on its inside. */
+export interface QrOutlineCorner {
+  x: number;
+  y: number;
+  convex: boolean;
 }
+
+/** A shape's closed outline (or a hole's in it), as its corners in order, the dark on the right. */
+export type QrOutline = QrOutlineCorner[];

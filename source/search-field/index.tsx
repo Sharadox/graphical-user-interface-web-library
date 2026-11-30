@@ -26,7 +26,7 @@ import styles from "./index.module.scss";
  * `onDebouncedChange` waits for the typing to pause (`debounceDelay`, 300 ms by default). With `suggestions`, the
  * input becomes a combobox that opens them in a `Listbox` under the field as it is typed into: the arrows move (nothing
  * is lit at first, so Enter searches the words typed), Enter or a click chooses one (its label fills the field and is
- * searched for), Escape, a click outside or leaving the field closes them.
+ * searched for), Escape, a click outside or leaving the field closes them. Its `rules` check the words (see `Field`).
  *
  * It builds on Box: every base property goes to its outlined index field box and wins over its defaults (an `icon`
  * given replaces the search icon; a `suffix` sits before the clear button); every `aria-*` goes to the input. Its
@@ -44,6 +44,7 @@ export function SearchField(properties: SearchFieldProperties) {
     hideLabel,
     hint,
     error,
+    rules,
     id,
     value,
     defaultValue,
@@ -77,7 +78,6 @@ export function SearchField(properties: SearchFieldProperties) {
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const color = error === undefined ? "index" : "error";
   const offered = suggestions ?? [];
   const listed = open && offered.length > 0;
 
@@ -166,95 +166,102 @@ export function SearchField(properties: SearchFieldProperties) {
       hideLabel={hideLabel}
       hint={hint}
       error={error}
+      rules={rules}
+      value={text}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}
     >
-      {(control) => (
-        <div ref={root} className={styles.anchor}>
-          <Box
-            field
-            variant="outlined"
-            color={color}
-            size="medium"
-            state={disabled ? "disabled" : undefined}
-            // A search icon only shows what the field is: in the main section, at its start.
-            icon="search"
-            {...defined(base)}
-            {...(text !== "" &&
-              !disabled && {
-                suffix: (
-                  <>
-                    {base.suffix}
-                    <Button
-                      variant="transparent"
-                      background="none"
-                      color={color}
-                      size="medium"
-                      state="index"
-                      square
-                      icon="close"
-                      {...(ownProperties(insidePartProperties(base, clearButton as PartProperties), {
-                        "aria-label": clearLabel,
-                        "aria-controls": control.id,
-                        // Pressed, it leaves the focus in the input, where the typing goes on.
-                        onMouseDown: (event: MouseEvent) => event.preventDefault(),
-                        onClick: () => {
-                          clear();
-                          input.current!.focus();
-                        },
-                      }) as Partial<ButtonProperties>)}
-                    />
-                  </>
-                ),
-              })}
-            className={classNames(styles.field, base.className)}
-          >
-            <input
-              {...controlAria(aria, control)}
-              ref={input}
-              type="search"
-              name={name}
-              placeholder={placeholder}
-              disabled={disabled}
-              value={text}
-              enterKeyHint="search"
-              {...(suggestions !== undefined && {
-                role: "combobox",
-                autoComplete: "off",
-                "aria-autocomplete": "list" as const,
-                "aria-expanded": listed,
-                "aria-controls": listId(control.id),
-                ...(listed && active >= 0 && { "aria-activedescendant": `${listId(control.id)}-${active}` }),
-              })}
-              onChange={(event) => {
-                write(event.target.value);
-                setActive(-1);
-                setOpen(true);
-              }}
-              onKeyDown={keyDown}
-              onBlur={() => setOpen(false)}
-              className={styles.input}
-            />
-          </Box>
-          {suggestions !== undefined && (
-            <Listbox
-              // The field's look (outlined for a field without a box, the error color with an error), active on the
-              // background color's tint like every floating panel; its own win.
-              variant={floatingVariant(base)}
-              {...partProperties({ ...(error !== undefined && { color: "error" }), ...defined(base) }, listbox)}
-              option={{ ...listbox?.option, ...option }}
-              open={listed}
-              id={listId(control.id)}
-              labelledBy={`${control.id}-label`}
-              options={offered}
-              chosen=""
-              active={active}
-              onActive={setActive}
-              onChoose={choose}
-            />
-          )}
-        </div>
-      )}
+      {(control) => {
+        // Index by default, the error's color while the error list shows.
+        const invalid = control["aria-invalid"] === true;
+        const color = invalid ? "error" : "index";
+        return (
+          <div ref={root} className={styles.anchor}>
+            <Box
+              field
+              variant="outlined"
+              color={color}
+              size="medium"
+              state={disabled ? "disabled" : undefined}
+              // A search icon only shows what the field is: in the main section, at its start.
+              icon="search"
+              {...defined(base)}
+              {...(text !== "" &&
+                !disabled && {
+                  suffix: (
+                    <>
+                      {base.suffix}
+                      <Button
+                        variant="transparent"
+                        background="none"
+                        color={color}
+                        size="medium"
+                        state="index"
+                        square
+                        icon="close"
+                        {...(ownProperties(insidePartProperties(base, clearButton as PartProperties), {
+                          "aria-label": clearLabel,
+                          "aria-controls": control.id,
+                          // Pressed, it leaves the focus in the input, where the typing goes on.
+                          onMouseDown: (event: MouseEvent) => event.preventDefault(),
+                          onClick: () => {
+                            clear();
+                            input.current!.focus();
+                          },
+                        }) as Partial<ButtonProperties>)}
+                      />
+                    </>
+                  ),
+                })}
+              className={classNames(styles.field, base.className)}
+            >
+              <input
+                {...controlAria(aria, control)}
+                ref={input}
+                type="search"
+                name={name}
+                placeholder={placeholder}
+                disabled={disabled}
+                value={text}
+                enterKeyHint="search"
+                {...(suggestions !== undefined && {
+                  role: "combobox",
+                  autoComplete: "off",
+                  "aria-autocomplete": "list" as const,
+                  "aria-expanded": listed,
+                  "aria-controls": listId(control.id),
+                  ...(listed && active >= 0 && { "aria-activedescendant": `${listId(control.id)}-${active}` }),
+                })}
+                onChange={(event) => {
+                  write(event.target.value);
+                  setActive(-1);
+                  setOpen(true);
+                }}
+                onKeyDown={keyDown}
+                onBlur={() => setOpen(false)}
+                className={styles.input}
+              />
+            </Box>
+            {suggestions !== undefined && (
+              <Listbox
+                // The field's look (outlined for a field without a box, the error color with an error), active on the
+                // background color's tint like every floating panel; its own win.
+                variant={floatingVariant(base)}
+                {...partProperties({ ...(invalid && { color: "error" }), ...defined(base) }, listbox)}
+                option={{ ...listbox?.option, ...option }}
+                open={listed}
+                id={listId(control.id)}
+                labelledBy={`${control.id}-label`}
+                options={offered}
+                chosen=""
+                active={active}
+                onActive={setActive}
+                onChoose={choose}
+              />
+            )}
+          </div>
+        );
+      }}
     </Field>
   );
 }

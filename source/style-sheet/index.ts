@@ -19,11 +19,11 @@ import type {
 } from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
 
 /**
- * The parts of a color: its text on a fill, its text hovered and pressed, its fill (and tint), its border. A reference
- * takes each from the color it points to, unless it sets it (or the part it follows: pressed follows hovered, the
- * border the fill).
+ * The parts of a color: its text on a fill, its text hovered and pressed, its fill (and tint), its border, its
+ * highlight (a mark's tint). A reference takes each from the color it points to, unless it sets it (or the part it
+ * follows: pressed follows hovered, the border and the highlight the fill).
  */
-const PARTS = ["on", "hover", "active", "background", "border"] as const;
+const PARTS = ["on", "hover", "active", "background", "border", "highlight"] as const;
 type Part = (typeof PARTS)[number];
 /** What a gradient gives a color, each taken whole by a reference without its own gradient. */
 const GRADIENT_VALUES = [
@@ -37,7 +37,7 @@ const GRADIENT_VALUES = [
   "text-clip",
 ] as const;
 /** The part a part follows when a color doesn't set it. */
-const FOLLOWS: Partial<Record<Part, Part>> = { active: "hover", border: "background" };
+const FOLLOWS: Partial<Record<Part, Part>> = { active: "hover", border: "background", highlight: "background" };
 
 type Declarations = string[];
 const block = (selector: string, declarations: Declarations) => `${selector}{${declarations.join(";")}}`;
@@ -131,6 +131,7 @@ function formulas(name: string, alphas = ""): Declarations {
       `${color_}-transparent-${state}-color:rgb(var(${color_}-background-color-rgb) / var(${color_}-transparent-${state}-color-rgb-alpha))`,
     ]),
     `${color_}-border-color:rgb(var(${color_}-border-color-rgb) / var(${color_}-transparent-color-rgb-alpha))`,
+    `${color_}-highlight-color:rgb(var(${color_}-highlight-color-rgb) / var(${color_}-transparent-color-rgb-alpha))`,
     `${color_}-on-color:rgb(var(${color_}-on-color-rgb))`,
     opaque("hover"),
     opaque("active"),
@@ -212,12 +213,9 @@ const INHERITING: Declarations = [
   ...SOURCES.map((source) => `--inherited-${source}:inherit`),
 ];
 
-/** The line a scrollbar draws on its edge toward the content, in the foreground's border color. */
-const SCROLLBAR_LINE = "var(--line-thickness) var(--line-style) var(--foreground-border-color)";
-
-/** A small triangle in the thumb's color: a right-angled wedge from its tip at `at`, opening toward `from` + 45deg. */
-const SCROLLBAR_TRIANGLE = (from: string, at: string) =>
-  `background-image:conic-gradient(from ${from} at ${at}, var(--foreground-border-color) 90deg, transparent 0)`;
+/** A small triangle in `color`: a right-angled wedge from its tip at `at`, opening toward `from` + 45deg. */
+const scrollbarTriangle = (color: string, from: string, at: string) =>
+  `background-image:conic-gradient(from ${from} at ${at}, ${color} 90deg, transparent 0)`;
 
 /** The scrollbar's thickness: the line, then the thumb (8) with 4px on either side. */
 const SCROLLBAR_THICKNESS = "calc(var(--scale-16) + var(--line-thickness))";
@@ -225,58 +223,88 @@ const SCROLLBAR_THICKNESS = "calc(var(--scale-16) + var(--line-thickness))";
 /** What parts the thumb from the line on its inner edge: the 4px gap and the line's room. */
 const SCROLLBAR_THUMB_GAP = "calc(var(--scale-4) + var(--line-thickness))";
 
-/**
- * The page's scrollbars and every scrolling box's, in one place: no background, the thumb and a line on the
- * scrollbar's inner edge in the foreground's border color, in each scope's color style. The page always shows its
- * scrollbar (its line too), even with nothing to scroll: the line is the scrollbar's own edge, which is always drawn,
- * not its track's, which isn't when there is nothing to scroll. Chromium and Safari draw the WebKit scrollbar (which
- * the standard properties would switch off in Chromium): the thumb 4px from the line, the page's edge and the buttons,
- * and a button at each end with a small triangle in the thumb's color, the line running past it. The others take the standard properties
- * (thin, the thumb's color), which draw no buttons, line or gaps.
- */
-const SCROLLBAR_RULES = [
-  "@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--foreground-border-color) transparent}}",
-  // At no weight: a scroll lock's `overflow` wins.
-  block(":where(html)", ["overflow-y:scroll"]),
-  block("::-webkit-scrollbar", [
-    `width:${SCROLLBAR_THICKNESS}`,
-    `height:${SCROLLBAR_THICKNESS}`,
-    "background:transparent",
-  ]),
-  block("::-webkit-scrollbar-track", ["background:transparent"]),
-  // The line is the scrollbar's own edge: with nothing to scroll a scrollbar draws no track, but always itself.
-  block("::-webkit-scrollbar:vertical", [`border-inline-start:${SCROLLBAR_LINE}`]),
-  block("::-webkit-scrollbar:horizontal", [`border-block-start:${SCROLLBAR_LINE}`]),
-  block("::-webkit-scrollbar-thumb", [
-    "background:var(--foreground-border-color)",
-    "background-clip:padding-box",
-    "border:var(--scale-4) solid transparent",
-    // Its painted corners follow the interface's: the border's room added to the radius.
-    "border-radius:calc(var(--corner-radius) + var(--scale-4))",
-  ]),
-  block("::-webkit-scrollbar-thumb:vertical", [`border-inline-start-width:${SCROLLBAR_THUMB_GAP}`]),
-  block("::-webkit-scrollbar-thumb:horizontal", [`border-block-start-width:${SCROLLBAR_THUMB_GAP}`]),
-  block("::-webkit-scrollbar-button", ["display:none"]),
-  block("::-webkit-scrollbar-button:single-button", [
-    "display:block",
-    "background-color:transparent",
-    "background-repeat:no-repeat",
-    "background-position:center",
-  ]),
-  block("::-webkit-scrollbar-button:single-button:vertical", [
-    "height:var(--scale-16)",
-    "background-size:var(--scale-8) var(--scale-4)",
-  ]),
-  block("::-webkit-scrollbar-button:single-button:horizontal", [
-    "width:var(--scale-16)",
-    "background-size:var(--scale-4) var(--scale-8)",
-  ]),
-  block("::-webkit-scrollbar-button:single-button:vertical:decrement", [SCROLLBAR_TRIANGLE("135deg", "50% 0")]),
-  block("::-webkit-scrollbar-button:single-button:vertical:increment", [SCROLLBAR_TRIANGLE("-45deg", "50% 100%")]),
-  block("::-webkit-scrollbar-button:single-button:horizontal:decrement", [SCROLLBAR_TRIANGLE("45deg", "0 50%")]),
-  block("::-webkit-scrollbar-button:single-button:horizontal:increment", [SCROLLBAR_TRIANGLE("225deg", "100% 50%")]),
-  block("::-webkit-scrollbar-corner", ["background:transparent"]),
+/** A thumb's look in a variant: its background and its outline (an inset shadow inside its see-through gap). */
+const thumbLook = (variant: string, fill: string, outline: string): Declarations => [
+  `background-color:${variant === "filled" ? fill : "transparent"}`,
+  `box-shadow:${variant === "outlined" ? `inset 0 0 0 var(--line-thickness) ${outline}` : "none"}`,
 ];
+
+/**
+ * The page's scrollbars and every scrolling box's, in one place, in the configuration's look (`defaultScrollbar`:
+ * brand, outlined, enabled by default), in each scope's color style: no background; a straight line on the scrollbar's
+ * inner edge in the color's border color (a line parts, it is never curved); the thumb in the variant (outlined: its
+ * outline, no background; filled: the color's fill; transparent: nothing until hovered), with the interface's corners
+ * (it is an outline), turning filled when hovered and while grabbed (only the thumb; the track stays); set states
+ * stay (`hover`, `active` and `loading` filled, `disabled` faded and still). The page always shows its scrollbar (its
+ * line too), even with nothing to scroll: the line is the scrollbar's own edge, which is always drawn, not its
+ * track's, which isn't when there is nothing to scroll. Chromium and Safari draw the WebKit scrollbar (which the
+ * standard properties would switch off in Chromium): the thumb 4px from the line, the page's edge and the buttons, and
+ * a button at each end with a small triangle in the thumb's color, the line running past it. The others take the
+ * standard properties (thin, the thumb's color), which draw no buttons, line or gaps.
+ */
+function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defaultScrollbar"]): string[] {
+  const disabled = state === "disabled";
+  const paint = (value: string) =>
+    disabled ? `color-mix(in srgb, ${value} var(--disabled-opacity), transparent)` : value;
+  const fill = paint(`var(--${color}-background-color)`);
+  const border = paint(`var(--${color}-border-color)`);
+  const resting = ["hover", "active", "loading"].includes(state) ? "filled" : variant;
+  // The thumb's own color, for the standard properties and the triangles: its fill when filled, else its outline's.
+  const thumb = resting === "filled" ? fill : border;
+  const line = `var(--line-thickness) var(--line-style) ${border}`;
+  return [
+    `@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:${thumb} transparent}}`,
+    // At no weight: a scroll lock's `overflow` wins.
+    block(":where(html)", ["overflow-y:scroll"]),
+    block("::-webkit-scrollbar", [
+      `width:${SCROLLBAR_THICKNESS}`,
+      `height:${SCROLLBAR_THICKNESS}`,
+      "background:transparent",
+    ]),
+    block("::-webkit-scrollbar-track", ["background:transparent"]),
+    // The line is the scrollbar's own edge: with nothing to scroll a scrollbar draws no track, but always itself.
+    block("::-webkit-scrollbar:vertical", [`border-inline-start:${line}`, "border-radius:0"]),
+    block("::-webkit-scrollbar:horizontal", [`border-block-start:${line}`, "border-radius:0"]),
+    block("::-webkit-scrollbar-thumb", [
+      ...thumbLook(resting, fill, border),
+      "background-clip:padding-box",
+      "border:var(--scale-4) solid transparent",
+      // Its painted corners follow the interface's: the border's room added to the radius.
+      "border-radius:calc(var(--corner-radius) + var(--scale-4))",
+    ]),
+    ...(disabled
+      ? []
+      : [block("::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active", thumbLook("filled", fill, border))]),
+    block("::-webkit-scrollbar-thumb:vertical", [`border-inline-start-width:${SCROLLBAR_THUMB_GAP}`]),
+    block("::-webkit-scrollbar-thumb:horizontal", [`border-block-start-width:${SCROLLBAR_THUMB_GAP}`]),
+    block("::-webkit-scrollbar-button", ["display:none"]),
+    block("::-webkit-scrollbar-button:single-button", [
+      "display:block",
+      "background-color:transparent",
+      "background-repeat:no-repeat",
+      "background-position:center",
+    ]),
+    block("::-webkit-scrollbar-button:single-button:vertical", [
+      "height:var(--scale-16)",
+      "background-size:var(--scale-8) var(--scale-4)",
+    ]),
+    block("::-webkit-scrollbar-button:single-button:horizontal", [
+      "width:var(--scale-16)",
+      "background-size:var(--scale-4) var(--scale-8)",
+    ]),
+    block("::-webkit-scrollbar-button:single-button:vertical:decrement", [scrollbarTriangle(thumb, "135deg", "50% 0")]),
+    block("::-webkit-scrollbar-button:single-button:vertical:increment", [
+      scrollbarTriangle(thumb, "-45deg", "50% 100%"),
+    ]),
+    block("::-webkit-scrollbar-button:single-button:horizontal:decrement", [
+      scrollbarTriangle(thumb, "45deg", "0 50%"),
+    ]),
+    block("::-webkit-scrollbar-button:single-button:horizontal:increment", [
+      scrollbarTriangle(thumb, "225deg", "100% 50%"),
+    ]),
+    block("::-webkit-scrollbar-corner", ["background:transparent"]),
+  ];
+}
 
 const declare = (declarations: AxisDeclarations): Declarations =>
   Object.entries(declarations).map(([name, value]) => `--${name}:${value}`);
@@ -494,7 +522,7 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
     block("[data-glow]:not([data-glow-vertical])", declare(glowVertical(configuration.positions.vertical[vertical]!))),
   );
   rules.push(block([":root", "[data-color]", ...styleScopes].join(","), CURRENT));
-  rules.push(...SCROLLBAR_RULES);
+  rules.push(...scrollbarRules(configuration.defaultScrollbar));
   for (const breakpoint of breakpoints)
     rules.push(media(`(min-width:${breakpoint}px)`, attributeRules(configuration, breakpoint)));
   return rules.join("\n");

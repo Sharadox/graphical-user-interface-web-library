@@ -1,5 +1,5 @@
-// A chart's mark (a slice, a bar, a point) is a box drawn in SVG: its fill is the box's background in its variant,
-// color and state (a filled mark's color, an outlined one's tint, turning when hovered as any box does), its stroke the
+// A chart's mark (a slice, a bar, a point, an area) is a box drawn in SVG: its fill is the box's background in its
+// variant, color and state (a filled mark's color, a transparent one's pressed tint, filling when interacted with), its stroke the
 // box's border. Nothing blurs behind it. In a gradient color, its fill is its gradient (`--chart-mark-paint`, an SVG
 // gradient the frame draws from the box's own).
 @mixin mark {
@@ -21,15 +21,28 @@
   font-variant-numeric: tabular-nums;
 }
 
-// A chart's grid line: the frame's see-through tint; its axis line: its border color.
+// A guide line's color: off a fill, the one given; on the frame's fill (its `--box-on-fill`, at every breakpoint),
+// the text on the fill at the see-through alpha, so the guides show on every variant.
+@function on-fill($color) {
+  @return color-mix(
+    in srgb,
+    rgb(var(--current-on-color-rgb) / var(--current-transparent-color-rgb-alpha)) calc(var(--box-on-fill, 0) * 100%),
+    #{$color}
+  );
+}
+
+// A chart's grid line: the frame's see-through tint; its axis line: its border color. Both straight to their ends
+// (butt caps), never rounded: only outlines follow the corner style.
 @mixin grid-line {
-  stroke: var(--current-transparent-color);
+  stroke: on-fill(var(--current-transparent-color));
   stroke-width: var(--line-thickness);
+  stroke-linecap: butt;
   shape-rendering: crispedges;
 }
 
 @mixin axis-line {
-  stroke: var(--current-border-color);
+  stroke: on-fill(var(--current-border-color));
   stroke-width: var(--line-thickness);
+  stroke-linecap: butt;
   shape-rendering: crispedges;
 }

@@ -34,6 +34,22 @@ test("on its fill, the first series is the text on it (never the fill's own colo
       .map((bar) => bar.getAttribute("data-color"))
       .slice(0, 2),
   ).toEqual(["inherit", "green"]);
+  expect(bars(container).every((bar) => bar.getAttribute("data-variant") === "filled")).toBe(true);
+});
+
+test("off a fill, bars rest transparent in their pressed tint; only the one hovered or reached fills", () => {
+  const { container } = render(<BarChart label="Sales" labels={labels} series={series} variant="transparent" />);
+  expect(new Set(bars(container).map((bar) => bar.getAttribute("data-variant")))).toEqual(new Set(["transparent"]));
+  expect(new Set(bars(container).map((bar) => bar.getAttribute("data-state")))).toEqual(new Set(["active"]));
+  fireEvent.pointerEnter(bars(container)[2]!);
+  expect(bars(container).map((bar) => bar.getAttribute("data-variant"))).toEqual([
+    "transparent",
+    "transparent",
+    "filled",
+    "transparent",
+    "transparent",
+    "transparent",
+  ]);
 });
 
 test("a bar per category and series, standing up, each series in its color, its height its value's", () => {

@@ -105,3 +105,11 @@ test("where both thumbs meet, a press below them moves the low one", () => {
   fireEvent.pointerDown(track(container), { clientX: 10 + 1.8 * 40, clientY: 10, button: 0, pointerId: 1 });
   expect(onChange).toHaveBeenLastCalledWith([40, 50]);
 });
+
+test("its visible label names the group; the value at the end of its row reads low to high", () => {
+  const { container } = render(<Range {...labels} defaultValue={[20, 60]} currency="EUR" />);
+  const label = container.querySelector("[data-header] [data-label]")!;
+  expect(label.textContent).toBe("Price");
+  expect(screen.getByRole("group", { name: "Price" }).getAttribute("aria-labelledby")).toBe(label.id);
+  expect(container.querySelector("[data-header-value]")!.textContent).toBe("€20.00 – €60.00");
+});

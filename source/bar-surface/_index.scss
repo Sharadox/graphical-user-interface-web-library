@@ -1,0 +1,7 @@
+// The glass of what floats over the page as it scrolls (the site's bar, a sticky side menu): what is behind it blurred,
+// whatever its background, one source for every piece wearing the bar's surface (`BAR_SURFACE`). Without glass
+// (`glass={false}`), the box's own rule wins.
+@mixin glass {
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}

@@ -25,6 +25,8 @@ export interface ConstantColor {
   background?: string;
   /** The color of its border, at the transparent alpha; its background color by default. */
   border?: string;
+  /** The color it highlights with (a mark's tint), at the transparent alpha; its background color by default. */
+  highlight?: string;
 }
 
 /**
@@ -40,6 +42,8 @@ export interface ColorReference {
   background?: string;
   /** Its background color when it sets one; the referred color's otherwise. */
   border?: string;
+  /** Its background color when it sets one; the referred color's otherwise. */
+  highlight?: string;
   /** Its own gradient (the rainbow is foreground, painted with the six hues); the referred color's otherwise. */
   gradient?: readonly string[];
 }
@@ -68,6 +72,20 @@ export interface Positions {
 export interface PositionName {
   horizontal: string;
   vertical: string;
+}
+
+/** The variants a scrollbar's thumb can wear (inline has no box to draw). */
+export type ScrollbarVariant = "filled" | "outlined" | "transparent";
+/**
+ * The states a scrollbar can be in, as a box's: left to the pointer (`index`) or `enabled`, its thumb turning filled
+ * when hovered or grabbed; `hover`, `active` and `loading`, filled already; `disabled`, faded and never turning.
+ */
+export type ScrollbarState = "index" | "enabled" | "hover" | "active" | "loading" | "disabled";
+/** How every scrollbar looks: its color, its thumb's variant and its state. */
+export interface ScrollbarLook {
+  color: string;
+  variant: ScrollbarVariant;
+  state: ScrollbarState;
 }
 
 /** One interactive size: every value of it, each pointing to a shared value or a length. */
@@ -106,6 +124,8 @@ export interface InterfaceConfiguration {
   positions: Positions;
   /** Where a glow rests before the pointer comes near. */
   defaultGlowPosition: PositionName;
+  /** How every scrollbar looks (the page's and every scrolling box's): brand, outlined and enabled by default. */
+  defaultScrollbar: ScrollbarLook;
   /** Every other shared value, without its leading dashes: `"transparent-color-rgb-alpha": "10%"`. */
   values: Readonly<Record<string, string>>;
 }
@@ -126,5 +146,6 @@ export interface InterfaceOverrides {
   defaultSize?: string;
   positions?: Partial<Positions>;
   defaultGlowPosition?: Partial<PositionName>;
+  defaultScrollbar?: Partial<ScrollbarLook>;
   values?: Readonly<Record<string, string>>;
 }

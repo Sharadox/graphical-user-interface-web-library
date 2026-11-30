@@ -2,11 +2,12 @@
   max-inline-size: 100%;
 }
 
-// The frame shows only its part of the picture, which moves inside it; the pointer drags it (no page scroll on touch).
+// The frame shows the whole picture, its shape (`--picture-ratio`, its width over its height), never wider than 320
+// nor taller; the pointer drags the crop over it (no page scroll on touch).
 .frame {
   position: relative;
   overflow: hidden;
-  inline-size: min(320px, 100%);
+  inline-size: min(320px, 100%, 320px * var(--picture-ratio, 1));
   touch-action: none;
   cursor: grab;
   user-select: none;
@@ -16,15 +17,39 @@
   cursor: grabbing;
 }
 
-.frame[data-shape="circle"] {
-  border-radius: 50%;
-}
-
-// Placed by its own style (size and offset as shares of the frame).
+// The whole picture, filling the frame.
 .image {
   position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
   max-inline-size: none;
   pointer-events: none;
+}
+
+// The part cropped, placed by its own style (size and offset as shares of the picture).
+.crop {
+  position: absolute;
+  pointer-events: none;
+}
+
+// Its outlines, one per corner style, all at once: lines in cyan, curved only where the cut itself is.
+:where(.outline) {
+  position: absolute;
+  inset: 0;
+  border: var(--line-thickness) var(--line-style) var(--cyan-color);
+}
+
+:where(.outline[data-crop-corner="square"]) {
+  border-radius: 0;
+}
+
+:where(.outline[data-crop-corner="rounded"]) {
+  border-radius: var(--rounded-corner-radius);
+}
+
+:where(.outline[data-crop-corner="circle"]) {
+  border-radius: 50%;
 }
 
 :where(.zoom) {

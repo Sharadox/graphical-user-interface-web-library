@@ -1,6 +1,7 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import type { IndicatorProperties } from "@sharadox/graphical-user-interface-web-library/indicator/type";
 
 /** Filled, outlined, transparent, or inline (sitting in running text, like a link). */
 export type BoxVariant = "filled" | "outlined" | "transparent" | "inline";
@@ -102,6 +103,13 @@ export interface Sections {
   suffix?: ReactNode;
   /** An icon, first in the content. */
   icon?: IconName;
+  /**
+   * A little mark over a corner or an edge of the box (an unread count, an online dot): `indicator` alone is a dot at
+   * the end of the end; its own settings place it anywhere and give it a count, content, a label for screen readers
+   * and any look (see `Indicator`). It takes the box's color style, corner, line and glass, then its own defaults
+   * (small, filled, brand, active) and settings. `false` draws none; a void element (an `hr`, an `img`) holds none.
+   */
+  indicator?: boolean | IndicatorProperties;
 }
 
 /**

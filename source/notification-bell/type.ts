@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
+import type { IndicatorProperties } from "@sharadox/graphical-user-interface-web-library/indicator/type";
 
 /** One of the latest notifications, as the bell keeps it (data only: where it comes from is the site's). */
 export interface BellNotification {
@@ -12,7 +13,7 @@ export interface BellNotification {
   color?: string;
   /** When it came: a date, or milliseconds since the epoch. */
   time: Date | number;
-  /** Already seen: it no longer counts in the badge. */
+  /** Already seen: it no longer counts in the indicator. */
   read?: boolean;
 }
 
@@ -20,7 +21,10 @@ export interface BellNotification {
  * A notification bell builds on its button (and so on Box): every button property but its content and icon, its own,
  * and its parts' properties.
  */
-export interface NotificationBellProperties extends Omit<ButtonProperties, "children" | "icon" | "href" | "link"> {
+export interface NotificationBellProperties extends Omit<
+  ButtonProperties,
+  "children" | "icon" | "href" | "link" | "indicator"
+> {
   /** The button's and the panel's name ("Notifications"). */
   label: string;
   /** The latest notifications, newest first. */
@@ -44,8 +48,12 @@ export interface NotificationBellProperties extends Omit<ButtonProperties, "chil
   panel?: PartProperties;
   /** The panel's header: its title and its buttons (`space-between`, wrapping). */
   header?: PartProperties;
-  /** The unread count's badge (small, by default). */
-  badge?: PartProperties;
+  /**
+   * The unread count's indicator, shown while any is unread: every setting of an `Indicator` (its place, its maximum,
+   * any look; small, filled, brand, active at the end of the end by default) but the count, which is the bell's, and a
+   * label (the bell's name says the count).
+   */
+  indicator?: Omit<IndicatorProperties, "count" | "label">;
   /** The list of notifications (a `ul`). */
   list?: PartProperties;
   /** Each notification (an `li`, transparent, in its own color). */

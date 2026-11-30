@@ -20,7 +20,7 @@ import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { Combobox } from "@sharadox/graphical-user-interface-web-library/combobox";
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
 import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Field } from "@sharadox/graphical-user-interface-web-library/field";
+import { Field, useFieldCheck } from "@sharadox/graphical-user-interface-web-library/field";
 import { Switch } from "@sharadox/graphical-user-interface-web-library/switch";
 import {
   addDays,
@@ -200,7 +200,7 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * any), read as it is typed: a valid entry is the value at once (and moves the panel); an invalid one (or a day
  * outside `min` and `max`) keeps its text, changes nothing, and once left is marked invalid (`aria-invalid`, the
  * error's color, and `invalidError` as the field's error); emptied, the value is empty; left, a valid text is
- * written the locale's way again. Being on the field (a press or Tab) opens a panel under it, the focus staying in
+ * written the locale's way again. Its `rules` check the value's parts, after that error (see `Field`). Being on the field (a press or Tab) opens a panel under it, the focus staying in
  * the field; Alt+ArrowDown moves the focus into it. The field is a combobox opening a dialog (the date picker combobox
  * of the ARIA practices); the calendar or the clock at the end of its content only shows what it opens
  * (above it without room below), in the browser's top layer so no ancestor that scrolls or clips can cut it, with
@@ -253,6 +253,7 @@ export function DatePicker(properties: DatePickerProperties) {
     hideLabel,
     hint,
     error,
+    rules,
     value,
     defaultValue,
     onChange,
@@ -331,15 +332,17 @@ export function DatePicker(properties: DatePickerProperties) {
   const [typed, setTyped] = useState<string>();
   // Whether what was typed, once left, isn't a date (or a time) the picker takes.
   const [invalid, setInvalid] = useState(false);
+  // Its error list: the error passed, else what was typed once invalid; then its rules, once checking.
+  const check = useFieldCheck({ error: error ?? (invalid ? invalidError : undefined), rules, value: chosen });
   // The panel follows the field box's look, its variant too (outlined for a field without a box), and its color: the
   // error's while it has one (a color given wins, unless what was typed is invalid); inside a fill, everything takes
   // the fill's text color.
   // Standalone, the panel is the main box: every base property reaches it, then its own part's.
   const panel = standalone
-    ? { ...(error !== undefined && { color: "error" }), ...defined(base), ...defined(panelPart ?? {}) }
+    ? { ...(check.invalid && { color: "error" }), ...defined(base), ...defined(panelPart ?? {}) }
     : partProperties(
         {
-          ...((invalid || error !== undefined) && { color: "error" }),
+          ...(check.invalid && { color: "error" }),
           ...defined(base),
           ...(invalid && { color: "error" }),
         },
@@ -594,7 +597,7 @@ export function DatePicker(properties: DatePickerProperties) {
         ? formatLocalDateTime(current, locale, cycle, seconds)
         : formatLocalDate(current, locale)
       : formatLocalTime(current, locale, cycle, seconds);
-  const marked = invalid || error !== undefined;
+  const marked = check.invalid;
   // The form's fields: the whole as ISO once every part shown is whole, and each part shown on its own.
   const isoDate = dateShown ? toIsoDate(current) : undefined;
   const isoTime = timeShown ? toIsoTime(current) : undefined;
@@ -962,7 +965,7 @@ export function DatePicker(properties: DatePickerProperties) {
 
   if (standalone)
     return (
-      <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
+      <Field label={label} hideLabel={hideLabel} hint={hint} check={check} id={id}>
         {(control) => {
           const lifeless = (base.state ?? (disabled ? "disabled" : undefined)) === "disabled";
           return (
@@ -1013,13 +1016,7 @@ export function DatePicker(properties: DatePickerProperties) {
     );
 
   return (
-    <Field
-      label={label}
-      hideLabel={hideLabel}
-      hint={hint}
-      error={error ?? (invalid ? invalidError : undefined)}
-      id={id}
-    >
+    <Field label={label} hideLabel={hideLabel} hint={hint} check={check} id={id}>
       {(control) => (
         <div
           ref={root}

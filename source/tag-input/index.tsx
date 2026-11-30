@@ -17,8 +17,12 @@ import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-l
 import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
 import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
+import { responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
 import type { TagInputProperties } from "@sharadox/graphical-user-interface-web-library/tag-input/type";
 import styles from "./index.module.scss";
+
+/** The size a tag takes in a field of a size: the one under it, small at the least. */
+const smaller = (size: string) => (size === "large" ? "medium" : "small");
 
 /** What parts the tags of a paste: commas, semicolons, tabs and lines. */
 const PASTE_SEPARATOR = /[,;\t\r\n]/;
@@ -27,25 +31,27 @@ const PASTE_SEPARATOR = /[,;\t\r\n]/;
 const same = (first: string, second: string) => first.localeCompare(second, undefined, { sensitivity: "base" }) === 0;
 
 /**
- * A tag input: its tags (small `Badge`s, a list) and an input after them, wrapping onto more lines in its field box.
+ * A tag input: its tags (`Badge`s, a list) and an input after them, wrapping onto more lines in its field box's main
+ * section (padded like every field's, as far apart as any section's elements: the field's `gap` when given).
  * Enter or a comma adds what was typed (trimmed); a paste with commas, semicolons, tabs or lines adds every piece;
  * Backspace in the empty input removes the last tag. Each tag has a remove button in its suffix (a real action),
- * out of the tab order: from the start of the input, the arrow toward the start (and Up) goes to the last tag, the
+ * each its own tab stop; from the start of the input, the arrow toward the start (and Up) goes to the last tag, the
  * arrows (following the reading direction), Home and End move between the tags and back to the input, and Backspace or
  * Delete removes the tag the focus is on. A tag the same as one it has (ignoring case and accents, unless
  * `allowDuplicates`), one `validate` refuses and one past `maxTags` are rejected (`onReject(tag, reason)`). With
  * `suggestions`, the input is a combobox: those matching what is typed and not added yet open in a `Listbox` under the
  * field (Up and Down move in it, Enter or a click adds one, Escape, a press outside or leaving the field close it).
- * With a `name`, each tag goes in a hidden field of that name.
+ * With a `name`, each tag goes in a hidden field of that name. Its `rules` check its tags (see `Field`).
  *
  * It builds on Box: every base property goes to its outlined index field box and wins over its defaults; every
  * `aria-*` goes to the input. Its parts, each with every base property after the field box's color, color style,
- * corner, line, size and glass: `container`, `labelBox`, `hintBox`, `errorBox`, `tagBox` (every tag: small and outlined
- * whatever the field's size; on a filled field the text on its fill), `removeButton` (its tag's look first: small,
- * square, transparent with no background, in the index state), `listbox` and `option`.
+ * corner, line, size and glass: `container`, `labelBox`, `hintBox`, `errorBox`, `tagBox` (every tag: outlined, a size under
+ * the field's, small at the least, per breakpoint; on a filled field the text on its fill), `removeButton` (its tag's
+ * look first, its size too: square, transparent with no background, in the index state), `listbox` and `option`.
  *
  * @example
  * <TagInput label="Skills" name="skill" maxTags={5} suggestions={skills} onReject={(tag, reason) => say(reason)} />
+ * <TagInput label="Tags" rules={[{ test: (tags) => tags.length >= 2, message: "Two tags at least." }]} />
  */
 export function TagInput(properties: TagInputProperties) {
   const {
@@ -53,6 +59,7 @@ export function TagInput(properties: TagInputProperties) {
     hideLabel,
     hint,
     error,
+    rules,
     id,
     value,
     defaultValue,
@@ -89,7 +96,6 @@ export function TagInput(properties: TagInputProperties) {
   const list = useRef<HTMLSpanElement>(null);
   // Where the focus goes once the tags are drawn again: a tag's remove button, or the input past the last.
   const focusNext = useRef<number>(undefined);
-  const color = error === undefined ? "index" : "error";
   const fresh = (suggestion: string) => allowDuplicates || !tags.some((tag) => same(tag, suggestion));
   const shown = (suggestions ?? []).filter((each) => matches(each, typed) && fresh(each));
   const listed = open && suggestions !== undefined && (shown.length > 0 || empty !== undefined);
@@ -212,8 +218,6 @@ export function TagInput(properties: TagInputProperties) {
     setTyped("");
   };
 
-  // Each tag is small and outlined whatever the field's size; on a filled field, the text on its fill.
-  const tagLook = insidePartProperties({ color, ...defined(base), size: undefined }, tagBox);
   const listId = (control: string) => `${control}-suggestions`;
 
   return (
@@ -223,112 +227,122 @@ export function TagInput(properties: TagInputProperties) {
       hideLabel={hideLabel}
       hint={hint}
       error={error}
+      rules={rules}
+      value={tags}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}
     >
-      {(control) => (
-        <div ref={root} className={styles.anchor}>
-          {name && tags.map((tag, index) => <input key={index} type="hidden" name={name} value={tag} />)}
-          <Box
-            field
-            variant="outlined"
-            color={color}
-            size="medium"
-            state={disabled ? "disabled" : undefined}
-            {...ownProperties(defined(base), {
-              // A press anywhere but on a tag or a button goes to the input (the tags' list isn't a control).
-              onClick: (event: MouseEvent<HTMLElement>) => {
-                if ((event.target as Element).closest("button, [role='listitem']")) return;
-                // The box would press the first control it holds: the list.
-                event.preventDefault();
-                input.current!.focus();
-              },
-              className: classNames(styles.field, base.className),
-            })}
-          >
-            <span ref={list} role="list" aria-labelledby={`${control.id}-label`} className={styles.tags}>
-              {tags.map((tag, index) => (
-                <Badge
-                  key={`${index}-${tag}`}
-                  {...ownProperties(tagLook, {
-                    role: "listitem",
-                    suffix: (
-                      <Button
-                        variant="transparent"
-                        background="none"
-                        size="small"
-                        state="index"
-                        square
-                        icon="close"
-                        {...(ownProperties(insidePartProperties(tagLook, removeButton as PartProperties), {
-                          "aria-label": removeLabel(tag),
-                          tabIndex: -1,
-                          disabled: Boolean(disabled || removeButton?.disabled),
-                          "data-remove": "",
-                          onClick: () => {
-                            focusNext.current = tags.length - 1;
-                            remove(index);
-                          },
-                          onKeyDown: (event: KeyboardEvent<HTMLElement>) => tagKey(event, index),
-                        }) as Partial<ButtonProperties>)}
-                      />
-                    ),
-                  })}
-                >
-                  {tag}
-                </Badge>
-              ))}
-            </span>
-            <input
-              {...controlAria(aria, control)}
-              ref={input}
-              type="text"
-              placeholder={placeholder}
-              disabled={disabled}
-              value={typed}
-              enterKeyHint="enter"
-              {...(suggestions !== undefined && {
-                role: "combobox",
-                autoComplete: "off",
-                "aria-autocomplete": "list" as const,
-                "aria-expanded": listed,
-                "aria-controls": listId(control.id),
-                ...(listed && active >= 0 && { "aria-activedescendant": `${listId(control.id)}-${active}` }),
+      {(control) => {
+        // Index by default, the error's color while the error list shows.
+        const invalid = control["aria-invalid"] === true;
+        const color = invalid ? "error" : "index";
+        // Each tag is outlined, a size under the field's (small at the least); on a filled field, the text on its fill.
+        const tagLook = insidePartProperties(
+          { color, ...defined(base), size: responsiveMap(base.size ?? "medium", smaller) },
+          tagBox,
+        );
+        return (
+          <div ref={root} className={styles.anchor}>
+            {name && tags.map((tag, index) => <input key={index} type="hidden" name={name} value={tag} />)}
+            <Box
+              field
+              variant="outlined"
+              color={color}
+              size="medium"
+              state={disabled ? "disabled" : undefined}
+              {...ownProperties(defined(base), {
+                // A press anywhere but on a tag or a button goes to the input (the tags' list isn't a control).
+                onClick: (event: MouseEvent<HTMLElement>) => {
+                  if ((event.target as Element).closest("button, [role='listitem']")) return;
+                  // The box would press the first control it holds: the list.
+                  event.preventDefault();
+                  input.current!.focus();
+                },
+                className: classNames(styles.field, base.className),
               })}
-              onChange={(event) => {
-                const pieces = event.target.value.split(",");
-                const last = pieces.pop()!;
-                add(pieces);
-                setTyped(pieces.length > 0 ? last.trimStart() : last);
-                setActive(-1);
-                setOpen(true);
-              }}
-              onPaste={paste}
-              onKeyDown={inputKey}
-              onBlur={() => setOpen(false)}
-              className={styles.input}
-            />
-          </Box>
-          {suggestions !== undefined && (
-            <Listbox
-              // The field's look (outlined for a field without a box, the error color with an error), active on the
-              // background color's tint like every floating panel; its own win.
-              variant={floatingVariant(base)}
-              {...partProperties({ ...(error !== undefined && { color: "error" }), ...defined(base) }, listbox)}
-              option={{ ...listbox?.option, ...option }}
-              open={listed}
-              id={listId(control.id)}
-              labelledBy={`${control.id}-label`}
-              options={shown.map((each) => ({ value: each, label: each }))}
-              chosen=""
-              active={active}
-              onActive={setActive}
-              onChoose={choose}
-              empty={empty}
-            />
-          )}
-        </div>
-      )}
+            >
+              <span ref={list} role="list" aria-labelledby={`${control.id}-label`} className={styles.tags}>
+                {tags.map((tag, index) => (
+                  <Badge
+                    key={`${index}-${tag}`}
+                    {...ownProperties(tagLook, {
+                      role: "listitem",
+                      suffix: (
+                        <Button
+                          variant="transparent"
+                          background="none"
+                          state="index"
+                          square
+                          icon="close"
+                          {...(ownProperties(insidePartProperties(tagLook, removeButton as PartProperties), {
+                            "aria-label": removeLabel(tag),
+                            disabled: Boolean(disabled || removeButton?.disabled),
+                            "data-remove": "",
+                            onClick: () => {
+                              focusNext.current = tags.length - 1;
+                              remove(index);
+                            },
+                            onKeyDown: (event: KeyboardEvent<HTMLElement>) => tagKey(event, index),
+                          }) as Partial<ButtonProperties>)}
+                        />
+                      ),
+                    })}
+                  >
+                    {tag}
+                  </Badge>
+                ))}
+              </span>
+              <input
+                {...controlAria(aria, control)}
+                ref={input}
+                type="text"
+                placeholder={placeholder}
+                disabled={disabled}
+                value={typed}
+                enterKeyHint="enter"
+                {...(suggestions !== undefined && {
+                  role: "combobox",
+                  autoComplete: "off",
+                  "aria-autocomplete": "list" as const,
+                  "aria-expanded": listed,
+                  "aria-controls": listId(control.id),
+                  ...(listed && active >= 0 && { "aria-activedescendant": `${listId(control.id)}-${active}` }),
+                })}
+                onChange={(event) => {
+                  const pieces = event.target.value.split(",");
+                  const last = pieces.pop()!;
+                  add(pieces);
+                  setTyped(pieces.length > 0 ? last.trimStart() : last);
+                  setActive(-1);
+                  setOpen(true);
+                }}
+                onPaste={paste}
+                onKeyDown={inputKey}
+                onBlur={() => setOpen(false)}
+                className={styles.input}
+              />
+            </Box>
+            {suggestions !== undefined && (
+              <Listbox
+                // The field's look (outlined for a field without a box, the error color with an error), active on the
+                // background color's tint like every floating panel; its own win.
+                variant={floatingVariant(base)}
+                {...partProperties({ ...(invalid && { color: "error" }), ...defined(base) }, listbox)}
+                option={{ ...listbox?.option, ...option }}
+                open={listed}
+                id={listId(control.id)}
+                labelledBy={`${control.id}-label`}
+                options={shown.map((each) => ({ value: each, label: each }))}
+                chosen=""
+                active={active}
+                onActive={setActive}
+                onChoose={choose}
+                empty={empty}
+              />
+            )}
+          </div>
+        );
+      }}
     </Field>
   );
 }

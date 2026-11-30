@@ -8,7 +8,10 @@ import {
 } from "@sharadox/graphical-user-interface-web-library/notification-bell";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import type { BellNotification } from "@sharadox/graphical-user-interface-web-library/notification-bell/type";
+import type {
+  BellNotification,
+  NotificationBellProperties,
+} from "@sharadox/graphical-user-interface-web-library/notification-bell/type";
 
 const NOW = new Date("2026-11-30T12:00:00.000Z").getTime();
 
@@ -61,30 +64,54 @@ test("unreadCount: those not read", () => {
   expect(unreadCount([])).toBe(0);
 });
 
-test("a bell button with the unread count in a badge, named with it; closed at first", () => {
+test("a square icon button (outlined, index, medium, following the pointer) with the unread count in its indicator, named with it; closed at first", () => {
   render(<Bell />);
   const button = screen.getByRole("button", { name: "Notifications, 2 unread" });
   expect(button).toBe(bell());
   expect(button.querySelector("svg")).not.toBeNull();
-  expect(button.querySelector("[data-badge]")!.textContent).toBe("2");
-  expect(button.querySelector("[data-badge]")!.getAttribute("aria-hidden")).toBe("true");
+  const indicator = button.querySelector(":scope > [data-indicator]")!;
+  expect(indicator.textContent).toBe("2");
+  // Heard in the bell's name, never twice.
+  expect(indicator.getAttribute("aria-hidden")).toBe("true");
+  // The indicator's own defaults: small, filled, brand, active, at the end of the end.
+  expect(indicator.getAttribute("data-size")).toBe("small");
+  expect(indicator.getAttribute("data-variant")).toBe("filled");
+  expect(indicator.getAttribute("data-color")).toBe("brand");
+  expect(indicator.getAttribute("data-indicator-horizontal")).toBe("end");
+  expect(indicator.getAttribute("data-indicator-vertical")).toBe("end");
   expect(button.getAttribute("aria-haspopup")).toBe("dialog");
   expect(button.getAttribute("aria-expanded")).toBe("false");
   expect(button.getAttribute("aria-controls")).toBe(panel().id);
   expect(button.getAttribute("data-variant")).toBe("outlined");
   expect(button.getAttribute("data-color")).toBe("index");
-  expect(button.hasAttribute("data-square")).toBe(false);
+  expect(button.getAttribute("data-size")).toBe("medium");
+  expect(button.getAttribute("data-state")).toBe("index");
+  // Always a square icon button, whatever the count: the count sits over its corner, not beside the icon.
+  expect(button.hasAttribute("data-square")).toBe(true);
+  expect(button.querySelector("[data-badge]")).toBeNull();
   expect(panel().hasAttribute("data-open")).toBe(false);
 });
 
-test("nothing unread: a square bell, no badge, named alone; over 99, 99+", () => {
+test("nothing unread: no indicator, named alone; over 99, 99+; with a section, not square", () => {
   const { rerender } = render(<Bell notifications={[]} />);
   expect(screen.getByRole("button", { name: "Notifications" }).hasAttribute("data-square")).toBe(true);
-  expect(bell().querySelector("[data-badge]")).toBeNull();
+  expect(bell().querySelector("[data-indicator]")).toBeNull();
   const many = Array.from({ length: 120 }, (_, index) => ({ id: `${index}`, message: "M", time: NOW }));
   rerender(<Bell notifications={many} />);
-  expect(bell().querySelector("[data-badge]")!.textContent).toBe("99+");
+  expect(bell().querySelector("[data-indicator]")!.textContent).toBe("99+");
   expect(screen.getByRole("button", { name: "Notifications, 120 unread" })).toBeTruthy();
+  rerender(<Bell notifications={many} indicator={{ maximum: 9 }} />);
+  expect(bell().querySelector("[data-indicator]")!.textContent).toBe("9+");
+  rerender(<Bell suffix="Inbox" />);
+  expect(bell().hasAttribute("data-square")).toBe(false);
+});
+
+test("every look of a button: any variant, color, size and state passed wins", () => {
+  render(<Bell variant="filled" color="red" size="large" state="enabled" />);
+  expect(bell().getAttribute("data-variant")).toBe("filled");
+  expect(bell().getAttribute("data-color")).toBe("red");
+  expect(bell().getAttribute("data-size")).toBe("large");
+  expect(bell().getAttribute("data-state")).toBe("enabled");
 });
 
 test("pressing it opens a dialog beside it, in the top layer, in its look, active; the focus goes in", () => {
@@ -249,16 +276,16 @@ test("its panel sits below, at the bell's end, flipping where there is no room, 
   expect(compiledStyle("notification-bell")).toMatch(/\.panel \{[^}]*margin-inline-start: var\(--scale-16\)/);
 });
 
-test("its badge stays small whatever the bell's size (its own part can change it), so the bell is exactly its size", () => {
+test("its indicator stays small whatever the bell's size, anywhere and in any look (its own part)", () => {
   const { rerender } = render(<Bell size="large" />);
   expect(bell().getAttribute("data-size")).toBe("large");
-  expect(bell().querySelector("[data-badge]")!.getAttribute("data-size")).toBe("small");
-  rerender(<Bell size="medium" badge={{ size: "medium" }} />);
-  expect(bell().querySelector("[data-badge]")!.getAttribute("data-size")).toBe("medium");
-  // A small bell (16) holds its 16 badge over its border, so the badge never makes it taller.
-  expect(compiledStyle("notification-bell")).toMatch(
-    /\.badge\) \{[^}]*margin-block: calc\(-1 \* var\(--line-thickness\)\)/,
-  );
+  expect(bell().querySelector("[data-indicator]")!.getAttribute("data-size")).toBe("small");
+  rerender(<Bell indicator={{ size: "medium", color: "red", horizontal: "start", vertical: "start" }} />);
+  const indicator = bell().querySelector("[data-indicator]")!;
+  expect(indicator.getAttribute("data-size")).toBe("medium");
+  expect(indicator.getAttribute("data-color")).toBe("red");
+  expect(indicator.getAttribute("data-indicator-horizontal")).toBe("start");
+  expect(indicator.getAttribute("data-indicator-vertical")).toBe("start");
 });
 
 test("an item's icon is its text's size and never shrinks", () => {
@@ -305,9 +332,10 @@ test("an action removing the focused button keeps the focus in the panel: on the
 
 test("it builds on its button (and so on Box): every base property reaches it and wins", () => {
   buildsOnBox(
-    (base) => <Bell {...base} />,
+    (base) => <Bell {...(base as Partial<NotificationBellProperties>)} />,
     () => bell(),
-    { without: ["as", "icon"] },
+    // Its icon is the bell, and its indicator its unread count (a part of its own).
+    { without: ["as", "icon", "indicator"] },
   );
 });
 
@@ -330,8 +358,10 @@ test("its parts build on Box", () => {
     () => panel().firstElementChild!,
   );
   buildsOnBox(
-    (badge) => <Bell badge={badge} />,
-    () => bell().querySelector("[data-badge]")!,
+    // Every base property but an indicator of its own (an indicator holds none).
+    (indicator) => <Bell indicator={indicator as NotificationBellProperties["indicator"]} />,
+    () => bell().querySelector("[data-indicator]")!,
+    { without: ["indicator"] },
   );
   buildsOnBox(
     (list) => <Bell list={list} />,

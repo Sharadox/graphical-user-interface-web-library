@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
+import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
 import type { DateTimeParts } from "@sharadox/graphical-user-interface-web-library/date-time/type";
 import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-library/switch/type";
 
@@ -73,6 +74,8 @@ export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "d
   hideLabel?: boolean;
   hint?: ReactNode;
   error?: ReactNode;
+  /** What the value must be (its parts), each broken rule an item of the error list (see `Field`). */
+  rules?: FieldParts<DateTimeParts>["rules"];
   /** Controlled: the date, time and zone, each part on its own (`{}` for none). */
   value?: DateTimeParts;
   /** Uncontrolled: the parts at first. */

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Combobox, matches } from "@sharadox/graphical-user-interface-web-library/combobox";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
@@ -286,4 +287,11 @@ test("an inline field, or a transparent one with no background, opens an outline
   // The list's own variant still wins.
   rerender(<Combobox label="City" options={CITIES} variant="inline" listbox={{ variant: "filled" }} />);
   expect(list.getAttribute("data-variant")).toBe("filled");
+});
+
+test("its rules check the chosen value once one was chosen and it was left, live from then on", () => {
+  checksRules(
+    (value, rules) => <Combobox label="City" options={CITIES} value={value} rules={rules} onChange={() => {}} />,
+    { values: ["", CITIES[1]!.value, CITIES[0]!.value], right: (value) => value !== CITIES[1]!.value },
+  );
 });

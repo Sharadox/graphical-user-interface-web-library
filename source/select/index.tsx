@@ -15,7 +15,7 @@ import styles from "./index.module.scss";
  * content (only a sign of what it does, so not a section of its own: those hold controls), opening a `Listbox` under it. It works as a native select does (the select-only combobox of the ARIA practices):
  * the arrows, Home and End move, Enter, Space or Tab choose, Escape closes, a letter jumps to the next option
  * starting with it (and chooses it while closed), and a click outside closes. With a `name`, the value goes in a
- * hidden field for forms.
+ * hidden field for forms. Its `rules` check the chosen value (see `Field`).
  *
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its button, an
  * `aria-describedby` joining the hint's and the error's) (a `div` by default; `className` too) and wins over
@@ -34,6 +34,7 @@ export function Select(properties: SelectProperties) {
     hideLabel,
     hint,
     error,
+    rules,
     options,
     value,
     defaultValue,
@@ -121,58 +122,62 @@ export function Select(properties: SelectProperties) {
   };
 
   return (
-    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} id={id}>
-      {(control) => (
-        <div ref={root} className={styles.anchor}>
-          {name && <input type="hidden" name={name} value={chosen} />}
-          <Box
-            field
-            variant="outlined"
-            color={error === undefined ? "index" : "error"}
-            size="medium"
-            // Pressed while its list is open.
-            state={disabled ? "disabled" : open ? "active" : undefined}
-            // Its chevron only shows what it does, so it sits in the content, at the end.
-            justify="space-between"
-            {...defined(base)}
-            className={classNames(styles.field, className)}
-          >
-            <button
-              {...controlAria(aria, control)}
-              type="button"
-              role="combobox"
-              aria-haspopup="listbox"
-              aria-expanded={open}
-              aria-controls={`${control.id}-list`}
-              aria-activedescendant={open ? `${control.id}-list-${active}` : undefined}
-              disabled={disabled}
-              onClick={() => (open ? setOpen(false) : show())}
-              onKeyDown={keyDown}
-              className={styles.button}
+    <Field label={label} hideLabel={hideLabel} hint={hint} error={error} rules={rules} value={chosen} id={id}>
+      {(control) => {
+        // Index by default, the error's color while the error list shows.
+        const invalid = control["aria-invalid"] === true;
+        return (
+          <div ref={root} className={styles.anchor}>
+            {name && <input type="hidden" name={name} value={chosen} />}
+            <Box
+              field
+              variant="outlined"
+              color={invalid ? "error" : "index"}
+              size="medium"
+              // Pressed while its list is open.
+              state={disabled ? "disabled" : open ? "active" : undefined}
+              // Its chevron only shows what it does, so it sits in the content, at the end.
+              justify="space-between"
+              {...defined(base)}
+              className={classNames(styles.field, className)}
             >
-              <span className={classNames(styles.value, chosenIndex < 0 && styles.placeholder)}>
-                {chosenIndex < 0 ? placeholder : options[chosenIndex]!.label}
-              </span>
-            </button>
-            {children}
-            <Icon name="chevron-down" className={classNames(styles.chevron, open && styles.open)} />
-          </Box>
-          <Listbox
-            // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box, the error color with an error), active on the background color's tint like every floating panel; its own win.
-            variant={floatingVariant(base)}
-            {...partProperties({ ...(error !== undefined && { color: "error" }), ...defined(base) }, listbox)}
-            option={{ ...listbox?.option, ...option }}
-            open={open}
-            id={`${control.id}-list`}
-            labelledBy={`${control.id}-label`}
-            options={options}
-            chosen={chosen}
-            active={active}
-            onActive={setActive}
-            onChoose={choose}
-          />
-        </div>
-      )}
+              <button
+                {...controlAria(aria, control)}
+                type="button"
+                role="combobox"
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                aria-controls={`${control.id}-list`}
+                aria-activedescendant={open ? `${control.id}-list-${active}` : undefined}
+                disabled={disabled}
+                onClick={() => (open ? setOpen(false) : show())}
+                onKeyDown={keyDown}
+                className={styles.button}
+              >
+                <span className={classNames(styles.value, chosenIndex < 0 && styles.placeholder)}>
+                  {chosenIndex < 0 ? placeholder : options[chosenIndex]!.label}
+                </span>
+              </button>
+              {children}
+              <Icon name="chevron-down" className={classNames(styles.chevron, open && styles.open)} />
+            </Box>
+            <Listbox
+              // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box, the error color with an error), active on the background color's tint like every floating panel; its own win.
+              variant={floatingVariant(base)}
+              {...partProperties({ ...(invalid && { color: "error" }), ...defined(base) }, listbox)}
+              option={{ ...listbox?.option, ...option }}
+              open={open}
+              id={`${control.id}-list`}
+              labelledBy={`${control.id}-label`}
+              options={options}
+              chosen={chosen}
+              active={active}
+              onActive={setActive}
+              onChoose={choose}
+            />
+          </div>
+        );
+      }}
     </Field>
   );
 }
