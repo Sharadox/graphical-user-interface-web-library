@@ -137,15 +137,23 @@ test("the bar spans the screen (its line from edge to edge); its content sits in
   expect(wrapper.contains(screen.getByRole("navigation", { name: "Main" }))).toBe(true);
 });
 
-test("the bar's line runs across the screen, so it has no corners: defaults a passed look replaces", () => {
+test("the bar is a box like any other: outlined foreground, active, its line only where it meets the page", () => {
+  setUp();
+  const bar = screen.getByRole("banner");
+  expect(bar.getAttribute("data-variant")).toBe("outlined");
+  expect(bar.getAttribute("data-color")).toBe("foreground");
+  expect(bar.getAttribute("data-state")).toBe("active");
+  // Its parts keep their own defaults: the bar's color is only its own.
+  for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
+    expect(link.getAttribute("data-color")).toBe("index");
   const sheet = compile(join(process.cwd(), "source/navigation/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  // Nothing forced on the bar itself: each default is a class of its own, dropped when its look is passed.
-  expect(sheet).not.toMatch(/\.bar \{[^}]*(border|background:|padding)/);
-  expect(sheet).toMatch(
-    /\.lined \{[^}]*border-block-end: [^}]*background: rgb\(var\(--background-color-rgb\) ?\/ ?80%\)/,
-  );
+  // No look of its own (its variant's background, line and tint are every box's): only its line is cut to the edge
+  // it shares with the page, under it, whatever its variant.
+  expect(sheet).not.toMatch(/\.lined/);
+  expect(sheet).not.toMatch(/\.bar \{[^}]*(background:|padding|border-block-end)/);
+  expect(sheet).toMatch(/\.bar \{[^}]*border-block-start-width: 0;[^}]*border-inline-width: 0;/);
   expect(sheet).toMatch(/\.straight \{[^}]*border-radius: 0/);
   expect(sheet).toMatch(/\.padded \{[^}]*padding-block: var\(--scale-8\)/);
   expect(sheet).not.toMatch(/\.menu \{[^}]*(background:|padding)/);
@@ -156,13 +164,14 @@ test("the bar's line runs across the screen, so it has no corners: defaults a pa
 test("a passed variant, corner or padding shows on the bar and the menu, in place of their defaults", () => {
   const { container, unmount } = render(opened({}));
   const bar = screen.getByRole("banner");
-  for (const name of ["lined", "straight", "padded"]) expect(bar.className).toMatch(name);
+  for (const name of ["straight", "padded"]) expect(bar.className).toMatch(name);
   for (const name of ["opaque", "menuPadded"]) expect(menuOf(container).className).toMatch(name);
   unmount();
   const again = render(
     opened({ variant: "filled", corner: "circle", padding: 16, menu: { variant: "outlined", padding: 8 } }),
   );
-  for (const name of ["lined", "straight", "padded"]) expect(screen.getByRole("banner").className).not.toMatch(name);
+  for (const name of ["straight", "padded"]) expect(screen.getByRole("banner").className).not.toMatch(name);
+  expect(screen.getByRole("banner").getAttribute("data-variant")).toBe("filled");
   for (const name of ["opaque", "menuPadded"]) expect(menuOf(again.container).className).not.toMatch(name);
 });
 
@@ -320,11 +329,58 @@ test("a property passed as undefined keeps its default", () => {
   expect(screen.getByRole("banner").tagName).toBe("HEADER");
 });
 
-test("the bar and the open menu are enabled by default (nothing presses them), without the hand cursor; the layout parts too", () => {
-  followsThePointer(
-    (base) => draw(base),
-    (container) => container.querySelector("[data-collapse]")!,
-  );
+test("the bar is active by default without the hand cursor (a state or color passed wins)", () => {
+  render(draw({}));
+  const bar = screen.getByRole("banner");
+  expect(bar.getAttribute("data-interactive")).toBe("");
+  expect(bar.hasAttribute("data-pressable")).toBe(false);
+  cleanup();
+  render(draw({ state: "enabled", color: "brand", variant: "transparent" }));
+  const own = screen.getByRole("banner");
+  expect([own.getAttribute("data-state"), own.getAttribute("data-color"), own.getAttribute("data-variant")]).toEqual([
+    "enabled",
+    "brand",
+    "transparent",
+  ]);
+});
+
+test("opening the phone menu keeps the page's scrollbar's room, so nothing behind it moves", () => {
+  const root = document.documentElement;
+  const width = (inner: number, client: number) => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: inner });
+    Object.defineProperty(root, "clientWidth", { configurable: true, value: client });
+  };
+  const gutter = () => root.style.getPropertyValue("scrollbar-gutter");
+  // A page with a scrollbar: its room stays while the page is held still, and goes back with the menu.
+  width(1024, 1009);
+  render(draw({}));
+  const toggle = screen.getByRole("button", { name: "Open the menu" });
+  fireEvent.click(toggle);
+  expect(root.style.overflow).toBe("hidden");
+  expect(gutter()).toBe("stable");
+  fireEvent.click(toggle);
+  expect(root.style.overflow).toBe("");
+  expect(gutter()).toBe("");
+  cleanup();
+  // A page's own gutter is kept as it was.
+  root.style.setProperty("scrollbar-gutter", "stable both-edges");
+  render(draw({}));
+  fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
+  expect(gutter()).toBe("stable both-edges");
+  fireEvent.click(screen.getByRole("button", { name: "Close the menu" }));
+  expect(gutter()).toBe("stable both-edges");
+  root.style.removeProperty("scrollbar-gutter");
+  cleanup();
+  // A page without a scrollbar (or one drawn over it): no room to keep.
+  width(1024, 1024);
+  render(draw({}));
+  fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
+  expect(gutter()).toBe("");
+  cleanup();
+  Reflect.deleteProperty(root, "clientWidth");
+});
+
+test("the open menu is enabled by default (nothing presses it), without the hand cursor; the layout parts too", () => {
   followsThePointer(
     (menu) => opened({ menu }),
     (container) => menuOf(container),
