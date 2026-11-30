@@ -73,7 +73,7 @@ everything below it: on the page, in one part of it, or on one piece.
   optionally a `gradient` (color names) and its parts: `on`, `hover`, `active` (its hover color by default),
   `background` and `border` (its background color by default), each another color's name.
 - **The focus ring** shows only for the keyboard (`:focus-visible`; a field's only when its control was reached by
-  the keyboard, `…/focus-source`): outside the piece, 1px away (`--focus-offset`), twice a line thick
+  the keyboard, `…/focus-source`): outside the piece, 4px away (`--focus-offset`), twice a line thick
   (`--focus-thickness`), in the `focus` color (magenta by default, `colors: { focus: { of: "blue" } }` to change it),
   following the piece's corners. Scrolling lists leave room for it inside them.
 - **Positions:** every place something can sit on a box, from 0 to 1 of its width and height. Physical (`center`,
@@ -90,7 +90,7 @@ everything below it: on the page, in one part of it, or on one piece.
 - **Shared values** sit once on the root: the scale (`--scale-0` … `--scale-128`: 0 4 8 12 14 16 24 32 64 128), the
   breakpoints (640, 960, 1280), sizes, corners, lines, timings (`--quick-duration` 0.1s, `--duration` 0.25s), the
   glass blur, font weights, the wrapper (1280 wide with its 16 a side and 32 above and below inside, `--wrapper-block-padding`), the focus ring (`--focus-thickness` twice
-  the line, `--focus-offset` 1px outside), the glow (`--glow-range` 128, `--glow-overflow` 8, `--glow-size` 60% of the
+  the line, `--focus-offset` 4px outside), the glow (`--glow-range` 128, `--glow-overflow` 8, `--glow-size` 60% of the
   box's width plus 60% of its height, at least 64, `--glow-opacity` 50%, `--glow-breathe-duration` 4s,
   `--glow-float-duration` 7s, `--glow-press-scale` 1.35).
 - **Per breakpoint:** every attribute has a version per breakpoint, mobile first (`data-color-960="blue"`), set by any
@@ -183,6 +183,7 @@ variants:
 - **outlined:** the color's text and border, with the transparent color behind it and the hover and active text on
   hover and while pressed; a border parts its sections (prefix, content, suffix);
 - **transparent:** like outlined, with no border;
+- **filled** boxes part their sections with a line in their text color, too;
 - **no-background:** like transparent, but never a background, in any state: only its text turns;
 - **inline:** no padding, no background and no border, inside running text.
 
