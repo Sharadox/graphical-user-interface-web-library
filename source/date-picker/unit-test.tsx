@@ -880,7 +880,18 @@ test("its calendar or clock only shows what it does: an icon at the end of its c
 });
 
 test("the panel follows its field's look; the field is active while it is open; the panel is active (a filled one in its own fill)", () => {
-  render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} variant="filled" color="red" {...WORDS} {...TIME} />);
+  // Filled, it ignores a background color passed: its fill is its own color's, in its color style.
+  render(
+    <DatePicker
+      label="Visit"
+      defaultValue={FEBRUARY_10}
+      variant="filled"
+      color="red"
+      panel={{ backgroundColor: "background" }}
+      {...WORDS}
+      {...TIME}
+    />,
+  );
   const box = fieldBox();
   expect(box.getAttribute("data-state")).toBe("index");
   open();
@@ -1116,7 +1127,7 @@ const PICKER = { label: "Visit", defaultValue: FEBRUARY_10, today: "2026-02-20",
 const BUTTON = { without: ["as"] } as const;
 
 test("its panel builds on Box: the field's look first, then its own, which win", () => {
-  buildsOnBox((base) => <DatePicker {...PICKER} panel={base} />, opened('[role="dialog"]'));
+  buildsOnBox((base) => <DatePicker {...PICKER} panel={base} />, opened('[role="dialog"]'), { floating: true });
   const { container } = render(<DatePicker {...PICKER} color="blue" corner="circle" panel={{ corner: "square" }} />);
   const panel = opened('[role="dialog"]')(container);
   expect(panel.getAttribute("data-color")).toBe("blue");

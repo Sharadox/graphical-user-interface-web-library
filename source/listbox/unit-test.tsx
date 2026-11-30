@@ -162,6 +162,7 @@ test("it builds on Box: every base property reaches the list and wins over its d
   buildsOnBox(
     (base) => <Listbox {...LIST} {...base} />,
     (container) => container.querySelector('[role="listbox"]')!,
+    { floating: true },
   );
 });
 
@@ -245,6 +246,9 @@ test("the list is active by default, in the background color's see-through tint 
   expect(list.getAttribute("data-background-color")).toBe("red");
   // A filled list is filled in its own color; a transparent one takes the tint too.
   rerender(<Listbox {...LIST} variant="filled" color="green" />);
+  expect(list.getAttribute("data-background-color")).toBeNull();
+  // Filled, it ignores a background color passed: its fill is its own color's, in its color style.
+  rerender(<Listbox {...LIST} variant="filled" color="green" backgroundColor="background" />);
   expect(list.getAttribute("data-background-color")).toBeNull();
   rerender(<Listbox {...LIST} variant={{ base: "transparent", 960: "filled" }} color="green" />);
   expect(list.getAttribute("data-background-color")).toBe("background");

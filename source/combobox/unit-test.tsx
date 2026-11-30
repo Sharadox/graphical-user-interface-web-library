@@ -188,6 +188,7 @@ test("its list builds on Box: the field's look first, then its own, which win", 
   buildsOnBox(
     (base) => <Combobox label="City" options={CITIES} listbox={base} />,
     (container) => open(container, "listbox"),
+    { floating: true },
   );
   const { container } = render(
     <Combobox label="City" options={CITIES} color="blue" corner="circle" listbox={{ corner: "square" }} />,

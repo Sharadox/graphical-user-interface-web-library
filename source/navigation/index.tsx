@@ -14,6 +14,7 @@ import {
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
 import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
+import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import type {
   NavigationPosition,
   NavigationProperties,
@@ -26,7 +27,6 @@ const BAR_LOOK = {
   color: "foreground",
   state: "active",
   background: "index",
-  backgroundColor: "background",
 } as const;
 
 /**
@@ -153,9 +153,14 @@ export function Navigation({
       color: base.color,
       state: base.state,
       background: base.background,
-      backgroundColor: base.backgroundColor,
     }),
   };
+  // On the page's background color (or one passed), unless filled: then its fill is its own color's.
+  const barBackground = floatingBackgroundColor({
+    variant: barLook.variant,
+    color: barLook.color,
+    backgroundColor: base.backgroundColor,
+  });
   const menuPart = part(menuBox);
   // What is drawn on the phone menu: on a filled menu, the text on its fill.
   const onMenu = (own: typeof list) =>
@@ -181,6 +186,7 @@ export function Navigation({
         as="header"
         {...BAR_LOOK}
         {...ownProperties(base, {
+          backgroundColor: barBackground,
           popover: "manual",
           "data-collapse": collapse,
           "data-position": position,
@@ -250,6 +256,12 @@ export function Navigation({
           gap={24}
           {...barLook}
           {...ownProperties(menuPart, {
+            // The menu's own variant or background color, else the bar's.
+            backgroundColor: floatingBackgroundColor({
+              variant: menuPart.variant ?? barLook.variant,
+              color: menuPart.color ?? barLook.color,
+              backgroundColor: menuPart.backgroundColor ?? base.backgroundColor,
+            }),
             id,
             ...(shown.leaving && { "data-leaving": "" }),
             onAnimationEnd: shown.onAnimationEnd,

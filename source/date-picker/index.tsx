@@ -701,13 +701,18 @@ export function DatePicker(properties: DatePickerProperties) {
               color="index"
               size="medium"
               state="active"
-              backgroundColor={floatingBackgroundColor({ variant: panel.variant ?? "outlined", color: panel.color })}
               direction="top-to-bottom"
               align="stretch"
               gap={12}
               padding={12}
               ref={panelElement}
               {...ownProperties(panel, {
+                // A background color passed tints it, unless it is filled: then its fill is its own color's.
+                backgroundColor: floatingBackgroundColor({
+                  variant: panel.variant ?? "outlined",
+                  color: panel.color,
+                  backgroundColor: panel.backgroundColor,
+                }),
                 role: "dialog",
                 id: `${control.id}-panel`,
                 popover: "manual",

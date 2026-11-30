@@ -73,6 +73,7 @@ test("its bubble builds on Box, taking the trigger's look first", () => {
   buildsOnBox(
     (bubble) => <Tip label="Help" text="A tip." bubble={bubble} />,
     (container) => container.querySelector('[role="tooltip"]')!,
+    { floating: true },
   );
   render(<Tip label="Help" text="A tip." color="red" bubble={{ variant: "filled" }} />);
   const bubble = screen.getByRole("tooltip", { hidden: true });
@@ -303,6 +304,11 @@ test("its bubble is its button's variant and color, active on the background col
   expect(bubble().getAttribute("data-background-color")).toBe("red");
   // A filled bubble is filled in its own color.
   rerender(<Tip label="Help" text="A tip." variant="filled" color="green" />);
+  expect(bubble().getAttribute("data-background-color")).toBeNull();
+  // Filled, it ignores a background color passed: its fill is its own color's, in its color style.
+  rerender(
+    <Tip label="Help" text="A tip." variant="filled" color="green" bubble={{ backgroundColor: "background" }} />,
+  );
   expect(bubble().getAttribute("data-background-color")).toBeNull();
 });
 

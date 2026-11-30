@@ -93,13 +93,19 @@ export function Dialog({
           variant="outlined"
           color="index"
           state="active"
-          backgroundColor={floatingBackgroundColor({ variant: base.variant ?? "outlined", color: base.color })}
           direction="top-to-bottom"
           align="stretch"
           textAlign="start"
           gap={16}
           padding={24}
           {...defined(base)}
+          // A background color passed tints it, unless it is filled: then its fill is its own color's, in its color
+          // style (never the background color's, black on a dark style).
+          backgroundColor={floatingBackgroundColor({
+            variant: base.variant ?? "outlined",
+            color: base.color,
+            backgroundColor: base.backgroundColor,
+          })}
           className={classNames(styles.panel, className)}
           // What is inside in index (its close button, the caller's buttons) takes the panel's color, whatever its
           // variant.
