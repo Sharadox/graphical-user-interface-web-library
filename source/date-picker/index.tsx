@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import {
   Box,
   defined,
-  insidePartProperties,
   isFilled,
   ownProperties,
   partProperties,
@@ -201,8 +201,8 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * outside `min` and `max`) keeps its text, changes nothing, and once left is marked invalid (`aria-invalid`, the
  * error's color, and `invalidError` as the field's error); emptied, the value is empty; left, a valid text is
  * written the locale's way again. Being on the field (a press or Tab) opens a panel under it, the focus staying in
- * the field; so does the button beside it (`openLabel`, the calendar or the clock), which moves the focus into the
- * panel (Alt+ArrowDown in the field too)
+ * the field; Alt+ArrowDown moves the focus into it. The field is a combobox opening a dialog (the date picker combobox
+ * of the ARIA practices); the calendar or the clock at the end of its content only shows what it opens
  * (above it without room below), in the browser's top layer so no ancestor that scrolls or clips can cut it, with
  * the parts it is given, each on or off: the date (on by default) in a calendar, the time (`time`) in columns of
  * hours, minutes and (with `seconds`) seconds with a switch between the 24-hour clock (the default) and the 12-hour
@@ -218,23 +218,22 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  *
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its input, an
  * `aria-describedby` joining the hint's, the error's and the zone's) and wins over its defaults (outlined, index or
- * the error color); its suffix is the button that opens the panel, and a press anywhere else on it focuses the
- * field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
+ * the error color, its content spaced between: the input, then the calendar or the clock); a press anywhere on it
+ * focuses the field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
  * outlined for an inline field or a transparent one with no background; color (the error's with an error), color style, corner, line, size and
  * glass) and is active on the `background` color's see-through tint, like every floating panel (a `panel` state, background or
  * background color wins); inside a filled
  * one everything takes
  * the fill's text color. A large picker's calendar (its days, arrows, months and years) is medium below 640 pixels
  * wide, where the panel is a sheet across the screen, so a whole week fits; large from 640 (a size its parts give
- * wins). Its parts, each taking the look of the box it sits in first: `openButton` (a square
- * transparent `Button` with no background, index or the error's color (the text on a filled field's fill), in the index state); `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
+ * wins). Its parts, each taking the look of the box it sits in first: `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
  * active); `timeBox` (its columns and switch centered); `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a small
  * `Switch`, whatever the picker's size, unless its part says); and
  * `timeZoneCombobox` (a `Combobox`).
  *
  * @example
- * <DatePicker label="Visit" name="visit" time timeZone locale="pt-PT" min={today} openLabel="Escolher a Data" invalidError="Escreva uma data, como 27/11/2026." previousLabel="Mês Anterior" nextLabel="Mês Seguinte" chooseMonthLabel="Escolher o Mês" chooseYearLabel="Escolher o Ano" timeLabel="Hora" hourLabel="Hora" minuteLabel="Minuto" periodLabel="Manhã ou Tarde" twelveHourLabel="Relógio de 12 Horas" timeZoneLabel="Fuso Horário" />
+ * <DatePicker label="Visit" name="visit" time timeZone locale="pt-PT" min={today} invalidError="Escreva uma data, como 27/11/2026." previousLabel="Mês Anterior" nextLabel="Mês Seguinte" chooseMonthLabel="Escolher o Mês" chooseYearLabel="Escolher o Ano" timeLabel="Hora" hourLabel="Hora" minuteLabel="Minuto" periodLabel="Manhã ou Tarde" twelveHourLabel="Relógio de 12 Horas" timeZoneLabel="Fuso Horário" />
  */
 export function DatePicker(properties: DatePickerProperties) {
   const {
@@ -261,9 +260,7 @@ export function DatePicker(properties: DatePickerProperties) {
     weekStart = 1,
     today = deviceToday(),
     placeholder,
-    openLabel,
     invalidError,
-    openButton,
     previousLabel,
     nextLabel,
     chooseMonthLabel,
@@ -636,32 +633,13 @@ export function DatePicker(properties: DatePickerProperties) {
             variant="outlined"
             color={marked ? "error" : "index"}
             size="medium"
+            // Its calendar or clock only shows what it opens, so it sits in the content, at the end.
+            justify="space-between"
             {...defined(base)}
             // The error's color while what was typed is invalid, whatever color it has otherwise.
             {...(invalid && { color: "error" })}
             // Active while its panel is open; a state passed otherwise, else disabled when it is.
             state={open ? "active" : (base.state ?? (disabled ? "disabled" : undefined))}
-            // The button beside the field opens the panel (a press elsewhere on the box focuses the field).
-            suffix={
-              <Button
-                variant="transparent"
-                background="none"
-                color={marked ? "error" : "index"}
-                size="medium"
-                state="index"
-                square
-                icon={dateShown ? "calendar" : "clock"}
-                // On a filled field, the text on its fill (the error's color included), so it shows on it.
-                {...(ownProperties(insidePartProperties(base, openButton as PartProperties), {
-                  ...(invalid && !isFilled(base.variant) && { color: "error" }),
-                  ...(disabled && { disabled: true }),
-                  "aria-label": openLabel,
-                  "aria-haspopup": "dialog",
-                  "aria-expanded": open,
-                  onClick: () => (open ? setOpen(false) : show()),
-                }) as DatePickerButtonProperties)}
-              />
-            }
             className={classNames(styles.field, className)}
           >
             <input
@@ -678,6 +656,11 @@ export function DatePicker(properties: DatePickerProperties) {
               })}
               ref={field}
               type="text"
+              // It opens a dialog (the date picker combobox of the ARIA practices).
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-controls={`${control.id}-panel`}
               autoComplete="off"
               placeholder={placeholder}
               value={typed ?? written}
@@ -710,6 +693,7 @@ export function DatePicker(properties: DatePickerProperties) {
               </span>
             )}
             {children}
+            <Icon name={dateShown ? "calendar" : "clock"} className={styles.sign} />
           </Box>
           {presence.present && (
             <Box
@@ -725,6 +709,7 @@ export function DatePicker(properties: DatePickerProperties) {
               ref={panelElement}
               {...ownProperties(panel, {
                 role: "dialog",
+                id: `${control.id}-panel`,
                 popover: "manual",
                 "aria-labelledby": `${control.id}-label`,
                 ...(presence.leaving && { "data-leaving": "" }),

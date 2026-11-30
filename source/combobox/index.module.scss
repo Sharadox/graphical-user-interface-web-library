@@ -6,9 +6,9 @@
 
 :where(.input) {
   box-sizing: border-box;
+  flex: 1 1 auto;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: var(--section-minimum-size);
   margin: 0;
   border: 0;
   outline: 0;
@@ -21,4 +21,8 @@
     color: inherit;
     opacity: 0.6;
   }
+}
+
+:where(.chevron) {
+  flex: none;
 }

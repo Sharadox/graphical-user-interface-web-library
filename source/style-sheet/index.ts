@@ -241,21 +241,66 @@ const INHERITING: Declarations = [
 /** The line a scrollbar's track draws on the edge toward the content, in the foreground's border color. */
 const SCROLLBAR_LINE = "var(--line-thickness) var(--line-style) var(--foreground-border-color)";
 
+/** A small triangle in the thumb's color: a right-angled wedge from its tip at `at`, opening toward `from` + 45deg. */
+const SCROLLBAR_TRIANGLE = (from: string, at: string) =>
+  `background-image:conic-gradient(from ${from} at ${at}, var(--foreground-border-color) 90deg, transparent 0)`;
+
+/** The scrollbar's thickness: the line, then the thumb (8) with 4px on either side. */
+const SCROLLBAR_THICKNESS = "calc(var(--scale-16) + var(--line-thickness))";
+
+/** What parts the thumb from the line on its inner edge: the 4px gap and the line's room. */
+const SCROLLBAR_THUMB_GAP = "calc(var(--scale-4) + var(--line-thickness))";
+
 /**
- * The page's scrollbars and every scrolling box's, in one place: thin, no background, the thumb and a line on the
- * track's inner edge in the foreground's border color, in each scope's color style. Chromium and Safari draw the
- * WebKit scrollbar (which the standard properties would switch off in Chromium); the others take the standard ones.
+ * The page's scrollbars and every scrolling box's, in one place: no background, the thumb and a line on the track's
+ * inner edge in the foreground's border color, in each scope's color style. The page always shows its scrollbar (its
+ * line too), even with nothing to scroll. Chromium and Safari draw the WebKit scrollbar (which the standard properties
+ * would switch off in Chromium): the thumb 4px from the line, the page's edge and the buttons, and a button at each
+ * end with a small triangle in the thumb's color, the line running past it. The others take the standard properties
+ * (thin, the thumb's color), which draw no buttons, line or gaps.
  */
 const SCROLLBAR_RULES = [
   "@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--foreground-border-color) transparent}}",
-  block("::-webkit-scrollbar", ["width:var(--scale-8)", "height:var(--scale-8)", "background:transparent"]),
+  // At no weight: a scroll lock's `overflow` wins.
+  block(":where(html)", ["overflow-y:scroll"]),
+  block("::-webkit-scrollbar", [
+    `width:${SCROLLBAR_THICKNESS}`,
+    `height:${SCROLLBAR_THICKNESS}`,
+    "background:transparent",
+  ]),
   block("::-webkit-scrollbar-track", ["background:transparent"]),
   block("::-webkit-scrollbar-track:vertical", [`border-inline-start:${SCROLLBAR_LINE}`]),
   block("::-webkit-scrollbar-track:horizontal", [`border-block-start:${SCROLLBAR_LINE}`]),
   block("::-webkit-scrollbar-thumb", [
     "background:var(--foreground-border-color)",
-    "border-radius:var(--corner-radius)",
+    "background-clip:padding-box",
+    "border:var(--scale-4) solid transparent",
+    // Its painted corners follow the interface's: the border's room added to the radius.
+    "border-radius:calc(var(--corner-radius) + var(--scale-4))",
   ]),
+  block("::-webkit-scrollbar-thumb:vertical", [`border-inline-start-width:${SCROLLBAR_THUMB_GAP}`]),
+  block("::-webkit-scrollbar-thumb:horizontal", [`border-block-start-width:${SCROLLBAR_THUMB_GAP}`]),
+  block("::-webkit-scrollbar-button", ["display:none"]),
+  block("::-webkit-scrollbar-button:single-button", [
+    "display:block",
+    "background-color:transparent",
+    "background-repeat:no-repeat",
+    "background-position:center",
+  ]),
+  block("::-webkit-scrollbar-button:single-button:vertical", [
+    "height:var(--scale-16)",
+    `border-inline-start:${SCROLLBAR_LINE}`,
+    "background-size:var(--scale-8) var(--scale-4)",
+  ]),
+  block("::-webkit-scrollbar-button:single-button:horizontal", [
+    "width:var(--scale-16)",
+    `border-block-start:${SCROLLBAR_LINE}`,
+    "background-size:var(--scale-4) var(--scale-8)",
+  ]),
+  block("::-webkit-scrollbar-button:single-button:vertical:decrement", [SCROLLBAR_TRIANGLE("135deg", "50% 0")]),
+  block("::-webkit-scrollbar-button:single-button:vertical:increment", [SCROLLBAR_TRIANGLE("-45deg", "50% 100%")]),
+  block("::-webkit-scrollbar-button:single-button:horizontal:decrement", [SCROLLBAR_TRIANGLE("45deg", "0 50%")]),
+  block("::-webkit-scrollbar-button:single-button:horizontal:increment", [SCROLLBAR_TRIANGLE("225deg", "100% 50%")]),
   block("::-webkit-scrollbar-corner", ["background:transparent"]),
 ];
 

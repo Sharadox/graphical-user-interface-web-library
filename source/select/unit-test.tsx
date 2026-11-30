@@ -21,8 +21,23 @@ test("a combobox named by its label, showing the placeholder, in a field box wit
   expect(select.getAttribute("aria-expanded")).toBe("false");
   const field = select.closest("[data-field]")!;
   expect(field.getAttribute("data-color")).toBe("index");
-  expect(field.lastElementChild!.getAttribute("data-section")).toBe("suffix");
+  // Its chevron only shows what it does: it sits in the content, at the end (space-between), not in a section.
+  expect(field.querySelector('[data-section="suffix"]')).toBeNull();
+  expect(field.getAttribute("data-justify")).toBe("space-between");
+  const content = field.querySelector('[data-section="content"]')!;
+  expect(content.firstElementChild).toBe(select);
+  expect(content.lastElementChild!.tagName.toLowerCase()).toBe("svg");
   expect((document.querySelector('input[name="month"]') as HTMLInputElement).value).toBe("");
+});
+
+test("a press on its chevron opens and closes it, like a press on its words", () => {
+  render(<Select label="Month" options={MONTHS} />);
+  const select = screen.getByRole("combobox", { name: "Month" });
+  const chevron = select.closest("[data-field]")!.querySelector('[data-section="content"] > svg')!;
+  fireEvent.click(chevron);
+  expect(select.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(chevron);
+  expect(select.getAttribute("aria-expanded")).toBe("false");
 });
 
 test("by default its field box and list are outlined, its options transparent, index and medium, in the interface's corner and line", () => {

@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { DatePicker } from "@sharadox/graphical-user-interface-web-library/date-picker";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
@@ -18,14 +19,12 @@ const sheet = () =>
   compile(join(process.cwd(), "source/date-picker/index.module.scss"), { loadPaths: [join(process.cwd(), "source")] })
     .css;
 const WORDS = {
-  openLabel: "Choose",
   previousLabel: "Previous month",
   nextLabel: "Next month",
   chooseMonthLabel: "Choose a Month",
   chooseYearLabel: "Choose a Year",
 };
 const TIME = {
-  openLabel: "Choose",
   time: true,
   timeLabel: "Time",
   hourLabel: "Hour",
@@ -35,17 +34,22 @@ const TIME = {
   twelveHourLabel: "12-Hour Clock",
 } as const;
 const ZONE = {
-  openLabel: "Choose",
   timeZone: true,
   timeZoneLabel: "Time Zone",
   timeZoneEmpty: "No time zone found.",
 } as const;
 const FEBRUARY_10 = { year: 2026, month: 2, day: 10 };
 /** The field typed into. */
-const field = () => screen.getByRole("textbox", { name: "Visit" }) as HTMLInputElement;
-/** The button beside it that opens the panel. */
-const opener = () => screen.getByRole("button", { name: "Choose" }) as HTMLButtonElement;
-const open = () => fireEvent.click(opener());
+const field = () => screen.getByRole("combobox", { name: "Visit" }) as HTMLInputElement;
+/** Opens the panel from the keyboard, the focus moving into it. */
+const open = () => fireEvent.keyDown(field(), { key: "ArrowDown", altKey: true });
+/** The icon at the end of the field's content, showing what it opens. */
+const sign = () => fieldBox().querySelector(':scope > [data-section="content"] > svg:last-child')!;
+/** An icon's drawing, to tell a calendar from a clock. */
+const drawing = (name: "calendar" | "clock") =>
+  render(<Icon name={name} />)
+    .container.querySelector("path")!
+    .getAttribute("d");
 const type = (text: string) => fireEvent.change(field(), { target: { value: text } });
 const hidden = (name: string) => (document.querySelector(`input[name="${name}"]`) as HTMLInputElement).value;
 const fieldBox = () => field().closest("[data-field]")!;
@@ -346,8 +350,8 @@ test("a time alone: no calendar, the columns with the keyboard, typed digits jum
   const change = vi.fn();
   render(<DatePicker label="Visit" date={false} name="visit" onChange={change} placeholder="--:--" {...TIME} />);
   expect(field().placeholder).toBe("--:--");
-  // The button beside it shows a clock.
-  expect(fieldBox().querySelector('[data-section="suffix"] button svg')).not.toBeNull();
+  // Its icon shows a clock.
+  expect(sign().querySelector("path")!.getAttribute("d")).toBe(drawing("clock"));
   open();
   expect(screen.queryByRole("grid")).toBeNull();
   const hours = screen.getByRole("listbox", { name: "Hour" });
@@ -641,12 +645,11 @@ test("in English the month comes first; a time is typed after the date on either
   expect(field().value).toMatch(/^11\/27\/2026, 2:45\sPM$/);
 });
 
-test("an invalid entry on a filled field turns the fill the error's color, and its button the text on it", () => {
+test("an invalid entry on a filled field turns the fill the error's color", () => {
   render(<DatePicker label="Visit" locale="pt-PT" variant="filled" invalidError="Not a day." {...WORDS} />);
   type("31/02/2026");
   fireEvent.blur(field());
   expect(fieldBox().getAttribute("data-color")).toBe("error");
-  expect(opener().getAttribute("data-color")).toBe("inherit");
 });
 
 test("an invalid entry keeps its text, marks the field invalid once left, and doesn't change the value", () => {
@@ -671,7 +674,6 @@ test("an invalid entry keeps its text, marks the field invalid once left, and do
   expect(field().value).toBe("31/02/2026");
   expect(field().getAttribute("aria-invalid")).toBe("true");
   expect(fieldBox().getAttribute("data-color")).toBe("error");
-  expect(opener().getAttribute("data-color")).toBe("error");
   expect(screen.getByText("Not a day.")).toBeDefined();
   expect(field().getAttribute("aria-describedby")).toMatch(/-error$/);
   expect(change).not.toHaveBeenCalled();
@@ -733,7 +735,7 @@ test("a time typed alone; seconds filled when shown, dropped when not", () => {
   expect(field().value).toBe("21:05:00");
 });
 
-test("Alt+ArrowDown moves the focus into the panel from the field; a press on the field box focuses the field, the button opens and closes", () => {
+test("Alt+ArrowDown moves the focus into the panel from the field; a press on its icon focuses the field, which opens it; the field says so", () => {
   render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} {...WORDS} />);
   field().focus();
   fireEvent.keyDown(field(), { key: "ArrowDown" });
@@ -745,17 +747,19 @@ test("Alt+ArrowDown moves the focus into the panel from the field; a press on th
   key("Escape");
   expect(document.activeElement).toBe(field());
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
-  // From the button, the field box's surface focuses the field, which opens the panel.
-  opener().focus();
-  fireEvent.click(fieldBox());
+  // From elsewhere, a press on its icon focuses the field, which opens the panel.
+  act(() => field().blur());
+  fireEvent.click(sign());
   expect(document.activeElement).toBe(field());
   expect(gone(screen.queryByRole("dialog"))).toBe(false);
-  expect(opener().getAttribute("aria-haspopup")).toBe("dialog");
-  expect(opener().getAttribute("aria-expanded")).toBe("true");
+  // The field says it opens a dialog, whether it is open, and which.
+  expect(field().getAttribute("aria-haspopup")).toBe("dialog");
+  expect(field().getAttribute("aria-expanded")).toBe("true");
+  expect(field().getAttribute("aria-controls")).toBe(screen.getByRole("dialog").id);
+  fireEvent.keyDown(field(), { key: "Escape" });
+  expect(field().getAttribute("aria-expanded")).toBe("false");
   open();
-  expect(opener().getAttribute("aria-expanded")).toBe("false");
-  open();
-  expect(opener().getAttribute("aria-expanded")).toBe("true");
+  expect(field().getAttribute("aria-expanded")).toBe("true");
 });
 
 test("being on the field opens the panel, the focus staying in it; Escape closes it until the next press or typing; Tab out closes it", () => {
@@ -769,7 +773,7 @@ test("being on the field opens the panel, the focus staying in it; Escape closes
   // Reached by a press or Tab, the field opens the panel on the chosen day, and keeps the focus.
   act(() => field().focus());
   expect(screen.getByRole("dialog")).toBeDefined();
-  expect(opener().getAttribute("aria-expanded")).toBe("true");
+  expect(field().getAttribute("aria-expanded")).toBe("true");
   expect(document.activeElement).toBe(field());
   expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("10");
   // Typing still works, and the panel follows.
@@ -798,8 +802,8 @@ test("being on the field opens the panel, the focus staying in it; Escape closes
   // Typing opens it again.
   type("1");
   expect(gone(screen.queryByRole("dialog"))).toBe(false);
-  // The focus moving within it (to its button, into the panel) or nowhere (a press on the panel itself) keeps it open.
-  fireEvent.focusOut(field(), { relatedTarget: opener() });
+  // The focus moving within it (into the panel) or nowhere (a press on the panel itself) keeps it open.
+  fireEvent.focusOut(field(), { relatedTarget: screen.getByRole("dialog") });
   fireEvent.focusOut(field(), { relatedTarget: null });
   expect(gone(screen.queryByRole("dialog"))).toBe(false);
   // Tab out of it closes it.
@@ -817,7 +821,7 @@ test("typing in the field opens the panel, the focus staying in the field; Escap
   field().focus();
   type("1");
   expect(screen.getByRole("dialog")).toBeDefined();
-  expect(opener().getAttribute("aria-expanded")).toBe("true");
+  expect(field().getAttribute("aria-expanded")).toBe("true");
   expect(document.activeElement).toBe(field());
   // Not a day yet: on the chosen day, in the days.
   expect(screen.getByRole("dialog").textContent).toContain("fevereiro");
@@ -860,24 +864,19 @@ test("typed while the panel is open, the calendar follows and the focus stays in
   expect(focusedDay()).toBe("2026-03-16");
 });
 
-test("its open button builds on Box, with the field box's look first", () => {
-  buildsOnBox(
-    (base) => <DatePicker label="Visit" {...WORDS} openButton={base as object} />,
-    (container) => container.querySelector('[aria-haspopup="dialog"]')!,
-    BUTTON,
-  );
-  render(<DatePicker label="Visit" {...WORDS} color="blue" corner="square" openButton={{ variant: "transparent" }} />);
-  expect(opener().getAttribute("data-color")).toBe("blue");
-  expect(opener().getAttribute("data-style-corner")).toBe("square");
-  expect(opener().getAttribute("data-variant")).toBe("transparent");
-  cleanup();
+test("its calendar or clock only shows what it does: an icon at the end of its content, no section, no button", () => {
   render(<DatePicker label="Visit" {...WORDS} />);
-  // By default with no background, index and in the index state, like every control in a section.
-  expect(opener().getAttribute("data-variant")).toBe("transparent");
-  expect(opener().getAttribute("data-background")).toBe("none");
-  expect(opener().getAttribute("data-color")).toBe("index");
-  expect(opener().getAttribute("data-state")).toBe("index");
-  expect(opener().closest('[data-section="suffix"]')).not.toBeNull();
+  const box = fieldBox();
+  expect(box.querySelector('[data-section="suffix"]')).toBeNull();
+  expect(box.querySelector("button")).toBeNull();
+  // At the end: the content's words spaced from it.
+  expect(box.getAttribute("data-justify")).toBe("space-between");
+  expect(sign().querySelector("path")!.getAttribute("d")).toBe(drawing("calendar"));
+  expect(box.querySelector('[data-section="content"]')!.firstElementChild).toBe(field());
+  // A caller's justify wins.
+  cleanup();
+  render(<DatePicker label="Visit" {...WORDS} justify="start" />);
+  expect(fieldBox().getAttribute("data-justify")).toBe("start");
 });
 
 test("the panel follows its field's look; the field is active while it is open; the panel is active (a filled one in its own fill)", () => {
@@ -900,9 +899,7 @@ test("the panel follows its field's look; the field is active while it is open; 
     screen.getAllByRole("option")[0]!,
   ])
     expect(button.getAttribute("data-color")).toBe("inherit");
-  // So does the button on the filled field.
-  expect(opener().getAttribute("data-color")).toBe("inherit");
-  open();
+  key("Escape");
   expect(box.getAttribute("data-state")).toBe("index");
 });
 
@@ -1043,7 +1040,6 @@ test("its style: the hand cursor on chosen buttons, 4px between days, months, ye
 test("disabled, an error and any look", () => {
   render(<DatePicker label="Visit" disabled error="Pick a day." color="blue" state="hover" {...WORDS} />);
   expect(field().disabled).toBe(true);
-  expect(opener().disabled).toBe(true);
   expect(field().getAttribute("aria-invalid")).toBe("true");
   const box = fieldBox();
   expect(box.getAttribute("data-color")).toBe("blue");
@@ -1056,14 +1052,14 @@ test("disabled alone shows as disabled", () => {
   expect(field().closest("[data-field]")!.getAttribute("data-state")).toBe("disabled");
 });
 
-test("a second press on the button closes it; an error alone turns it to the error color", () => {
+test("an error alone turns it to the error color", () => {
   render(<DatePicker label="Visit" error="Pick a day." today="2026-02-20" {...WORDS} />);
   expect(field().closest("[data-field]")!.getAttribute("data-color")).toBe("error");
   open();
   // The panel opens in the error's color too, and what is inside it.
   expect(screen.getByRole("dialog").getAttribute("data-color")).toBe("error");
   expect(screen.getByRole("button", { name: "Next month" }).getAttribute("data-color")).toBe("error");
-  open();
+  key("Escape");
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
 
@@ -1071,7 +1067,7 @@ test("its panel takes a color given over the error's, but an invalid entry's err
   render(<DatePicker label="Visit" locale="pt-PT" error="Pick a day." color="blue" {...WORDS} />);
   open();
   expect(screen.getByRole("dialog").getAttribute("data-color")).toBe("blue");
-  open();
+  key("Escape");
   type("31/02/2026");
   fireEvent.blur(field());
   open();
@@ -1096,8 +1092,8 @@ test("it builds on Box: every base property reaches its field box and wins over 
   buildsOnBox(
     (base) => <DatePicker label="Visit" {...WORDS} {...(base as object)} />,
     (container) => container.querySelector("[data-field]")!,
-    // Aria attributes go to its input, which a screen reader reads; its suffix is the button that opens the panel.
-    { without: ["aria-describedby", "suffix"] },
+    // Aria attributes go to its input, which a screen reader reads.
+    { without: ["aria-describedby"] },
   );
 });
 
@@ -1106,7 +1102,6 @@ test("aria attributes go to its input, the description joined with its hint's; t
   expect(field().getAttribute("aria-describedby")!.split(" ")).toEqual(["note", expect.stringMatching(/-hint$/)]);
   expect(field().getAttribute("aria-required")).toBe("true");
   expect(fieldBox().hasAttribute("aria-describedby")).toBe(false);
-  expect(opener().hasAttribute("aria-required")).toBe(false);
 });
 
 // Opens the panel (and a view of it), then picks one of its parts out.
@@ -1163,7 +1158,7 @@ test("each part builds on Box", () => {
   deviceZone("UTC");
   buildsOnBox(
     (base) => <DatePicker {...PICKER} {...ZONE} timeZoneCombobox={base as object} />,
-    (container) => opened('[role="combobox"]')(container).closest("[data-field]")!,
+    (container) => opened('[role="dialog"] [role="combobox"]')(container).closest("[data-field]")!,
     { without: ["aria-describedby"] },
   );
 });
@@ -1183,7 +1178,7 @@ test("its panel comes in with a fade and leaves the same way, backwards; its ani
   render(<DatePicker label="Visit" {...WORDS} panel={{ onAnimationEnd: ended }} />);
   open();
   const panel = screen.getByRole("dialog");
-  open();
+  key("Escape");
   expect(panel.hasAttribute("data-leaving")).toBe(true);
   fireEvent.animationEnd(panel);
   expect(ended).toHaveBeenCalledOnce();

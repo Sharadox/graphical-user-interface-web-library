@@ -13,7 +13,6 @@
   flex: 1 1 auto;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: var(--section-minimum-size);
   margin: 0;
   border: 0;
   outline: 0;
@@ -42,6 +41,11 @@
   flex: none;
   white-space: nowrap;
   opacity: 0.6;
+}
+
+// The calendar or the clock at the end: only a sign of what the field opens.
+:where(.sign) {
+  flex: none;
 }
 
 // Under the field (above it without room below), in the top layer. Its background and glass are its variant's, in its
