@@ -49,7 +49,7 @@ export interface NotificationProviderProperties extends BaseProperties {
   duration?: number;
   /** The page under the notifications. */
   children: ReactNode;
-  /** The region's box: this provider's column of notifications, in its position's stack over the page. */
+  /** The region: this provider's notifications' section in its position's stack over the page; it draws no box of its own (`display: contents`), so they line up among every provider's there. */
   region?: PartProperties;
   /** Each notification's close button (a square, transparent index button in its notification's color by default). */
   closeButton?: PartProperties;

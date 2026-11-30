@@ -234,8 +234,10 @@ test("the stack sits 16 from the page's edges and below the site's bar; notifica
     /\.stack \{[^}]*position: fixed;[^}]*inset: calc\(var\(--bar-height, 64px\) \+ var\(--scale-16\)\) var\(--scale-16\) var\(--scale-16\)/,
   );
   expect(sheet).toMatch(/\.stack \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: var\(--scale-8\)/);
-  // An empty region takes no room, so the gap between two providers' notifications stays 8.
-  expect(sheet).toMatch(/\.region:empty \{\s*display: none/);
+  // A region takes no room of its own, so the gap between two providers' notifications stays 8; each notification is
+  // as wide as 360, never wider than the screen.
+  expect(sheet).toMatch(/\.region\) \{[^}]*display: contents/);
+  expect(sheet).toMatch(/\.notification \{[^}]*inline-size: min\(360px, 100%\)/);
   render(
     <NotificationProvider label="Notifications" dismissLabel="Dismiss">
       <Notify />
@@ -245,12 +247,119 @@ test("the stack sits 16 from the page's edges and below the site's bar; notifica
   expect(screen.getByRole("status").getAttribute("data-padding")).toBe("8");
 });
 
-test("keeps at most four, newest last; without a provider, notifying does nothing", () => {
-  setUp();
-  for (let index = 0; index < 5; index++) fireEvent.click(screen.getByText("info"));
-  expect(screen.getAllByRole("status")).toHaveLength(4);
+test("keeps at most five per stack, whatever their colors or providers: a sixth sends the oldest away", () => {
+  function Many({ prefix, colors }: { prefix: string; colors: readonly (string | undefined)[] }) {
+    const { notify } = useNotification();
+    return (
+      <button onClick={() => colors.forEach((color, index) => notify(`${prefix} ${index}.`, color))}>{prefix}</button>
+    );
+  }
+  const { rerender } = render(
+    <>
+      <NotificationProvider label="First" dismissLabel="Dismiss">
+        <Many prefix="A" colors={["success", "error", "information"]} />
+      </NotificationProvider>
+      <NotificationProvider label="Second" dismissLabel="Dismiss">
+        <Many prefix="B" colors={["warn", undefined, "red"]} />
+      </NotificationProvider>
+      <NotificationProvider label="Elsewhere" dismissLabel="Dismiss" vertical="end">
+        <Many prefix="C" colors={["success", "success"]} />
+      </NotificationProvider>
+    </>,
+  );
+  const messages = () =>
+    [...document.querySelectorAll("[role=status], [role=alert]")].map((each) => each.querySelector("p")!.textContent);
+  fireEvent.click(screen.getByText("C"));
+  fireEvent.click(screen.getByText("A"));
+  fireEvent.click(screen.getByText("B"));
+  // Six at the top end: the oldest (A 0.) left; the other stack keeps its own two.
+  expect(messages()).toEqual(["A 1.", "A 2.", "B 0.", "B 1.", "B 2.", "C 0.", "C 1."]);
+  // Moving a provider to a full stack makes room there too, oldest first.
+  rerender(
+    <>
+      <NotificationProvider label="First" dismissLabel="Dismiss">
+        <Many prefix="A" colors={["success", "error", "information"]} />
+      </NotificationProvider>
+      <NotificationProvider label="Second" dismissLabel="Dismiss">
+        <Many prefix="B" colors={["warn", undefined, "red"]} />
+      </NotificationProvider>
+      <NotificationProvider label="Elsewhere" dismissLabel="Dismiss">
+        <Many prefix="C" colors={["success", "success"]} />
+      </NotificationProvider>
+    </>,
+  );
+  expect(messages()).toEqual(["A 1.", "A 2.", "B 0.", "B 1.", "B 2."]);
+  // Without a provider, notifying does nothing.
+  cleanup();
   render(<Trigger />);
-  fireEvent.click(screen.getAllByText("save")[1]!);
+  fireEvent.click(screen.getByText("save"));
+  expect(screen.queryByRole("status")).toBeNull();
+});
+
+test("at the top or the center a new notification comes first, at the bottom last: by time, across providers", () => {
+  function Say({ message }: { message: string }) {
+    const { notify } = useNotification();
+    return <button onClick={() => notify(message)}>{message}</button>;
+  }
+  const order = () =>
+    [...document.querySelectorAll<HTMLElement>("[role=status]")]
+      .sort((one, other) => Number(one.style.order) - Number(other.style.order))
+      .map((each) => each.querySelector("p")!.textContent);
+  for (const [vertical, expected] of [
+    ["start", ["Three", "Two", "One"]],
+    ["top", ["Three", "Two", "One"]],
+    ["center", ["Three", "Two", "One"]],
+    ["end", ["One", "Two", "Three"]],
+    ["bottom", ["One", "Two", "Three"]],
+  ] as const) {
+    render(
+      <>
+        <NotificationProvider label="First" dismissLabel="Dismiss" vertical={vertical}>
+          <Say message="One" />
+          <Say message="Three" />
+        </NotificationProvider>
+        <NotificationProvider label="Second" dismissLabel="Dismiss" vertical={vertical}>
+          <Say message="Two" />
+        </NotificationProvider>
+      </>,
+    );
+    for (const message of ["One", "Two", "Three"]) fireEvent.click(screen.getByText(message));
+    expect(order()).toEqual(expected);
+    cleanup();
+  }
+  // Each provider's region holds no box of its own: its notifications line up in the stack itself, so their order is
+  // the stack's, whichever provider they came from.
+  expect(compiledStyle("notification")).toMatch(/\.region\) \{[^}]*display: contents/);
+});
+
+test("kept while the pointer is on it or the keyboard is in it; its whole time starts again once they leave", () => {
+  setUp();
+  fireEvent.click(screen.getByText("save"));
+  const notification = screen.getByRole("status");
+  const close = screen.getByRole("button", { name: "Dismiss" });
+  fireEvent.mouseEnter(notification);
+  act(() => void vi.advanceTimersByTime(5000));
+  fireEvent.mouseLeave(notification);
+  act(() => void vi.advanceTimersByTime(900));
+  expect(notification.hasAttribute("data-leaving")).toBe(false);
+  // Focus inside keeps it; moving between its own controls keeps it too.
+  fireEvent.focus(close);
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(notification.hasAttribute("data-leaving")).toBe(false);
+  fireEvent.blur(close, { relatedTarget: notification });
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(notification.hasAttribute("data-leaving")).toBe(false);
+  fireEvent.blur(close, { relatedTarget: document.body });
+  act(() => void vi.advanceTimersByTime(900));
+  expect(notification.hasAttribute("data-leaving")).toBe(false);
+  // Still under the pointer when its time comes (it came in under a pointer that hasn't moved): it waits for it to leave.
+  const hovered = vi.spyOn(notification, "matches").mockImplementation((selector) => selector === ":hover");
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(notification.hasAttribute("data-leaving")).toBe(false);
+  hovered.mockRestore();
+  fireEvent.mouseLeave(notification);
+  act(() => void vi.advanceTimersByTime(1000));
+  expect(notification.hasAttribute("data-leaving")).toBe(true);
 });
 
 test("its background is any outlined active piece's (its tint, under the glass blur): none of its own", () => {

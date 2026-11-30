@@ -8,16 +8,13 @@
   min-block-size: var(--bar-height, 64px);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
+  // Its line (its variant's, like any box's) only where it meets the page: under it, never above or at its sides.
+  border-block-start-width: 0;
+  border-inline-width: 0;
 }
 
-// Its defaults, each set only while its look isn't passed, so a passed one shows: see-through over the page with a
-// line under it (no variant), no corners, as its line runs across the whole screen (no corner), and room above and
-// below (no padding).
-.lined {
-  border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
-  background: rgb(var(--background-color-rgb) / 80%);
-}
-
+// Its defaults, each set only while its look isn't passed, so a passed one shows: no corners, as its line runs across
+// the whole screen (no corner), and room above and below (no padding).
 .straight {
   border-radius: 0;
 }

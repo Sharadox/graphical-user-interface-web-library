@@ -1,5 +1,5 @@
 "use client";
-import { useId } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
@@ -10,6 +10,32 @@ import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper"
 import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
 import styles from "./index.module.scss";
 
+/**
+ * While the phone menu holds the page still (its scrollbar hidden), the room the scrollbar took stays, so nothing
+ * behind the menu moves sideways: measured before the page is held (a layout effect runs before the menu's own), given
+ * back after it is let go (an effect cleans up after the menu's own). A page whose scrollbar takes no room (none, or
+ * one drawn over it) or that keeps its gutter itself is left as it is.
+ */
+function useKeptScrollbar(open: boolean): void {
+  const kept = useRef(false);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const gutter = getComputedStyle(root).getPropertyValue("scrollbar-gutter");
+    if (innerWidth <= root.clientWidth || (gutter !== "" && gutter !== "auto")) return;
+    root.style.setProperty("scrollbar-gutter", "stable");
+    kept.current = true;
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    return () => {
+      if (!kept.current) return;
+      kept.current = false;
+      document.documentElement.style.removeProperty("scrollbar-gutter");
+    };
+  }, [open]);
+}
+
 /** The buttons among the actions: transparent, like the bar's links, unless they say otherwise. */
 const ACTION_DEFAULT = { variant: "transparent" } as const;
 
@@ -17,16 +43,19 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
  * The site's bar, sticky at the top and as wide as the screen (its line goes from edge to edge, its content sits in a
  * wrapper): the brand at its start, the links, and the actions at its end. Below `collapse`
  * pixels wide the links and actions move into a phone menu, opened by a button: it covers the page under the bar,
- * scrolls when it doesn't fit (a phone held sideways), keeps the page behind still, and closes on Escape, on anything
+ * scrolls when it doesn't fit (a phone held sideways), keeps the page behind still (its scrollbar's room kept, so nothing moves), and closes on Escape, on anything
  * tapped in it, and when the screen widens (`@sharadox/menu-web-library`). Links are transparent index buttons, like the
  * menu button and the buttons among the actions (`ButtonDefault`), unless given a variant; the current
  * page's is chosen (the same variant, active, still taking clicks) and marked `aria-current`. The bar's links, its
  * actions (their box, which the actions inside take), the menu button and the phone menu's links are medium, unless
  * the bar or a part is given a size.
  *
- * It builds on Box: every base property reaches the bar (a `header`) and wins: its see-through background and line
- * give way to a passed variant, its square corners to a corner, its padding to a padding (the menu's background and
- * padding, likewise, to its own). Its parts take the bar's color, color
+ * The bar is a box like any other, outlined in foreground and active (the active tint under the glass blur) by
+ * default, but its line runs only along its edge on the page (the bottom), from edge to edge of the screen, whatever its
+ * variant.
+ *
+ * It builds on Box: every base property reaches the bar (a `header`) and wins: its variant, color and state, its
+ * square corners to a corner, its padding to a padding (the menu's background and padding, likewise, to its own). Its parts take the bar's color, color
  * style, corner, line, size and glass, then their own: `wrapper`, `brandBox`, `list` (the bar's links), `actionsBox`,
  * `menuButton`, `menu` (the phone menu), `menuList`, `menuActionsBox` and `link` (every link).
  *
@@ -55,6 +84,7 @@ export function Navigation({
 }: NavigationProperties) {
   const id = useId();
   const menu = useMenu({ wide: `(min-width: ${collapse}px)`, id });
+  useKeptScrollbar(menu.open);
   const shown = usePresence(menu.open);
   const part = (own: typeof list) => partProperties(base, own);
   const linkProperties = part(linkBox);
@@ -77,11 +107,13 @@ export function Navigation({
     <>
       <Box
         as="header"
+        variant="outlined"
+        color="foreground"
+        state="active"
         {...ownProperties(base, {
           "data-collapse": collapse,
           className: classNames(
             styles.bar,
-            base.variant === undefined && styles.lined,
             base.corner === undefined && styles.straight,
             base.padding === undefined && styles.padded,
             className,
