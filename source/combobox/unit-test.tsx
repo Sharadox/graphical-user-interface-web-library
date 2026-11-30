@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { flushSync } from "react-dom";
 import { afterEach, expect, test, vi } from "vitest";
 import { Combobox, matches } from "@sharadox/graphical-user-interface-web-library/combobox";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -294,4 +295,16 @@ test("its rules check the chosen value once one was chosen and it was left, live
     (value, rules) => <Combobox label="City" options={CITIES} value={value} rules={rules} onChange={() => {}} />,
     { values: ["", CITIES[1]!.value, CITIES[0]!.value], right: (value) => value !== CITIES[1]!.value },
   );
+});
+
+test("text replaced at once keeps what was put in: typing renders nothing before the input takes it", () => {
+  render(<Combobox label="City" options={CITIES} defaultValue="faro" rules={[]} />);
+  const input = screen.getByRole<HTMLInputElement>("combobox", { name: "City" });
+  fireEvent.focus(input);
+  // A browser runs the pending renders between the listeners of an event (a paste, a fill right after a focus): a
+  // render then, before the input's own change, would put the old words back and lose the change.
+  input.addEventListener("input", () => flushSync(() => {}), { capture: true });
+  fireEvent.input(input, { target: { value: "Lag" } });
+  expect(input.value).toBe("Lag");
+  expect(screen.getAllByRole("option").map((each) => each.textContent)).toEqual(["Lagos"]);
 });

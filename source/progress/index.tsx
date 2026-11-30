@@ -11,7 +11,7 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
  * a `unit` or a `format` of your own, in the `locale`) at the `end`, `start`, `above`, `below` or `inside`. Horizontal
  * (filling from where the text starts: the right in right-to-left text) or vertical (upward). Its label shows above it
  * like a field's, the formatted value at the end of its row (`hideLabel` hides that row from sight; the label still
- * names the bar).
+ * names the bar). The value shows once: with `showValue`, only where `valuePosition` puts it, and not in that row.
  *
  * It builds on Box: every base property goes to the track (outlined index medium; enabled, or left to the pointer when
  * adjustable) and wins over its defaults, but `prefix`, `suffix` and `icon` (it holds only its fill); every `aria-*`

@@ -8,6 +8,7 @@ import {
 } from "@sharadox/graphical-user-interface-web-library/file-drop";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
 
@@ -230,4 +231,10 @@ test("it is enabled by default (nothing presses it), without the hand cursor; a 
     (base) => <FileDrop label="Choose" onFiles={() => {}} {...base} />,
     () => zone(),
   );
+});
+
+test("its hidden file input draws nothing: a gradient color's text paint never shows the input's own words", () => {
+  // A gradient color paints its text with a background clipped to every word inside the box, and a file input's words
+  // ("No file chosen") live in the browser's own parts, which no paint containment reaches: only hiding it does.
+  expect(compiledStyle("file-drop")).toMatch(/\.input[^{]*\{[^}]*visibility: hidden/);
 });

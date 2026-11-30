@@ -67,6 +67,8 @@
   --section-box-padding: var(--box-padding);
   // An inner glow's paint.
   --glow-paint: var(--box-glow-paint);
+  // What its icons are drawn with: its text's color, or its gradient where its text is painted with one.
+  --icon-paint: var(--box-icon-paint);
   // Its gradient ring is a pseudo-element, which the box's own (non-inheriting) values don't reach either.
   --ring-display: var(--box-ring-display);
   --ring-paint: var(--box-border-paint);
@@ -102,6 +104,12 @@
       opacity: 1;
     }
   }
+}
+
+// What is drawn in the current color (every icon) takes the box's icon paint: a gradient color's gradient (its paint
+// server, the flat color where it is missing), like its text.
+:where(.box) :where(svg[fill="currentColor"]) {
+  fill: var(--icon-paint, currentcolor);
 }
 
 // Glass (on by default) blurs what is behind a box with a see-through background; a glowing box sits over its glow.

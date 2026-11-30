@@ -67,8 +67,10 @@ everything below it: on the page, in one part of it, or on one piece.
 - **Gradient colors** list the colors they pass through: `rainbow` is red, yellow, green, cyan, blue and magenta, in
   the direction of `--gradient-angle` (90deg). Its fill, text (outlined, transparent, inline), hover backgrounds and
   outlined border (on whole lines) are the gradient at each alpha; dotted and dashed lines show the gradient too, in the browser's own dots
-  and dashes (`background-clip: border-area`; Chrome, Safari), and fall back to foreground elsewhere (Firefox); where
-  one flat color is needed (icons, focus rings) it is foreground, and text on its fill is foreground.
+  and dashes (`background-clip: border-area`; Chrome, Safari), and fall back to foreground elsewhere (Firefox). Icons
+  take the gradient wherever the text does (every `svg[fill="currentColor"]` in a box, through an SVG paint server
+  `InterfaceStyle` draws once the page runs); where one flat color is needed (focus rings, icons before the page runs)
+  it is foreground, and text and icons on its fill are foreground.
 - **A new color** needs only its channels: `defineInterface({ colors: { gold: { rgb: { white, black } } } })`,
   optionally a `gradient` (color names) and its parts: `on`, `hover`, `active` (its hover color by default),
   `background`, `border` and `highlight` (a mark's tint; both its background color by default), each another color's
@@ -106,7 +108,9 @@ everything below it: on the page, in one part of it, or on one piece.
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `…/interface-configuration` | `defineInterface(overrides?)`, `DEFAULT_INTERFACE`, `isReference`, `INHERIT_COLOR_STYLE`                                             | A brand's interface: the defaults with its changes, checked                                                                                                                                                    |
 | `…/style-sheet`             | `interfaceStyleSheet(configuration)`                                                                                                 | The whole interface as CSS                                                                                                                                                                                     |
-| `…/interface-style`         | `InterfaceStyle({ configuration })`                                                                                                  | That CSS in a `<style>` element, for the root layout                                                                                                                                                           |
+| `…/interface-style`         | `InterfaceStyle({ configuration })`                                                                                                  | That CSS in a `<style>` element, for the root layout, with `InterfaceGradients`                                                                                                                                |
+| `…/interface-gradients`     | `InterfaceGradients({ configuration })`                                                                                              | Once the page runs, the paint servers (hidden SVG gradients, at the end of the body) a gradient color's icons are filled with, as its text is painted with its gradient                                        |
+| `…/interface-gradient`      | `interfaceGradientId(name)`, `gradientLine(angle)`, `interfaceGradients(configuration)`                                              | Each gradient color's paint server: its id, the line a CSS angle draws across a box, its colors                                                                                                                |
 | `…/responsive`              | `responsiveAttributes(name, value, fallback?)`, `responsiveMap(value, each)`                                                         | `data-*` attributes for a value or a value per breakpoint; a value (or each per breakpoint) turned into another                                                                                                |
 | `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES`            | The ways a box varies, and each value's look                                                                                                                                                                   |
 | `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`, `ownProperties(caller, own)`, `defined(properties)`        | The base of every piece, and the look a piece's parts take from it                                                                                                                                             |
@@ -741,7 +745,8 @@ hidden input named `name`. `showValue` shows the value, a percent of the range b
 (any `Intl.NumberFormat` unit) or a `format` of your own, in the `locale`; at the `end` (default horizontal), `start`,
 `above`, `below` (default vertical) or `inside` (in the track's color over the track and the fill's text over the fill).
 `orientation="vertical"` fills upward; horizontal fills from where the text starts. Like a field, it shows its `label`
-above it, in a row with the formatted value at its end (none while indeterminate): the label names the progress bar,
+above it, in a row with the formatted value at its end (none while indeterminate; none with `showValue`, so the
+value shows once, where `showValue` puts it): the label names the progress bar,
 the slider or the range's group (`aria-labelledby`), and `hideLabel` hides the row from sight only. The column around
 everything (`column`), the row (`header`), the label (`labelBox`, the track's look first, like a field's label) and
 the value in it (`headerValueBox`) are parts. **Range** is the same with two

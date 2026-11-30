@@ -11,3 +11,8 @@ test("writes the interface's whole style sheet into one style element", () => {
   expect(style.textContent).toBe(interfaceStyleSheet(configuration));
   expect(style.getAttribute("data-interface-style")).toBe("");
 });
+
+test("draws the gradient colors' paint servers, which their icons are painted with", () => {
+  render(<InterfaceStyle configuration={defineInterface()} />);
+  expect(document.body.querySelector("svg[data-interface-gradients] #interface-gradient-rainbow")).not.toBeNull();
+});

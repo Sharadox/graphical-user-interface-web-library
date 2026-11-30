@@ -107,6 +107,9 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-text-paint": "none",
   "box-text-fill": "currentcolor",
   "box-text-clip": "border-box",
+  // What draws its icons (what is drawn in the current color): its text's color, or its gradient where it paints its
+  // text with one.
+  "box-icon-paint": "currentcolor",
   "box-border-paint": "none",
   "box-border-gradient-weight": "0%",
   // The line between its sections (prefix | content | suffix).
@@ -154,6 +157,7 @@ const PAINTED_TEXT: AxisDeclarations = {
   "box-text-paint": "var(--current-color-gradient, none)",
   "box-text-fill": "var(--current-text-fill)",
   "box-text-clip": "var(--current-text-clip)",
+  "box-icon-paint": "var(--current-icon-paint)",
 };
 /** No border, no gradient border. */
 const UNBORDERED: AxisDeclarations = {
@@ -231,6 +235,7 @@ export const VARIANT_AXIS: Axis = {
         "box-text-paint": "none",
         "box-text-fill": "currentcolor",
         "box-text-clip": "border-box",
+        "box-icon-paint": "currentcolor",
         ...UNBORDERED,
         // A line in its text's color parts its sections, in place of the edge's padding there (no size added).
         "box-separator-thickness": "var(--line-thickness)",
