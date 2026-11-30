@@ -25,9 +25,13 @@
   opacity: 0.75;
 }
 
-// The line joining a step to the next: in the line style and thickness, the color's border color.
+// The line joining a step to the next: in the line style and thickness, the color's border color, straight whatever
+// corner it is given (a plain class, beating the box's own zero-weight corners whichever style sheet loads last).
 :where(.connector) {
   flex: 1 1 var(--scale-16);
+}
+
+.connector {
   border-radius: 0;
 }
 

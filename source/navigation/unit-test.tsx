@@ -705,6 +705,31 @@ test("at the bottom: fixed there, its line on its top edge, the page's room at i
   ]);
 });
 
+test("the bar's line is never curved, whatever corner it is given: the corners it runs between stay square", () => {
+  const sheet = SHEET();
+  // At the top its line is under it; at the bottom, over it (its other corners follow a corner passed).
+  expect(rule(sheet, ".bar")).toEqual(
+    expect.arrayContaining(["border-end-start-radius: 0", "border-end-end-radius: 0"]),
+  );
+  expect(rule(sheet, ".bar[data-edge=block-end]:not(.straight)")).toEqual([
+    "border-start-start-radius: 0",
+    "border-start-end-radius: 0",
+    "border-end-start-radius: var(--corner-radius)",
+    "border-end-end-radius: var(--corner-radius)",
+  ]);
+  // At a side, wide: on its inner edge.
+  for (const collapse of [640, 960, 1280]) {
+    const wide = media(sheet, `(min-width: ${collapse}px)`);
+    const bar = `.bar[data-collapse="${collapse}"]`;
+    expect(rule(wide, `${bar}[data-edge=side]:not(.straight)`)).toEqual(["border-radius: var(--corner-radius)"]);
+    const at = (position: string) => rule(wide, `${bar}[data-position=${position}]:not(.straight)`);
+    expect(at("left")).toEqual(["border-top-right-radius: 0", "border-bottom-right-radius: 0"]);
+    expect(at("right")).toEqual(["border-top-left-radius: 0", "border-bottom-left-radius: 0"]);
+    expect(at("horizontal-start")).toEqual(["border-start-end-radius: 0", "border-end-end-radius: 0"]);
+    expect(at("horizontal-end")).toEqual(["border-start-start-radius: 0", "border-end-start-radius: 0"]);
+  }
+});
+
 test("at a side, wide: full height, its own width, links stacked, its line on its inner edge, the page beside it", () => {
   const sheet = SHEET();
   const width = "var(--bar-width, 256px)";

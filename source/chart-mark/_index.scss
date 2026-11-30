@@ -21,15 +21,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-// A chart's grid line: the frame's see-through tint; its axis line: its border color.
+// A chart's grid line: the frame's see-through tint; its axis line: its border color. Both straight to their ends
+// (butt caps), never rounded: only outlines follow the corner style.
 @mixin grid-line {
   stroke: var(--current-transparent-color);
   stroke-width: var(--line-thickness);
+  stroke-linecap: butt;
   shape-rendering: crispedges;
 }
 
 @mixin axis-line {
   stroke: var(--current-border-color);
   stroke-width: var(--line-thickness);
+  stroke-linecap: butt;
   shape-rendering: crispedges;
 }

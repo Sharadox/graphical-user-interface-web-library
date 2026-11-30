@@ -16,9 +16,14 @@
   --code-on-fill: var(--box-on-fill);
 }
 
-// The header: its title, a line under it.
+// The header: its title, a line under it, straight whatever corner it is given, while the header has no outline of its
+// own (no variant): a plain rule beats the box's own corners.
 :where(.header) {
   border-block-end: var(--line-thickness) var(--line-style) var(--code-line-color);
+}
+
+.header:not([data-variant]) {
+  border-radius: 0;
 }
 
 // Copyable without a title: the lines take the room beside the copy button, which sits in the top end corner, 4 from

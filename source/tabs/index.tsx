@@ -63,7 +63,8 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
         aria-label={label}
         className={classNames(
           list?.variant === undefined && styles.lined,
-          list?.corner === undefined && styles.straight,
+          // Its line runs straight whatever corner it is given; an outline of its own follows a corner passed.
+          (list?.variant === undefined || list?.corner === undefined) && styles.straight,
           list?.padding === undefined && styles.padded,
           list?.className,
         )}

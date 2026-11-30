@@ -93,6 +93,9 @@ everything below it: on the page, in one part of it, or on one piece.
   the line, `--focus-offset` 4px outside), the glow (`--glow-range` 128, `--glow-overflow` 8, `--glow-size` 60% of the
   box's width plus 60% of its height, at least 64, `--glow-opacity` 50%, `--glow-breathe-duration` 4s,
   `--glow-float-duration` 7s, `--glow-press-scale` 1.35).
+- **Lines are straight.** A line that parts or marks (a separator, a quote's line, the tab list's line, the steps'
+  connectors, the code header's line, table rows, chart grid and axis lines, the bar's and its phone menu's line, the
+  scrollbar's line) is never curved, whatever corner it is given; only a piece's outline follows the corner style.
 - **Per breakpoint:** every attribute has a version per breakpoint, mobile first (`data-color-960="blue"`), set by any
   property given as `{ base: "red", 960: "blue" }`.
 
@@ -139,7 +142,8 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/skeleton-value`          | `SkeletonValue({ label?, width?, circle?, color?, colorStyle?, corner? })`                                                           | A shimmering shape for one value                                                                                                                                                                               |
 | `…/copy-button`             | `CopyButton({ value, label, copiedLabel, onCopied?, …look })`                                                                        | Copies a value and says so for two seconds; `square` shows only its icon (its label its name)                                                                                                                  |
 | `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete?, …look })`                                                      | One field box per digit of a one-time code                                                                                                                                                                     |
-| `…/navigation`              | `Navigation({ brand, label, links, actions?, menuLabel, closeLabel, collapse? })`                                                    | The sticky bar, edge to edge with its content in a wrapper, and a phone menu below `collapse` (960)                                                                                                            |
+| `…/navigation`              | `Navigation({ brand, label, links, actions?, menuLabel, closeLabel, collapse? })`                                                    | The sticky bar, edge to edge with its content in a wrapper, and a phone menu in its own box below `collapse` (960)                                                                                             |
+| `…/bar-surface`             | `BAR_SURFACE`, the `glass` style mixin (`@use "bar-surface"`)                                                                        | The surface of what floats over the scrolling page (the bar and its menu, a sticky side menu): one source                                                                                                      |
 | `…/skip-link`               | `SkipLink({ label, href? })`                                                                                                         | The first link, to the main content, shown only to the keyboard                                                                                                                                                |
 | `…/tabs`                    | `Tabs({ label, tabs (value, label, content, icon?), value?, defaultValue?, onChange?, …look })`                                      | Tab buttons over the chosen tab's panel, with the arrow keys                                                                                                                                                   |
 | `…/accordion`               | `Accordion({ items, multiple?, open?, defaultOpen?, onChange? })`                                                                    | Titles that open and close their content smoothly                                                                                                                                                              |
@@ -304,9 +308,16 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
 - **Dialogs** lock the page's scroll while open (`…/scroll-lock`, `useScrollLock`, counted, keeping the scrollbar's
   room), take their color down to their index-colored children (`data-index-inherits`), write running text in
   middleground when index, sit over a backdrop like the bar's (the background's 15% tint and the glass blur) and leave
-  as they came (only the panel and backdrop fade). The phone menu wears the bar's look, padded 16 above and a side.
+  as they came (only the panel and backdrop fade). The phone menu is part of the bar's own box: one surface (one
+  background, one glass), its row fixed at the top, the menu under it parted by the bar's line, the only part that
+  scrolls; padded 16 above and a side. The bar's surface (`…/bar-surface`: `BAR_SURFACE` and the `glass` mixin) is
+  also a sticky side menu's, from the same source.
 - **Scrollbars:** the page always shows its scrollbar (its line and up/down buttons), even with nothing to scroll (the
-  line is the scrollbar's own edge, always drawn), the thumb 4px from the line and the edge.
+  line is the scrollbar's own edge, always drawn), the thumb 4px from the line and the edge. Brand, outlined and
+  enabled by default (`defineInterface({ defaultScrollbar: { color, variant, state } })`): the line and the thumb's
+  outline in the color's border color; the thumb turns filled (the color's fill) when hovered and while grabbed (only
+  the thumb); `filled` fills it at rest, `transparent` shows it only then; states `hover`, `active` and `loading` keep
+  it filled, `disabled` fades everything and never turns it.
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.
@@ -616,7 +627,8 @@ uploading.
   actions, which sit after the text while it keeps 256 beside them and wrap under it otherwise. Its close button (with
   `onClose`) is transparent, square, in the alert's color, at the end. `banner` spans its container with square
   corners unless given others.
-- **Countdown:** outlined, index, medium, exactly the size's height; tabular digits in the locale's numbering. It redraws on each second's boundary,
+- **Countdown:** outlined, index, medium, exactly the size's height, padded along its line like every box of its size
+  (the size's section padding, 8 at medium, and the edge) until given a padding; tabular digits in the locale's numbering. It redraws on each second's boundary,
   only its end while the page is hidden; `onEnd` runs once. Its polite live region speaks at each whole minute, at 30
   and 10 seconds (`Intl.DurationFormat`, or `announce(seconds)`), and says `endLabel` at the end.
 - **DescriptionList:** a plain index `dl` (no box of its own; give it a variant if it needs one), its rows 4 apart.
@@ -633,7 +645,8 @@ uploading.
   is a large Avatar whose background shows exactly the frame's part (round with a circle frame). Save draws the part on
   a canvas (`outputWidth` wide, `type`, `quality`) and is busy while `onCrop`'s promise runs. The zoom is a native
   range in the piece's color until a slider piece exists.
-- **SideMenu:** a sticky `nav` 16 under the site's bar (`--bar-inset-block-start`, else `--bar-height`); a row that
+- **SideMenu:** a sticky `nav` 16 under the site's bar (`--bar-inset-block-start`, else `--bar-height`), transparent
+  on exactly the bar's surface (`BAR_SURFACE`: active, the background color's tint, the same glass); a row that
   scrolls across on phones and a column from 640 by default (`orientation`, per breakpoint). Items are transparent links
   from the start; the current one is active with `aria-current="location"`. A section is being read while it crosses
   the top half of the screen (`rootMargin`), the first in the menu's order; at the very bottom of the page, the last.

@@ -158,3 +158,11 @@ test("its orientation can change per breakpoint, mobile first", () => {
     );
   }
 });
+
+test("its connectors are never curved, whatever corner they are given: only outlines follow the corner style", () => {
+  const sheet = compile(join(process.cwd(), "source/steps/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  // A plain class, beating the box's own (zero-weight) corners whichever style sheet loads last.
+  expect(sheet).toMatch(/\n\.connector \{[^}]*border-radius: 0;/);
+});
