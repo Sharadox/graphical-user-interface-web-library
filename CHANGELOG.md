@@ -34,7 +34,7 @@
   zone with a real file input behind its button: type, size and count checks with messages passed in, the active state
   while files are over it), `PicturePicker` (chooses a picture, crops it in a square or round frame by dragging,
   pinching, the wheel, a zoom range or the keyboard, previews it in an Avatar and hands out a Blob; `cropRectangle`),
-  `SideMenu` (the sticky menu that glides to a page's sections and marks the one being read) and `NotificationBell`
+  `SideMenu` (the sticky menu that glides to a page's sections and marks the one being read, floating on the background color's blurred tint like the bar) and `NotificationBell`
   (the unread count on a bell opening the latest notifications in a panel). The role colors' icons and roles are shared
   (`colorIcon`, `colorRole`).
 - `Progress`: a track filled to any value between `minimum` and `maximum` (role `progressbar`, or `indeterminate`),

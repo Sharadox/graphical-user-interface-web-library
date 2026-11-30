@@ -80,6 +80,9 @@ test("a nav with a list of links to the page's sections, the first marked as rea
   const nav = screen.getByRole("navigation", { name: "On This Page" });
   const list = nav.querySelector("ul")!;
   expect(list.querySelectorAll("li")).toHaveLength(3);
+  // Sticky, it floats over the page as it scrolls: like the bar, transparent on the background color's blurred tint.
+  expect(nav.getAttribute("data-variant")).toBe("transparent");
+  expect(nav.getAttribute("data-background-color")).toBe("background");
   expect(link("Name").getAttribute("href")).toBe("#name");
   expect(link("Name").querySelector("svg")).not.toBeNull();
   expect(link("Name").getAttribute("aria-current")).toBe("location");
