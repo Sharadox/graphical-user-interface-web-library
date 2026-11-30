@@ -13,7 +13,7 @@ export interface CroppedPicture {
   file: File;
 }
 
-/** A crop frame's shape: a rectangle of its aspect ratio, or the ellipse (a circle when square) inside it. */
+/** A preview's shape: the interface's corner style, or a circle (the ellipse inside the crop when it isn't square). */
 export type PictureShape = "square" | "circle";
 
 /** A picture picker builds on Box: every base property (its main box is its column), its own, and its parts'. */
@@ -32,9 +32,9 @@ export interface PicturePickerProperties extends Omit<BaseProperties, "children"
   saveLabel: string;
   /** The button that goes back to choosing ("Choose Another"). */
   cancelLabel: string;
-  /** The frame's shape: `square` (its corners, the interface's) by default, or `circle` like a round avatar. */
+  /** The preview's shape: `square` (its corners, the interface's) by default, or `circle` like a round avatar. */
   shape?: PictureShape;
-  /** The frame's width over its height (1 by default). */
+  /** The crop's width over its height (1 by default). */
   aspectRatio?: number;
   /** How far it zooms in (4 times by default). */
   maxZoom?: number;

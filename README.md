@@ -414,13 +414,13 @@ A field box's click handler that prevents the default keeps the press its own (t
 
 ### Text, code and QR codes
 
-| Import             | Export                                                                                          | Description                                                            |
-| ------------------ | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `…/text`           | `Text({ kind?, level?, dateTime?, cite?, htmlFor?, …base })`, `TEXT_KINDS`                      | Any kind of text, in the element that means it, with that kind's look  |
-| `…/code`           | `Code({ children, language?, detect?, inline?, lineNumbers?, wrapLines?, title?, copyable? })`  | Highlighted code: a block (title, copy button, line numbers) or inline |
-| `…/code-highlight` | `highlightCode(code, { language?, detect? })`, `parseHighlight`, `splitLines`, `CODE_LANGUAGES` | Code as lines of tokens, synchronously (on the server too)             |
-| `…/qr-code`        | `QrCode({ value, label, errorCorrection?, quietZone?, center?, centerBox?, …base })`            | A QR code as SVG, in the piece's color, shaped by the corner style     |
-| `…/qr-code-matrix` | `qrMatrix(value, level?)`, `centerHole(size)`, `qrPaths(matrix, hole?)`, `parseRuns`            | A QR code's modules, and the paths that draw them                      |
+| Import             | Export                                                                                                                                                 | Description                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `…/text`           | `Text({ kind?, level?, dateTime?, cite?, htmlFor?, …base })`, `TEXT_KINDS`                                                                             | Any kind of text, in the element that means it, with that kind's look                                             |
+| `…/code`           | `Code({ children, language?, detect?, inline?, lineNumbers?, wrapLines?, title?, copyable? })`                                                         | Highlighted code: a block (title, copy button, line numbers) or inline                                            |
+| `…/code-highlight` | `highlightCode(code, { language?, detect? })`, `parseHighlight`, `splitLines`, `CODE_LANGUAGES`                                                        | Code as lines of tokens, synchronously (on the server too)                                                        |
+| `…/qr-code`        | `QrCode({ value, label, errorCorrection?, quietZone?, center?, centerBox?, …base })`                                                                   | A QR code as SVG, in the piece's color, shaped by the corner style                                                |
+| `…/qr-code-matrix` | `qrMatrix(value, level?)`, `centerHole(size)`, `qrModules(matrix, hole?)`, `qrOutlines(modules)`, `qrOutlinePath(outlines, radius)`, `QR_CORNER_RADII` | A QR code's modules, the outlines of the shapes they make, and the paths that draw them (outside corners rounded) |
 
 ```tsx
 <Text kind="title">Account</Text>
@@ -472,8 +472,9 @@ scrolls sideways (copyable without a title: no header, a square copy button in t
 and never copied. Parts: `header`, `block`, `copyButton`.
 
 **QR code.** Any value (UTF-8) as SVG, crisp at any size: an outlined index box eight times its size's height wide
-(128, 256, 384), its modules in its color on its background inside a 4-module quiet zone. The corner style shapes the
-modules: square, rounded (each row's runs with round ends) or circles. A `center` sits over a hole in the middle and
+(128, 256, 384), its modules in its color on its background inside a 4-module quiet zone. Touching modules merge into one
+shape with no gap between them; the corner style rounds only its outside corners (square: none, rounded: a quarter of
+a module, circle: half a module, so line ends are round and a lone module is a dot), never its inside ones. A `center` sits over a hole in the middle and
 raises the error correction to `high` unless one is given. One image to screen readers, named by `label`.
 
 ### Data and navigation
@@ -626,11 +627,13 @@ uploading.
   (text and links change nothing), disabled with `disabled`. One file unless `multiple` (`maxFiles` 1). The input is
   out of sight and out of the tab order: the button is what the keyboard reaches. Messages (one per reason, passed in)
   show in an `alert` in the error color and describe the button.
-- **PicturePicker:** after a picture is chosen, the frame (outlined, 320 wide at most, `aspect-ratio` from
-  `aspectRatio`; `shape="circle"` rounds it) shows the largest part of it that fits. Drag moves the picture (the
-  pointer is captured; no page scroll on touch), two fingers pinch, the wheel zooms without scrolling the page; the
-  frame takes the focus: arrows move the picture by a twentieth of the frame, + (or =) and − zoom by 0.25. The preview
-  is a large Avatar whose background shows exactly the frame's part (round with a circle frame). Save draws the part on
+- **PicturePicker:** after a picture is chosen, the frame (outlined, the picture's own shape, 320 wide and tall at most)
+  shows the whole picture, and over it the part cropped (of `aspectRatio`; at first the largest that fits, centered),
+  outlined in cyan lines (the line's thickness and style) as each corner style would cut it, all at once: square,
+  rounded (`--rounded-corner-radius`) and circle (50%). Drag moves the crop (the pointer is captured; no page scroll on
+  touch), two fingers pinch, the wheel zooms without scrolling the page; the frame takes the focus: arrows move the crop
+  by a twentieth of it, + (or =) and − zoom by 0.25. The preview is a large Avatar whose background shows exactly the
+  part cropped (round with `shape="circle"`). Save draws the part on
   a canvas (`outputWidth` wide, `type`, `quality`) and is busy while `onCrop`'s promise runs. The zoom is a native
   range in the piece's color until a slider piece exists.
 - **SideMenu:** a sticky `nav` 16 under the site's bar (`--bar-inset-block-start`, else `--bar-height`); a row that
@@ -674,7 +677,7 @@ uploading.
 | `…/pie-chart`     | `PieChart({ label, description?, data ({ label, value, color? }[]), donut?, innerRadius?, legend? (true), legendPosition?, height?, …format, mark?, legendBox?, legendItem?, bubble?, …base })`                                                          |
 | `…/bar-chart`     | `BarChart({ label, description?, labels, series ({ label, values, color? }[]), orientation? (vertical), stacked?, axes? (true), grid? (true), legend? (several series), legendPosition?, height?, …format, parts as PieChart, …base })`                  |
 | `…/line-chart`    | `LineChart({ label, description?, labels, series, area?, points? (true), axes?, grid?, legend?, legendPosition?, height?, …format, parts as PieChart, …base })`                                                                                          |
-| `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part)`: the frame every chart draws in                                                                                                                                                                            |
+| `…/chart-frame`   | `ChartFrame(…)`, `markProperties(item, part, variant)`, `markVariant(variant)`: the frame every chart draws in; marks are filled on a filled chart, else transparent and pressed (their color's tint), the one hovered or reached filled                 |
 | `…/chart-palette` | `CHART_PALETTE` (index, blue, green, yellow, red, magenta, cyan), `chartColors(own, given, { filled? })`                                                                                                                                                 |
 | `…/chart-paint`   | `parseGradient(css)`, `gradientLine(angle, width, height)`: a gradient color's CSS gradient as an SVG one                                                                                                                                                |
 | `…/chart-scale`   | `niceTicks(lowest, highest, count? (5))`, `scale(domain, range)`                                                                                                                                                                                         |
