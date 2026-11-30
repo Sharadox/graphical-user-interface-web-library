@@ -18,6 +18,10 @@
   scrollbar defaults to brand, outlined, enabled (`defaultScrollbar`), its thumb filled on hover and grab. The phone
   menu lives in the bar's own box (one surface); the side menu shares the bar's surface (`bar-surface`). The
   countdown is padded. Divider, separator and indicator lines are never curved. `DescriptionList` is removed.
+  Fixes: text replaced right after a field is focused (a paste, a fill) stays instead of going back to the chosen
+  option; progress and range show their value once (in the label's row, or only where `showValue` puts it); a file
+  drop's hidden input no longer draws its words in a gradient color; icons take a gradient color's gradient wherever
+  its text does (`InterfaceGradients`, drawn by `InterfaceStyle`), so pagination's chevrons are rainbow too.
 - A `SearchField` (a search input in a search landmark, a clear button in its suffix, Escape clears, Enter searches,
   a debounced change, optional suggestions), a `PhoneField` (a country button with flag and calling code opening a
   searchable list named in the page's language, E.164 value and parts, a pasted international number picks its
