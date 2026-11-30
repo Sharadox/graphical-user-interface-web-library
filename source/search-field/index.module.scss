@@ -1,0 +1,41 @@
+:where(.anchor) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+// The input fills the rest of the main section, after the search icon, and takes the field box's looks (the box draws
+// the border and the focus ring).
+:where(.input) {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  appearance: none;
+
+  &::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  // The browser's own clear and decoration go: the clear button in the suffix replaces them.
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    appearance: none;
+  }
+}
+
+:where(.field:not([data-variant="filled"])) :where(.input) {
+  color: var(--current-hover-color);
+}
