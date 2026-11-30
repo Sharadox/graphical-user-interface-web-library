@@ -19,6 +19,15 @@ export interface DateTimeParts {
   utcTimeZone?: string;
 }
 
+/**
+ * A range of dates and times: its `start` and its `end`, each `DateTimeParts` of its own (`{}` while not chosen), so a
+ * range of days, of days with their times, or of times alone.
+ */
+export interface DateTimeRange {
+  start: DateTimeParts;
+  end: DateTimeParts;
+}
+
 /** One of Intl's styles for a date or a time. */
 export type DisplayStyle = "full" | "long" | "medium" | "short";
 

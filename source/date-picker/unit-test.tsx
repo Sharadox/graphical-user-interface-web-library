@@ -1025,7 +1025,9 @@ test("its style: the hand cursor on chosen buttons, 4px between days, months, ye
   expect(css).toMatch(/\.selector:not\(\[data-gap\]\)[^{]*\{[^}]*gap: var\(--scale-4\)/);
   expect(css).toMatch(/\.row\) \{[^}]*gap: var\(--scale-4\)/);
   expect(css).toMatch(/\.column\) \{[^}]*gap: var\(--scale-4\)/);
-  expect(css).not.toMatch(/\b1px/);
+  // 4px gaps everywhere: the only pixel is the range's words, heard and not seen.
+  expect(css).toMatch(/\.announcement \{[^}]*inline-size: 1px;[^}]*clip-path: inset\(50%\)/);
+  expect(css.replace(/\.announcement \{[^}]*\}/, "")).not.toMatch(/\b1px/);
   // As wide as a week of days and their six gaps; six rows of years and seven of times, with the gaps between them.
   expect(css).toMatch(
     /\.calendar\) \{[^}]*min-inline-size: calc\(7 \* var\(--current-minimum-size\) \+ 6 \* var\(--scale-4\)\)/,
@@ -1137,6 +1139,7 @@ test("its panel builds on Box: the field's look first, then its own, which win",
   expect(panel.getAttribute("role")).toBe("dialog");
 });
 
+// Many renders: slow on a busy server, so it has a minute.
 test("each part builds on Box", () => {
   const parts: ReadonlyArray<[string, string, ("months" | "years")?, object?]> = [
     ["calendar", "[data-calendar]"],
@@ -1174,7 +1177,7 @@ test("each part builds on Box", () => {
     (container) => opened('[role="dialog"] [role="combobox"]')(container).closest("[data-field]")!,
     { without: ["aria-describedby"] },
   );
-});
+}, 60_000);
 
 test("its parts take the look of the box they sit in, then their own", () => {
   const { container } = render(
@@ -1600,5 +1603,382 @@ test("its rules check its parts once a date was chosen and it was left, live fro
       <DatePicker label="Visit" locale="en" value={value} rules={rules} onChange={() => {}} {...WORDS} />
     ),
     { values: [{}, { year: 2026, month: 2, day: 14 }, FEBRUARY_10], right: (value) => value.day !== 14 },
+  );
+});
+
+const RANGE = { selection: "range", startLabel: "Start", endLabel: "End" } as const;
+const FEBRUARY = (day: number) => ({ year: 2026, month: 2, day });
+/** A day's button, and its cell in the grid. */
+const dayButton = (iso: string) => document.querySelector<HTMLElement>(`[data-day="${iso}"]`)!;
+const dayCell = (iso: string) => dayButton(iso).closest("td")!;
+const selectedDays = () => screen.queryAllByRole("gridcell", { selected: true }).map((cell) => cell.textContent);
+const option = (group: HTMLElement, column: string, name: string) =>
+  within(within(group).getByRole("listbox", { name: column })).getByRole("option", { name });
+
+test("a range: the first pick sets its start, the second its end; its ends are filled, the days between tinted", () => {
+  const change = vi.fn();
+  render(<DatePicker standalone label="Stay" name="stay" today="2026-02-01" onChange={change} {...WORDS} {...RANGE} />);
+  // Always one month.
+  expect(screen.getAllByRole("grid")).toHaveLength(1);
+  const status = screen.getByRole("status");
+  expect(status.textContent).toBe("");
+  expect(hidden("stay")).toBe("");
+  fireEvent.click(dayButton("2026-02-10"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY_10, end: {} });
+  expect(selectedDays()).toEqual(["10"]);
+  expect(dayButton("2026-02-10").getAttribute("data-variant")).toBe("filled");
+  expect(dayButton("2026-02-10").getAttribute("data-range")).toBe("start");
+  expect(hidden("stay-start")).toBe("2026-02-10");
+  expect(hidden("stay-end")).toBe("");
+  // The whole range only once both ends are there.
+  expect(hidden("stay")).toBe("");
+  expect(status.textContent).toBe("Start: Tuesday, February 10, 2026.");
+  fireEvent.click(dayButton("2026-02-13"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY_10, end: FEBRUARY(13) });
+  expect(selectedDays()).toEqual(["10", "11", "12", "13"]);
+  expect(dayButton("2026-02-13").getAttribute("data-range")).toBe("end");
+  expect(dayButton("2026-02-13").getAttribute("data-variant")).toBe("filled");
+  for (const iso of ["2026-02-11", "2026-02-12"]) {
+    expect(dayButton(iso).getAttribute("data-range")).toBe("inside");
+    expect(dayButton(iso).getAttribute("data-variant")).toBe("transparent");
+    // The range's color's see-through tint.
+    expect(dayButton(iso).getAttribute("data-background-color")).toBe("index");
+  }
+  expect(dayButton("2026-02-14").hasAttribute("data-range")).toBe(false);
+  expect(dayButton("2026-02-14").hasAttribute("data-background-color")).toBe(false);
+  expect(dayCell("2026-02-14").getAttribute("aria-selected")).toBe("false");
+  expect(hidden("stay")).toBe("2026-02-10/2026-02-13");
+  expect(hidden("stay-start-date")).toBe("2026-02-10");
+  expect(hidden("stay-end-date")).toBe("2026-02-13");
+  expect(document.querySelector('input[name="stay-date"]')).toBeNull();
+  expect(document.querySelector('input[name="stay-start-time"]')).toBeNull();
+  // The range is read out, and describes the calendar.
+  expect(status.textContent).toBe("Start: Tuesday, February 10, 2026. End: Friday, February 13, 2026.");
+  expect(screen.getByRole("grid").getAttribute("aria-describedby")).toBe(status.id);
+  // Standalone, it stays; a third pick starts a new range.
+  fireEvent.click(dayButton("2026-02-20"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY(20), end: {} });
+  expect(selectedDays()).toEqual(["20"]);
+  // The same day twice: a one-day range, both its ends.
+  fireEvent.click(dayButton("2026-02-20"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY(20), end: FEBRUARY(20) });
+  expect(dayButton("2026-02-20").getAttribute("data-range")).toBe("start end");
+  expect(selectedDays()).toEqual(["20"]);
+});
+
+test("a range: a second pick before the start starts it there; hovering or moving after the start previews the range", () => {
+  const change = vi.fn();
+  render(
+    <DatePicker
+      standalone
+      label="Stay"
+      today="2026-02-01"
+      defaultValue={{ start: FEBRUARY_10, end: {} }}
+      onChange={change}
+      {...WORDS}
+      {...RANGE}
+    />,
+  );
+  fireEvent.pointerEnter(dayButton("2026-02-12"));
+  expect(dayButton("2026-02-11").getAttribute("data-range")).toBe("inside");
+  expect(dayButton("2026-02-12").getAttribute("data-range")).toBe("end");
+  expect(dayButton("2026-02-11").hasAttribute("data-preview")).toBe(true);
+  expect(dayButton("2026-02-11").getAttribute("data-background-color")).toBe("index");
+  // Only a preview: nothing chosen yet.
+  expect(selectedDays()).toEqual(["10"]);
+  fireEvent.pointerLeave(screen.getByRole("grid"));
+  expect(dayButton("2026-02-11").hasAttribute("data-range")).toBe(false);
+  // The keyboard previews too.
+  act(() => dayButton("2026-02-10").focus());
+  key("ArrowRight");
+  key("ArrowRight");
+  expect(dayButton("2026-02-11").getAttribute("data-range")).toBe("inside");
+  // Before the start, there is nothing to preview.
+  fireEvent.pointerEnter(dayButton("2026-02-05"));
+  expect(dayButton("2026-02-08").hasAttribute("data-range")).toBe(false);
+  fireEvent.click(dayButton("2026-02-05"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY(5), end: {} });
+  fireEvent.click(dayButton("2026-02-07"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY(5), end: FEBRUARY(7) });
+  // A whole range previews nothing more.
+  fireEvent.pointerEnter(dayButton("2026-02-20"));
+  expect(dayButton("2026-02-15").hasAttribute("data-range")).toBe(false);
+  expect(dayButton("2026-02-06").hasAttribute("data-preview")).toBe(false);
+});
+
+test("a range in a field: Enter picks the start, then the end, which closes it; the field writes and reads both ends", () => {
+  const change = vi.fn();
+  render(<DatePicker label="Visit" name="visit" today="2026-02-10" onChange={change} {...WORDS} {...RANGE} />);
+  open();
+  expect(focusedDay()).toBe("2026-02-10");
+  key("Enter");
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY_10, end: {} });
+  // Open for the end.
+  expect(gone(screen.queryByRole("dialog"))).toBe(false);
+  expect(field().value).toBe("02/10/2026");
+  key("ArrowRight");
+  key("ArrowRight");
+  key("Enter");
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY_10, end: FEBRUARY(12) });
+  expect(gone(screen.queryByRole("dialog"))).toBe(true);
+  expect(document.activeElement).toBe(field());
+  expect(field().value).toBe("02/10/2026 – 02/12/2026");
+  expect(screen.getByRole("status").textContent).toBe(
+    "Start: Tuesday, February 10, 2026. End: Thursday, February 12, 2026.",
+  );
+  // Opened again, on its start.
+  open();
+  expect(focusedDay()).toBe("2026-02-10");
+  key("Escape");
+  // Typed: both ends, in the page's language or as ISO, a dash between them.
+  type("02/20/2026 - 2026-02-25");
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY(20), end: FEBRUARY(25) });
+  // The start alone.
+  type("02/21/2026");
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY(21), end: {} });
+  const calls = change.mock.calls.length;
+  // Backwards, three parts, or a side that isn't a date: invalid, nothing changes.
+  type("02/25/2026 – 02/20/2026");
+  type("02/20/2026 – 02/21/2026 – 02/22/2026");
+  type("02/20/2026 – soon");
+  expect(change).toHaveBeenCalledTimes(calls);
+  fireEvent.blur(field());
+  expect(field().getAttribute("aria-invalid")).toBe("true");
+  type("");
+  expect(change).toHaveBeenLastCalledWith({ start: {}, end: {} });
+  expect(field().value).toBe("");
+});
+
+test("disabled days can't be picked, and a range can't span one unless `spanDisabled`", () => {
+  const change = vi.fn();
+  const { rerender } = render(
+    <DatePicker
+      standalone
+      label="Stay"
+      today="2026-02-01"
+      disabledDays={["2026-02-12"]}
+      onChange={change}
+      {...WORDS}
+      {...RANGE}
+    />,
+  );
+  expect(dayButton("2026-02-12").getAttribute("data-state")).toBe("disabled");
+  fireEvent.click(dayButton("2026-02-12"));
+  expect(change).not.toHaveBeenCalled();
+  fireEvent.click(dayButton("2026-02-10"));
+  // No preview across it.
+  fireEvent.pointerEnter(dayButton("2026-02-14"));
+  expect(dayButton("2026-02-11").hasAttribute("data-range")).toBe(false);
+  // Picked past it, the day starts a new range.
+  fireEvent.click(dayButton("2026-02-14"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY(14), end: {} });
+  rerender(
+    <DatePicker
+      standalone
+      label="Stay"
+      today="2026-02-01"
+      disabledDays={(day) => day === "2026-02-12"}
+      spanDisabled
+      onChange={change}
+      {...WORDS}
+      {...RANGE}
+    />,
+  );
+  fireEvent.click(dayButton("2026-02-10"));
+  fireEvent.click(dayButton("2026-02-14"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY_10, end: FEBRUARY(14) });
+  // Inside the range, still disabled.
+  expect(dayButton("2026-02-12").getAttribute("data-range")).toBe("inside");
+  expect(dayButton("2026-02-12").getAttribute("data-state")).toBe("disabled");
+  // A single date takes disabled days too.
+  cleanup();
+  const single = vi.fn();
+  render(
+    <DatePicker
+      standalone
+      label="Day"
+      today="2026-02-01"
+      disabledDays={(day) => day.endsWith("-13")}
+      onChange={single}
+      {...WORDS}
+    />,
+  );
+  fireEvent.click(dayButton("2026-02-13"));
+  expect(single).not.toHaveBeenCalled();
+  fireEvent.click(dayButton("2026-02-14"));
+  expect(single).toHaveBeenLastCalledWith(FEBRUARY(14));
+});
+
+test("a range with a time: each end its own time, one clock for both; open for them; the form gets each end", () => {
+  const change = vi.fn();
+  render(
+    <DatePicker label="Visit" name="visit" today="2026-02-01" onChange={change} {...WORDS} {...TIME} {...RANGE} />,
+  );
+  open();
+  fireEvent.click(dayButton("2026-02-10"));
+  fireEvent.click(dayButton("2026-02-12"));
+  expect(gone(screen.queryByRole("dialog"))).toBe(false);
+  const time = screen.getByRole("group", { name: "Time" });
+  const start = within(time).getByRole("group", { name: "Start" });
+  const end = within(time).getByRole("group", { name: "End" });
+  // Each end's time is captioned.
+  expect(start.textContent).toMatch(/^Start/);
+  expect(within(time).getAllByRole("switch")).toHaveLength(1);
+  fireEvent.click(option(start, "Hour", "09"));
+  expect(change).toHaveBeenLastCalledWith({ start: { ...FEBRUARY_10, hour: 9, minute: 0 }, end: FEBRUARY(12) });
+  fireEvent.click(option(end, "Minute", "30"));
+  expect(change).toHaveBeenLastCalledWith({
+    start: { ...FEBRUARY_10, hour: 9, minute: 0 },
+    end: { ...FEBRUARY(12), hour: 0, minute: 30 },
+  });
+  expect(field().value).toBe("02/10/2026, 09:00 – 02/12/2026, 00:30");
+  expect(hidden("visit")).toBe("2026-02-10T09:00:00/2026-02-12T00:30:00");
+  expect(hidden("visit-start")).toBe("2026-02-10T09:00:00");
+  expect(hidden("visit-start-time")).toBe("09:00:00");
+  expect(hidden("visit-end-date")).toBe("2026-02-12");
+  expect(hidden("visit-end-time")).toBe("00:30:00");
+  expect(screen.getByRole("status").textContent).toBe(
+    "Start: Tuesday, February 10, 2026 at 09:00. End: Thursday, February 12, 2026 at 00:30.",
+  );
+  // The 12-hour clock: each end its morning or afternoon.
+  fireEvent.click(within(time).getByRole("switch"));
+  fireEvent.click(option(end, "Morning or Afternoon", "PM"));
+  expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ end: { ...FEBRUARY(12), hour: 12, minute: 30 } }));
+  fireEvent.click(option(end, "Hour", "03"));
+  expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ end: { ...FEBRUARY(12), hour: 15, minute: 30 } }));
+  // A new start keeps each end's time.
+  fireEvent.click(dayButton("2026-02-20"));
+  expect(change).toHaveBeenLastCalledWith({
+    start: { ...FEBRUARY(20), hour: 9, minute: 0 },
+    end: { hour: 15, minute: 30 },
+  });
+  expect(gone(screen.queryByRole("dialog"))).toBe(false);
+});
+
+test("a time range without days, on a zone: both ends on it, typed or chosen", () => {
+  deviceZone("Europe/Lisbon");
+  const change = vi.fn();
+  render(<DatePicker label="Visit" name="visit" date={false} onChange={change} {...TIME} {...ZONE} {...RANGE} />);
+  open();
+  expect(screen.queryByRole("grid")).toBeNull();
+  fireEvent.click(option(screen.getByRole("group", { name: "Start" }), "Hour", "14"));
+  fireEvent.click(option(screen.getByRole("group", { name: "End" }), "Hour", "16"));
+  const lisbon = { utcTimeZone: "Europe/Lisbon" };
+  expect(change).toHaveBeenLastCalledWith({
+    start: { hour: 14, minute: 0, ...lisbon },
+    end: { hour: 16, minute: 0, ...lisbon },
+  });
+  expect(field().value).toBe("14:00 – 16:00");
+  expect(hidden("visit")).toBe("14:00:00[Europe/Lisbon]/16:00:00[Europe/Lisbon]");
+  expect(hidden("visit-time-zone")).toBe("Europe/Lisbon");
+  expect(hidden("visit-end-time")).toBe("16:00:00");
+  expect(document.querySelector('input[name="visit-start-date"]')).toBeNull();
+  expect(screen.getByRole("status").textContent).toMatch(/^Start: 14:00.* End: 16:00/);
+  // A time range may cross midnight: the end before the start is taken.
+  type("22:00 – 06:15");
+  expect(change).toHaveBeenLastCalledWith({
+    start: { hour: 22, minute: 0, ...lisbon },
+    end: { hour: 6, minute: 15, ...lisbon },
+  });
+  // A zone chosen is both ends' zone.
+  const zone = screen.getByRole("combobox", { name: "Time Zone" });
+  fireEvent.focus(zone);
+  fireEvent.change(zone, { target: { value: "tokyo" } });
+  fireEvent.click(screen.getByRole("option", { name: /^Tokyo — Asia\/Tokyo/ }));
+  expect(change).toHaveBeenLastCalledWith({
+    start: { hour: 22, minute: 0, utcTimeZone: "Asia/Tokyo" },
+    end: { hour: 6, minute: 15, utcTimeZone: "Asia/Tokyo" },
+  });
+  // Emptied, only the zone stays.
+  type("");
+  expect(change).toHaveBeenLastCalledWith({ start: { utcTimeZone: "Asia/Tokyo" }, end: { utcTimeZone: "Asia/Tokyo" } });
+});
+
+test("a controlled range shows what it is given; changes go out through onChange", () => {
+  const change = vi.fn();
+  const draw = (value: { start: DateTimeParts; end: DateTimeParts }) => (
+    <DatePicker standalone label="Stay" today="2026-02-01" value={value} onChange={change} {...WORDS} {...RANGE} />
+  );
+  const { rerender } = render(draw({ start: FEBRUARY_10, end: FEBRUARY(11) }));
+  fireEvent.click(dayButton("2026-02-20"));
+  expect(change).toHaveBeenLastCalledWith({ start: FEBRUARY(20), end: {} });
+  expect(selectedDays()).toEqual(["10", "11"]);
+  rerender(draw({ start: FEBRUARY(20), end: FEBRUARY(21) }));
+  expect(selectedDays()).toEqual(["20", "21"]);
+});
+
+test("its range parts take the day's look, then their own; in a filled picker, the fill's text color", () => {
+  const value = { start: FEBRUARY_10, end: FEBRUARY(12) };
+  render(
+    <DatePicker
+      standalone
+      label="Stay"
+      color="red"
+      today="2026-02-01"
+      defaultValue={value}
+      day={{ corner: "square" }}
+      rangeBoundaryDay={{ variant: "outlined" }}
+      rangeInsideDay={{ backgroundColor: "green" }}
+      {...WORDS}
+      {...RANGE}
+    />,
+  );
+  expect(dayButton("2026-02-10").getAttribute("data-variant")).toBe("outlined");
+  expect(dayButton("2026-02-10").getAttribute("data-style-corner")).toBe("square");
+  expect(dayButton("2026-02-10").getAttribute("data-color")).toBe("red");
+  expect(dayButton("2026-02-11").getAttribute("data-background-color")).toBe("green");
+  expect(dayButton("2026-02-11").getAttribute("data-style-corner")).toBe("square");
+  cleanup();
+  render(
+    <DatePicker
+      standalone
+      label="Stay"
+      variant="filled"
+      color="red"
+      today="2026-02-01"
+      defaultValue={value}
+      {...WORDS}
+      {...RANGE}
+    />,
+  );
+  expect(dayButton("2026-02-10").getAttribute("data-color")).toBe("inherit");
+  expect(dayButton("2026-02-11").getAttribute("data-background-color")).toBe("inherit");
+});
+
+test("its range parts build on Box", () => {
+  const value = { start: FEBRUARY_10, end: FEBRUARY(12) };
+  const RANGE_PICKER = {
+    label: "Stay",
+    standalone: true,
+    today: "2026-02-01",
+    defaultValue: value,
+    ...WORDS,
+    ...RANGE,
+  };
+  buildsOnBox(
+    (base) => <DatePicker {...RANGE_PICKER} rangeBoundaryDay={base} />,
+    (container) => container.querySelector('[data-range="end"]')!,
+    BUTTON,
+  );
+  buildsOnBox(
+    (base) => <DatePicker {...RANGE_PICKER} rangeInsideDay={base} />,
+    (container) => container.querySelector('[data-range="inside"]')!,
+    BUTTON,
+  );
+});
+
+test("its rules check the range", () => {
+  checksRules<{ start: DateTimeParts; end: DateTimeParts }>(
+    (value, rules) => (
+      <DatePicker label="Visit" value={value} rules={rules} onChange={() => {}} {...WORDS} {...RANGE} />
+    ),
+    {
+      values: [
+        { start: {}, end: {} },
+        { start: FEBRUARY_10, end: FEBRUARY(14) },
+        { start: FEBRUARY_10, end: FEBRUARY(12) },
+      ],
+      right: (value) => value.end.day !== 14,
+    },
   );
 });

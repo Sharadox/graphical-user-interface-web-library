@@ -1,5 +1,6 @@
 @use "presence";
 @use "top-layer";
+@use "visually-hidden";
 
 :where(.anchor) {
   position: relative;
@@ -181,4 +182,14 @@
 :where(.day[aria-current="date"]) {
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+
+// A range read out: heard, not seen.
+.announcement {
+  @include visually-hidden.visually-hidden;
+}
+
+// A range's end over its time: its name.
+:where(.caption) {
+  font-weight: 600;
 }
