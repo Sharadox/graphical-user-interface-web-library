@@ -49,9 +49,9 @@ export interface GridProperties extends Omit<BaseProperties, "justify" | "align"
   rowGap?: Responsive<ScaleStep>;
   /** The space between columns, from the scale (`gap` by default). */
   columnGap?: Responsive<ScaleStep>;
-  /** Where items sit across their cells (`center` by default). */
+  /** Where items sit across their cells (`stretch` by default: as wide as their column). */
   justifyItems?: Responsive<GridItemsAlignment>;
-  /** Where items sit down their cells (`center` by default). */
+  /** Where items sit down their cells (`stretch` by default: as tall as their row). */
   alignItems?: Responsive<Exclude<GridItemsAlignment, "left" | "right">>;
   /** Both of the items' alignments at once; `justifyItems` and `alignItems` win. */
   placeItems?: Responsive<Exclude<GridItemsAlignment, "left" | "right">>;
