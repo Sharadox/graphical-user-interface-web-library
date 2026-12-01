@@ -18,7 +18,7 @@ const own = (element: Element) => {
   );
 };
 
-test("a picture through next/image in an outlined index frame, 16 / 9, covering it, shimmering until it loads", async () => {
+test("a picture through next/image in an outlined index frame, in its own shape, shimmering until it loads", async () => {
   const { container } = render(<Image src="/garden.jpg" alt="The Garden" />);
   const frame = container.firstElementChild!;
   expect(frame.tagName).toBe("SPAN");
@@ -28,17 +28,20 @@ test("a picture through next/image in an outlined index frame, 16 / 9, covering 
   expect(frame.getAttribute("aria-busy")).toBe("true");
   expect(own(frame)).toEqual(
     expect.objectContaining({
-      "--image-ratio-base": "16 / 9",
+      // No shape forced on it: the picture's own.
+      "--image-ratio-base": "auto",
       "--image-fit-base": "cover",
       "--image-position-base": "center",
     }),
   );
   const picture = frame.querySelector("img")!;
   expect(picture.getAttribute("alt")).toBe("The Garden");
-  // next/image's own: optimized, filling the frame, loaded at the screen's width.
+  // next/image's own: optimized, loaded at the screen's width, in the frame's flow at its own shape (as wide as the
+  // frame, as tall as its own ratio makes it), not stretched over a shape.
   expect(picture.getAttribute("src")).toContain("/_next/image?url=%2Fgarden.jpg");
   expect(picture.getAttribute("sizes")).toBe("100vw");
-  expect(picture.style.position).toBe("absolute");
+  expect(picture.style.position).not.toBe("absolute");
+  expect(frame.hasAttribute("data-natural")).toBe(true);
   const shimmer = frame.querySelector("[data-part='shimmer']")!;
   expect(shimmer.getAttribute("aria-hidden")).toBe("true");
   expect(shimmer.getAttribute("data-color")).toBe("inherit");
@@ -104,9 +107,17 @@ test("its shape, fit and crop per breakpoint; a fixed size gives its ratio and t
     }),
   );
   expect(frame().querySelector("img")!.getAttribute("sizes")).toBe("320px");
+  expect(frame().querySelector("img")!.style.position).toBe("absolute");
+  expect(frame().hasAttribute("data-natural")).toBe(false);
+  // A width alone: the picture's own shape at that width.
   rerender(<Image src="/garden.jpg" alt="The Garden" width={320} sizes="50vw" />);
-  expect(own(frame())["--image-ratio-base"]).toBe("16 / 9");
+  expect(own(frame())["--image-ratio-base"]).toBe("auto");
+  expect(frame().hasAttribute("data-natural")).toBe(true);
   expect(frame().querySelector("img")!.getAttribute("sizes")).toBe("50vw");
+  // A height alone: as wide as its container, that tall, the picture covering it.
+  rerender(<Image src="/garden.jpg" alt="The Garden" height={200} />);
+  expect(frame().hasAttribute("data-natural")).toBe(false);
+  expect(frame().querySelector("img")!.style.position).toBe("absolute");
 });
 
 test("next/image's own settings pass through, and a site's own image component draws it", () => {
@@ -116,7 +127,14 @@ test("next/image's own settings pass through, and a site's own image component d
   );
   expect(container.querySelector("[data-own]")).not.toBeNull();
   expect(drawn.mock.calls[0]![0]).toEqual(
-    expect.objectContaining({ src: "/garden.jpg", alt: "The Garden", fill: true, quality: 90, unoptimized: true }),
+    expect.objectContaining({
+      src: "/garden.jpg",
+      alt: "The Garden",
+      width: 0,
+      height: 0,
+      quality: 90,
+      unoptimized: true,
+    }),
   );
 });
 
@@ -142,6 +160,20 @@ test("its frame is enabled like every box nothing presses, unless given a state"
     (base) => <Image src="/garden.jpg" alt="The Garden" {...base} />,
     (container) => container.firstElementChild!,
   );
+});
+
+test("a static import shows in its own shape at once: its width and height", () => {
+  const { container } = render(<Image src={{ src: "/garden.jpg", width: 640, height: 480 }} alt="The Garden" />);
+  const picture = container.querySelector("img")!;
+  expect(picture.getAttribute("width")).toBe("640");
+  expect(picture.getAttribute("height")).toBe("480");
+  expect(picture.style.position).not.toBe("absolute");
+});
+
+test("its own shape: the picture in the frame's flow, as wide as it; a frame with nothing loaded yet keeps a height", () => {
+  const sheet = compiledStyle("image");
+  expect(sheet).toMatch(/\.image\[data-natural\]\) :where\(\.picture\) \{[^}]*inline-size: 100%;[^}]*block-size: auto/);
+  expect(sheet).toMatch(/\.image\[data-natural\]:not\(\[data-loaded\]\)\) \{[^}]*min-block-size: var\(--scale-128\)/);
 });
 
 test("a static import loads and fails as its own picture, whether a module or its default", () => {

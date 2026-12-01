@@ -431,14 +431,17 @@ state } })`: the color's pressed tint), and turns filled (the color's fill) when
   width.
 
 ```tsx
+<Image src="/garden.jpg" alt="The Garden in Spring" />
 <Image src="/garden.jpg" alt="The Garden in Spring" ratio={{ base: 1, 960: "16 / 9" }} corner="rounded" />
 <Image src={portrait} alt="Ana" width={320} height={400} position="top" picture={{ preload: true }} />
 <Image src="/pattern.png" decorative fallback={<Icon name="image" />} />
 ```
 
-- **Image**: next/image (optimized, `fill`, loaded at `sizes`: its width, else the screen's) in an outlined index frame
-  (any base property wins) as wide as its container, 16 / 9 unless given a ratio or a width and a height. It shimmers
-  until it loads (the frame marked busy); failing, its `fallback` (the image icon) shows, still named by its `alt`.
+- **Image**: next/image (optimized, loaded at `sizes`: its width, else the screen's) in an outlined index frame (any
+  base property wins) as wide as its container, in the picture's own shape (a static import's at once; an address's
+  once it loads, the frame at least 128 tall until then). A `ratio`, a width and a height, or a height alone give the
+  frame a shape of its own, which the picture fills (`fill`, then `fit` and `position`). It shimmers until it loads
+  (the frame marked busy); failing, its `fallback` (the image icon) shows, still named by its `alt`.
   `alt` is required unless it is `decorative`. `picture` takes anything next/image does; `image` a site's own
   component.
 

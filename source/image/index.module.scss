@@ -29,6 +29,18 @@
   @include shimmer.shimmer;
 }
 
+// The picture's own shape: in the frame's flow, as wide as it, as tall as its ratio makes it. Until it is known (an
+// address still loading, or failing), the frame keeps a height for its shimmer or its fallback.
+:where(.image[data-natural]) :where(.picture) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+:where(.image[data-natural]:not([data-loaded])) {
+  min-block-size: var(--scale-128);
+}
+
 // What shows when it fails: centered in the frame, the size's text.
 :where(.fallback) {
   display: flex;
