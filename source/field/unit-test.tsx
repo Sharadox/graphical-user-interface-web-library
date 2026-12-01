@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Field, fieldErrors } from "@sharadox/graphical-user-interface-web-library/field";
 import type { FieldProperties, FieldRule } from "@sharadox/graphical-user-interface-web-library/field/type";
+import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
+import type { FormField } from "@sharadox/graphical-user-interface-web-library/form-context/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
@@ -312,4 +314,42 @@ test("rules: typing counts even when the value stays the same (words typed in a 
   fireEvent.input(city, { target: { value: "Fa" } });
   fireEvent.blur(city);
   expect(listed()).toEqual(["Choose a city."]);
+});
+
+test("in a form, it registers itself: its control's id, whether its value breaks a rule now, what reveals it", () => {
+  const fields = new Set<FormField>();
+  const register = vi.fn((field: FormField) => {
+    fields.add(field);
+    return () => fields.delete(field);
+  });
+  const rules: FieldRule[] = [{ test: (value) => value.length > 2, message: "Too short." }];
+  const draw = (value: string) => (
+    <FormContext.Provider value={{ pending: false, register }}>
+      <Field label="Name" id="name" value={value} rules={rules}>
+        {(control) => <input {...control} />}
+      </Field>
+    </FormContext.Provider>
+  );
+  const { rerender, unmount } = render(draw("a"));
+  // Broken, though nothing shows yet (never touched).
+  expect([...fields].map(({ id, broken }) => [id, broken])).toEqual([["name", true]]);
+  expect(screen.queryByRole("list")).toBeNull();
+  act(() => [...fields][0]!.reveal());
+  expect(screen.getByRole("list").textContent).toBe("Too short.");
+  rerender(draw("Ana"));
+  expect([...fields].map(({ broken }) => broken)).toEqual([false]);
+  unmount();
+  expect(fields.size).toBe(0);
+});
+
+test("a passed error shows, but only its rules count as broken (the caller clears an error of its own)", () => {
+  const fields: FormField[] = [];
+  render(
+    <FormContext.Provider value={{ pending: false, register: (field) => (fields.push(field), () => {}) }}>
+      <Field label="Email" error="Already taken.">
+        {(control) => <input {...control} />}
+      </Field>
+    </FormContext.Provider>,
+  );
+  expect(fields.at(-1)!.broken).toBe(false);
 });

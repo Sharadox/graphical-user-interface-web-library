@@ -1,0 +1,40 @@
+// What every modal (a dialog, a drawer) shares in its style sheet.
+
+// Its backdrop: the navigation bar's background, the page's background color's see-through tint, glassed.
+@mixin backdrop {
+  &::backdrop {
+    background: var(--background-transparent-active-color);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+  }
+}
+
+// Its own look: no background (its panel's variant draws it), a shadow, the page's text; its panel draws the rest.
+@mixin frame {
+  box-sizing: border-box;
+  padding: 0;
+  // It clips nothing: its panel scrolls itself (a dialog clipping its panel cut its line off between two pixels).
+  overflow: visible;
+  border: 0;
+  border-radius: var(--corner-radius);
+  background: transparent;
+  box-shadow: 0 var(--scale-24) var(--scale-64) rgb(0 0 0 / 25%);
+  color: var(--foreground-color);
+  font-family: var(--font-family);
+}
+
+// Its title, in the panel's active color.
+@mixin title {
+  margin: 0;
+  font-size: var(--scale-24);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--title-color, var(--current-active-color));
+}
+
+// An index panel's running text is middleground (its title keeps its own color); a filled one's, the text on its fill.
+@mixin index-text {
+  &:where([data-color="index"]:not([data-variant="filled"])) {
+    color: var(--middleground-color);
+  }
+}

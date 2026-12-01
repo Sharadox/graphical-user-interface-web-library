@@ -1,30 +1,18 @@
+@use "modal";
+
 // Always in the middle of the screen, whatever a site resets margins and positions to.
 :where(.dialog) {
   position: fixed;
   inset: 0;
-  box-sizing: border-box;
+  @include modal.frame;
+
   inline-size: min(440px, calc(100vw - 2 * var(--scale-16)));
   block-size: fit-content;
   max-block-size: calc(100dvh - 2 * var(--scale-16));
   margin: auto;
-  padding: 0;
-  // It clips nothing: its panel scrolls itself. Clipping, it cut the panel's bottom line off wherever its edge fell
-  // between two pixels (centered on a screen an odd number of pixels tall, a content height with a half pixel).
-  overflow: visible;
-  border: 0;
-  border-radius: var(--corner-radius);
-  // No background of its own: its panel's variant draws it (active and glassed by default).
-  background: transparent;
-  box-shadow: 0 var(--scale-24) var(--scale-64) rgb(0 0 0 / 25%);
-  color: var(--foreground-color);
-  font-family: var(--font-family);
 
   // The navigation bar's background: the page's background color's see-through tint, glassed.
-  &::backdrop {
-    background: var(--background-transparent-active-color);
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    backdrop-filter: blur(var(--glass-blur));
-  }
+  @include modal.backdrop;
 
   // It rises (and its shadow comes) while only its panel fades in: a see-through dialog would cut its glassed panel
   // off the page behind (no blur until it is whole, then a jump). With reduced motion, none (it closes on its timer).
@@ -61,16 +49,12 @@
 }
 
 // An index panel's running text is middleground (its title keeps its own color); a filled one's, the text on its fill.
-.panel:where([data-color="index"]:not([data-variant="filled"])) {
-  color: var(--middleground-color);
+.panel {
+  @include modal.index-text;
 }
 
 :where(.title) {
-  margin: 0;
-  font-size: var(--scale-24);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--title-color, var(--current-active-color));
+  @include modal.title;
 }
 
 @keyframes rise {

@@ -1,8 +1,9 @@
 "use client";
-import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insideLook, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
 import type {
   FieldCheck,
   FieldControl,
@@ -48,6 +49,7 @@ export function fieldErrors<Value>(value: Value, rules: ReadonlyArray<FieldRule<
  * the field is left (`leave`, with the focus going outside the field's box), or on `reveal` (a submit attempt); from
  * then on every change is checked. `Field` uses it itself; a piece that needs to know before drawing its field
  * whether it is invalid (to color more than the field box) calls it and passes the result as the field's `check`.
+ * `broken` says whether the value breaks a rule now, shown or not (what a `Form` checks before sending).
  *
  * @example
  * const check = useFieldCheck({ error, rules, value });
@@ -66,10 +68,12 @@ export function useFieldCheck<Value>({
   const typedSomething = useRef(false);
   const [checking, setChecking] = useState(false);
   const reveal = useCallback(() => setChecking(true), []);
-  const messages = [...(error === undefined ? [] : [error]), ...(checking ? fieldErrors(value as Value, rules) : [])];
+  const broken = fieldErrors(value as Value, rules);
+  const messages = [...(error === undefined ? [] : [error]), ...(checking ? broken : [])];
   return {
     messages,
     invalid: messages.length > 0,
+    broken: broken.length > 0,
     reveal,
     // Left for somewhere outside it, after a change: the rules start to show.
     leave: (event) => {
@@ -92,6 +96,8 @@ export function useFieldCheck<Value>({
  * then the message of every `rule` the `value` breaks. The rules are checked once the value has changed and the field
  * was left (focused and left untouched, nothing shows), or once its form is submitted or the browser finds a control
  * in it invalid; from then on on every change, so the list follows what is still wrong, and goes once nothing is.
+ * Inside a `Form`, it registers itself (its control's id, whether its rules break, what reveals them): the form reveals
+ * every field's errors on a submit attempt, focuses the first broken field and sends nothing while a rule breaks.
  *
  * It builds on Box: its box (a column around the label, the control and the messages) takes every base property,
  * which wins over its defaults. Its parts, each with every base property after the field's color, color style,
@@ -123,7 +129,10 @@ export function Field<Value = string>({
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
   const own = useFieldCheck({ error, rules, value });
-  const { messages, invalid, reveal, leave, typed } = check ?? own;
+  const { messages, invalid, broken, reveal, leave, typed } = check ?? own;
+  // In a Form, it registers itself, so the form checks its rules before sending and focuses it when they break.
+  const form = useContext(FormContext);
+  useEffect(() => form?.register({ id: controlId, broken, reveal }), [form, controlId, broken, reveal]);
   useEffect(() => {
     const form = document.getElementById(controlId)?.closest("form");
     if (!form) return;

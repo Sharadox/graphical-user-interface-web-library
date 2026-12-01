@@ -5,6 +5,7 @@ afterEach(cleanup);
 import type { ButtonLinkProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
+import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
 test("without href it is a button: outlined, index, medium, left to the pointer (state index)", () => {
@@ -223,4 +224,23 @@ test("a submit button is filled in brand by default; what it is given, and a But
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Button variant={undefined}>Save</Button>);
   expect(container.querySelector("button")!.getAttribute("data-variant")).toBe("outlined");
+});
+
+test("in a sending form, a submit button is busy and every other button disabled; links and idle forms change nothing", () => {
+  const draw = (pending: boolean) => (
+    <FormContext.Provider value={{ pending, register: () => () => {} }}>
+      <Button type="submit">Save</Button>
+      <Button>Cancel</Button>
+      <Button href="/en/help">Help</Button>
+    </FormContext.Provider>
+  );
+  const { rerender } = render(draw(true));
+  expect(screen.getByRole("button", { name: "Save" }).getAttribute("data-state")).toBe("loading");
+  const cancel = screen.getByRole("button", { name: "Cancel" });
+  expect(cancel.getAttribute("data-state")).toBe("disabled");
+  expect((cancel as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByRole("link", { name: "Help" }).getAttribute("data-state")).toBe("index");
+  rerender(draw(false));
+  expect(screen.getByRole("button", { name: "Save" }).getAttribute("data-state")).toBe("index");
+  expect(screen.getByRole("button", { name: "Cancel" }).getAttribute("data-state")).toBe("index");
 });

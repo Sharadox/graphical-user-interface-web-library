@@ -1,0 +1,15 @@
+// The group around its fields draws nothing of its own (the form's box lays them out); it only disables them while
+// the form is sending.
+:where(.fields) {
+  display: contents;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+// Disabled while sending, its fields fade like any disabled box (its buttons do themselves).
+:where(.fields:disabled) :where([data-field]:not([data-state="disabled"])) {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}

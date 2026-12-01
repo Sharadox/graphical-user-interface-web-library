@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useContext, type MouseEvent } from "react";
 import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
 import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
+import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
 import type { BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 
@@ -14,7 +15,8 @@ import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-li
  * shows the spinner, is marked busy and ignores clicks, so an action never runs twice; a set `active` state (the
  * current page, say) ignores them too, while a `chosen` one (a tab, an option, a day) shows the same active look and
  * still takes clicks and focus; disabled, a link loses its address. It is a client component (it handles
- * clicks), so a server page can use it with serializable properties.
+ * clicks), so a server page can use it with serializable properties. In a `Form` that is sending, a submit button is
+ * busy and any other disabled.
  *
  * @example
  * <Button type="submit" loading={saving}>Save</Button>
@@ -24,8 +26,8 @@ import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-li
 export function Button(properties: ButtonProperties) {
   const {
     state,
-    loading = false,
-    disabled = false,
+    loading: ownLoading = false,
+    disabled: ownDisabled = false,
     chosen = false,
     onClick,
     link: Anchor = Link,
@@ -33,6 +35,10 @@ export function Button(properties: ButtonProperties) {
     type,
     ...base
   } = properties;
+  // In a sending form, a submit button is busy and any other disabled (a link goes on as it is).
+  const sending = (useContext(FormContext)?.pending ?? false) && href === undefined;
+  const loading = ownLoading || (sending && type === "submit");
+  const disabled = ownDisabled || (sending && type !== "submit");
   // The defaults of the piece it sits in (the bar's actions), over its own.
   const inherited = useContext(ButtonDefault);
   // Its tag is its own: a real button for the keyboard, or the link component.
