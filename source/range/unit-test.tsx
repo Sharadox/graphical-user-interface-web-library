@@ -165,3 +165,34 @@ test("its knobs' look: the switch's knob, a square of the track's inner height a
   // The chosen area keeps a line from each knob.
   expect(sheet).toMatch(/--fill-to: max\([^;]*var\(--line-thickness\)/);
 });
+
+test("inside, the value reads whole: each knob holds it too, in the fill's text, placed so it lines up with the rest", () => {
+  const { container } = render(<Range {...labels} defaultValue={[20, 60]} showValue valuePosition="inside" />);
+  const fillWords = container.querySelector("[data-over-fill]")!;
+  for (const knob of screen.getAllByRole("slider")) {
+    const words = knob.querySelector("[data-over-thumb]")!;
+    expect(words.textContent).toBe("20% – 60%");
+    expect(words.getAttribute("aria-hidden")).toBe("true");
+    expect(words.getAttribute("data-color")).toBe(fillWords.getAttribute("data-color"));
+  }
+  const sheet = compiledStyle("track");
+  // Clipped to the knob, lined up with the rail: the knob's own place taken back.
+  expect(sheet).toMatch(/\.track\[data-adjustable\] \.thumb \{[^}]*overflow: hidden/);
+  expect(sheet).toMatch(
+    /\.on-thumb \{[^}]*inset-inline-start: calc\(-1 \* var\(--thumb-share\) \* \(var\(--rail-length\) - var\(--thumb-room\)\)\)/,
+  );
+  // Without the value inside, the knobs hold nothing.
+  cleanup();
+  render(<Range {...labels} showValue />);
+  expect(screen.getAllByRole("slider").map((knob) => knob.childElementCount)).toEqual([0, 0]);
+});
+
+test("each value is isolated (bdi), so the two read from start to end in either direction", () => {
+  const { container } = render(<Range {...labels} defaultValue={[20, 50]} currency="EUR" />);
+  const value = container.querySelector("[data-header-value]")!;
+  expect([...value.querySelectorAll("bdi")].map((each) => each.textContent)).toEqual(["€20.00", "€50.00"]);
+  expect(value.textContent).toBe("€20.00 – €50.00");
+  // In one line of text (not a flex item each, which would lose the spaces around the dash).
+  expect(value.childElementCount).toBe(1);
+  expect(value.firstElementChild!.tagName).toBe("SPAN");
+});

@@ -126,6 +126,8 @@
   min-block-size: 0;
   padding: 0;
   border-radius: var(--corner-radius);
+  // What it holds (the value inside, over it) shows only on it.
+  overflow: hidden;
   cursor: grab;
   touch-action: none;
   transition:
@@ -151,7 +153,7 @@
 }
 
 // While a thumb is dragged the fill follows the pointer at once.
-.track[data-dragging] :is(.fill, .over, .thumb) {
+.track[data-dragging] :is(.fill, .over, .thumb, .on-thumb) {
   transition: none;
 }
 
@@ -198,6 +200,30 @@
   inline-size: auto;
   block-size: var(--rail-length);
   clip-path: inset(calc(100% - var(--fill-to)) 0 var(--fill-from) 0);
+}
+
+// On a knob, the value lines up with the rest of it: as long as the rail, its start where the rail's is (the knob's
+// own place taken back), moving back as the knob moves, so it stands still. A value too long for the chosen area
+// still reads whole, centered on the track: in the fill's text over the fill and the knobs, the track's elsewhere.
+.on-thumb {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--thumb-share) * (var(--rail-length) - var(--thumb-room)));
+  inline-size: var(--rail-length);
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  pointer-events: none;
+  transition: inset-inline-start var(--duration) var(--easing);
+}
+
+.track[data-orientation="vertical"] .on-thumb {
+  inset-block: auto;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--thumb-share) * (var(--rail-length) - var(--thumb-room)));
+  inline-size: auto;
+  block-size: var(--rail-length);
+  transition: inset-block-end var(--duration) var(--easing);
 }
 
 // Indeterminate: a fill of two fifths sweeps along the track, from where the text starts (or upward), again and again.
@@ -252,7 +278,8 @@
 @media (prefers-reduced-motion: reduce) {
   .fill,
   .over,
-  .thumb {
+  .thumb,
+  .on-thumb {
     transition: none;
   }
 

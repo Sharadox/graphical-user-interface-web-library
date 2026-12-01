@@ -1,5 +1,12 @@
 "use client";
-import { useId, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  Fragment,
+  useId,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { clamp } from "@sharadox/web-library/math/clamp";
 import {
@@ -29,7 +36,9 @@ const readsRightToLeft = (element: Element) => getComputedStyle(element).directi
  * Page Up and Page Down, Home and End, by `step`), never past its neighbor. Logical: a horizontal track fills from the
  * end the text starts at, a vertical one from the bottom. The value can show beside it, above, below or inside it.
  * Like a field, its label shows above it (`hideLabel` hides it from sight only), in a row with the value at its end;
- * the label names the bar, its sliders (but those given `thumbLabels`) and the range's group. The value shows once:
+ * the label names the bar, its sliders (but those given `thumbLabels`) and the range's group. Inside, the value is
+ * centered on the track and always whole (in the fill's text over the fill and each knob, the track's elsewhere); each
+ * value shown is isolated (`<bdi>`), so two read first to last in either direction. The value shows once:
  * in that row, or, with `showValue`, only where `valuePosition` puts it (beside the bar or inside it).
  *
  * @example
@@ -83,6 +92,19 @@ export function Track(properties: TrackProperties) {
   const valueFormat = { locale, currency, unit, unitDisplay, fractionDigits, format };
   const text = (each: number) => formatValue(each, valueFormat, shareOf(each, minimum, maximum));
   const shown = current.map(text).join(" – ");
+  // Shown, each value is isolated, so the values read from the first to the last in either direction (a range's low
+  // where its knob is: on the right in right-to-left text), whatever signs and digits they hold.
+  // One run of text (in a flex box, each piece alone would lose the spaces around the dash).
+  const shownWords = (
+    <span>
+      {current.map((each, index) => (
+        <Fragment key={index}>
+          {index > 0 && " – "}
+          <bdi>{text(each)}</bdi>
+        </Fragment>
+      ))}
+    </span>
+  );
   const start = between ? shareOf(current[0]!, minimum, maximum) : 0;
   const end = shareOf(current[current.length - 1]!, minimum, maximum);
 
@@ -138,6 +160,8 @@ export function Track(properties: TrackProperties) {
     beside: { look: partProperties(base, valueBox), className: undefined },
     under: { look: insidePartProperties(trackLook, valueBox), className: styles.under },
     over: { look: insidePartProperties(fillLook, valueBox), className: styles.over },
+    // On each knob (filled like the fill): the same words in the same text, so the value reads whole over a knob.
+    thumb: { look: insidePartProperties(thumbLook, valueBox), className: styles["on-thumb"] },
   };
   const valueWords = (place: keyof typeof places) => (
     <Box
@@ -146,9 +170,10 @@ export function Track(properties: TrackProperties) {
       aria-hidden="true"
       data-value=""
       {...(place === "over" && { "data-over-fill": "" })}
+      {...(place === "thumb" && { "data-over-thumb": "" })}
       className={classNames(styles.value, places[place].className, valueBox?.className)}
     >
-      {shown}
+      {shownWords}
     </Box>
   );
   const besideValue = showValue && !indeterminate && valuePosition !== "inside";
@@ -246,7 +271,9 @@ export function Track(properties: TrackProperties) {
               data-thumb=""
               data-thumb-at={index === 0 && current.length > 1 ? "start" : "end"}
               className={classNames(styles.thumb, thumb?.className)}
-            />
+            >
+              {insideValue && valueWords("thumb")}
+            </Box>
           ))}
       </span>
     </Box>
@@ -289,7 +316,7 @@ export function Track(properties: TrackProperties) {
             data-header-value=""
             className={classNames(styles.value, headerValueBox?.className)}
           >
-            {shown}
+            {shownWords}
           </Box>
         )}
       </Box>
