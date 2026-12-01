@@ -73,6 +73,21 @@
   --group-next: 1;
 }
 
+// An inline button (text in the running line, without a box) is never joined: no neighbor faces it (its own corners,
+// no overlap) and no line parts it; the group keeps the normal gap between elements instead, unless a gap is passed.
+.group > [data-variant="inline"] {
+  --group-previous: 0;
+  --group-next: 0;
+
+  &::before {
+    content: none;
+  }
+}
+
+.group:not([data-gap]):has(> [data-variant="inline"]) {
+  gap: var(--element-gap);
+}
+
 // The one hovered shows whole over its neighbors; the focused one (its ring) over everything.
 .group > :hover {
   z-index: 1;

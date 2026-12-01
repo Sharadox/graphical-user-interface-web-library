@@ -209,3 +209,22 @@ test("it is a layout box, enabled like every box nothing presses, unless given a
     (container) => container.firstElementChild!,
   );
 });
+
+test("inline buttons aren't joined: each keeps its own corners, no shared line, the normal gap between them", () => {
+  render(
+    <ButtonGroup label="Links" variant="inline">
+      {three}
+    </ButtonGroup>,
+  );
+  expect(screen.getAllByRole("button").map((button) => button.getAttribute("data-variant"))).toEqual([
+    "inline",
+    "inline",
+    "inline",
+  ]);
+  const sheet = compiledStyle("button-group");
+  // Neither a previous nor a next neighbor to face: whole corners, no overlap, and no line.
+  expect(sheet).toMatch(/\.group > \[data-variant=inline\] \{\s*--group-previous: 0;\s*--group-next: 0;/);
+  expect(sheet).toMatch(/\.group > \[data-variant=inline\]::before \{\s*content: none;/);
+  // The normal gap between elements, unless a gap is passed.
+  expect(sheet).toMatch(/\.group:not\(\[data-gap\]\):has\(> \[data-variant=inline\]\) \{\s*gap: var\(--element-gap\);/);
+});

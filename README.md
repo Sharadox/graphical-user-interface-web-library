@@ -455,7 +455,8 @@ state } })`: the color's pressed tint), and turns filled (the color's fill) when
 ```
 
 - **ButtonGroup**: joined buttons, the inner corners square and the outer ones the corner style's, borders collapsed
-  into one line (a filled button is parted by a straight line in its text color, inside its edge). Its look goes to
+  into one line (a filled button is parted by a straight line in its text color, inside its edge). Inline buttons are
+  never joined: they keep their corners and the normal gap between elements (or the `gap` passed). Its look goes to
   every button (over a `ButtonDefault` around it); what a button passes wins. `toolbar`: `role="toolbar"`, one tab
   stop, arrows (wrapping) and Home and End; otherwise `role="group"`, each button a tab stop.
 

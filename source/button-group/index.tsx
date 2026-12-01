@@ -35,7 +35,9 @@ function rove(all: HTMLElement[], stop = all.find((item) => item.hasAttribute(ST
  * without a border, a filled one, is parted by a straight line in its separator color, inside its edge, so it adds no
  * size); the one hovered or focused shows whole over its neighbors. A `toolbar` is one stop in the tab order, the arrow
  * keys (across or down, following the reading direction) moving among its buttons and wrapping around, Home and End
- * jumping to the ends; otherwise it is a group (a segmented row) whose buttons are each a tab stop.
+ * jumping to the ends; otherwise it is a group (a segmented row) whose buttons are each a tab stop. Inline buttons
+ * (`variant="inline"`) are never joined: each keeps its corners, no line parts them, and the group keeps the normal
+ * gap between elements (or the `gap` passed).
  *
  * Its look (variant, background, background color, color, color style, corner, line, size) goes to every button inside
  * as its default (over a `ButtonDefault` around it), and what a button passes wins; the group itself draws nothing. It
@@ -47,6 +49,7 @@ function rove(all: HTMLElement[], stop = all.find((item) => item.hasAttribute(ST
  *   <Button square icon="pencil" aria-label="Edit" /><Button square icon="copy" aria-label="Copy" />
  * </ButtonGroup>
  * <ButtonGroup label="View" orientation={{ base: "vertical", 640: "horizontal" }}>…</ButtonGroup>
+ * <ButtonGroup label="Links" variant="inline">…</ButtonGroup> // apart, the normal gap between them
  */
 export function ButtonGroup(properties: ButtonGroupProperties) {
   const {
