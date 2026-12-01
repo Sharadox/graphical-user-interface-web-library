@@ -22,19 +22,22 @@ export function indicatorText(count: number, maximum = MAXIMUM): string {
  * An indicator: a little mark over a corner or an edge of any piece (a box, a button, an avatar…), centered on any
  * place along each axis (`horizontal`, `vertical`: every position of the interface, logical ones following the reading
  * direction, per breakpoint too), the end of the end by default. With nothing inside it is a dot half its size's
- * height; it can hold a count (99+ past its `maximum`) or any short content. Its drawn content is never heard: its
+ * height; it can hold a count (99+ past its `maximum`; a count of 0 hides it unless `showZero`) or any short content. Its drawn content is never heard: its
  * `label`, visually hidden, is heard with a host named by its content; a host named by `aria-label` says it there.
  * It pops in, unless motion is reduced. It builds on Box: every base property works and wins over its defaults
- * (a small, filled, brand, active `span`). Its host must be positioned (every box is): the easiest way is a box's
+ * (a small, filled, active `span` in its host's color: `inherit`, what its host hands down, its color or the text on
+ * its fill, so it always shows). Its host must be positioned (every box is): the easiest way is a box's
  * `indicator` property, which every piece built on Box takes.
  *
  * @example
  * <Button square icon="mail" aria-label="Inbox, 3 unread" indicator={{ count: 3 }} />
  * <Avatar name="Ana" indicator={{ color: "success", label: "Online", vertical: "start" }} />
+ * <Button icon="mail" indicator={{ count: 0, showZero: true }}>Inbox</Button>
  */
 export function Indicator({
   count,
   maximum,
+  showZero = false,
   label,
   horizontal,
   vertical,
@@ -45,11 +48,13 @@ export function Indicator({
   const content = count === undefined ? children : indicatorText(count, maximum);
   const empty = content === undefined || content === null || content === false || content === "";
   const dot = empty && base.icon === undefined && base.prefix === undefined && base.suffix === undefined;
+  // A count of none: nothing to tell, unless asked to show it.
+  if (count === 0 && !showZero) return null;
   return (
     <Box
       as="span"
       variant="filled"
-      color="brand"
+      color="inherit"
       state="active"
       size="small"
       {...defined(base)}

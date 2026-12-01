@@ -121,6 +121,8 @@ test("tips name the category and the series; the table holds every value; a lege
   const { container } = render(<LineChart label="Traffic" labels={labels} series={series} currency="EUR" />);
   fireEvent.pointerEnter(points(container)[4]!);
   expect(screen.getByRole("tooltip").textContent).toBe("Tue · Orders: €8.00");
+  // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
+  expect(screen.getByRole("tooltip").getAttribute("data-opaque-transparency")).toBe("");
   expect([...container.querySelectorAll("tbody tr")].map((row) => row.firstElementChild!.textContent)).toEqual(labels);
   expect([...container.querySelector("[data-legend]")!.children].map((entry) => entry.textContent)).toEqual([
     "Visits",

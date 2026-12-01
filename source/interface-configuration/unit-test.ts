@@ -105,15 +105,15 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   });
   // A glow rests in the middle of the end (the bottom), named logically.
   expect(DEFAULT_INTERFACE.defaultGlowPosition).toEqual({ horizontal: "center", vertical: "end" });
-  // The scrollbars are brand, outlined and enabled, by the owner's choice.
-  expect(DEFAULT_INTERFACE.defaultScrollbar).toEqual({ color: "brand", variant: "outlined", state: "enabled" });
+  // The scrollbars' thumbs are brand, transparent and active (its pressed tint), by the owner's choice.
+  expect(DEFAULT_INTERFACE.defaultScrollbar).toEqual({ color: "brand", variant: "transparent", state: "active" });
 });
 
 test("a brand changes the scrollbars' look one part at a time", () => {
   expect(defineInterface({ defaultScrollbar: { variant: "filled" } }).defaultScrollbar).toEqual({
     color: "brand",
     variant: "filled",
-    state: "enabled",
+    state: "active",
   });
   expect(() => defineInterface({ defaultScrollbar: { color: "silver" } })).toThrow('no scrollbar color "silver"');
   expect(() => defineInterface({ defaultScrollbar: { variant: "inline" as never } })).toThrow(

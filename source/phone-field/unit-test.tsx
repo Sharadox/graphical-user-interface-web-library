@@ -87,6 +87,8 @@ test("its button opens a panel to find a country by its name in the page's langu
   expect(panel.getAttribute("data-variant")).toBe("outlined");
   expect(panel.getAttribute("data-state")).toBe("active");
   expect(panel.getAttribute("data-background-color")).toBe("background");
+  // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
+  expect(panel.getAttribute("data-opaque-transparency")).toBe("");
   const search = within(panel).getByRole("combobox", { name: "País" }) as HTMLInputElement;
   expect(document.activeElement).toBe(search);
   fireEvent.change(search, { target: { value: "espa" } });
@@ -291,6 +293,8 @@ test("it builds on Box: its field box, container, label, hint, error, country bu
   buildsOnBox(
     (base) => <PhoneField label="Phone" error="Wrong." errorBox={base} />,
     (container) => container.querySelector('[id$="-error"]')!,
+    // Shown, the field has errors: the error color wins over any.
+    { without: ["color"] },
   );
   buildsOnBox(
     (base) => <PhoneField label="Phone" countryButton={base as object} />,
@@ -348,7 +352,9 @@ test("filled, its country panel fills in its own color, ignoring a background co
 
 test("its rules check its E.164 value once something was typed and it was left, live from then on", () => {
   checksRules(
-    (value, rules) => <PhoneField label="Phone" defaultCountry="PT" value={value} rules={rules} onChange={() => {}} />,
+    (value, rules, color) => (
+      <PhoneField label="Phone" defaultCountry="PT" value={value} rules={rules} onChange={() => {}} color={color} />
+    ),
     { values: ["", "+351212345678", "+351912345678"], right: (value) => value === "" || value.startsWith("+3519") },
   );
   render(

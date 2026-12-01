@@ -39,8 +39,9 @@ import styles from "./index.module.scss";
  * leaving the trigger and the panel closes it; `modal` keeps the focus inside instead (Tab goes around it).
  *
  * It builds on Box: every base property reaches its panel (outlined, index, active, padded 16, a column 8 apart, on the
- * `background` color's see-through tint like every floating panel, a filled one in its own fill; an inline one, which
- * would float as bare text, outlined) and wins. It comes and goes like every floating panel (a fade and a small move,
+ * `background` color's see-through tint with opaque transparency, its alphas mirrored (15% becomes 85%;
+ * `opaqueTransparency={false}` turns it off), like every floating panel, a filled one in its own fill; an inline one,
+ * which would float as bare text, outlined) and wins. It comes and goes like every floating panel (a fade and a small move,
  * none under reduced motion).
  *
  * @example
@@ -160,6 +161,7 @@ export function Popover({
           textAlign="start"
           gap={8}
           padding={16}
+          opaqueTransparency
           role="dialog"
           {...(!named && { "aria-labelledby": triggerId })}
           {...ownProperties(look, {

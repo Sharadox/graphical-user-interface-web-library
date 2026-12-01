@@ -175,6 +175,8 @@ export function SearchField(properties: SearchFieldProperties) {
         // Index by default, the error's color while the error list shows.
         const invalid = control["aria-invalid"] === true;
         const color = invalid ? "error" : "index";
+        // While it has errors, the error color over any color passed; fixed, the passed one comes back.
+        const look = invalid ? { ...base, color: "error" } : base;
         return (
           <div ref={root} className={styles.anchor}>
             <Box
@@ -185,7 +187,7 @@ export function SearchField(properties: SearchFieldProperties) {
               state={disabled ? "disabled" : undefined}
               // A search icon only shows what the field is: in the main section, at its start.
               icon="search"
-              {...defined(base)}
+              {...defined(look)}
               {...(text !== "" &&
                 !disabled && {
                   suffix: (
@@ -199,7 +201,7 @@ export function SearchField(properties: SearchFieldProperties) {
                         state="index"
                         square
                         icon="close"
-                        {...(ownProperties(insidePartProperties(base, clearButton as PartProperties), {
+                        {...(ownProperties(insidePartProperties(look, clearButton as PartProperties), {
                           "aria-label": clearLabel,
                           "aria-controls": control.id,
                           // Pressed, it leaves the focus in the input, where the typing goes on.
@@ -247,7 +249,7 @@ export function SearchField(properties: SearchFieldProperties) {
                 // The field's look (outlined for a field without a box, the error color with an error), active on the
                 // background color's tint like every floating panel; its own win.
                 variant={floatingVariant(base)}
-                {...partProperties({ ...(invalid && { color: "error" }), ...defined(base) }, listbox)}
+                {...partProperties(defined(look), listbox)}
                 option={{ ...listbox?.option, ...option }}
                 open={listed}
                 id={listId(control.id)}

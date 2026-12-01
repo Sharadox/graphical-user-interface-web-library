@@ -73,10 +73,10 @@ test("a square icon button (outlined, index, medium, following the pointer) with
   expect(indicator.textContent).toBe("2");
   // Heard in the bell's name, never twice.
   expect(indicator.getAttribute("aria-hidden")).toBe("true");
-  // The indicator's own defaults: small, filled, brand, active, at the end of the end.
+  // The indicator's own defaults: small, filled, its host's color, active, at the end of the end.
   expect(indicator.getAttribute("data-size")).toBe("small");
   expect(indicator.getAttribute("data-variant")).toBe("filled");
-  expect(indicator.getAttribute("data-color")).toBe("brand");
+  expect(indicator.getAttribute("data-color")).toBe("inherit");
   expect(indicator.getAttribute("data-indicator-horizontal")).toBe("end");
   expect(indicator.getAttribute("data-indicator-vertical")).toBe("end");
   expect(button.getAttribute("aria-haspopup")).toBe("dialog");
@@ -136,6 +136,9 @@ test("an outlined bell's panel is outlined on the background's tint", () => {
   fireEvent.click(bell());
   expect(panel().getAttribute("data-variant")).toBe("outlined");
   expect(panel().getAttribute("data-background-color")).toBe("background");
+  // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
+  expect(panel().getAttribute("data-opaque-transparency")).toBe("");
+  expect(bell().hasAttribute("data-opaque-transparency")).toBe(false);
   cleanup();
   render(<Bell variant="inline" />);
   expect(panel().getAttribute("data-variant")).toBe("outlined");

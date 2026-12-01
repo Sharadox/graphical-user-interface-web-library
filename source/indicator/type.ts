@@ -12,6 +12,8 @@ import type { Responsive } from "@sharadox/graphical-user-interface-web-library/
 export interface IndicatorProperties extends Omit<BaseProperties, "indicator"> {
   /** A number to show (an unread count): shown up to `maximum`, then the maximum and a plus ("99+"). */
   count?: number;
+  /** Shows a count of 0 as "0"; by default an indicator with a count of 0 hides itself. */
+  showZero?: boolean;
   /** The most a count shows before it says "99+" (99 by default). */
   maximum?: number;
   /**

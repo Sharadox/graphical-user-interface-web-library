@@ -103,7 +103,8 @@ function readPaints(drawing: SVGSVGElement): Record<string, ChartGradient> {
  *
  * It builds on Box: every base property goes to the figure and wins over its defaults. Its parts, each with every base
  * property after the figure's color, color style, corner, line, size and glass: `legendBox`, `legendItem` and
- * `bubble`.
+ * `bubble` (the tip, floating with opaque transparency: its see-through alphas mirrored, unless it says
+ * `opaqueTransparency: false`).
  *
  * @example
  * <ChartFrame label="Sales" tips={tips} table={table} draw={({ width, height, item }) => ({ content, anchors })} />
@@ -306,6 +307,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
               padding={8}
               textAlign="start"
               state="active"
+              opaqueTransparency
               {...bubbleLook}
               backgroundColor={floatingBackgroundColor(bubbleLook)}
               ref={bubbleElement}

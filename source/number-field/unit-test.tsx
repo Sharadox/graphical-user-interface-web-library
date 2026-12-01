@@ -259,6 +259,8 @@ test("its container, label, hint, error and both buttons are parts, each with ev
   buildsOnBox(
     (base) => <Guests error="Too many." errorBox={base} />,
     (container) => container.querySelector('[id$="-error"]')!,
+    // Shown, the field has errors: the error color wins over any.
+    { without: ["color"] },
   );
   for (const [part, name] of [
     ["decreaseButton", "Fewer"],
@@ -315,8 +317,15 @@ test("a property passed as undefined keeps its default: an error keeps its color
 
 test("its rules show under it once a number was typed and it was left, live from then on", () => {
   checksRules(
-    (value, rules) => (
-      <NumberField label="Guests" value={value} rules={rules} decreaseLabel="Fewer" increaseLabel="More" />
+    (value, rules, color) => (
+      <NumberField
+        label="Guests"
+        value={value}
+        rules={rules}
+        decreaseLabel="Fewer"
+        increaseLabel="More"
+        color={color}
+      />
     ),
     { values: [undefined, 20, 4], right: (value) => value === undefined || value <= 12 },
   );

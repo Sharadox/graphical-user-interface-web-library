@@ -136,7 +136,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/card`                    | `Card({ title?, headingLevel?, description?, action?, children })`                                                                                                                                                                       | One thing: content on one side, its actions centered on the other                                                                                                                                                                                                                                                                                                                                                                                      |
 | `…/separator`               | `Separator({ orientation?, color?, line? })`                                                                                                                                                                                             | A horizontal (or vertical) line in the line style; a gradient color's is its gradient on whole lines                                                                                                                                                                                                                                                                                                                                                   |
 | `…/badge`                   | `Badge(box)`                                                                                                                                                                                                                             | A short label in running text                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `…/indicator`               | `Indicator({ count?, maximum?, label?, horizontal?, vertical?, …base })`, `indicatorText`                                                                                                                                                | A mark over any corner or edge of a piece: a dot, a count (99+) or short content; any box's `indicator`                                                                                                                                                                                                                                                                                                                                                |
+| `…/indicator`               | `Indicator({ count?, maximum?, showZero?, label?, horizontal?, vertical?, …base })`, `indicatorText`                                                                                                                                     | A mark over any corner or edge of a piece: a dot, a count (99+) or short content; any box's `indicator`                                                                                                                                                                                                                                                                                                                                                |
 | `…/avatar`                  | `Avatar({ name?, picture?, text?, swatch?, gradient?, icon?, label?, …base })`, `initial(name)`                                                                                                                                          | A small square showing one thing: a picture, a CSS gradient, any text (else the name's first character), an icon, children, or its color alone (`swatch`, rainbow too); with nothing, the user icon                                                                                                                                                                                                                                                    |
 | `…/image`                   | `Image({ src, alt` or `decorative, ratio?, width?, height?, fit?, position?, sizes?, fallback?, picture?, image?, …box })`                                                                                                               | A next/image picture in a frame: the corner style, a ratio, a shimmer until it loads, a fallback when it fails                                                                                                                                                                                                                                                                                                                                         |
 | `…/listbox`                 | `Listbox({ id, labelledBy, options, chosen, active, onActive, onChoose, empty? })`                                                                                                                                                       | The list a select or combobox opens: a glass panel, the chosen one checked                                                                                                                                                                                                                                                                                                                                                                             |
@@ -162,7 +162,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/code-boxes`              | `CodeBoxes({ label, digitLabel, ofLabel, name?, length?, onComplete?, …look })`                                                                                                                                                          | One field box per digit of a one-time code; typing on a filled box replaces it, Delete removes the next character like a text editor                                                                                                                                                                                                                                                                                                                   |
 | `…/navigation`              | `Navigation({ brand, label, links, actions?, menuLabel, closeLabel, collapse? })`                                                                                                                                                        | The sticky bar, edge to edge with its content in a wrapper, and a phone menu in its own box below `collapse` (960)                                                                                                                                                                                                                                                                                                                                     |
 | `…/bar-surface`             | `BAR_SURFACE`, the `glass` style mixin (`@use "bar-surface"`)                                                                                                                                                                            | The surface of what floats over the scrolling page (the bar and its menu, a sticky side menu): one source                                                                                                                                                                                                                                                                                                                                              |
-| `…/skip-link`               | `SkipLink({ label, href? })`                                                                                                                                                                                                             | The first link, to the main content, shown only to the keyboard                                                                                                                                                                                                                                                                                                                                                                                        |
+| `…/skip-link`               | `SkipLink({ label, href?, vertical?, horizontal? })`                                                                                                                                                                                     | The first link, to the main content, shown only to the keyboard                                                                                                                                                                                                                                                                                                                                                                                        |
 | `…/tabs`                    | `Tabs({ label, tabs (value, label, content, icon?), value?, defaultValue?, onChange?, …look })`                                                                                                                                          | Tab buttons over the chosen tab's panel, with the arrow keys                                                                                                                                                                                                                                                                                                                                                                                           |
 | `…/accordion`               | `Accordion({ items, multiple?, open?, defaultOpen?, onChange? })`                                                                                                                                                                        | Titles that open and close their content smoothly                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `…/date-picker`             | `DatePicker({ label, date?, time?, timeZone?, seconds?, value? (parts), onChange?, hourCycle?, minuteStep?, min?, max?, disabledDays?, standalone?, selection? ("single" \| "range"), startLabel?, endLabel?, spanDisabled?, …labels })` | A field opening a panel in its look: a calendar (months and years to jump), time columns (24h/12h switch), a zone list; `standalone` shows the panel's content by itself in the page (no field, never closing); `selection="range"` picks a start then an end (`{ start, end }`, ends filled, days between tinted, a hover preview, each end its own time; hidden `<name>` as an ISO interval, `<name>-start`, `<name>-end` and their `-date`/`-time`) |
@@ -227,7 +227,13 @@ their size.
 Each modification is a property of its own, set on any variant and any component: **`glass`** (on by default; `false`
 takes it away) blurs what is behind a box with a see-through background (an outlined or transparent box only once
 hovered or pressed: wholly transparent, nothing shows through a blur; listboxes, calendars, notifications and the bar
-glass their own backgrounds); **`glow`** is a soft light in the box's color, sized to the box, that breathes and
+glass their own backgrounds); **`opaqueTransparency`** mirrors every see-through alpha of the box's background, each
+becoming 100% less itself (the resting 15% becomes 85%, the hover and pressed ones likewise), from the configured
+alphas, so a brand's alpha configuration still drives it; it is not a variant: the variant keeps all its behavior.
+It is off on a plain box and on by default on everything that floats over the page (the bar and its phone menu, a
+dialog's and a drawer's panel and backdrop, a popover's panel, tips, menus, lists, the date picker's and the phone field's panels, the notification
+bell's panel, a chart's tip, notifications, a sticky side menu, the skip link; and the scrollbars' background);
+`opaqueTransparency={false}` turns it off; **`glow`** is a soft light in the box's color, sized to the box, that breathes and
 floats, rests at its `horizontal` and `vertical` positions (`center` and `end`: the middle of the bottom, by default)
 and glides toward the pointer while it is within `--glow-range` of the box (held to its edges), back when it leaves,
 and swells while the box is pressed. With `cursor: true` it shows only while the pointer is near, where the pointer is.
@@ -239,7 +245,8 @@ off screen (`followPointerPosition` from `@sharadox/pointer-web-library`) and ke
 dot, `{ count }` a number (shown up to its `maximum`, 99 by default, then "99+"), `{ children }` any short content.
 It sits centered on its place, any `horizontal` and `vertical` position of the interface (logical ones follow the
 reading direction; per breakpoint too), `end` and `end` by default (the bottom corner at the end of the line). It is a
-box itself: small, filled, brand and active by default, taking the host's color style, corner, line and glass, and any
+box itself: small, filled and active by default, in its host's color (`inherit`: the host's color, or the text on its
+fill, so it always shows), with a count of 0 hidden unless `showZero`, taking the host's color style, corner, line and glass, and any
 look you give it. A dot is half its size's height (8 when small). It pops in (not for reduced motion). Its drawn
 content is never heard: give it a `label` ("3 unread"), visually hidden inside the host, so a host named by its
 content announces it; a host named by `aria-label` says it there instead. A void element (`hr`, `img`) holds none, and
@@ -335,8 +342,9 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
 - **`color="inherit"`** follows the parent's color (inside a filled parent: its text color, so it shows); with no
   color set a piece is index, as always.
 - **What floats** (the bar, dialogs, notifications, tips' bubbles, the date picker's panel, lists) is active, in its
-  piece's variant and color, on the `background` color's 15% tint when outlined or transparent
-  (`backgroundColor="background"`, or the one passed; `floatingBackgroundColor`). A filled one always fills in its own
+  piece's variant and color, on the `background` color's tint when outlined or transparent
+  (`backgroundColor="background"`, or the one passed; `floatingBackgroundColor`), with opaque transparency (its 15%
+  mirrored to 85%; `opaqueTransparency={false}` turns it off). A filled one always fills in its own
   color, in its color style, ignoring any `backgroundColor` passed (a filled dialog given `backgroundColor="background"`
   is never black). A field with an error opens its panel in the error color (an inline piece opens an outlined panel); the bar
   is above every floating panel (it lives in the top layer and is raised again after each), a modal dialog above it.
@@ -353,24 +361,29 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   `aria-haspopup="dialog"`, `aria-expanded` and, while open, `aria-controls`; the panel is a `dialog` named by the
   trigger (or its own `aria-label`). Non-modal by default (the focus leaving closes it); `modal` keeps the focus
   inside (Tab goes around, `aria-modal`). Its panel: outlined, index, active, padded 16, a column 8 apart, at most 400
-  wide.
+  wide, with opaque transparency like every floating panel (`opaqueTransparency={false}` turns it off).
 - **Drawers** (`Drawer`) are dialogs at an edge (the same `Modal`): `edge` `end` by default, `start` (both following
   the text's direction), `left`, `right`, `top` or `bottom`; as long as that edge, reaching `extent` from it (`small`
   320, `medium` 400, `large` 560, `full`), never more than the screen; the corners against the edge are square. They
   slide in from their edge and back out (none under reduced motion), over a dialog's backdrop.
 - **Dialogs** lock the page's scroll while open (`…/scroll-lock`, `useScrollLock`, counted, keeping the scrollbar's
   room), take their color down to their index-colored children (`data-index-inherits`), write running text in
-  middleground when index, sit over a backdrop like the bar's (the background's 15% tint and the glass blur) and leave
-  as they came (only the panel and backdrop fade). The phone menu is part of the bar's own box: one surface (one
-  background, one glass), its row fixed at the top, the menu under it parted by the bar's line, the only part that
-  scrolls; padded 16 above and a side. The bar's surface (`…/bar-surface`: `BAR_SURFACE` and the `glass` mixin) is
+  middleground when index, sit over a backdrop like the bar's (the background's tint, mirrored to 85% with the panel's
+  opaque transparency, and the glass blur) and leave as they came (only the panel and backdrop fade). The phone menu
+  is part of the bar's own box: one surface (one background, one glass), its row fixed at the top, the menu under it
+  parted by the bar's line, only as tall as its items (the page shows below a short one; a tap on it closes the menu),
+  scrolling only when they don't fit; padded 16 on every side. A link of the bar to the page already shown (the brand
+  on the home page) scrolls smoothly to the top (at once under reduced motion), the keyboard going on from the page's
+  start (its skip link, else its body). The bar's surface (`…/bar-surface`: `BAR_SURFACE` and the `glass` mixin) is
   also a sticky side menu's, from the same source.
 - **Scrollbars:** the page always shows its scrollbar (its line and up/down buttons), even with nothing to scroll (the
-  line is the scrollbar's own edge, always drawn), the thumb 4px from the line and the edge. Brand, outlined and
-  enabled by default (`defineInterface({ defaultScrollbar: { color, variant, state } })`): the line and the thumb's
-  outline in the color's border color; the thumb turns filled (the color's fill) when hovered and while grabbed (only
-  the thumb); `filled` fills it at rest, `transparent` shows it only then; states `hover`, `active` and `loading` keep
-  it filled, `disabled` fades everything and never turns it.
+  line is the scrollbar's own edge, always drawn), the thumb 4px from the line and the edge. Its background is a
+  floating piece's: the `background` color's pressed tint with opaque transparency (85%), glassed where the browser
+  can. The thumb is brand, transparent and active by default (`defineInterface({ defaultScrollbar: { color, variant,
+state } })`: the color's pressed tint), and turns filled (the color's fill) when hovered and while grabbed (only the
+  thumb); `filled` fills it at rest, `outlined` draws its outline; the state picks its tint (none `index` or
+  `enabled`, the hover tint `hover`, the pressed one `active` and `loading`); `disabled` fades everything and never
+  turns it. The line and the triangles are in the color's border color (its fill when filled).
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.
@@ -465,7 +478,9 @@ outlined in index by default. A disabled link loses its address.
 <SkipLink label="Skip to the Content" /> // first in the body; <main id="main">
 ```
 
-The skip link goes straight to the main content and shows only when the keyboard reaches it.
+The skip link goes straight to the main content and shows only when the keyboard reaches it: filled, brand and medium
+by default, 16 pixels from the page's edges at its `vertical` and `horizontal` position (`start`, `center` or `end`
+each, logical; the top start corner by default).
 
 ### Form controls
 
@@ -497,7 +512,10 @@ same.
 
 **Errors.** Every field built on `Field` (text, number, phone, search and tag fields, selects, comboboxes, date
 pickers) lists what is wrong under it: a `ul` in the error color, one item per problem, describing the control
-(`aria-describedby`) and marking it invalid (`aria-invalid`, the field box in the error color). It holds the `error`
+(`aria-describedby`) and marking it invalid (`aria-invalid`). While it has errors the whole field (its box, label,
+hint and list) is in the error color, over any color passed, which comes back once fixed; the list's changes are
+announced politely (a visually hidden `aria-live` region) once typing settles, about a second after the last change,
+only when its words changed. It holds the `error`
 passed (it always shows, first), then the message of every `rules` entry (`{ test: (value) => boolean, message }`,
 `test` true when the value passes) the field's value breaks: a text, a number (or `undefined`), the E.164 number, the
 tags, the chosen value, the date's parts. Nothing shows while a field is only focused and left empty: the rules are
@@ -710,8 +728,8 @@ footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (it
   `lastLabel` (their names, needed while they show), `pageLabel?(page)`, `siblings` (1), `boundaries` (1), `compact`:
   `phone` (below 640 pixels, the default) | `always` | `never` (previous, `status?(page, count)` (`3 / 10`), next),
   `orientation`. The current page is active and `aria-current="page"` (on a fill, where being active looks the same,
-  also underlined); previous, next, first and last are disabled at the ends; first and last show `chevron-first` and
-  `chevron-last` (a quarter turn in a column: first up, last down).
+  also underlined); previous, next, first and last are disabled at the ends; first and last show `chevron-double-left`
+  and `chevron-double-right` (`chevron-double-up` and `chevron-double-down` in a column).
   `paginationRange(page, count, { siblings, boundaries })` gives the pages shown (`number | "ellipsis"`).
 - **`EmptyState`** (`…/empty-state`): `title` (a heading, `headingLevel` 2), `text`, `actions`, `illustration` (or
   the `icon`, drawn large); a centered outlined column, padding 32, gap 16.
@@ -827,7 +845,7 @@ uploading.
   it has none). Give the sections a `scroll-margin-top` that clears the bar.
 - **NotificationBell:** a square icon button like any other (outlined, index, medium, following the pointer, any look;
   active while open; not square with a prefix or a suffix). While any is unread, its `indicator` holds the count (99+)
-  over its corner (an `Indicator`: small, filled, brand, active, at the end of the end; its `indicator` part takes any
+  over its corner (an `Indicator`: small, filled, in the bell's color, active, at the end of the end; its `indicator` part takes any
   place, maximum and look); the bell's name says the count, so the drawn one isn't heard. Its panel is a non-modal `dialog` in the top layer below it, at its end, 16 clear of the screen's edge, in the
   bell's variant (outlined for an inline one), active, on the background's tint; it takes the focus as it opens.
   Escape closes it and gives the focus back to the bell; a press outside or the focus leaving both closes it. When an

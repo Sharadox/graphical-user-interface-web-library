@@ -14,8 +14,9 @@ import styles from "./index.module.scss";
  * corners against its edge are square; its open side follows the corner style.
  *
  * It builds on Box: every base property reaches its panel (outlined, index and active by default, on the `background`
- * color's see-through tint like every floating panel, a filled one in its own fill; a column padded 24) and wins. Its
- * parts, `header` (the title and the close button) and `closeButton` (transparent by default), take the panel's color
+ * color's see-through tint with opaque transparency, its alphas mirrored, on its panel and its backdrop alike
+ * (`opaqueTransparency={false}` turns it off for both), like every floating panel, a filled one in its own fill; a
+ * column padded 24) and wins. Its parts, `header` (the title and the close button) and `closeButton` (transparent by default), take the panel's color
  * (the text on its fill when filled), color style, corner, line, size and glass, then their own.
  *
  * @example

@@ -64,7 +64,7 @@ interface PaginationBaseProperties extends Omit<BaseProperties, "onChange">, Pag
 
 /** First and last buttons, shown (the default): each needs its name. */
 interface WithFirstAndLast {
-  /** Buttons to the first and the last page (a chevron to a line): shown by default, `false` takes them away. */
+  /** Buttons to the first and the last page (a double chevron): shown by default, `false` takes them away. */
   firstAndLast?: true;
   /** The first page button's name. */
   firstLabel: string;

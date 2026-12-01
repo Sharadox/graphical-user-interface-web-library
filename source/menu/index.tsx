@@ -225,6 +225,7 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
       align="stretch"
       padding={4}
       gap={4}
+      opaqueTransparency
       {...ownProperties(shared.panel, {
         id,
         role: "menu",
@@ -264,7 +265,7 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
  * It builds on Box: every base property reaches its button (outlined, index, with a chevron after its content unless
  * square; active while open) and wins. Its parts take the button's color, color style, corner, line, size and glass,
  * then their own: `panel` (the menu and every submenu: the button's variant, outlined for an inline one, active, on
- * the `background` color's tint like every floating panel), `item` (transparent buttons or links; on a filled menu,
+ * the `background` color's tint with opaque transparency, its alphas mirrored, like every floating panel), `item` (transparent buttons or links; on a filled menu,
  * the text on its fill), `groupLabel` and `separator`.
  *
  * @example

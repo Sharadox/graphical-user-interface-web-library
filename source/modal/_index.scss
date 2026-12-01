@@ -1,11 +1,19 @@
 // What every modal (a dialog, a drawer) shares in its style sheet.
 
-// Its backdrop: the navigation bar's background, the page's background color's see-through tint, glassed.
+// Its backdrop: the navigation bar's background, the page's background color's see-through tint (its alpha mirrored
+// while opaque), glassed.
 @mixin backdrop {
   &::backdrop {
     background: var(--background-transparent-active-color);
     -webkit-backdrop-filter: blur(var(--glass-blur));
     backdrop-filter: blur(var(--glass-blur));
+  }
+
+  // Opaque transparency (on by default, with its panel's): its see-through alpha mirrored, 15% becoming 85%.
+  &[data-opaque-transparency]::backdrop {
+    background: rgb(
+      var(--background-background-color-rgb) / calc(100% - var(--background-transparent-active-color-rgb-alpha))
+    );
   }
 }
 

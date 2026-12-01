@@ -193,6 +193,7 @@ function NotificationItem({
       justify="start"
       textAlign="start"
       padding={8}
+      opaqueTransparency
       {...ownProperties(base, {
         // A background color passed tints it, unless it is filled: then its fill is its own color's.
         backgroundColor: floatingBackgroundColor({
@@ -234,7 +235,7 @@ function NotificationItem({
  * Shows a notification after every action, at the end of the top (the right, 16 below the site's bar) or anywhere
  * along each axis (`horizontal`, `vertical`), 16 from the page's edges: it goes after a few seconds, or when closed.
  * Each is an outlined card in its color, any of the interface's (`notify("Saved.", "success")`, `"red"`, `"brand"`…;
- * index when none is given), active on the `background` color's see-through tint like every floating piece.
+ * index when none is given), active on the `background` color's see-through tint with opaque transparency (its alphas mirrored: 15% becomes 85%; `opaqueTransparency={false}` turns it off) like every floating piece.
  * The role colors show their icon (`success`, `information`, `warn`, `error`); any other color, and none, shows none.
  * At most five at once in each stack, whatever their colors and providers (a sixth sends the oldest away), 8 apart, by
  * time: a new one comes first at the top and the center, pushing the others down, and last at the bottom, pushing them

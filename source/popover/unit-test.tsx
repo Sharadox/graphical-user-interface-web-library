@@ -298,3 +298,12 @@ test("Escape on its trigger closes it too; closed, Escape there does nothing", (
   press("Enter");
   expect(change.mock.calls).toEqual([[false]]);
 });
+
+test("opaque transparency, on by default on its panel like every floating panel, turns off when passed false", () => {
+  const { rerender } = render(draw({ defaultOpen: true }));
+  expect(panel().getAttribute("data-opaque-transparency")).toBe("");
+  // Its trigger never takes it.
+  expect(trigger().hasAttribute("data-opaque-transparency")).toBe(false);
+  rerender(draw({ defaultOpen: true, opaqueTransparency: false }));
+  expect(panel().hasAttribute("data-opaque-transparency")).toBe(false);
+});

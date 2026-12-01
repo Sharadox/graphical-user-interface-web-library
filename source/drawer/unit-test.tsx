@@ -141,3 +141,16 @@ test("the corners against its edge are square: only its open side follows the co
     /\[data-edge=top\] > \.panel[^{]*\{[^}]*border-top-left-radius: 0;[^}]*border-top-right-radius: 0;/,
   );
 });
+
+test("opaque transparency, on by default on its panel and its backdrop like every floating piece, turns off for both when passed false", () => {
+  const { rerender } = render(draw());
+  expect(document.querySelector("dialog")!.getAttribute("data-opaque-transparency")).toBe("");
+  expect(document.querySelector("dialog > *")!.getAttribute("data-opaque-transparency")).toBe("");
+  rerender(draw({ opaqueTransparency: false }));
+  expect(document.querySelector("dialog")!.hasAttribute("data-opaque-transparency")).toBe(false);
+  expect(document.querySelector("dialog > *")!.hasAttribute("data-opaque-transparency")).toBe(false);
+  // The backdrop: a dialog's, its alpha mirrored while opaque.
+  expect(sheet()).toMatch(
+    /:where\(\.drawer\)\[data-opaque-transparency\]::backdrop \{\s*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\)\);/,
+  );
+});

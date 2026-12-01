@@ -79,7 +79,7 @@ const numberOf = (country: FlagCountry | undefined, text: string) =>
  * its country button); every `aria-*` goes to the input. Its parts, each with every base property after the field
  * box's color, color style, corner, line, size and glass: `container`, `labelBox`, `hintBox`, `errorBox`,
  * `countryButton` (transparent with no background, index, in the index state; the error's color with an error; on a
- * filled field the text on its fill), `countryPanel` (the field box's variant, active on the background color's tint
+ * filled field the text on its fill), `countryPanel` (the field box's variant, active on the background color's tint with opaque transparency
  * like every floating panel) and `countryCombobox`.
  *
  * @example
@@ -208,10 +208,12 @@ export function PhoneField(properties: PhoneFieldProperties) {
         // Index by default, the error's color while the error list shows.
         const invalid = control["aria-invalid"] === true;
         const color = invalid ? "error" : "index";
-        const panelProperties = partProperties(
-          { ...(invalid && { color: "error" }), ...defined(base) },
-          { variant: floatingVariant(base), ...defined(countryPanel ?? {}) },
-        );
+        // While it has errors, the error color over any color passed; fixed, the passed one comes back.
+        const look = invalid ? { ...base, color: "error" } : base;
+        const panelProperties = partProperties(defined(look), {
+          variant: floatingVariant(base),
+          ...defined(countryPanel ?? {}),
+        });
         // Inside a filled panel, its search takes the text on the fill.
         const inside: PartProperties = isFilled(panelProperties.variant)
           ? { ...panelProperties, color: "inherit" }
@@ -225,7 +227,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
               color={color}
               size="medium"
               state={disabled ? "disabled" : undefined}
-              {...defined(base)}
+              {...defined(look)}
               prefix={
                 <Button
                   variant="transparent"
@@ -234,7 +236,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
                   size="medium"
                   state="index"
                   gap={4}
-                  {...(ownProperties(insidePartProperties(base, countryButton as PartProperties), {
+                  {...(ownProperties(insidePartProperties(look, countryButton as PartProperties), {
                     ref: button,
                     disabled: Boolean(disabled || countryButton?.disabled),
                     // Without a country, it is just the country button: a phone where the flag goes, no code.
@@ -287,6 +289,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
                 direction="top-to-bottom"
                 align="stretch"
                 padding={12}
+                opaqueTransparency
                 ref={panel}
                 {...ownProperties(panelProperties, {
                   role: "dialog",

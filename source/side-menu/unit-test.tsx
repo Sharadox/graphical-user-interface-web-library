@@ -83,7 +83,12 @@ test("a nav with a list of links to the page's sections, the first marked as rea
   // Sticky, it floats over the page as it scrolls: transparent, on exactly the bar's surface (one source for both).
   expect(nav.getAttribute("data-variant")).toBe("transparent");
   for (const [name, value] of Object.entries(BAR_SURFACE))
-    expect(nav.getAttribute(`data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`)).toBe(value);
+    expect(nav.getAttribute(`data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`)).toBe(
+      value === true ? "" : value,
+    );
+  // Opaque: the bar's surface's see-through alphas mirrored; its links keep their own.
+  expect(nav.getAttribute("data-opaque-transparency")).toBe("");
+  expect(link("Name").hasAttribute("data-opaque-transparency")).toBe(false);
   expect(link("Name").getAttribute("href")).toBe("#name");
   expect(link("Name").querySelector("svg")).not.toBeNull();
   expect(link("Name").getAttribute("aria-current")).toBe("location");
@@ -297,4 +302,9 @@ test("it is active by default, like the bar (its surface is the bar's), without 
     own.getAttribute("data-background-color"),
     own.getAttribute("data-background"),
   ]).toEqual(["enabled", "red", "none"]);
+});
+
+test("opaque transparency, on by default while it floats, turns off when passed false", () => {
+  render(<SideMenu label="On This Page" items={ITEMS} opaqueTransparency={false} />);
+  expect(screen.getByRole("navigation").hasAttribute("data-opaque-transparency")).toBe(false);
 });

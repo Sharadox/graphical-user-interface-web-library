@@ -240,6 +240,10 @@ test("the list is active by default, in the background color's see-through tint 
   expect(list.getAttribute("data-background")).toBeNull();
   expect(list.getAttribute("data-background-color")).toBe("background");
   expect(list.hasAttribute("data-pressable")).toBe(false);
+  // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
+  expect(list.getAttribute("data-opaque-transparency")).toBe("");
+  // Its options keep their own.
+  expect(screen.getAllByRole("option")[0]!.hasAttribute("data-opaque-transparency")).toBe(false);
   rerender(<Listbox {...LIST} state="index" background="none" backgroundColor="red" />);
   expect(list.getAttribute("data-state")).toBe("index");
   expect(list.getAttribute("data-background")).toBe("none");
@@ -408,4 +412,9 @@ test("an option can show more than its words (a flag beside a name): its content
   const [first, second] = screen.getAllByRole("option");
   expect(first!.querySelector("[data-flag]")!.textContent).toBe("PT Portugal");
   expect(second!.textContent).toBe("Alpha");
+});
+
+test("opaque transparency off when passed false", () => {
+  render(<Listbox {...LIST} opaqueTransparency={false} />);
+  expect(screen.getByRole("listbox").hasAttribute("data-opaque-transparency")).toBe(false);
 });

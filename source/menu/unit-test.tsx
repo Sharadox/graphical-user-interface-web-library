@@ -62,6 +62,17 @@ test("a menu button: it says it opens a menu, closed at first; a press opens the
   expect(menu.getAttribute("data-background-color")).toBe("background");
 });
 
+test("its panel floats with opaque transparency by default; false on the panel turns it off", () => {
+  render(draw({}));
+  fireEvent.click(trigger());
+  expect(screen.getByRole("menu").getAttribute("data-opaque-transparency")).toBe("");
+  expect(trigger().hasAttribute("data-opaque-transparency")).toBe(false);
+  cleanup();
+  render(draw({ panel: { opaqueTransparency: false } }));
+  fireEvent.click(trigger());
+  expect(screen.getByRole("menu").hasAttribute("data-opaque-transparency")).toBe(false);
+});
+
 test("its items: actions, links, separators, labelled groups of checkable items, disabled ones, icons, a destructive one", () => {
   render(draw());
   fireEvent.click(trigger());
