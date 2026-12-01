@@ -15,7 +15,7 @@
   filled brand medium, placeable, 16px from the edges. A bar link to the current page scrolls to the top. The phone
   menu is only as tall as its items. Code lines are 1.75 high. The indicator follows its host's color and hides at 0
   (`showZero`). A field with errors takes the error color over a passed one, and its list is announced once typing
-  settles. Pagination's first and last use double chevrons.
+  settles. Pagination's first and last use double chevrons. Fixes: the drawer's dialog carries its style sheet's class.
 - Refinements. An `Indicator` any box carries (Box's `indicator`: a dot, a count with `maximum` (99+) or short
   content, at any vertical and horizontal position, end and end by default; filled brand active small by default). The
   `NotificationBell` is a plain icon button (outlined, index, medium) showing its unread count in an indicator (its

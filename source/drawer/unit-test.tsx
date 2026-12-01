@@ -97,7 +97,7 @@ const sheet = () =>
 
 test("its style: flush with its edge, as long as the screen, its extent across, at most the screen", () => {
   const css = sheet();
-  expect(css).toMatch(/\.drawer\) \{[^}]*position: fixed;[^}]*margin: 0;/);
+  expect(css).toMatch(/\.dialog\) \{[^}]*position: fixed;[^}]*margin: 0;/);
   expect(css).toMatch(/--drawer-extent: 400px/);
   for (const [extent, value] of [
     ["small", "320px"],
@@ -120,7 +120,7 @@ test("its style: flush with its edge, as long as the screen, its extent across, 
 
 test("its backdrop is a dialog's; it slides in from its edge and back out, with no movement under reduced motion", () => {
   const css = sheet();
-  expect(css).toMatch(/\.drawer\)::backdrop \{[^}]*background: var\(--background-transparent-active-color\);/);
+  expect(css).toMatch(/\.dialog\)::backdrop \{[^}]*background: var\(--background-transparent-active-color\);/);
   const moving = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
   expect(moving).toMatch(/\[open\] \{\s*animation: slide var\(--duration\) var\(--easing\)/);
   expect(moving).toMatch(
@@ -151,6 +151,16 @@ test("opaque transparency, on by default on its panel and its backdrop like ever
   expect(document.querySelector("dialog > *")!.hasAttribute("data-opaque-transparency")).toBe(false);
   // The backdrop: a dialog's, its alpha mirrored while opaque.
   expect(sheet()).toMatch(
-    /:where\(\.drawer\)\[data-opaque-transparency\]::backdrop \{\s*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\)\);/,
+    /:where\(\.dialog\)\[data-opaque-transparency\]::backdrop \{\s*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\)\);/,
   );
+});
+
+test("its dialog carries the class its style sheet styles, so its edge, extent and slide apply", () => {
+  const { container } = render(draw());
+  const dialog = container.querySelector("dialog")!;
+  expect(dialog.className).not.toBe("");
+  const sheet = compile(join(process.cwd(), "source/drawer/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  for (const name of dialog.className.split(" ")) expect(sheet).toContain(`.${name}`);
 });
