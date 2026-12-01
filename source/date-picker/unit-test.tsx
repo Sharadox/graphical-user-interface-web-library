@@ -934,6 +934,8 @@ test("the panel's own properties win over its button's look", () => {
   expect(panel.getAttribute("data-background")).toBe("index");
   // Outlined, it sits on the background color's see-through tint.
   expect(panel.getAttribute("data-background-color")).toBe("background");
+  // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
+  expect(panel.getAttribute("data-opaque-transparency")).toBe("");
   expect(screen.getByRole("button", { name: "Next month" }).getAttribute("data-color")).toBe("blue");
 });
 
@@ -1055,7 +1057,8 @@ test("disabled, an error and any look", () => {
   expect(field().disabled).toBe(true);
   expect(field().getAttribute("aria-invalid")).toBe("true");
   const box = fieldBox();
-  expect(box.getAttribute("data-color")).toBe("blue");
+  // With an error, the error color over the one passed.
+  expect(box.getAttribute("data-color")).toBe("error");
   // A state passed wins over disabled's.
   expect(box.getAttribute("data-state")).toBe("hover");
 });
@@ -1076,10 +1079,14 @@ test("an error alone turns it to the error color", () => {
   expect(gone(screen.queryByRole("dialog"))).toBe(true);
 });
 
-test("its panel takes a color given over the error's, but an invalid entry's error color over any", () => {
-  render(<DatePicker label="Visit" locale="pt-PT" error="Pick a day." color="blue" {...WORDS} />);
+test("its panel takes the error color over a color given while there is an error; the color given once fixed", () => {
+  const { rerender } = render(<DatePicker label="Visit" locale="pt-PT" color="blue" {...WORDS} />);
   open();
   expect(screen.getByRole("dialog").getAttribute("data-color")).toBe("blue");
+  key("Escape");
+  rerender(<DatePicker label="Visit" locale="pt-PT" error="Pick a day." color="blue" {...WORDS} />);
+  open();
+  expect(screen.getByRole("dialog").getAttribute("data-color")).toBe("error");
   key("Escape");
   type("31/02/2026");
   fireEvent.blur(field());
@@ -1596,8 +1603,8 @@ test("standalone, it builds on Box: every base property reaches its box and wins
 
 test("its rules check its parts once a date was chosen and it was left, live from then on", () => {
   checksRules<DateTimeParts>(
-    (value, rules) => (
-      <DatePicker label="Visit" locale="en" value={value} rules={rules} onChange={() => {}} {...WORDS} />
+    (value, rules, color) => (
+      <DatePicker label="Visit" locale="en" value={value} rules={rules} onChange={() => {}} color={color} {...WORDS} />
     ),
     { values: [{}, { year: 2026, month: 2, day: 14 }, FEBRUARY_10], right: (value) => value.day !== 14 },
   );

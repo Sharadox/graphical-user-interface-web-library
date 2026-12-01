@@ -297,6 +297,8 @@ test("it builds on Box: its field box, container, label, hint, error, tags and r
   buildsOnBox(
     (base) => <TagInput label="Tags" error="Wrong." errorBox={base} />,
     (container) => container.querySelector('[id$="-error"]')!,
+    // Shown, the field has errors: the error color wins over any.
+    { without: ["color"] },
   );
   buildsOnBox(
     (base) => <TagInput label="Tags" defaultValue={["a"]} tagBox={base} />,
@@ -352,7 +354,7 @@ test("a press on the field box but on a tag goes to the input; other keys on a t
 
 test("its rules check its tags once one was added and it was left, live from then on", () => {
   checksRules<readonly string[]>(
-    (value, rules) => <TagInput label="Tags" value={value} rules={rules} onChange={() => {}} />,
+    (value, rules, color) => <TagInput label="Tags" value={value} rules={rules} onChange={() => {}} color={color} />,
     {
       values: [[], ["faro"], ["faro", "lagos"]],
       right: (value) => value.length !== 1,

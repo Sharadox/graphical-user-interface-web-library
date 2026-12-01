@@ -47,6 +47,8 @@ test("shows each notification in the region, then lets it go after its time", ()
   expect(screen.getByRole("status").getAttribute("data-state")).toBe("active");
   expect(screen.getByRole("status").getAttribute("data-background")).toBeNull();
   expect(screen.getByRole("status").getAttribute("data-background-color")).toBe("background");
+  // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
+  expect(screen.getByRole("status").getAttribute("data-opaque-transparency")).toBe("");
   fireEvent.click(screen.getByText("warn"));
   expect(screen.getAllByRole("status")[1]!.getAttribute("data-color")).toBe("warn");
   act(() => void vi.advanceTimersByTime(1000));

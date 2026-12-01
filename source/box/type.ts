@@ -49,6 +49,14 @@ export interface BoxModifications {
    */
   glass?: boolean;
   /**
+   * Mirrors every see-through alpha of the piece's background: each becomes 100% less itself (the resting 15% becomes
+   * 85%, hovered and pressed alike), from the configured alphas, so a brand's alpha configuration still drives it. Not
+   * a variant: the variant keeps all its behavior, only the see-through alphas it uses turn. Off on a plain box, on by
+   * default on everything that floats over the page (the navigation bar and its phone menu, dialogs, tips, menus,
+   * lists, panels, notifications, a sticky side menu); `false` turns it off.
+   */
+  opaqueTransparency?: boolean;
+  /**
    * A soft light in the piece's color that breathes, floats, moves toward the pointer and swells while pressed:
    * `glow` alone with every default, or its own settings.
    */
@@ -107,7 +115,7 @@ export interface Sections {
    * A little mark over a corner or an edge of the box (an unread count, an online dot): `indicator` alone is a dot at
    * the end of the end; its own settings place it anywhere and give it a count, content, a label for screen readers
    * and any look (see `Indicator`). It takes the box's color style, corner, line and glass, then its own defaults
-   * (small, filled, brand, active) and settings. `false` draws none; a void element (an `hr`, an `img`) holds none.
+   * (small, filled, active, in the box's color: `inherit`) and settings; a count of 0 hides it unless `showZero`. `false` draws none; a void element (an `hr`, an `img`) holds none.
    */
   indicator?: boolean | IndicatorProperties;
 }

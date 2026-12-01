@@ -22,7 +22,7 @@ import styles from "./index.module.scss";
  * its defaults (outlined, index or the error color, its content spaced between: the choice, then the chevron). Its parts: `listbox`, the options list's own
  * properties (a `Listbox`), and `option`, every option's; each takes the look of the box it sits in first: the list its
  * field's variant too (a filled red select opens a filled red list; an inline one, or a transparent one with no
- * background, an outlined list), active on the background color's see-through tint like every floating panel, and in the error color while there is an error. The field box
+ * background, an outlined list), active on the background color's see-through tint with opaque transparency (its alphas mirrored: 15% becomes 85%; `opaqueTransparency={false}` turns it off) like every floating panel, and in the error color while there is an error. The field box
  * looks pressed (`active`) while its list is open.
  *
  * @example
@@ -126,6 +126,8 @@ export function Select(properties: SelectProperties) {
       {(control) => {
         // Index by default, the error's color while the error list shows.
         const invalid = control["aria-invalid"] === true;
+        // While it has errors, the error color over any color passed; fixed, the passed one comes back.
+        const look = invalid ? { ...base, color: "error" } : base;
         return (
           <div ref={root} className={styles.anchor}>
             {name && <input type="hidden" name={name} value={chosen} />}
@@ -138,7 +140,7 @@ export function Select(properties: SelectProperties) {
               state={disabled ? "disabled" : open ? "active" : undefined}
               // Its chevron only shows what it does, so it sits in the content, at the end.
               justify="space-between"
-              {...defined(base)}
+              {...defined(look)}
               className={classNames(styles.field, className)}
             >
               <button
@@ -164,7 +166,7 @@ export function Select(properties: SelectProperties) {
             <Listbox
               // Its field's look (variant, color, corner, line, size, glass; outlined for a field without a box, the error color with an error), active on the background color's tint like every floating panel; its own win.
               variant={floatingVariant(base)}
-              {...partProperties({ ...(invalid && { color: "error" }), ...defined(base) }, listbox)}
+              {...partProperties(defined(look), listbox)}
               option={{ ...listbox?.option, ...option }}
               open={open}
               id={`${control.id}-list`}

@@ -22,3 +22,8 @@
   padding: 0;
   list-style: none;
 }
+
+// The polite live region that announces the error list's changes: heard, never seen.
+:where(.announcement) {
+  @include visually-hidden.visually-hidden;
+}

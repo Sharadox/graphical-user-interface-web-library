@@ -201,6 +201,17 @@ const BACKING_DEFAULTS: Declarations = [
 ];
 
 /**
+ * Opaque transparency (`data-opaque-transparency`, what floats over the page): every see-through alpha of the box's
+ * background mirrored, 100% less itself (15% becomes 85%, hovered and pressed too), from the box's own alphas, so a
+ * brand's (or a piece's) alpha configuration still drives it. The variant keeps the rest of its look; a box inside
+ * derives its own again.
+ */
+const OPAQUE_TRANSPARENCY: Declarations = ["", "hover-", "active-"].map(
+  (state) =>
+    `--backing-transparent-${state}color-rgb-alpha:calc(100% - var(--current-transparent-${state}color-rgb-alpha))`,
+);
+
+/**
  * A background color given (`data-background-color`): the background takes that color's sources (an inheriting one
  * what its parent handed down, passed on as it is) and, at rest, that color's see-through tint.
  */
@@ -229,24 +240,40 @@ const SCROLLBAR_THICKNESS = "calc(var(--scale-16) + var(--line-thickness))";
 /** What parts the thumb from the line on its inner edge: the 4px gap and the line's room. */
 const SCROLLBAR_THUMB_GAP = "calc(var(--scale-4) + var(--line-thickness))";
 
-/** A thumb's look in a variant: its background and its outline (an inset shadow inside its see-through gap). */
-const thumbLook = (variant: string, fill: string, outline: string): Declarations => [
-  `background-color:${variant === "filled" ? fill : "transparent"}`,
+/** A thumb's look: its background (its fill when filled, else its state's tint) and its outline when outlined. */
+const thumbLook = (variant: string, fill: string, tint: string, outline: string): Declarations => [
+  `background-color:${variant === "filled" ? fill : tint}`,
   `box-shadow:${variant === "outlined" ? `inset 0 0 0 var(--line-thickness) ${outline}` : "none"}`,
 ];
 
+/** Each state's tint on a thumb that isn't filled: none at rest, the color's see-through hover or pressed tint. */
+const THUMB_TINTS: Readonly<Record<string, string | undefined>> = {
+  hover: "transparent-hover",
+  active: "transparent-active",
+  loading: "transparent-active",
+};
+
+/**
+ * The scrollbars' background: a floating piece's, the `background` color's pressed tint with opaque transparency (its
+ * alpha mirrored: 15% becomes 85%).
+ */
+const SCROLLBAR_TRACK =
+  "rgb(var(--background-background-color-rgb) / calc(100% - var(--background-transparent-active-color-rgb-alpha)))";
+
 /**
  * The page's scrollbars and every scrolling box's, in one place, in the configuration's look (`defaultScrollbar`:
- * brand, outlined, enabled by default), in each scope's color style: no background; a straight line on the scrollbar's
- * inner edge in the color's border color (a line parts, it is never curved); the thumb in the variant (outlined: its
- * outline, no background; filled: the color's fill; transparent: nothing until hovered), with the interface's corners
- * (it is an outline), turning filled when hovered and while grabbed (only the thumb; the track stays); set states
- * stay (`hover`, `active` and `loading` filled, `disabled` faded and still). The page always shows its scrollbar (its
- * line too), even with nothing to scroll: the line is the scrollbar's own edge, which is always drawn, not its
- * track's, which isn't when there is nothing to scroll. Chromium and Safari draw the WebKit scrollbar (which the
- * standard properties would switch off in Chromium): the thumb 4px from the line, the page's edge and the buttons, and
- * a button at each end with a small triangle in the thumb's color, the line running past it. The others take the
- * standard properties (thin, the thumb's color), which draw no buttons, line or gaps.
+ * brand, transparent, active by default), in each scope's color style. Its background is a floating piece's: the
+ * `background` color's pressed tint with opaque transparency (85%), glassed where the browser can; a straight line on
+ * the scrollbar's inner edge in the color's border color (a line parts, it is never curved); the thumb in the variant
+ * and state (filled: the color's fill; outlined: its outline; outlined and transparent on their state's tint: none at
+ * rest, the see-through hover tint hovered, the pressed one active or loading), with the interface's corners (it is an
+ * outline), turning filled when hovered and while grabbed (only the thumb; the track stays); disabled, faded and
+ * still. The page always shows its scrollbar (its line too), even with nothing to scroll: the line is the scrollbar's
+ * own edge, which is always drawn, not its track's, which isn't when there is nothing to scroll. Chromium and Safari
+ * draw the WebKit scrollbar (which the standard properties would switch off in Chromium): the thumb 4px from the
+ * line, the page's edge and the buttons, and a button at each end with a small triangle (in the fill when filled,
+ * else in the border color), the line running past it. The others take the standard properties (thin, the thumb's
+ * color on the background), which draw no buttons, line or gaps.
  */
 function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defaultScrollbar"]): string[] {
   const disabled = state === "disabled";
@@ -254,25 +281,30 @@ function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defau
     disabled ? `color-mix(in srgb, ${value} var(--disabled-opacity), transparent)` : value;
   const fill = paint(`var(--${color}-background-color)`);
   const border = paint(`var(--${color}-border-color)`);
-  const resting = ["hover", "active", "loading"].includes(state) ? "filled" : variant;
-  // The thumb's own color, for the standard properties and the triangles: its fill when filled, else its outline's.
-  const thumb = resting === "filled" ? fill : border;
+  const tintName = THUMB_TINTS[state];
+  const tint = tintName ? `var(--${color}-${tintName}-color)` : "transparent";
+  // The triangles' color: the fill when filled, else the border's.
+  const mark = variant === "filled" ? fill : border;
+  // The thumb's own color, for the standard properties: its fill, its tint, or its outline's.
+  const thumb = variant === "filled" ? fill : tintName ? tint : border;
   const line = `var(--line-thickness) var(--line-style) ${border}`;
   return [
-    `@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:${thumb} transparent}}`,
+    `@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:${thumb} ${SCROLLBAR_TRACK}}}`,
     // At no weight: a scroll lock's `overflow` wins.
     block(":where(html)", ["overflow-y:scroll"]),
     block("::-webkit-scrollbar", [
       `width:${SCROLLBAR_THICKNESS}`,
       `height:${SCROLLBAR_THICKNESS}`,
-      "background:transparent",
+      `background:${SCROLLBAR_TRACK}`,
+      "-webkit-backdrop-filter:blur(var(--glass-blur))",
+      "backdrop-filter:blur(var(--glass-blur))",
     ]),
     block("::-webkit-scrollbar-track", ["background:transparent"]),
     // The line is the scrollbar's own edge: with nothing to scroll a scrollbar draws no track, but always itself.
     block("::-webkit-scrollbar:vertical", [`border-inline-start:${line}`, "border-radius:0"]),
     block("::-webkit-scrollbar:horizontal", [`border-block-start:${line}`, "border-radius:0"]),
     block("::-webkit-scrollbar-thumb", [
-      ...thumbLook(resting, fill, border),
+      ...thumbLook(variant, fill, tint, border),
       "background-clip:padding-box",
       "border:var(--scale-4) solid transparent",
       // Its painted corners follow the interface's: the border's room added to the radius.
@@ -280,7 +312,12 @@ function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defau
     ]),
     ...(disabled
       ? []
-      : [block("::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active", thumbLook("filled", fill, border))]),
+      : [
+          block(
+            "::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active",
+            thumbLook("filled", fill, tint, border),
+          ),
+        ]),
     block("::-webkit-scrollbar-thumb:vertical", [`border-inline-start-width:${SCROLLBAR_THUMB_GAP}`]),
     block("::-webkit-scrollbar-thumb:horizontal", [`border-block-start-width:${SCROLLBAR_THUMB_GAP}`]),
     block("::-webkit-scrollbar-button", ["display:none"]),
@@ -298,17 +335,15 @@ function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defau
       "width:var(--scale-16)",
       "background-size:var(--scale-4) var(--scale-8)",
     ]),
-    block("::-webkit-scrollbar-button:single-button:vertical:decrement", [scrollbarTriangle(thumb, "135deg", "50% 0")]),
+    block("::-webkit-scrollbar-button:single-button:vertical:decrement", [scrollbarTriangle(mark, "135deg", "50% 0")]),
     block("::-webkit-scrollbar-button:single-button:vertical:increment", [
-      scrollbarTriangle(thumb, "-45deg", "50% 100%"),
+      scrollbarTriangle(mark, "-45deg", "50% 100%"),
     ]),
-    block("::-webkit-scrollbar-button:single-button:horizontal:decrement", [
-      scrollbarTriangle(thumb, "45deg", "0 50%"),
-    ]),
+    block("::-webkit-scrollbar-button:single-button:horizontal:decrement", [scrollbarTriangle(mark, "45deg", "0 50%")]),
     block("::-webkit-scrollbar-button:single-button:horizontal:increment", [
-      scrollbarTriangle(thumb, "225deg", "100% 50%"),
+      scrollbarTriangle(mark, "225deg", "100% 50%"),
     ]),
-    block("::-webkit-scrollbar-corner", ["background:transparent"]),
+    block("::-webkit-scrollbar-corner", [`background:${SCROLLBAR_TRACK}`]),
   ];
 }
 
@@ -500,6 +535,7 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
         .join(",")})`,
       BACKING_DEFAULTS,
     ),
+    block("[data-opaque-transparency]", OPAQUE_TRANSPARENCY),
     block(":root", root),
     block(`:root,${select("data-style-color", starting)}`, colorStyleDeclarations(configuration, starting)),
     ...attributeRules(configuration).filter((rule) => !rule.startsWith(`${select("data-style-color", starting)}{`)),

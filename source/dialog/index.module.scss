@@ -26,6 +26,13 @@
     backdrop-filter: blur(var(--glass-blur));
   }
 
+  // Opaque transparency (on by default, with its panel's): its see-through alpha mirrored, 15% becoming 85%.
+  &[data-opaque-transparency]::backdrop {
+    background: rgb(
+      var(--background-background-color-rgb) / calc(100% - var(--background-transparent-active-color-rgb-alpha))
+    );
+  }
+
   // It rises (and its shadow comes) while only its panel fades in: a see-through dialog would cut its glassed panel
   // off the page behind (no blur until it is whole, then a jump). With reduced motion, none (it closes on its timer).
   @media (prefers-reduced-motion: no-preference) {

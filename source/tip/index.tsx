@@ -34,7 +34,7 @@ const HIDE_DELAY = 200;
  * It builds on Box: every base property reaches its trigger (a small, outlined index, square button with the question
  * icon by default; always a button, active while the tip is open, still taking a press) and wins. Its part, `bubble`, takes the trigger's variant (outlined for an
  * inline trigger or a transparent one with no background, as a bubble without a box would be bare text), active on the
- * `background` color's see-through tint like every floating panel (a filled one in its own fill; a state, background or
+ * `background` color's see-through tint with opaque transparency (its alphas mirrored: 15% becomes 85%; `opaqueTransparency={false}` turns it off) like every floating panel (a filled one in its own fill; a state, background or
  * background color of its own still applies), and its color, color style,
  * corner, line, size and glass, then its own.
  *
@@ -122,6 +122,7 @@ export function Tip({ text, label, horizontal = "center", vertical = "start", bu
         padding={8}
         textAlign="start"
         state="active"
+        opaqueTransparency
         {...bubbleLook}
         // A background color passed tints it, unless it is filled: then its fill is its own color's.
         backgroundColor={floatingBackgroundColor(bubbleLook)}

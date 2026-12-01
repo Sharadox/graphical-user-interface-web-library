@@ -120,6 +120,8 @@ test("its container, label, hint and error are parts, each with every base prope
   buildsOnBox(
     (base) => <TextField label="Name" error="Wrong." errorBox={base} />,
     (container) => container.querySelector('[id$="-error"]')!,
+    // Shown, the field has errors: the error color wins over any.
+    { without: ["color"] },
   );
 });
 
@@ -257,10 +259,13 @@ test("the password's button is named in English by default, takes the field's lo
 });
 
 test("its rules show under it once something was typed and it was left, live from then on", () => {
-  checksRules((value, rules) => <TextField label="Name" value={value} rules={rules} onChange={() => {}} />, {
-    values: ["", "A", "Ana"],
-    right: (value) => value.length > 1,
-  });
+  checksRules(
+    (value, rules, color) => <TextField label="Name" value={value} rules={rules} onChange={() => {}} color={color} />,
+    {
+      values: ["", "A", "Ana"],
+      right: (value) => value.length > 1,
+    },
+  );
   // Uncontrolled: what is typed is what the rules check.
   const change = vi.fn();
   render(

@@ -138,11 +138,11 @@
 }
 
 // The phone menu: in the bar's own box (its background and glass are the bar's; it has none of its own), under its
-// row (above a bar at the bottom), which stays put, over the rest of the screen; only it scrolls when it doesn't fit
-// (a phone held sideways), its contents keeping their height.
+// row (above a bar at the bottom), which stays put; only as tall as its items (the page shows below a short one), at
+// most the rest of the screen: only it scrolls when they don't fit (a phone held sideways), its contents keeping their
+// height.
 .menu {
   flex: none;
-  block-size: calc(100dvh - var(--bar-block-size, var(--bar-height, 64px)));
   max-block-size: calc(100dvh - var(--bar-block-size, var(--bar-height, 64px)));
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -170,9 +170,9 @@
   --presence-translate: 0 var(--scale-8);
 }
 
-// Its padding, set only while its own isn't passed: 16 pixels above and on each side, none below.
+// Its padding, set only while its own isn't passed: 16 pixels on every side (it ends on the bar's line under its items).
 .menuPadded {
-  padding: var(--scale-16) var(--scale-16) 0;
+  padding: var(--scale-16);
 }
 
 .menuLink {

@@ -154,6 +154,8 @@ export function TextField(properties: TextFieldProperties) {
       {(attributes) => {
         // Index by default, the error's color while the error list shows.
         const color = attributes["aria-invalid"] ? "error" : "index";
+        // While it has errors, the error color over any color passed; fixed, the passed one comes back.
+        const look = attributes["aria-invalid"] ? { ...base, color: "error" } : base;
         return (
           <Box
             field
@@ -161,7 +163,7 @@ export function TextField(properties: TextFieldProperties) {
             color={color}
             size="medium"
             state={control.disabled ? "disabled" : undefined}
-            {...defined(base)}
+            {...defined(look)}
             {...(password && {
               suffix: (
                 <>
@@ -174,7 +176,7 @@ export function TextField(properties: TextFieldProperties) {
                     state="index"
                     square
                     icon={shown ? "eye-off" : "eye"}
-                    {...(ownProperties(insidePartProperties(base, passwordButton as PartProperties), {
+                    {...(ownProperties(insidePartProperties(look, passwordButton as PartProperties), {
                       ...(control.disabled === true && { disabled: true }),
                       "aria-label": showPasswordLabel,
                       "aria-pressed": shown,

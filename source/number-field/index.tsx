@@ -65,7 +65,7 @@ export function NumberField(properties: NumberFieldProperties) {
   // From empty, plus starts one step above the minimum (or zero) and minus at it.
   const by = (direction: 1 | -1) =>
     set(within(number === undefined ? (min ?? 0) + Math.max(0, direction) * step : number + direction * step));
-  const button = (direction: 1 | -1, color: "index" | "error") => {
+  const button = (direction: 1 | -1, color: "index" | "error", look: typeof base) => {
     const part = direction === 1 ? increaseButton : decreaseButton;
     const limited =
       disabled ||
@@ -85,7 +85,7 @@ export function NumberField(properties: NumberFieldProperties) {
         state="index"
         square
         icon={direction === 1 ? "plus" : "minus"}
-        {...(ownProperties(insidePartProperties(base, part as Record<string, unknown>), {
+        {...(ownProperties(insidePartProperties(look, part as Record<string, unknown>), {
           "aria-label": direction === 1 ? increaseLabel : decreaseLabel,
           disabled: limited || Boolean(part?.disabled),
           onClick: () => by(direction),
@@ -111,6 +111,8 @@ export function NumberField(properties: NumberFieldProperties) {
       {(control) => {
         // Index by default, the error's color while the error list shows.
         const color = control["aria-invalid"] ? "error" : "index";
+        // While it has errors, the error color over any color passed; fixed, the passed one comes back.
+        const look = control["aria-invalid"] ? { ...base, color: "error" } : base;
         return (
           <Box
             field
@@ -118,9 +120,9 @@ export function NumberField(properties: NumberFieldProperties) {
             color={color}
             size="medium"
             state={disabled ? "disabled" : undefined}
-            {...defined(base)}
-            prefix={button(-1, color)}
-            suffix={button(1, color)}
+            {...defined(look)}
+            prefix={button(-1, color, look)}
+            suffix={button(1, color, look)}
           >
             <input
               {...controlAria(aria, control)}

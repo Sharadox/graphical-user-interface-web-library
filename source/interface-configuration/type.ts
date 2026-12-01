@@ -77,8 +77,9 @@ export interface PositionName {
 /** The variants a scrollbar's thumb can wear (inline has no box to draw). */
 export type ScrollbarVariant = "filled" | "outlined" | "transparent";
 /**
- * The states a scrollbar can be in, as a box's: left to the pointer (`index`) or `enabled`, its thumb turning filled
- * when hovered or grabbed; `hover`, `active` and `loading`, filled already; `disabled`, faded and never turning.
+ * The states a scrollbar's thumb rests in, as a box's: left to the pointer (`index`) or `enabled`, no tint; `hover`,
+ * its see-through hover tint; `active` and `loading`, its pressed tint (a filled thumb is filled in every one). It turns
+ * filled when hovered or grabbed, except `disabled`: faded and never turning.
  */
 export type ScrollbarState = "index" | "enabled" | "hover" | "active" | "loading" | "disabled";
 /** How every scrollbar looks: its color, its thumb's variant and its state. */
@@ -124,7 +125,7 @@ export interface InterfaceConfiguration {
   positions: Positions;
   /** Where a glow rests before the pointer comes near. */
   defaultGlowPosition: PositionName;
-  /** How every scrollbar looks (the page's and every scrolling box's): brand, outlined and enabled by default. */
+  /** How every scrollbar's thumb looks (the page's and every scrolling box's): brand, transparent, active by default. */
   defaultScrollbar: ScrollbarLook;
   /** Every other shared value, without its leading dashes: `"transparent-color-rgb-alpha": "10%"`. */
   values: Readonly<Record<string, string>>;

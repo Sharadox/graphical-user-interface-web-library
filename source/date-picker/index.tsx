@@ -221,7 +221,7 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * the error color, its content spaced between: the input, then the calendar or the clock); a press anywhere on it
  * focuses the field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
  * outlined for an inline field or a transparent one with no background; color (the error's with an error), color style, corner, line, size and
- * glass) and is active on the `background` color's see-through tint, like every floating panel (a `panel` state, background or
+ * glass) and is active on the `background` color's see-through tint with opaque transparency (its alphas mirrored: 15% becomes 85%; `opaqueTransparency={false}` turns it off), like every floating panel (a `panel` state, background or
  * background color wins); inside a filled
  * one everything takes
  * the fill's text color. A large picker's calendar (its days, arrows, months and years) is medium below 640 pixels
@@ -335,17 +335,13 @@ export function DatePicker(properties: DatePickerProperties) {
   // Its error list: the error passed, else what was typed once invalid; then its rules, once checking.
   const check = useFieldCheck({ error: error ?? (invalid ? invalidError : undefined), rules, value: chosen });
   // The panel follows the field box's look, its variant too (outlined for a field without a box), and its color: the
-  // error's while it has one (a color given wins, unless what was typed is invalid); inside a fill, everything takes
-  // the fill's text color.
+  // error's while it has one, over any color given (which comes back once fixed); inside a fill, everything takes the
+  // fill's text color.
   // Standalone, the panel is the main box: every base property reaches it, then its own part's.
   const panel = standalone
-    ? { ...(check.invalid && { color: "error" }), ...defined(base), ...defined(panelPart ?? {}) }
+    ? { ...defined(base), ...defined(panelPart ?? {}), ...((check.invalid || invalid) && { color: "error" }) }
     : partProperties(
-        {
-          ...(check.invalid && { color: "error" }),
-          ...defined(base),
-          ...(invalid && { color: "error" }),
-        },
+        { ...defined(base), ...((check.invalid || invalid) && { color: "error" }) },
         { variant: floatingVariant(base), ...defined(panelPart ?? {}) },
       );
   const filled = isFilled(panel.variant);
@@ -1037,8 +1033,8 @@ export function DatePicker(properties: DatePickerProperties) {
             // Its calendar or clock only shows what it opens, so it sits in the content, at the end.
             justify="space-between"
             {...defined(base)}
-            // The error's color while what was typed is invalid, whatever color it has otherwise.
-            {...(invalid && { color: "error" })}
+            // The error's color while it has errors, whatever color it has otherwise.
+            {...((marked || invalid) && { color: "error" })}
             // Active while its panel is open; a state passed otherwise, else disabled when it is.
             state={open ? "active" : (base.state ?? (disabled ? "disabled" : undefined))}
             className={classNames(styles.field, className)}
@@ -1106,6 +1102,7 @@ export function DatePicker(properties: DatePickerProperties) {
               align="stretch"
               gap={12}
               padding={12}
+              opaqueTransparency
               ref={panelElement}
               {...ownProperties(panel, {
                 // A background color passed tints it, unless it is filled: then its fill is its own color's.

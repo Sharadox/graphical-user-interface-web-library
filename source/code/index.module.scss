@@ -47,8 +47,10 @@
   color: var(--title-color, var(--current-active-color));
 }
 
-// The lines: monospace in the size's text, scrolling sideways (or wrapping), each a block.
+// The lines: monospace in the size's text, 1.75 apart (the box's line height, an empty line's too), scrolling sideways
+// (or wrapping), each a block.
 :where(.block) {
+  --line-height: 1.75;
   display: block;
   margin: 0;
   overflow-x: auto;

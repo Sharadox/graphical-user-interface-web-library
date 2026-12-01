@@ -1,5 +1,5 @@
 "use client";
-import { useId, useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type MouseEvent, type RefObject } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
@@ -22,7 +22,53 @@ const BAR_LOOK = {
   color: "foreground",
   state: BAR_SURFACE.state,
   background: BAR_SURFACE.background,
+  opaqueTransparency: BAR_SURFACE.opaqueTransparency,
 } as const;
+
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** The keyboard's start of the page: its skip link, or else its body (a stop only while it holds the focus). */
+function focusPageStart() {
+  const skipLink = document.querySelector<HTMLElement>("[data-skip-link]");
+  if (skipLink) return skipLink.focus({ preventScroll: true });
+  const body = document.body;
+  if (!body.hasAttribute("tabindex")) {
+    body.setAttribute("tabindex", "-1");
+    body.addEventListener("blur", () => body.removeAttribute("tabindex"), { once: true });
+  }
+  body.focus({ preventScroll: true });
+}
+
+/**
+ * A plain click (no modifier, the main button) on a link of the bar to the page already shown (the brand on the home
+ * page): no reload or navigation (caught before the link's own handlers, so a framework's link sees it handled), the
+ * page scrolls to the top (smoothly, at once under reduced motion) and the keyboard goes on from the page's start.
+ */
+function scrollToTopOnCurrentPage(event: MouseEvent<HTMLElement>) {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
+  if (!link) return;
+  const address = new URL(link.href, location.href);
+  const here = location;
+  if (address.hash || address.origin !== here.origin) return;
+  if (address.pathname !== here.pathname || address.search !== here.search) return;
+  event.preventDefault();
+  scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+  focusPageStart();
+}
+
+/** Closes the open phone menu on a tap anywhere outside the bar (the page showing below a short menu). */
+function useCloseOutside(open: boolean, bar: RefObject<HTMLElement | null>, close: () => void): void {
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!bar.current!.contains(event.target as Node)) close();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    return () => document.removeEventListener("pointerdown", outside, true);
+  }, [open, bar, close]);
+}
 
 /**
  * Puts the bar in the browser's top layer, above every floating panel (lists, the date picker's panel, tips), which
@@ -81,21 +127,25 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
 /**
  * The site's bar, sticky at the top (or at another edge, see `position`) and as wide as the screen (its line goes from edge to edge, its content sits in a
  * wrapper): the brand at its start, the links, and the actions at its end. Below `collapse`
- * pixels wide the links and actions move into a phone menu, opened by a button: it covers the page under the bar,
- * scrolls when it doesn't fit (a phone held sideways), keeps the page behind still (its scrollbar's room kept, so nothing moves), and closes on Escape, on anything
- * tapped in it, and when the screen widens (`@sharadox/menu-web-library`). Links are transparent index buttons, like the
+ * pixels wide the links and actions move into a phone menu, opened by a button: only as tall as its items under the
+ * bar (the page shows below a short one), it scrolls when they don't fit (a phone held sideways), keeps the page
+ * behind still (its scrollbar's room kept, so nothing moves), and closes on Escape, on anything tapped in it, on a tap
+ * on the page outside it, and when the screen widens (`@sharadox/menu-web-library`). A link of the bar to the page
+ * already shown (the brand on the home page) scrolls smoothly to the top instead (at once under reduced motion), the
+ * keyboard going on from the page's start (its skip link, else its body). Links are transparent index buttons, like the
  * menu button and the buttons among the actions (`ButtonDefault`), unless given a variant; the current
  * page's is chosen (the same variant, active, still taking clicks) and marked `aria-current`. The bar's links, its
  * actions (their box, which the actions inside take), the menu button and the phone menu's links are medium, unless
  * the bar or a part is given a size.
  *
  * The bar is a box like any other and floats like the other floating pieces: outlined in foreground, active, on the
- * page's background color (`backgroundColor="background"`) by default, but its line runs only along its edge on the
+ * page's background color (`backgroundColor="background"`) with opaque transparency (its see-through alphas mirrored:
+ * 15% becomes 85%; `opaqueTransparency={false}` turns it off) by default, but its line runs only along its edge on the
  * page, from edge to edge of the screen, whatever its variant. It stays above every floating panel (in the browser's
  * top layer, raised again after each), under a modal dialog. Its phone menu is part of the bar's own box, one surface
- * (one background, one glass): a column of its row, which stays at the top, and the menu under it, taking the rest of
- * the screen, the only part that scrolls, parted from the row by the bar's own line (straight). The menu has no
- * background or glass of its own; it is square, padded 16 pixels above and on each side, none below; on a filled bar,
+ * (one background, one glass): a column of its row, which stays at the top, and the menu under it, as tall as its
+ * items (at most the rest of the screen), the only part that scrolls, parted from the row by the bar's own line
+ * (straight). The menu has no background or glass of its own; it is square, padded 16 pixels on every side; on a filled bar,
  * what is drawn on it takes the text on its fill. Opening, the bar's surface unrolls from its row (the menu's
  * contents fading in), and rolls back the same way.
  *
@@ -146,6 +196,7 @@ export function Navigation({
   const room = useRef<HTMLDivElement>(null);
   const menuElement = useRef<HTMLElement>(null);
   useBarAboveFloating(bar, room, menuElement);
+  useCloseOutside(menu.open, bar, menu.close);
   // What is drawn on the bar: on a filled bar, the text on its fill.
   const onBar = (own: typeof list) => insidePartProperties(base, own);
   // On the page's background color (or one passed), unless filled: then its fill is its own color's.
@@ -193,7 +244,11 @@ export function Navigation({
             base.padding === undefined && styles.padded,
             className,
           ),
-          ...menu.closer,
+          // A link to the page already shown scrolls to the top; any link or button tapped closes the phone menu.
+          onClickCapture: (event: MouseEvent<HTMLElement>) => {
+            scrollToTopOnCurrentPage(event);
+            menu.closer.onClickCapture(event);
+          },
         })}
         ref={bar}
       >
