@@ -19,14 +19,15 @@ const paints: Record<string, ChartMarkPaint> = {
 const base = { width: 100, height: 50, mirrored: false, lineWidth: 2 };
 
 /** Each vertex's depth in a batch. */
-const depths = (vertices: Float32Array) => [...vertices].filter((_, index) => index % 3 === 2);
+const depths = (vertices: Float32Array) => [...vertices].filter((_, index) => index % 4 === 2);
 
 test("bars and slices never overlap: one batch per look, whatever their order", () => {
   const marks = [bar(0, "red", 0), bar(10, "blue", 1), bar(20, "red", 0), bar(30, "blue", 1)];
   const scene = chartWebGlScene({ ...base, marks, paintOf: (mark) => paints[mark.color] });
   expect(scene.batches.map((batch) => batch.paint)).toEqual([red, blue, { color: [0, 0, 0, 1] }]);
-  // Two boxes (four triangles from the middle to each side, three vertices of three numbers) per fill batch.
-  expect(scene.batches[0]!.vertices.length).toBe(2 * 4 * 3 * 3);
+  // Two boxes (four triangles from the middle to each side, three vertices of four numbers) per fill batch.
+  expect(scene.batches[0]!.vertices.length).toBe(2 * 4 * 3 * 4);
+  expect(scene.batches[0]!.mode).toBe("triangles");
   // Each mark over the ones before it: a lower depth; its outline over itself.
   const [first, second] = [depths(scene.batches[0]!.vertices)[0]!, depths(scene.batches[1]!.vertices)[0]!];
   expect(second).toBeLessThan(first);
@@ -83,7 +84,14 @@ test("lines, areas and points may overlap: drawn in order, a new batch whenever 
     marks: points,
     paintOf: (mark) => (mark.color === "red" ? paints.red : { key: "blue", fill: blue, radius: 0 }),
   });
-  expect(scene.batches.map((batch) => batch.paint)).toEqual([red, blue, red]);
+  // A line's joins are points of its paint, so they part its run from the next mark's triangles.
+  expect(scene.batches.map((batch) => [batch.mode, batch.paint])).toEqual([
+    ["triangles", red],
+    ["points", red],
+    ["points", blue],
+    ["triangles", red],
+    ["points", red],
+  ]);
 });
 
 test("a mark without a paint (a quiet point at rest) is left out; a box's corners follow its radius", () => {
@@ -105,8 +113,8 @@ test("each mark's triangles are made once and kept in the cache given: only thei
   // A kept triangle list is used as it is.
   cache.set(marks[0]!, { radius: 0, lineWidth: 2, inside: [1, 2, 3, 4, 5, 6], outline: [] });
   const second = chartWebGlScene(options);
-  expect(second.batches[0]!.vertices.length).toBe(9);
-  expect(first.batches[0]!.vertices.length).toBeGreaterThan(9);
+  expect(second.batches[0]!.vertices.length).toBe(12);
+  expect(first.batches[0]!.vertices.length).toBeGreaterThan(12);
   // An outline is kept too, made again only for another width.
   const outlined = { ...options, paintOf: () => paints.blue };
   const once = chartWebGlScene(outlined).batches.at(-1)!.vertices;
@@ -157,4 +165,51 @@ test("another mark reached is another overlay, never the last one's array", () =
   const [first, second] = [scene(0), scene(1)];
   expect(second).not.toBe(first);
   expect(second[0]).not.toBe(first[0]);
+});
+
+const point = (x: number, item: number, radius = 2): ChartMark => ({
+  role: "point",
+  shape: { kind: "circle", x, y: 5, radius },
+  color: "blue",
+  group: 0,
+  item,
+});
+
+test("points are drawn by the card as points: one vertex each (center, depth, diameter), outlined in the same batch", () => {
+  const scene = chartWebGlScene({ ...base, marks: [point(1, 0), point(9, 1)], paintOf: () => paints.blue });
+  expect(scene.batches).toHaveLength(1);
+  const [batch] = scene.batches;
+  expect(batch!.mode).toBe("points");
+  expect(batch!.stroke).toEqual({ color: [0, 0, 0, 1], width: 1 });
+  expect([...batch!.vertices].filter((_, index) => index % 4 !== 2)).toEqual([1, 5, 4, 9, 5, 4]);
+});
+
+test("a point larger than the card draws points is made of triangles instead", () => {
+  const scene = chartWebGlScene({ ...base, marks: [point(1, 0, 40)], paintOf: () => paints.red, largestPoint: 64 });
+  expect(scene.batches[0]!.mode).toBe("triangles");
+});
+
+test("a line: its segments as triangles, its round joins and ends as points as thick as it, at its own depth", () => {
+  const line: ChartMark = {
+    role: "line",
+    shape: {
+      kind: "line",
+      points: [
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+        { x: 20, y: 5 },
+      ],
+    },
+    color: "red",
+    group: 0,
+  };
+  const scene = chartWebGlScene({ ...base, marks: [line], paintOf: () => paints.red });
+  expect(scene.batches.map((batch) => batch.mode)).toEqual(["triangles", "points"]);
+  expect(scene.batches[0]!.vertices.length).toBe(2 * 2 * 3 * 4);
+  expect([...scene.batches[1]!.vertices].filter((_, index) => index % 4 === 3)).toEqual([2, 2, 2]);
+  expect(new Set(scene.batches.flatMap((batch) => depths(batch.vertices))).size).toBe(1);
+  // Thicker than the card's points: joins and ends of triangles too, in the one batch.
+  const thick = chartWebGlScene({ ...base, marks: [line], paintOf: () => paints.red, largestPoint: 1 });
+  expect(thick.batches.map((batch) => batch.mode)).toEqual(["triangles"]);
+  expect(thick.batches[0]!.vertices.length).toBeGreaterThan(2 * 2 * 3 * 4);
 });

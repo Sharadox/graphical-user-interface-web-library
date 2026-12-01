@@ -91,10 +91,11 @@ export type ChartFocus = "self" | "other";
 export interface ChartFrameProperties
   extends Omit<BaseProperties, "children" | "direction">, Omit<ChartLook, keyof ValueFormat | "legend"> {
   /** Each item's words (its tip, and what screen readers hear as the keyboard reaches it), in the keyboard's order. */
-  tips: readonly string[];
+  tip: (item: number) => string;
   /** The legend's entries, one per series; none, no legend. */
   entries?: readonly ChartLegendEntry[];
-  table: ChartTable;
+  /** The numbers for screen readers, made only when needed (once the page is idle for a large chart). */
+  table: () => ChartTable;
   /** The chart laid out in its drawing's size and its flow, independent of any drawing (see `ChartModel`). */
   model: (size: ChartSize, flow: ChartFlow) => ChartModel;
   /**

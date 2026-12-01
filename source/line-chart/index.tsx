@@ -78,11 +78,9 @@ export function LineChart({
           valueText: text,
         })
       }
-      tips={series.flatMap((_, order) =>
-        labels.map((__, category) => seriesTip(labels, series, category, order, text)),
-      )}
+      tip={(item) => seriesTip(labels, series, item % labels.length, Math.floor(item / labels.length), text)}
       {...(legend && { entries: series.map((each, index) => ({ label: each.label, color: colors[index]! })) })}
-      table={seriesTable(labels, series, text)}
+      table={() => seriesTable(labels, series, text)}
     />
   );
 }

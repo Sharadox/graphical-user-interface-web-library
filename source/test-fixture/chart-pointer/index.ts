@@ -45,3 +45,28 @@ export function hover(container: HTMLElement, mark: Element) {
 export function leave(container: HTMLElement) {
   fireEvent.pointerLeave(drawingOf(container));
 }
+
+/**
+ * The element carrying a mark's look: the group it is drawn in (its overlay's while it is hovered or reached), or the
+ * element itself for anything else (a legend swatch, the figure).
+ *
+ * @example
+ * lookOf(container.querySelector("[data-chart-item]")!).getAttribute("data-variant"); // "transparent"
+ */
+export function lookOf(element: Element): Element {
+  const item = element.getAttribute("data-chart-item");
+  const overlay = item === null ? null : element.closest("svg")?.querySelector(`[data-chart-overlay-item="${item}"]`);
+  return (overlay ?? element).closest("[data-chart-group]") ?? element;
+}
+
+/**
+ * A chart's marks drawn in SVG that the pointer and the keyboard reach, in their order (groups draw them by look).
+ *
+ * @example
+ * items(container)[0]; // the first bar
+ */
+export function items(container: Element): Element[] {
+  return [...container.querySelectorAll("[data-chart-item]")].sort(
+    (first, second) => Number(first.getAttribute("data-chart-item")) - Number(second.getAttribute("data-chart-item")),
+  );
+}

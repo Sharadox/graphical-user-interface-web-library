@@ -62,12 +62,12 @@ export function PieChart({
       model={({ width, height }, flow) =>
         pieChartModel({ width, height, slices: drawn, hole, direction: flow.direction })
       }
-      tips={drawn.map((slice) => `${slice.label}: ${value(slice.value)} (${share(slice.value)})`)}
+      tip={(item) => `${drawn[item]!.label}: ${value(drawn[item]!.value)} (${share(drawn[item]!.value)})`}
       {...(legend && { entries: drawn.map(({ label, color }) => ({ label, color })) })}
-      table={{
+      table={() => ({
         head: ["", "", ""],
         rows: data.map((slice) => [slice.label, value(slice.value), share(slice.value)]),
-      }}
+      })}
     />
   );
 }

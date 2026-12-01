@@ -20,9 +20,23 @@ export interface ChartWebGlPaint {
   gradient?: ChartWebGlGradient;
 }
 
-/** Marks painted alike: their triangles, each vertex its x and y in pixels and its depth (-1 to 1, lower on top). */
+/** How a batch draws: triangles, or round points (one vertex each). */
+export type ChartWebGlMode = "triangles" | "points";
+
+/** A point's outline: its color and its width, in pixels. */
+export interface ChartWebGlStroke {
+  color: ChartColor;
+  width: number;
+}
+
+/**
+ * Marks painted alike: their vertices, four numbers each (x and y in pixels, the depth from -1 to 1, lower on top,
+ * and a point's diameter in pixels, 0 for a triangle's), drawn as triangles or as round points (outlined by `stroke`).
+ */
 export interface ChartWebGlBatch {
+  mode: ChartWebGlMode;
   paint: ChartWebGlPaint;
+  stroke?: ChartWebGlStroke;
   vertices: Float32Array;
 }
 
@@ -33,4 +47,11 @@ export interface ChartWebGlScene {
   /** Mirrored left to right (a chart following right-to-left text). */
   mirrored: boolean;
   batches: readonly ChartWebGlBatch[];
+}
+
+/** Where a scene is drawn: for which chart (it keeps its own buffers), and in how many device pixels. */
+export interface ChartWebGlTarget {
+  owner: object;
+  pixelWidth: number;
+  pixelHeight: number;
 }

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   fillTriangles,
+  segmentTriangles,
   shapeOutline,
   strokeTriangles,
 } from "@sharadox/graphical-user-interface-web-library/chart-tessellation";
@@ -149,4 +150,14 @@ test("a closed stroke: a band around the outline, mitered at its corners, center
       false,
     ).every(Number.isFinite),
   ).toBe(true);
+});
+
+test("a line's segments alone, without their joins: a band per segment", () => {
+  const points = [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+    { x: 100, y: 50 },
+  ];
+  expect(area(segmentTriangles(points, 4))).toBeCloseTo(400 + 200);
+  expect(segmentTriangles(points.slice(0, 1), 4)).toEqual([]);
 });

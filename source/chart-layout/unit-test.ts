@@ -91,3 +91,30 @@ test("a drawing too small for its words keeps an empty plot, never a negative on
   expect(layout.plot.width).toBe(0);
   expect(layout.plot.height).toBe(0);
 });
+
+const many = Array.from({ length: 10_000 }, (_, index) => `Day ${index + 1}`);
+const spans = (layout: ReturnType<typeof chartLayout>, across: boolean) =>
+  layout.labels
+    .filter((label) => label.kind === "category")
+    .map(({ x, y, text }) => (across ? [x - (text.length * 6) / 2, x + (text.length * 6) / 2] : [y - 5, y + 5]));
+
+test("thousands of categories: their words thinned evenly so none overlap, the first and the last always kept", () => {
+  for (const direction of ["left-to-right", "right-to-left", "top-to-bottom", "bottom-to-top"] as const) {
+    const layout = chartLayout({ ...options, width: 800, height: 400, categories: many, direction });
+    const across = direction === "left-to-right" || direction === "right-to-left";
+    const words = layout.labels.filter((label) => label.kind === "category").map((label) => label.text);
+    expect(words.length).toBeGreaterThan(2);
+    expect(words.length).toBeLessThan(across ? 80 : 40);
+    expect(words[0]).toBe("Day 1");
+    expect(words.at(-1)).toBe("Day 10000");
+    // In order along the axis, never touching.
+    const sorted = spans(layout, across).sort((first, second) => first[0]! - second[0]!);
+    for (let index = 1; index < sorted.length; index++)
+      expect(sorted[index]![0]).toBeGreaterThan(sorted[index - 1]![1]!);
+  }
+});
+
+test("categories with room for every word keep them all", () => {
+  const layout = chartLayout(options);
+  expect(layout.labels.filter((label) => label.kind === "category")).toHaveLength(2);
+});
