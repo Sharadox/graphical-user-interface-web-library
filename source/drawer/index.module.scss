@@ -2,7 +2,7 @@
 
 // Flush with its edge, as long as it, reaching its extent across (never more than the screen), whatever a site resets
 // margins and positions to.
-:where(.drawer) {
+:where(.dialog) {
   @include modal.frame;
 
   position: fixed;
@@ -15,65 +15,65 @@
   @include modal.backdrop;
 }
 
-:where(.drawer[data-extent="small"]) {
+:where(.dialog[data-extent="small"]) {
   --drawer-extent: 320px;
 }
 
-:where(.drawer[data-extent="large"]) {
+:where(.dialog[data-extent="large"]) {
   --drawer-extent: 560px;
 }
 
-:where(.drawer[data-extent="full"]) {
+:where(.dialog[data-extent="full"]) {
   --drawer-extent: 100%;
 }
 
 // Beside the content (start, end, left, right): as tall as the screen, its extent wide.
-:where(.drawer[data-edge="start"], .drawer[data-edge="end"], .drawer[data-edge="left"], .drawer[data-edge="right"]) {
+:where(.dialog[data-edge="start"], .dialog[data-edge="end"], .dialog[data-edge="left"], .dialog[data-edge="right"]) {
   inline-size: min(var(--drawer-extent), 100vw);
   block-size: 100dvh;
 }
 
 // Above or below it (top, bottom): as wide as the screen, its extent tall.
-:where(.drawer[data-edge="top"], .drawer[data-edge="bottom"]) {
+:where(.dialog[data-edge="top"], .dialog[data-edge="bottom"]) {
   inline-size: 100vw;
   block-size: min(var(--drawer-extent), 100dvh);
 }
 
-:where(.drawer[data-edge="start"]) {
+:where(.dialog[data-edge="start"]) {
   inset-inline-end: auto;
   --drawer-from: -100% 0;
 }
 
-:where(.drawer[data-edge="end"]) {
+:where(.dialog[data-edge="end"]) {
   inset-inline-start: auto;
   --drawer-from: 100% 0;
 }
 
 // Right to left, start is on the right and end on the left: each slides from its own side.
-:where(.drawer[data-edge="start"]):dir(rtl) {
+:where(.dialog[data-edge="start"]):dir(rtl) {
   --drawer-from: 100% 0;
 }
 
-:where(.drawer[data-edge="end"]):dir(rtl) {
+:where(.dialog[data-edge="end"]):dir(rtl) {
   --drawer-from: -100% 0;
 }
 
-:where(.drawer[data-edge="left"]) {
+:where(.dialog[data-edge="left"]) {
   right: auto;
   --drawer-from: -100% 0;
 }
 
-:where(.drawer[data-edge="right"]) {
+:where(.dialog[data-edge="right"]) {
   left: auto;
   --drawer-from: 100% 0;
 }
 
-:where(.drawer[data-edge="top"]) {
+:where(.dialog[data-edge="top"]) {
   bottom: auto;
   --drawer-from: 0 -100%;
 }
 
-:where(.drawer[data-edge="bottom"]) {
+:where(.dialog[data-edge="bottom"]) {
   top: auto;
   --drawer-from: 0 100%;
 }
@@ -91,38 +91,38 @@
 }
 
 // The corners against its edge are square (it sits on it); its open side follows the corner style.
-.drawer[data-edge="start"] > .panel,
-.drawer[data-edge="start"] {
+.dialog[data-edge="start"] > .panel,
+.dialog[data-edge="start"] {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
 
-.drawer[data-edge="end"] > .panel,
-.drawer[data-edge="end"] {
+.dialog[data-edge="end"] > .panel,
+.dialog[data-edge="end"] {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
 
-.drawer[data-edge="left"] > .panel,
-.drawer[data-edge="left"] {
+.dialog[data-edge="left"] > .panel,
+.dialog[data-edge="left"] {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
 
-.drawer[data-edge="right"] > .panel,
-.drawer[data-edge="right"] {
+.dialog[data-edge="right"] > .panel,
+.dialog[data-edge="right"] {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
 
-.drawer[data-edge="top"] > .panel,
-.drawer[data-edge="top"] {
+.dialog[data-edge="top"] > .panel,
+.dialog[data-edge="top"] {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
 
-.drawer[data-edge="bottom"] > .panel,
-.drawer[data-edge="bottom"] {
+.dialog[data-edge="bottom"] > .panel,
+.dialog[data-edge="bottom"] {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
@@ -134,19 +134,19 @@
 // It slides in from its edge as its backdrop fades in, and back out the same way (keyframes of its own: a finished
 // animation only turned around wouldn't play again). With reduced motion, none (it closes on its timer).
 @media (prefers-reduced-motion: no-preference) {
-  :where(.drawer)[open] {
+  :where(.dialog)[open] {
     animation: slide var(--duration) var(--easing);
   }
 
-  :where(.drawer)::backdrop {
+  :where(.dialog)::backdrop {
     animation: fade var(--duration) var(--easing);
   }
 
-  :where(.drawer)[data-closing] {
+  :where(.dialog)[data-closing] {
     animation: slide-out var(--duration) var(--leaving-easing) forwards;
   }
 
-  :where(.drawer)[data-closing]::backdrop {
+  :where(.dialog)[data-closing]::backdrop {
     animation: fade-out var(--duration) var(--leaving-easing) forwards;
   }
 }
