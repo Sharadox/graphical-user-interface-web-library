@@ -15,8 +15,3 @@
 :where(.separator) {
   flex: none;
 }
-
-// Across, its chevrons point along the reading direction.
-:where(.breadcrumb[data-orientation="horizontal"]) :where(.separator):dir(rtl) {
-  transform: scaleX(-1);
-}

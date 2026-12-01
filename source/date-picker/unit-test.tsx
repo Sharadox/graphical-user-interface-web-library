@@ -1989,3 +1989,13 @@ test("its rules check the range", () => {
     },
   );
 });
+
+test("the month arrows point to the start and the end, which the icons turn with the reading direction", () => {
+  render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} locale="en" {...WORDS} />);
+  open();
+  const drawn = (name: "chevron-start" | "chevron-end") => render(<Icon name={name} />).container.innerHTML;
+  expect(screen.getByRole("button", { name: "Previous month" }).querySelector("svg")!.outerHTML).toBe(
+    drawn("chevron-start"),
+  );
+  expect(screen.getByRole("button", { name: "Next month" }).querySelector("svg")!.outerHTML).toBe(drawn("chevron-end"));
+});

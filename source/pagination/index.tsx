@@ -52,8 +52,8 @@ export function paginationRange(
  * (`defaultPage`). In link mode (`href`) every page is a link to its address (next/link's `Link`, or `link`); otherwise
  * a button. Compact on phones by default (below 640 pixels: previous, `3 / 10`, next), `always` or `never`. A row, or a
  * column (`orientation="vertical"`, previous and first up, next and last down, each with its own chevrons); across,
- * the chevrons turn with the
- * reading direction.
+ * the chevrons are relative icons (`chevron-start`, `chevron-end`, `chevron-double-start`, `chevron-double-end`), so
+ * they point along the reading direction, from the server's first paint.
  *
  * It builds on Box: every base property reaches its `nav` and wins over its defaults. Its parts take its color (on a
  * filled one, the text on its fill), color style, corner, line, size and glass, then their own: `list` (a `ul`, gap 4),
@@ -123,10 +123,11 @@ export function Pagination(properties: PaginationProperties) {
       <Button square icon={icon} {...part(look, extra)} {...to(target, disabled)} aria-label={name} />
     </li>
   );
-  const backward = vertical ? "chevron-up" : "chevron-left";
-  const forward = vertical ? "chevron-down" : "chevron-right";
-  const first = vertical ? "chevron-double-up" : "chevron-double-left";
-  const last = vertical ? "chevron-double-down" : "chevron-double-right";
+  // Across, the icons are relative: they point to the start and the end, whatever the reading direction.
+  const backward = vertical ? "chevron-up" : "chevron-start";
+  const forward = vertical ? "chevron-down" : "chevron-end";
+  const first = vertical ? "chevron-double-up" : "chevron-double-start";
+  const last = vertical ? "chevron-double-down" : "chevron-double-end";
   return (
     <Box
       as="nav"

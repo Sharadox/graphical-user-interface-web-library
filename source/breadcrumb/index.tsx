@@ -13,7 +13,7 @@ import styles from "./index.module.scss";
 
 /**
  * Where a page sits: a `nav` named by `label` around an ordered list of the pages above it, each an inline link (or
- * text without an address), a chevron between them (pointing along the reading direction, or down in a column), the
+ * text without an address), a chevron between them (`chevron-end`, pointing along the reading direction, or down in a column), the
  * last one the current page (`aria-current="page"`, active). Longer than `maxItems` (4 by default), the middle pages
  * collapse into a `…` menu of their links, the first and the last ones staying.
  *
@@ -76,7 +76,7 @@ export function Breadcrumb(properties: BreadcrumbProperties) {
     <Box key={key} as="li" gap={4} {...part(item, "item")}>
       {!first && (
         <Box as="span" variant="inline" aria-hidden="true" {...part(separator, "separator")}>
-          <Icon name={vertical ? "chevron-down" : "chevron-right"} />
+          <Icon name={vertical ? "chevron-down" : "chevron-end"} />
         </Box>
       )}
       {content}

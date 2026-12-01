@@ -52,8 +52,3 @@
     display: none;
   }
 }
-
-// Across, previous and next point along the reading direction.
-:where(.pagination[data-orientation="horizontal"]) :where(.previous, .next, .first, .last):dir(rtl) svg {
-  transform: scaleX(-1);
-}

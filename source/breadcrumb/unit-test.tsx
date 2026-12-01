@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { Breadcrumb } from "@sharadox/graphical-user-interface-web-library/breadcrumb";
 import type { BreadcrumbProperties } from "@sharadox/graphical-user-interface-web-library/breadcrumb/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -77,11 +78,15 @@ test("vertical: a column, its chevrons pointing down", () => {
   expect(screen.getByRole("navigation").getAttribute("data-orientation")).toBe("vertical");
 });
 
-test("across, its chevrons turn with the reading direction", () => {
+test("across, its chevrons point to the end, which the icon turns with the reading direction", () => {
+  render(draw());
+  const separator = screen.getByRole("navigation").querySelector("[data-part='separator'] svg")!;
+  expect(separator.outerHTML).toBe(render(<Icon name="chevron-end" />).container.innerHTML);
+  // Mirroring them too would turn them back.
   const sheet = compile(join(process.cwd(), "source/breadcrumb/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/:dir\(rtl\)[^{]*\{[^}]*transform: scaleX\(-1\)/);
+  expect(sheet).not.toMatch(/scaleX|:dir/);
 });
 
 test("it builds on Box: every base property reaches the navigation and wins over its defaults", () => {

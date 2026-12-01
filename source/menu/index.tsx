@@ -194,7 +194,7 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
           >
             {entry.label}
             {entry.checked && <Icon name="check" className={styles.end} />}
-            {submenu && <Icon name="chevron-right" className={classNames(styles.end, styles.forward)} />}
+            {submenu && <Icon name="chevron-end" className={styles.end} />}
           </Button>
           {submenu && (
             <MenuPanel
@@ -254,7 +254,8 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
  * groups, checkable items (`menuitemcheckbox`, active and checked while on), disabled items (reached, doing nothing),
  * destructive ones (in the error color) and submenus, each with an optional icon. The menu floats in the browser's top
  * layer, anywhere around its button (`horizontal`, `vertical`; below, its start edge on the button's, by default),
- * flipping where there is no room; a submenu beside its item, toward the end.
+ * flipping where there is no room; a submenu beside its item, toward the end, its item ending in a chevron toward the
+ * end (`chevron-end`, following the reading direction).
  *
  * The keyboard: Enter, Space or the down arrow on the button open it on its first item, the up arrow on its last; in
  * it, the arrows move (wrapping), Home and End jump, letters go to the next item starting with them, Enter and Space
