@@ -1,7 +1,11 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { BarChart } from "@sharadox/graphical-user-interface-web-library/bar-chart";
-import { markProperties, markVariant } from "@sharadox/graphical-user-interface-web-library/chart-frame";
+import { ChartFrame, markProperties, markVariant } from "@sharadox/graphical-user-interface-web-library/chart-frame";
+import { chartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
+import type { ChartDirection, ChartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction/type";
+import type { ChartSize } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { barChartModel } from "@sharadox/graphical-user-interface-web-library/bar-chart-model";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
@@ -22,6 +26,32 @@ test("screen readers hear each mark the keyboard reaches, in either renderer; th
   fireEvent.keyDown(drawing, { key: "Escape" });
   expect(announcement().textContent).toBe("");
   expect(compiledStyle("chart-frame")).toMatch(/\.announcement \{[^}]*clip-path: inset\(50%\)/);
+});
+
+test("the model is laid out once per size and direction, never again as the pointer or the keyboard moves", () => {
+  const model = vi.fn((size: ChartSize, flow: ChartFlow) =>
+    barChartModel({
+      ...size,
+      labels: ["Jan", "Feb"],
+      series: [{ label: "Shop", values: [10, 40] }],
+      colors: ["index"],
+      stacked: false,
+      direction: flow.direction,
+      axes: true,
+      grid: true,
+      valueText: String,
+    }),
+  );
+  const flow = (direction: ChartDirection | undefined) => chartFlow(direction, "left-to-right");
+  render(
+    <ChartFrame label="Sales" tips={["Jan: 10", "Feb: 40"]} table={{ head: [], rows: [] }} model={model} flow={flow} />,
+  );
+  const calls = model.mock.calls.length;
+  const drawing = screen.getByRole("img");
+  fireEvent.keyDown(drawing, { key: "ArrowRight" });
+  fireEvent.keyDown(drawing, { key: "ArrowRight" });
+  fireEvent.pointerMove(drawing, { clientX: 1, clientY: 1 });
+  expect(model.mock.calls.length).toBe(calls);
 });
 
 test("the pointer finds what is drawn under it whatever size the drawing is shown at", () => {

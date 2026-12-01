@@ -82,6 +82,16 @@ test("an area covers what lies between its line and the baseline, either way alo
   expect(shapeOutline({ kind: "area", points: [], baseline: 0, along: "x" })).toEqual([]);
 });
 
+test("an area whose line crosses the baseline covers each side once, as SVG fills it, never the quad between", () => {
+  const crossing = [
+    { x: 0, y: -10 },
+    { x: 10, y: 10 },
+  ];
+  expect(area(fillTriangles({ kind: "area", points: crossing, baseline: 0, along: "x" }))).toBeCloseTo(50);
+  const across = crossing.map(({ x, y }) => ({ x: y, y: x }));
+  expect(area(fillTriangles({ kind: "area", points: across, baseline: 0, along: "y" }))).toBeCloseTo(50);
+});
+
 test("a line has no inside: it is stroked", () => {
   const points = [
     { x: 0, y: 0 },

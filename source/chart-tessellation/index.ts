@@ -116,12 +116,25 @@ export function fillTriangles(shape: ChartShape, radius = 0): number[] {
     case "sector":
       return strip(...sectorArcs(shape));
     case "area": {
-      const outline = areaOutline(shape);
-      const base = outline.slice(0, 1).concat(outline.slice(-1));
-      const down = shape.points.map((point) =>
-        shape.along === "x" ? { x: point.x, y: base[0]!.y } : { x: base[0]!.x, y: point.y },
-      );
-      return strip(shape.points, down);
+      // Between each two points and the baseline; where the line crosses the baseline, a triangle on each side of
+      // the crossing (as SVG fills it), never the twisted quad between.
+      const { points, baseline, along } = shape;
+      const level = (point: ChartPoint) => (along === "x" ? point.y : point.x) - baseline;
+      const down = (point: ChartPoint) => (along === "x" ? { x: point.x, y: baseline } : { x: baseline, y: point.y });
+      const triangles: number[] = [];
+      for (let index = 0; index + 1 < points.length; index++) {
+        const [a, b] = [points[index]!, points[index + 1]!];
+        const [from, to] = [level(a), level(b)];
+        if (from * to >= 0) {
+          triangles.push(...strip([a, b], [down(a), down(b)]));
+          continue;
+        }
+        const share = from / (from - to);
+        const crossing = down({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share });
+        triangles.push(a.x, a.y, crossing.x, crossing.y, down(a).x, down(a).y);
+        triangles.push(b.x, b.y, crossing.x, crossing.y, down(b).x, down(b).y);
+      }
+      return triangles;
     }
     case "line":
       return [];

@@ -95,3 +95,66 @@ test("a mark without a paint (a quiet point at rest) is left out; a box's corner
   expect(scene.batches).toHaveLength(1);
   expect(scene.batches[0]!.vertices.length).toBeGreaterThan(6 * 3);
 });
+
+test("each mark's triangles are made once and kept in the cache given: only their batches change with their looks", () => {
+  const marks = [bar(0, "red", 0)];
+  const cache = new WeakMap();
+  const options = { ...base, marks, paintOf: (mark: ChartMark) => paints[mark.color], cache };
+  const first = chartWebGlScene(options);
+  expect(cache.has(marks[0]!)).toBe(true);
+  // A kept triangle list is used as it is.
+  cache.set(marks[0]!, { radius: 0, lineWidth: 2, inside: [1, 2, 3, 4, 5, 6], outline: [] });
+  const second = chartWebGlScene(options);
+  expect(second.batches[0]!.vertices.length).toBe(9);
+  expect(first.batches[0]!.vertices.length).toBeGreaterThan(9);
+  // An outline is kept too, made again only for another width.
+  const outlined = { ...options, paintOf: () => paints.blue };
+  const once = chartWebGlScene(outlined).batches.at(-1)!.vertices;
+  expect([...chartWebGlScene({ ...outlined, kept: new Map() }).batches.at(-1)!.vertices]).toEqual([...once]);
+  // A different radius makes them again.
+  chartWebGlScene({ ...options, paintOf: () => ({ ...paints.red!, radius: 3 }) });
+  expect(cache.get(marks[0]!).radius).toBe(3);
+});
+
+test("a batch whose marks and paint are the same as last time is the same array, so it is never uploaded again", () => {
+  const marks = [bar(0, "red", 0), bar(10, "blue", 1)];
+  const kept = new Map<string, Float32Array>();
+  const options = { ...base, marks, paintOf: (mark: ChartMark) => paints[mark.color], kept };
+  const first = chartWebGlScene(options);
+  const second = chartWebGlScene(options);
+  expect(second.batches[0]!.vertices).toBe(first.batches[0]!.vertices);
+  // Once a batch is no longer drawn, it is no longer kept.
+  chartWebGlScene({ ...options, paintOf: () => paints.red });
+  expect(kept.size).toBe(1);
+});
+
+test("the mark the pointer or the keyboard is on is drawn again over everything, in its own paint", () => {
+  const marks = [bar(0, "red", 0), bar(10, "blue", 1)];
+  const scene = chartWebGlScene({
+    ...base,
+    marks,
+    paintOf: () => paints.red,
+    overlay: { index: 0, paint: { key: "hover", fill: blue, radius: 0 } },
+  });
+  const last = scene.batches[scene.batches.length - 1]!;
+  expect(last.paint).toEqual(blue);
+  const lowest = Math.min(...scene.batches.slice(0, -1).flatMap((batch) => depths(batch.vertices)));
+  expect(Math.max(...depths(last.vertices))).toBeLessThan(lowest);
+  expect(Math.min(...depths(last.vertices))).toBeGreaterThan(-1);
+});
+
+test("another mark reached is another overlay, never the last one's array", () => {
+  const marks = [bar(0, "red", 0), bar(10, "blue", 1)];
+  const kept = new Map<string, Float32Array>();
+  const scene = (index: number) =>
+    chartWebGlScene({
+      ...base,
+      marks,
+      paintOf: () => paints.red,
+      overlay: { index, paint: { key: "hover", fill: blue, radius: 0 } },
+      kept,
+    }).batches.at(-1)!.vertices;
+  const [first, second] = [scene(0), scene(1)];
+  expect(second).not.toBe(first);
+  expect(second[0]).not.toBe(first[0]);
+});

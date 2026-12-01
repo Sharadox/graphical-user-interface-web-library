@@ -23,4 +23,20 @@ export interface ChartWebGlSceneOptions {
   width: number;
   height: number;
   mirrored: boolean;
+  /** The mark the pointer or the keyboard is on, drawn again over everything in its own paint. */
+  overlay?: { index: number; paint: ChartMarkPaint };
+  /** Where each batch's array is kept, by its paint and its marks, to hand the same array again. */
+  kept?: Map<string, Float32Array>;
+  /** Where each mark's triangles are kept, made again only for another radius or line thickness. */
+  cache?: WeakMap<ChartMark, ChartMarkTriangles>;
+}
+
+/** A mark's triangles, as made for a corner radius and a line thickness: its inside, and its outline's stroke. */
+export interface ChartMarkTriangles {
+  radius: number;
+  lineWidth: number;
+  inside: readonly number[];
+  /** Its outline's stroke, by its width (made when first asked). */
+  outline: readonly number[];
+  outlineWidth?: number;
 }

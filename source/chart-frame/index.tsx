@@ -2,6 +2,7 @@
 import {
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -203,7 +204,8 @@ export function ChartFrame(properties: ChartFrameProperties) {
     return () => window.removeEventListener("resize", measure);
   }, [responsive]);
   const flow = flowOf(directionAt(direction, viewport));
-  const chart = model(size, flow);
+  // Laid out once per size and direction (and chart): never again as the pointer or the keyboard moves.
+  const chart = useMemo(() => model(size, flow), [model, size, flow.direction, flow.follows]); // eslint-disable-line react-hooks/exhaustive-deps
   const drawWith = unavailable ? "svg" : chartRenderer(renderer, chart.marks.length);
   // Following right-to-left text, the drawing is mirrored by its style sheet: the pointer, the tip and the keyboard
   // turn with it.
@@ -309,6 +311,34 @@ export function ChartFrame(properties: ChartFrameProperties) {
     </Box>
   );
   const first = legendPosition === "above" || legendPosition === "start";
+  // The numbers, made once per table: thousands of rows never redrawn as the pointer moves.
+  const numbers = useMemo(
+    () => (
+      <table className={styles.table}>
+        <caption>{label}</caption>
+        <thead>
+          <tr>
+            {table.head.map((heading, column) => (
+              <th key={column} scope="col">
+                {heading}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map(([heading, ...cells], row) => (
+            <tr key={row}>
+              <th scope="row">{heading}</th>
+              {cells.map((cell, column) => (
+                <td key={column}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ),
+    [table, label],
+  );
   return (
     <Box
       as="figure"
@@ -410,28 +440,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
       <span aria-live="polite" className={styles.announcement}>
         {announcement}
       </span>
-      <table className={styles.table}>
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            {table.head.map((heading, column) => (
-              <th key={column} scope="col">
-                {heading}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map(([heading, ...cells], row) => (
-            <tr key={row}>
-              <th scope="row">{heading}</th>
-              {cells.map((cell, column) => (
-                <td key={column}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {numbers}
     </Box>
   );
 }

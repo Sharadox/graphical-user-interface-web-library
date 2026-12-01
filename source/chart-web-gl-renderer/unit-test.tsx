@@ -96,6 +96,61 @@ test("the pointer and the keyboard work the same: a mark hovered is redrawn in i
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
+test("the canvas is sized again only when the drawing's size changes, so a redraw never reallocates it", () => {
+  const { container } = render(<BarChart label="Sales" labels={labels} series={series} renderer="web-gl" />);
+  const canvas = container.querySelector("canvas")!;
+  let sized = 0;
+  const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "width")!;
+  Object.defineProperty(canvas, "width", {
+    get: () => width.get!.call(canvas),
+    set: (value: number) => {
+      sized++;
+      width.set!.call(canvas, value);
+    },
+  });
+  pointTo(container, { x: 80, y: 200 });
+  leave(container);
+  expect(sized).toBe(0);
+});
+
+test("moving over thousands of points uploads only the mark the pointer is on, never the whole chart again", () => {
+  const many = Array.from({ length: 4000 }, (_, index) => String(index));
+  const { container } = render(
+    <LineChart label="Visits" labels={many} series={[{ label: "Visits", values: many.map(Number) }]} axes={false} />,
+  );
+  expect(container.querySelector("canvas")).not.toBeNull();
+  pointTo(container, { x: 100, y: 128 });
+  gl.bufferData.mockClear();
+  pointTo(container, { x: 300, y: 128 });
+  const uploaded = gl.bufferData.mock.calls.map((call) => (call[1] as Float32Array).length);
+  expect(uploaded).toHaveLength(1);
+  expect(uploaded[0]).toBeLessThan(1000);
+});
+
+test("a chart laid out again (resized) draws its new geometry, never the arrays kept for the last one", () => {
+  const observers: ResizeObserverCallback[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        observers.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const { container } = render(<BarChart label="Sales" labels={labels} series={series} renderer="web-gl" />);
+  gl.bufferData.mockClear();
+  const plot = container.querySelector<HTMLElement>("[data-plot]")!;
+  Object.defineProperty(plot, "clientWidth", { value: 240, configurable: true });
+  act(() => observers.forEach((observer) => observer([], {} as ResizeObserver)));
+  const xs = gl.bufferData.mock.calls.flatMap((call) =>
+    [...(call[1] as Float32Array)].filter((_, index) => index % 3 === 0),
+  );
+  expect(xs.length).toBeGreaterThan(0);
+  expect(Math.max(...xs)).toBeLessThanOrEqual(240);
+});
+
 test("past the threshold of marks, automatically WebGL; up to it, SVG", () => {
   const many = Array.from({ length: CHART_WEB_GL_THRESHOLD + 1 }, (_, index) => String(index));
   const { container, rerender } = render(

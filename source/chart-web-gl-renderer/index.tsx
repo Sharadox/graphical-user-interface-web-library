@@ -3,13 +3,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Box } from "@sharadox/graphical-user-interface-web-library/box";
 import { parseColor } from "@sharadox/graphical-user-interface-web-library/chart-color";
 import type { ChartColor } from "@sharadox/graphical-user-interface-web-library/chart-color/type";
-import type { ChartMarkRole } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import type { ChartMark, ChartMarkRole } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
 import type { ChartMarkStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
 import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
 import { drawWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl";
 import type { ChartWebGlGradient } from "@sharadox/graphical-user-interface-web-library/chart-web-gl/type";
 import { chartWebGlScene } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene";
-import type { ChartMarkPaint } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene/type";
+import type {
+  ChartMarkPaint,
+  ChartMarkTriangles,
+} from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene/type";
 import type { ChartWebGlRendererProperties } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-renderer/type";
 import styles from "./index.module.scss";
 
@@ -82,6 +85,11 @@ export function ChartWebGlRenderer({
   const canvas = useRef<HTMLCanvasElement>(null);
   const probes = useRef<HTMLDivElement>(null);
   const context = useRef<WebGLRenderingContext | null | undefined>(undefined);
+  // Each mark's triangles, made once per model.
+  const triangles = useRef(new WeakMap<ChartMark, ChartMarkTriangles>());
+  // Each batch's array, handed again while the same (the card keeps it).
+  const batches = useRef(new Map<string, Float32Array>());
+  const drawnModel = useRef(model);
   const [, setVersion] = useState(0);
   const kinds = [...new Map(model.marks.map((mark) => [`${mark.role} ${mark.color}`, mark])).values()];
   useLayoutEffect(() => {
@@ -95,20 +103,38 @@ export function ChartWebGlRenderer({
     const gl = context.current;
     if (!gl) return onUnavailable();
     const ratio = window.devicePixelRatio || 1;
-    element.width = Math.round(width * ratio);
-    element.height = Math.round(height * ratio);
+    // Sized only when it changes: setting a canvas's size, even the same, reallocates it.
+    const [pixelWidth, pixelHeight] = [Math.round(width * ratio), Math.round(height * ratio)];
+    if (element.width !== pixelWidth) element.width = pixelWidth;
+    if (element.height !== pixelHeight) element.height = pixelHeight;
     const paints = readPaints(probes.current!, width, height);
     const line = probes.current!.querySelector("[data-chart-line-probe]")!;
+    // A chart laid out again has other geometry: none of the last one's arrays.
+    if (drawnModel.current !== model) {
+      batches.current.clear();
+      drawnModel.current = model;
+    }
+    const hovered = model.marks.findIndex((mark) => statusOf(mark) === "hover");
     const scene = chartWebGlScene({
       marks: model.marks,
+      // The mark hovered or reached rests in its focus, and is drawn again over everything in its hover look (a quiet
+      // point only then).
       paintOf: (mark) => {
         const status = statusOf(mark);
-        return mark.quiet && status !== "hover" ? undefined : paints.get(keyOf(mark.role, mark.color, status));
+        return mark.quiet ? undefined : paints.get(keyOf(mark.role, mark.color, status === "hover" ? "self" : status));
       },
+      ...(hovered >= 0 && {
+        overlay: {
+          index: hovered,
+          paint: paints.get(keyOf(model.marks[hovered]!.role, model.marks[hovered]!.color, "hover"))!,
+        },
+      }),
+      kept: batches.current,
       lineWidth: Number.parseFloat(getComputedStyle(line).borderTopWidth) || 2,
       width,
       height,
       mirrored,
+      cache: triangles.current,
     });
     if (!drawWebGl(gl, scene)) onUnavailable();
   });

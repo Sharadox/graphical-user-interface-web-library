@@ -46,7 +46,8 @@ void main() {
 /** A context's program, its buffer and where its inputs are. */
 interface Program {
   program: WebGLProgram;
-  buffer: WebGLBuffer;
+  /** Each array's buffer on the card, uploaded once. */
+  buffers: Map<Float32Array, WebGLBuffer>;
   position: number;
   uniform: (name: string) => WebGLUniformLocation | null;
 }
@@ -77,7 +78,7 @@ function makeProgram(gl: WebGLRenderingContext): Program | null {
   const locations = new Map<string, WebGLUniformLocation | null>();
   return {
     program,
-    buffer: gl.createBuffer()!,
+    buffers: new Map(),
     position: gl.getAttribLocation(program, "position"),
     uniform: (name) => {
       if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name));
@@ -108,7 +109,7 @@ function setPaint(gl: WebGLRenderingContext, { uniform }: Program, { color, grad
  * Draws a chart's scene with the graphics card: the whole drawing cleared, then each batch's triangles in its paint,
  * blended over what is under them; each mark's vertices carry its depth, so a mark is over the ones before it and
  * never blends with itself where its own triangles overlap (a line's round joins). Its program is made once per
- * context. False, drawing nothing, where the card can't compile or link it (then draw in SVG instead).
+ * context, and each array uploaded once (the buffers of arrays no longer drawn deleted). False, drawing nothing, where the card can't compile or link it (then draw in SVG instead).
  *
  * @example
  * drawWebGl(canvas.getContext("webgl")!, chartWebGlScene({ marks, paintOf, width, height, mirrored, lineWidth }));
@@ -128,13 +129,26 @@ export function drawWebGl(gl: WebGLRenderingContext, scene: ChartWebGlScene): bo
   gl.useProgram(program.program);
   gl.uniform2f(program.uniform("size"), scene.width, scene.height);
   gl.uniform1f(program.uniform("mirrored"), scene.mirrored ? 1 : 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, program.buffer);
   gl.enableVertexAttribArray(program.position);
+  const drawn = new Set<Float32Array>();
   for (const batch of scene.batches) {
-    gl.bufferData(gl.ARRAY_BUFFER, batch.vertices, gl.DYNAMIC_DRAW);
+    drawn.add(batch.vertices);
+    let buffer = program.buffers.get(batch.vertices);
+    if (buffer) gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    else {
+      buffer = gl.createBuffer()!;
+      program.buffers.set(batch.vertices, buffer);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, batch.vertices, gl.STATIC_DRAW);
+    }
     gl.vertexAttribPointer(program.position, 3, gl.FLOAT, false, 0, 0);
     setPaint(gl, program, batch.paint);
     gl.drawArrays(gl.TRIANGLES, 0, batch.vertices.length / 3);
   }
+  for (const [vertices, buffer] of program.buffers)
+    if (!drawn.has(vertices)) {
+      gl.deleteBuffer(buffer);
+      program.buffers.delete(vertices);
+    }
   return true;
 }

@@ -52,7 +52,7 @@ test("draws every batch in one program: the whole drawing cleared, blended, each
   expect(colors.length).toBe(4 * MAXIMUM_GRADIENT_STOPS);
   expect([...colors.slice(0, 8)]).toEqual([1, 0, 0, 1, 0, 0, 1, 1]);
   expect([...(gl.uniform1fv.mock.calls[0]![1] as Float32Array).slice(0, 2)]).toEqual([0, 1]);
-  expect(gl.bufferData).toHaveBeenCalledWith(gl.ARRAY_BUFFER, scene.batches[0]!.vertices, gl.DYNAMIC_DRAW);
+  expect(gl.bufferData).toHaveBeenCalledWith(gl.ARRAY_BUFFER, scene.batches[0]!.vertices, gl.STATIC_DRAW);
 });
 
 test("its program is made once per context; mirrored, it says so", () => {
@@ -95,4 +95,15 @@ test("a program the card can't link: nothing drawn", () => {
   const gl = context();
   gl.getProgramParameter.mockReturnValue(false);
   expect(drawWebGl(gl, scene)).toBe(false);
+});
+
+test("an array drawn before is not uploaded again; the buffers of arrays no longer drawn are deleted", () => {
+  const gl = context();
+  drawWebGl(gl, scene);
+  expect(gl.bufferData).toHaveBeenCalledTimes(2);
+  drawWebGl(gl, scene);
+  expect(gl.bufferData).toHaveBeenCalledTimes(2);
+  expect(gl.deleteBuffer).not.toHaveBeenCalled();
+  drawWebGl(gl, { ...scene, batches: scene.batches.slice(1) });
+  expect(gl.deleteBuffer).toHaveBeenCalledOnce();
 });
