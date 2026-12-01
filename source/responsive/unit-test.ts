@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { responsiveAttributes, responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
+import {
+  responsiveAttributes,
+  responsiveMap,
+  responsiveProperties,
+  responsiveStyle,
+  cssLength,
+} from "@sharadox/graphical-user-interface-web-library/responsive";
 
 test("a value, or each value per breakpoint, turned into another", () => {
   const twice = (each: number) => each * 2;
@@ -28,4 +34,49 @@ test("nothing given, or only a fallback, gives the fallback alone", () => {
     "data-size": "medium",
     "data-size-640": "large",
   });
+});
+
+test("a free value (a track list, a length) becomes custom properties: its base always, each breakpoint marked", () => {
+  // The base is always written, the fallback when none is given, so a piece never takes its parent's value.
+  expect(responsiveProperties("grid-columns", undefined, "none")).toEqual({
+    style: { "--grid-columns-base": "none" },
+    attributes: {},
+  });
+  expect(responsiveProperties("grid-columns", 3, "none", (count) => `repeat(${count}, 1fr)`)).toEqual({
+    style: { "--grid-columns-base": "repeat(3, 1fr)" },
+    attributes: {},
+  });
+  expect(responsiveProperties("grid-columns", { 960: "1fr 2fr", base: "1fr", 640: "1fr 1fr" }, "none")).toEqual({
+    style: {
+      "--grid-columns-base": "1fr",
+      "--grid-columns-640": "1fr 1fr",
+      "--grid-columns-960": "1fr 2fr",
+    },
+    attributes: { "data-grid-columns-640": "", "data-grid-columns-960": "" },
+  });
+  expect(responsiveProperties("grid-columns", { 640: "1fr 1fr" }, "none").style).toEqual({
+    "--grid-columns-base": "none",
+    "--grid-columns-640": "1fr 1fr",
+  });
+});
+
+test("several free values at once: their custom properties and attributes together", () => {
+  expect(
+    responsiveStyle([
+      ["grid-columns", { base: 2, 960: 4 }, "none", (count: number) => `repeat(${count}, 1fr)`],
+      ["grid-areas", undefined, "none"],
+    ]),
+  ).toEqual({
+    style: {
+      "--grid-columns-base": "repeat(2, 1fr)",
+      "--grid-columns-960": "repeat(4, 1fr)",
+      "--grid-areas-base": "none",
+    },
+    attributes: { "data-grid-columns-960": "" },
+  });
+});
+
+test("a length: pixels from a number, any CSS length as written", () => {
+  expect(cssLength(240)).toBe("240px");
+  expect(cssLength("16rem")).toBe("16rem");
 });

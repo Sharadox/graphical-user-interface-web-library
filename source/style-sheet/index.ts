@@ -12,6 +12,7 @@ import {
   glowVertical,
   tintOf,
 } from "@sharadox/graphical-user-interface-web-library/box-axis";
+import { RESPONSIVE_PROPERTIES } from "@sharadox/graphical-user-interface-web-library/responsive-property";
 import { interfaceGradientId } from "@sharadox/graphical-user-interface-web-library/interface-gradient";
 import type { Axis, AxisDeclarations } from "@sharadox/graphical-user-interface-web-library/box-axis/type";
 import type {
@@ -431,6 +432,10 @@ function attributeRules(configuration: InterfaceConfiguration, breakpoint?: numb
       ),
     );
   for (const axis of boxAxes(configuration.scale, configuration.positions)) rules.push(...axisRules(axis, breakpoint));
+  // A piece's free values (a grid's tracks, an image's ratio): the breakpoint's own replaces the base from its width.
+  if (breakpoint)
+    for (const name of RESPONSIVE_PROPERTIES)
+      rules.push(block(`[${attribute(`data-${name}`, breakpoint)}]`, [`--${name}:var(--${name}-${breakpoint})`]));
   return rules;
 }
 
