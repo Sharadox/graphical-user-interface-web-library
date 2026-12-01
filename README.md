@@ -371,8 +371,8 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   middleground when index, sit over a backdrop like the bar's (the background's tint, mirrored to 85% with the panel's
   opaque transparency, and the glass blur) and leave as they came (only the panel and backdrop fade). The phone menu
   is part of the bar's own box: one surface (one background, one glass), its row fixed at the top, the menu under it
-  parted by the bar's line, only as tall as its items (the page shows below a short one; a tap on it closes the menu),
-  scrolling only when they don't fit; padded 16 on every side. A link of the bar to the page already shown (the brand
+  parted by the bar's line, always filling the rest of the screen on any screen (a desktop whose bar is narrow too),
+  whatever its items, scrolling only when they don't fit; padded 16 on every side. A link of the bar to the page already shown (the brand
   on the home page) scrolls smoothly to the top (at once under reduced motion), the keyboard going on from the page's
   start (its skip link, else its body). The bar's surface (`…/bar-surface`: `BAR_SURFACE` and the `glass` mixin) is
   also a sticky side menu's, from the same source.
