@@ -358,7 +358,9 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   `data-horizontal`/`data-vertical`). A press on the trigger opens it (or `open`, controlled, with `onOpenChange`);
   the focus moves in (to `[data-autofocus]`, else the first thing the keyboard reaches, else the panel); Escape and its
   content's `close` close it and give the focus back to the trigger; a press outside closes it. The trigger has
-  `aria-haspopup="dialog"`, `aria-expanded` and, while open, `aria-controls`; the panel is a `dialog` named by the
+  `aria-haspopup="dialog"`, `aria-expanded` and, while open, `aria-controls` and `chosen` (a `Button` looks pressed,
+  like a select's button while its list is, and still takes presses; a trigger element's own `state` or `chosen`
+  wins); the panel is a `dialog` named by the
   trigger (or its own `aria-label`). Non-modal by default (the focus leaving closes it); `modal` keeps the focus
   inside (Tab goes around, `aria-modal`). Its panel: outlined, index, active, padded 16, a column 8 apart, at most 400
   wide, with opaque transparency like every floating panel (`opaqueTransparency={false}` turns it off).
