@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { Menu } from "@sharadox/graphical-user-interface-web-library/menu";
 import type { MenuEntry, MenuProperties } from "@sharadox/graphical-user-interface-web-library/menu/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -377,4 +378,18 @@ test("filled, its panel fills in its own color, ignoring a background color pass
   render(draw({ panel: { backgroundColor: "red" } }));
   fireEvent.click(trigger());
   expect(screen.getByRole("menu").getAttribute("data-background-color")).toBe("red");
+});
+
+test("a submenu's chevron points to the end, which the icon turns with the reading direction", () => {
+  render(draw());
+  fireEvent.click(trigger());
+  const chevron = screen.getByRole("menuitem", { name: "Share" }).querySelector("svg")!;
+  expect(chevron.outerHTML).toBe(
+    render(<Icon name="chevron-end" className={chevron.getAttribute("class")!} />).container.innerHTML,
+  );
+  // Mirroring it too would turn it back.
+  const sheet = compile(join(process.cwd(), "source/menu/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).not.toMatch(/scaleX/);
 });

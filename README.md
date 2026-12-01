@@ -508,7 +508,8 @@ it shows that panel's content by itself in the page instead: no field and nothin
 never closing (what is chosen stays shown; Escape only leaves the months or the years). Its box is the main box, a
 `group` named by the label and described by the hint and error, outlined, index, enabled and medium by default, and
 takes every base property, then `panel`'s; `value`, `defaultValue`, `onChange` and `name` (hidden fields) work the
-same.
+same. The calendar's previous and next month buttons show `chevron-start` and `chevron-end`, pointing along the reading
+direction.
 
 **Errors.** Every field built on `Field` (text, number, phone, search and tag fields, selects, comboboxes, date
 pickers) lists what is wrong under it: a `ul` in the error color, one item per problem, describing the control
@@ -728,22 +729,24 @@ footer? }`), `rows` (or `children`: `tr`s of its own), `rowKey?(row, index)` (it
   `lastLabel` (their names, needed while they show), `pageLabel?(page)`, `siblings` (1), `boundaries` (1), `compact`:
   `phone` (below 640 pixels, the default) | `always` | `never` (previous, `status?(page, count)` (`3 / 10`), next),
   `orientation`. The current page is active and `aria-current="page"` (on a fill, where being active looks the same,
-  also underlined); previous, next, first and last are disabled at the ends; first and last show `chevron-double-left`
-  and `chevron-double-right` (`chevron-double-up` and `chevron-double-down` in a column).
+  also underlined); previous, next, first and last are disabled at the ends; across, previous and next show
+  `chevron-start` and `chevron-end`, first and last `chevron-double-start` and `chevron-double-end` (relative icons,
+  pointing along the reading direction), and in a column `chevron-up`, `chevron-down`, `chevron-double-up` and
+  `chevron-double-down`.
   `paginationRange(page, count, { siblings, boundaries })` gives the pages shown (`number | "ellipsis"`).
 - **`EmptyState`** (`…/empty-state`): `title` (a heading, `headingLevel` 2), `text`, `actions`, `illustration` (or
   the `icon`, drawn large); a centered outlined column, padding 32, gap 16.
 - **`Breadcrumb`** (`…/breadcrumb`): `label`, `items` (`{ label, href?, icon? }`, the last the current page:
   `aria-current="page"`, active), `maxItems` (4: beyond it the middle ones collapse into a `…` menu of their links),
   `moreLabel` (that menu's button's name), `link`, `orientation`. A `nav` around an `ol` of inline links, a chevron
-  (inline, in the piece's color) between them pointing along the reading direction (down in a column).
+  (`chevron-end`, inline, in the piece's color) between them pointing along the reading direction (down in a column).
 - **`Menu`** (`…/menu`): its content is the button's (`children`, or `square` with an `icon` and an `aria-label`);
   `items`: `{ label, icon?, onSelect?, href?, disabled?, destructive?, checked?, onCheckedChange?, items? (a submenu) }`,
   `{ type: "separator" }`, `{ type: "group", label, items }`; `horizontal` (`aligned`, the default, start, center,
   end, left, right), `vertical` (`end`, the default, start, center), `onOpenChange?(open)`, `disabled`, `link`. The
   WAI-ARIA menu button: the arrows, Home and End, typeahead, Enter and Space, the arrow toward the end opening a
-  submenu and the one back closing it, Escape (the focus going back), Tab, a press outside. In the top layer like
-  every floating panel.
+  submenu and the one back closing it, Escape (the focus going back), Tab, a press outside. A submenu's item ends in
+  `chevron-end`, pointing along the reading direction. In the top layer like every floating panel.
 - **`Steps`** (`…/steps`): `label`, `steps` (`{ label, description? }`), `current` (its index), `doneLabel` (what a
   done step's check says), `onStepClick?(index)` (done steps become buttons), `orientation` (by default
   `{ base: "vertical", 640: "horizontal" }`: a column on phones, each step on its own line, a row from 640; one value

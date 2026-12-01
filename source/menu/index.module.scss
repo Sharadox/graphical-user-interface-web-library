@@ -109,7 +109,3 @@
   flex: none;
   margin-inline-start: auto;
 }
-
-:where(.forward):dir(rtl) {
-  transform: scaleX(-1);
-}

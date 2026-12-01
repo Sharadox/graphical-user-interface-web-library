@@ -92,14 +92,18 @@ test("first and last buttons (by default), each its own icon; firstAndLast={fals
   fireEvent.click(screen.getByRole("button", { name: "First Page" }));
   expect(change).toHaveBeenLastCalledWith(1);
   expect(screen.getByRole("button", { name: "First Page" }).hasAttribute("disabled")).toBe(true);
-  // A double chevron: chevron-double-left and chevron-double-right across.
+  // Double chevrons to the start and the end, which the icon turns with the reading direction.
   const drawn = (name: IconName) => render(<Icon name={name} />).container.innerHTML;
   expect(screen.getByRole("button", { name: "First Page" }).querySelector("svg")!.outerHTML).toBe(
-    drawn("chevron-double-left"),
+    drawn("chevron-double-start"),
   );
   expect(screen.getByRole("button", { name: "Last Page" }).querySelector("svg")!.outerHTML).toBe(
-    drawn("chevron-double-right"),
+    drawn("chevron-double-end"),
   );
+  expect(screen.getByRole("button", { name: "Previous Page" }).querySelector("svg")!.outerHTML).toBe(
+    drawn("chevron-start"),
+  );
+  expect(screen.getByRole("button", { name: "Next Page" }).querySelector("svg")!.outerHTML).toBe(drawn("chevron-end"));
   rerender(draw({ defaultPage: 5, firstAndLast: false }));
   expect(screen.queryByRole("button", { name: "First Page" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Last Page" })).toBeNull();
@@ -150,14 +154,15 @@ test("vertical: a column, previous up and next down", () => {
   expect(navigation.querySelector("ul")!.getAttribute("data-direction")).toBe("top-to-bottom");
 });
 
-test("compact hides the pages (on phones, below 640 pixels, by default) and shows the status; previous and next turn with the reading direction", () => {
+test("compact hides the pages (on phones, below 640 pixels, by default) and shows the status; nothing mirrors its icons", () => {
   const sheet = compile(join(process.cwd(), "source/pagination/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(/\[data-compact=always\][^{]*\.page[^{]*\{[^}]*display: none/);
   expect(sheet).toMatch(/@media \(width < 640px\)[^@]*\[data-compact=phone\][^{]*\.page/);
   expect(sheet).toMatch(/\[data-compact=never\][^{]*\.status[^{]*\{[^}]*display: none/);
-  expect(sheet).toMatch(/:dir\(rtl\)[^{]*svg[^{]*\{[^}]*transform: scaleX\(-1\)/);
+  // The relative icons follow the reading direction themselves; mirroring them too would turn them back.
+  expect(sheet).not.toMatch(/scaleX|:dir/);
 });
 
 test("it builds on Box: every base property reaches the navigation and wins over its defaults", () => {

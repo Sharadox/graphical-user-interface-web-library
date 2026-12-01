@@ -225,7 +225,8 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  *
  * The calendar follows the ARIA date picker pattern: the arrows move by day and week, Home and End to the week's
  * start and end, Page Up and Page Down by month (with Shift, by year), Enter chooses; the month and the year in its
- * header open a grid of the months and a scrolling grid of the years to jump to one; days outside `min` and `max`,
+ * header open a grid of the months and a scrolling grid of the years to jump to one, between the previous and next
+ * month buttons (`chevron-start` and `chevron-end`, following the reading direction); days outside `min` and `max`,
  * and `disabledDays`, can't be chosen. Escape goes back to the days, then closes; a press outside or the focus leaving (Tab) closes; focus goes
  * back to the field, which opens it again only on its next press or typing.
  *
@@ -836,7 +837,7 @@ export function DatePicker(properties: DatePickerProperties) {
                     variant="transparent"
                     color="index"
                     size="medium"
-                    icon="chevron-left"
+                    icon="chevron-start"
                     {...(ownProperties(buttonPart(calendar, previousMonthButton), {
                       "aria-label": previousLabel,
                       disabled: min !== undefined && lastOfMonth(previousMonth) < min,
@@ -884,7 +885,7 @@ export function DatePicker(properties: DatePickerProperties) {
                     variant="transparent"
                     color="index"
                     size="medium"
-                    icon="chevron-right"
+                    icon="chevron-end"
                     {...(ownProperties(buttonPart(calendar, nextMonthButton), {
                       "aria-label": nextLabel,
                       disabled: max !== undefined && nextMonth > max,
