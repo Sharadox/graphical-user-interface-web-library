@@ -17,11 +17,14 @@ export type ImageProperties = Omit<BaseProperties, "children"> &
   ImageName & {
     /** The picture: an address, or a static import. */
     src: ImageProps["src"];
-    /** The frame's shape, width over height (`16 / 9`, `"4 / 3"`, `1`): its width over its height when both are given, else 16 / 9. */
+    /**
+     * The frame's shape, width over height (`16 / 9`, `"4 / 3"`, `1`): its width over its height when both are given,
+     * else the picture's own.
+     */
     ratio?: Responsive<number | string>;
     /** The frame's width in pixels (as wide as its container by default); the picture is loaded for it. */
     width?: number;
-    /** The frame's height in pixels. */
+    /** The frame's height in pixels (alone, the frame is as wide as its container and the picture covers it). */
     height?: number;
     /** How the picture fills the frame (`cover` by default). */
     fit?: Responsive<ImageFit>;

@@ -18,7 +18,7 @@ const own = (element: Element) => {
   );
 };
 
-test("a plain grid: one column, items centered in their cells, the tracks centered, a row flow, the box's gap", () => {
+test("a plain grid: one column, items stretched to fill their cells, the tracks centered, a row flow, the box's gap", () => {
   const { container } = render(
     <Grid>
       <span>One</span>
@@ -40,8 +40,9 @@ test("a plain grid: one column, items centered in their cells, the tracks center
     "--grid-auto-rows-base": "auto",
     "--grid-row-gap-base": "var(--box-gap)",
     "--grid-column-gap-base": "var(--box-gap)",
-    "--grid-justify-items-base": "center",
-    "--grid-align-items-base": "center",
+    // Its items fill their cells (their row and their column); the tracks sit in the middle of the grid.
+    "--grid-justify-items-base": "stretch",
+    "--grid-align-items-base": "stretch",
     "--grid-justify-content-base": "center",
     "--grid-align-content-base": "center",
   });

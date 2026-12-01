@@ -232,3 +232,55 @@ test("the first broken field in the page's order takes the focus, whatever order
   fireEvent.submit(form());
   expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "First" }));
 });
+
+test("the browser's own checks become the fields' rules: the form doesn't validate itself, and sends nothing broken", async () => {
+  const send = vi.fn();
+  render(
+    <Form aria-label="Profile" onSubmit={send}>
+      <TextField label="Email" name="email" type="email" required />
+      <Button type="submit">Save</Button>
+    </Form>,
+  );
+  expect(form().hasAttribute("novalidate")).toBe(true);
+  fireEvent.submit(form());
+  await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
+  expect(send).not.toHaveBeenCalled();
+  const email = screen.getByRole("textbox", { name: "Email" });
+  expect(errors()).toEqual([(email as HTMLInputElement).validationMessage]);
+  expect(document.activeElement).toBe(email);
+});
+
+test("a control the browser finds invalid outside any field: nothing is sent, and the browser says why", () => {
+  const send = vi.fn();
+  const report = vi.spyOn(HTMLInputElement.prototype, "reportValidity");
+  render(
+    <Form aria-label="Profile" onSubmit={send}>
+      <input aria-label="Code" name="code" required />
+      <Button type="submit">Save</Button>
+    </Form>,
+  );
+  fireEvent.submit(form());
+  expect(send).not.toHaveBeenCalled();
+  expect(report).toHaveBeenCalledTimes(1);
+  expect(report.mock.contexts[0]).toBe(screen.getByRole("textbox", { name: "Code" }));
+  report.mockRestore();
+});
+
+test("on a surface (filled or outlined) it is padded 24 by default; transparent or with none, not; passed padding wins", () => {
+  const padding = (properties: Partial<FormProperties>) => {
+    const { container } = render(<Form {...properties}>Inside</Form>);
+    const form = container.querySelector("form")!;
+    const attributes = [...form.attributes].filter((attribute) => attribute.name.startsWith("data-padding"));
+    cleanup();
+    return Object.fromEntries(attributes.map((attribute) => [attribute.name, attribute.value]));
+  };
+  expect(padding({})).toEqual({});
+  expect(padding({ variant: "transparent" })).toEqual({});
+  expect(padding({ variant: "outlined" })).toEqual({ "data-padding": "24" });
+  expect(padding({ variant: "filled" })).toEqual({ "data-padding": "24" });
+  expect(padding({ variant: { base: "transparent", 960: "outlined" } })).toEqual({
+    "data-padding": "0",
+    "data-padding-960": "24",
+  });
+  expect(padding({ variant: "outlined", padding: 8 })).toEqual({ "data-padding": "8" });
+});

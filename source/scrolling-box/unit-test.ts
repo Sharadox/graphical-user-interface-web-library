@@ -20,6 +20,8 @@ test.each([
   ["listbox", ".list"],
   ["notification-bell", ".panel"],
   ["table", ".whole"],
+  ["popover", ".panel"],
+  ["date-picker", ".panel"],
 ])(
   "%s's %s scrolls inside its own line: its line drawn over its scrollbars, its corners clipping them",
   (piece, selector) => {
@@ -35,6 +37,13 @@ test.each([
     );
   },
 );
+
+// Focused itself, the popover's panel keeps its line drawn over its scrollbars (no ring of its own).
+test("the popover's panel, focused, keeps its line over its scrollbars", () => {
+  expect(declarations(compiledStyle("popover"), ".panel:focus")).toEqual(
+    expect.arrayContaining([LINE, "outline-offset: calc(-1 * var(--box-border-thickness))"]),
+  );
+});
 
 // One whose line runs only along some edges (the phone menu under the bar's row, a side bar): its corners clip its
 // scrollbars, its own lines stay as they are.

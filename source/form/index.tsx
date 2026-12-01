@@ -33,6 +33,18 @@ function Inside({ pending, onActing, register, alert, children }: InsideProperti
   );
 }
 
+/** Whether a variant draws a surface (filled or outlined), which holds its content padded. */
+const isSurface = (variant: unknown) => variant === "filled" || variant === "outlined";
+
+/** The standard padding (24) wherever the form's variant draws a surface, for every width or per breakpoint. */
+function surfacePadding(variant: FormProperties["variant"]): Pick<FormProperties, "padding"> {
+  if (variant === undefined) return {};
+  if (typeof variant !== "object") return isSurface(variant) ? { padding: 24 } : {};
+  return {
+    padding: Object.fromEntries(Object.entries(variant).map(([width, each]) => [width, isSurface(each) ? 24 : 0])),
+  };
+}
+
 /** Two elements in the page's order. */
 const pageOrder = (first: Element, second: Element) =>
   first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
@@ -41,8 +53,10 @@ const pageOrder = (first: Element, second: Element) =>
  * A form that checks its fields before sending. Every field inside registers itself (`Field` does, and so every piece
  * built on it: text fields, selects, number, phone and tag fields…; through `FormContext`). On a submit attempt it
  * reveals every field's errors, even of fields never touched, and while any field's `rules` break it sends nothing: it
- * focuses the first broken field (in the page's order) instead. The browser's own checks (`required`, `type="email"`…)
- * run first, as always, and a control they find invalid reveals every field's rules too.
+ * focuses the first broken field (in the page's order) instead. The browser's own checks (`required`, `type="email"`,
+ * `min`, `max`, `minLength`, `maxLength`, `pattern`…) don't stop it with the browser's bubble (`noValidate`): they are
+ * rules of each field, shown in its own error list with the same timing; a control outside any field that they find
+ * invalid blocks the sending too, and the browser says why (its bubble, on that control).
  *
  * Nothing broken, it sends: through `onSubmit` (given the form's data; the page stays), through a function `action`
  * (React's form action: a Next.js server action), or, with neither, the browser's own way to its `action` address.
@@ -51,7 +65,8 @@ const pageOrder = (first: Element, second: Element) =>
  * once it is done. `onResult` then hears how it ended. A form-level `error` shows in an error alert before the fields.
  *
  * It builds on Box: every base property reaches the `form` (a column, its items stretched, 16 apart, text from the
- * start) and wins. Its part, `errorBox` (an `Alert` in the error color), takes the form's color style, corner, line,
+ * start; padded 24 wherever its variant draws a surface, filled or outlined, and not when transparent or with none)
+ * and wins. Its part, `errorBox` (an `Alert` in the error color), takes the form's color style, corner, line,
  * size and glass, then its own.
  *
  * @example
@@ -60,6 +75,7 @@ const pageOrder = (first: Element, second: Element) =>
  *   <Button type="submit">Save</Button>
  * </Form>
  * <Form action={updateProfile}>…</Form> // a Next.js server action
+ * <Form variant="outlined" onSubmit={send}><TextField label="Email" name="email" type="email" required /></Form> // padded 24
  */
 export function Form({ onSubmit, action, onResult, error, errorBox, children, ...base }: FormProperties) {
   // The fields registered now (one set for the form's life, changed in place).
@@ -87,19 +103,29 @@ export function Form({ onSubmit, action, onResult, error, errorBox, children, ..
     // The caller's own capturing handler stopped it.
     if (event.defaultPrevented) return;
     revealAll();
-    const broken = [...fields]
+    const form = event.currentTarget as HTMLFormElement;
+    const ofFields = [...fields]
       .filter((field) => field.broken)
       .map((field) => document.getElementById(field.id))
-      .filter((element) => element !== null)
-      .sort(pageOrder);
+      .filter((element) => element !== null);
+    // The browser's own checks, which it leaves to the form (`noValidate`): a control outside any field breaks too.
+    const known = new Set([...fields].map((field) => field.id));
+    const others = [...form.elements].filter((element) => {
+      const control = element as HTMLInputElement;
+      return !known.has(control.id) && control.willValidate && !control.validity.valid;
+    }) as HTMLElement[];
+    const broken = [...ofFields, ...others].sort(pageOrder);
     if (broken.length > 0) {
       event.preventDefault();
-      broken[0]!.focus();
+      const first = broken[0]!;
+      // A field shows its own errors; a control outside any has the browser say what is wrong with it.
+      if (known.has(first.id)) first.focus();
+      else (first as HTMLInputElement).reportValidity();
       return;
     }
     if (!onSubmit) return;
     event.preventDefault();
-    const data = new FormData(event.currentTarget as HTMLFormElement, (event.nativeEvent as SubmitEvent).submitter);
+    const data = new FormData(form, (event.nativeEvent as SubmitEvent).submitter);
     // Disabled while it runs, the focused button loses the focus: it gets it back after, unless it went elsewhere.
     const focused = document.activeElement as HTMLElement;
     setSending(true);
@@ -117,6 +143,8 @@ export function Form({ onSubmit, action, onResult, error, errorBox, children, ..
       align="stretch"
       textAlign="start"
       gap={16}
+      {...surfacePadding(base.variant)}
+      noValidate
       {...ownProperties(base, {
         action: formAction,
         ...(pending && { "aria-busy": true }),

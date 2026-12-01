@@ -12,6 +12,8 @@ export interface PopoverTriggerAttributes {
   "aria-expanded": boolean;
   /** The panel's id, while it is open. */
   "aria-controls"?: string;
+  /** While it is open: a `Button` looks pressed (active) and still takes presses, like a select's button while its list is. */
+  chosen?: true;
   /** Opens the panel, or closes it. */
   onClick: (event: { defaultPrevented: boolean }) => void;
   /** Escape closes the panel. */

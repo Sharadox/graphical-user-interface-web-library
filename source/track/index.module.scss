@@ -60,21 +60,40 @@
   inset: 0;
   container-type: size;
   border-radius: inherit;
-  // Room for a thumb at each end of the fill: a square as tall as the rail (as wide, vertical), or none.
+  // Its length along the line, and the room for a knob: a square as tall as the rail (as wide, vertical), or none.
+  --rail-length: 100cqi;
   --thumb-room: calc(var(--track-thumb) * 100cqb);
+  // Where the fill starts and ends, from where the value starts: each value's share of the rail.
+  --fill-from: calc(var(--track-start) * var(--rail-length));
+  --fill-to: calc(var(--track-end) * var(--rail-length));
 }
 
 .track[data-orientation="vertical"] .rail {
+  --rail-length: 100cqb;
   --thumb-room: calc(var(--track-thumb) * 100cqi);
 }
 
-// The fill reaches from the start's share to the end's along what the thumbs leave of the rail, plus the room for the
-// thumb, so a thumb always sits on it.
+// Adjustable, like a switch: the rail sits a line inside the track's border (the switch's inner gap), each knob a
+// square as tall as the rail, travelling along what the knob leaves of it. The chosen area (from the start, or
+// between the two knobs of a range) keeps a line from each knob.
+.track[data-adjustable] .rail {
+  inset: var(--line-thickness);
+  border-radius: var(--corner-radius);
+  --fill-from: calc(
+    var(--track-between) *
+      (var(--track-start) * (var(--rail-length) - var(--thumb-room)) + var(--thumb-room) + var(--line-thickness))
+  );
+  --fill-to: max(
+    var(--fill-from),
+    calc(var(--track-end) * (var(--rail-length) - var(--thumb-room)) - var(--line-thickness))
+  );
+}
+
 .fill {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: calc(var(--track-start) * (100cqi - var(--thumb-room)));
-  inline-size: calc((var(--track-end) - var(--track-start)) * (100cqi - var(--thumb-room)) + var(--thumb-room));
+  inset-inline-start: var(--fill-from);
+  inline-size: calc(var(--fill-to) - var(--fill-from));
   min-inline-size: 0;
   min-block-size: 0;
   padding: 0;
@@ -91,43 +110,38 @@
 .track[data-orientation="vertical"] .fill {
   inset-block-start: auto;
   inset-inline: 0;
-  inset-block-end: calc(var(--track-start) * (100cqb - var(--thumb-room)));
+  inset-block-end: var(--fill-from);
   inline-size: auto;
-  block-size: calc((var(--track-end) - var(--track-start)) * (100cqb - var(--thumb-room)) + var(--thumb-room));
+  block-size: calc(var(--fill-to) - var(--fill-from));
 }
 
-// A thumb: a square a line inside the fill's end (or its start, a range's low one), grabbed.
-.thumb {
+// A knob: the switch's, a square as tall as the rail, in the corner style, at its value's share, grabbed.
+.track[data-adjustable] .thumb {
   position: absolute;
-  inset-block: var(--line-thickness);
-  aspect-ratio: 1;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--thumb-share) * (var(--rail-length) - var(--thumb-room)));
+  inline-size: var(--thumb-room);
+  block-size: var(--thumb-room);
   min-inline-size: 0;
   min-block-size: 0;
   padding: 0;
-  border-radius: max(0px, calc(var(--corner-radius) - 2 * var(--line-thickness)));
+  border-radius: var(--corner-radius);
+  // What it holds (the value inside, over it) shows only on it.
+  overflow: hidden;
   cursor: grab;
   touch-action: none;
-}
-
-.thumb[data-thumb-at="start"] {
-  inset-inline-start: var(--line-thickness);
-}
-
-.thumb[data-thumb-at="end"] {
-  inset-inline-end: var(--line-thickness);
+  transition:
+    inset-inline-start var(--duration) var(--easing),
+    inset-block-end var(--duration) var(--easing),
+    background-color var(--quick-duration) var(--easing),
+    border-color var(--quick-duration) var(--easing),
+    color var(--quick-duration) var(--easing);
 }
 
 .track[data-orientation="vertical"] .thumb {
-  inset-block: auto;
-  inset-inline: var(--line-thickness);
-}
-
-.track[data-orientation="vertical"] .thumb[data-thumb-at="start"] {
-  inset-block-end: var(--line-thickness);
-}
-
-.track[data-orientation="vertical"] .thumb[data-thumb-at="end"] {
-  inset-block-start: var(--line-thickness);
+  inset-block-start: auto;
+  inset-inline-start: 0;
+  inset-block-end: calc(var(--thumb-share) * (var(--rail-length) - var(--thumb-room)));
 }
 
 .thumb[data-state="active"] {
@@ -139,7 +153,7 @@
 }
 
 // While a thumb is dragged the fill follows the pointer at once.
-.track[data-dragging] :is(.fill, .over) {
+.track[data-dragging] :is(.fill, .over, .thumb, .on-thumb) {
   transition: none;
 }
 
@@ -167,31 +181,63 @@
 
 .over {
   inset-block: 0;
-  inset-inline-start: calc(-1 * var(--track-start) * (100cqi - var(--thumb-room)));
-  inline-size: 100cqi;
-  clip-path: inset(
-    0 calc((1 - var(--track-end)) * (100% - var(--thumb-room))) 0 calc(var(--track-start) * (100% - var(--thumb-room)))
-  );
+  inset-inline-start: calc(-1 * var(--fill-from));
+  inline-size: var(--rail-length);
+  clip-path: inset(0 calc(100% - var(--fill-to)) 0 var(--fill-from));
   transition:
     inset-inline-start var(--duration) var(--easing),
     clip-path var(--duration) var(--easing);
 }
 
 .over:dir(rtl) {
-  clip-path: inset(
-    0 calc(var(--track-start) * (100% - var(--thumb-room))) 0 calc((1 - var(--track-end)) * (100% - var(--thumb-room)))
-  );
+  clip-path: inset(0 var(--fill-from) 0 calc(100% - var(--fill-to)));
 }
 
 .track[data-orientation="vertical"] .over {
   inset-block: auto;
   inset-inline: 0;
-  inset-block-end: calc(-1 * var(--track-start) * (100cqb - var(--thumb-room)));
+  inset-block-end: calc(-1 * var(--fill-from));
   inline-size: auto;
-  block-size: 100cqb;
-  clip-path: inset(
-    calc((1 - var(--track-end)) * (100% - var(--thumb-room))) 0 calc(var(--track-start) * (100% - var(--thumb-room))) 0
-  );
+  block-size: var(--rail-length);
+  clip-path: inset(calc(100% - var(--fill-to)) 0 var(--fill-from) 0);
+}
+
+// On a knob, the value lines up with the rest of it: as long as the rail, its start where the rail's is (the knob's
+// own place taken back), moving back as the knob moves, so it stands still. A value too long for the chosen area
+// still reads whole, centered on the track: in the fill's text over the fill and the knobs, the track's elsewhere.
+.on-thumb {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--thumb-share) * (var(--rail-length) - var(--thumb-room)));
+  inline-size: var(--rail-length);
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  pointer-events: none;
+  transition: inset-inline-start var(--duration) var(--easing);
+}
+
+.track[data-orientation="vertical"] .on-thumb {
+  inset-block: auto;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--thumb-share) * (var(--rail-length) - var(--thumb-room)));
+  inline-size: auto;
+  block-size: var(--rail-length);
+  transition: inset-block-end var(--duration) var(--easing);
+}
+
+// What the fill and each knob are filled with, for the words on them (a box's own values don't pass down).
+.fill,
+.thumb {
+  --track-part-background: var(--box-background);
+}
+
+// On a filled track, the fill and the knobs are filled in the text on the track: a fill with no color of its own, so
+// no text of its own to pair with. The words on them take white or black, whichever reads on that fill.
+.track[data-variant="filled"] :is(.over, .on-thumb) {
+  color: oklch(from var(--track-part-background) clamp(0, (0.6 - l) * 1000, 1) 0 0);
+  -webkit-text-fill-color: currentcolor;
+  background-image: none;
 }
 
 // Indeterminate: a fill of two fifths sweeps along the track, from where the text starts (or upward), again and again.
@@ -245,7 +291,9 @@
 // Without motion: no gliding, and an indeterminate fill rests over the whole track, half seen.
 @media (prefers-reduced-motion: reduce) {
   .fill,
-  .over {
+  .over,
+  .thumb,
+  .on-thumb {
     transition: none;
   }
 

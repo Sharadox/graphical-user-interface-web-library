@@ -13,10 +13,11 @@ const key = (source: ImageProperties["src"]) =>
   typeof source === "string" ? source : "default" in source ? source.default.src : source.src;
 
 /**
- * A picture through next/image (optimized, loaded at the width it shows at), in a frame: the frame's shape (`ratio`,
- * 16 / 9 by default, or its `width` over its `height`), how the picture fills it (`fit`, `cover` by default) and which
+ * A picture through next/image (optimized, loaded at the width it shows at), in a frame: the frame's shape (the
+ * picture's own by default, as wide as the frame; a `ratio` only when given, or its `width` over its `height`; a
+ * `height` alone, that tall), how the picture fills it (`fit`, `cover` by default) and which
  * part shows (`position`), each for every width or per breakpoint. Until it loads, the frame shimmers like a skeleton
- * (and is marked busy); if it fails, its `fallback` (the image icon by default) shows in its place, still named by its
+ * (and is marked busy; in the picture's own shape, at least 128 tall until it knows it, but a static import's at once); if it fails, its `fallback` (the image icon by default) shows in its place, still named by its
  * `alt`. `alt` is required, unless it is `decorative` (hidden from assistive technology).
  *
  * The frame is as wide as its container (or `width` pixels) and builds on Box: every base property works and wins
@@ -25,6 +26,7 @@ const key = (source: ImageProperties["src"]) =>
  * component.
  *
  * @example
+ * <Image src="/garden.jpg" alt="The Garden in Spring" />
  * <Image src="/garden.jpg" alt="The Garden in Spring" ratio={{ base: 1, 960: "16 / 9" }} corner="rounded" />
  * <Image src={portrait} alt="Ana" width={320} height={400} fit="cover" position="top" picture={{ preload: true }} />
  */
@@ -51,8 +53,11 @@ export function Image(properties: ImageProperties) {
   const [failed, setFailed] = useState<string>();
   const loading = loaded !== source && failed !== source;
   const broken = failed === source;
+  // Given no shape (no ratio, no height), the frame takes the picture's own: the picture sits in its flow, as wide as
+  // the frame and as tall as its own ratio makes it.
+  const natural = ratio === undefined && height === undefined;
   const values = responsiveStyle([
-    ["image-ratio", ratio, width && height ? `${width} / ${height}` : "16 / 9"],
+    ["image-ratio", ratio, width && height ? `${width} / ${height}` : "auto"],
     ["image-fit", fit, "cover"],
     ["image-position", position, "center"],
   ]);
@@ -64,6 +69,7 @@ export function Image(properties: ImageProperties) {
       {...defined(base)}
       {...values.attributes}
       data-image=""
+      {...(natural && { "data-natural": "" })}
       {...(loaded === source && { "data-loaded": "" })}
       {...(loading && { "aria-busy": "true" })}
       // Failing, the frame stands for the picture, under its name; a decorative one says nothing.
@@ -86,7 +92,8 @@ export function Image(properties: ImageProperties) {
         <Picture
           src={src}
           alt={decorative ? "" : alt!}
-          fill
+          // Its own shape: a static import knows its size; an address learns it as it loads.
+          {...(natural ? typeof src === "string" && { width: 0, height: 0 } : { fill: true })}
           sizes={sizes ?? (width === undefined ? "100vw" : `${width}px`)}
           {...picture}
           className={classNames(styles.picture, picture?.className)}

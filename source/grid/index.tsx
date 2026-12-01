@@ -33,14 +33,16 @@ const areaRows = (areas: string) =>
  * flow in, and the size of tracks made beyond the template. Every value works for every width or per breakpoint.
  * `GridItem` places one item: its span, start and end lines, area and own alignment.
  *
- * Like every layout box it is centered by default: items in the middle of their cells, the tracks in the middle of the
- * grid; `placeItems="stretch"` makes the items fill their cells (cards of one height and width). One column, and no
+ * Its items fill their cells by default (each as wide as its column and as tall as its row: cards of one height and
+ * width), and the tracks sit in the middle of the grid; `placeItems`, `justifyItems` and `alignItems` change it
+ * (`placeItems="center"` centers each item in its cell). One column, and no
  * variant, by default. It builds on Box: every base property works and wins (any element with `as`, any look), but the
  * flex box's `justify`, `align` and `wrap`, which its own alignment replaces; with a prefix or a suffix, the box is a
  * row of its sections and its content is the grid.
  *
  * @example
- * <Grid as="ul" columns="auto-fit" columnMinimum={240} gap={16} placeItems="stretch">…</Grid>
+ * <Grid as="ul" columns="auto-fit" columnMinimum={240} gap={16}>…</Grid>
+ * <Grid columns={3} placeItems="center">…</Grid>
  * <Grid columns={{ base: 1, 960: "240px 1fr" }} areas={{ base: "header, main", 960: "header header, side main" }} gap={24}>
  *   <GridItem area="header">…</GridItem>
  * </Grid>
@@ -77,8 +79,8 @@ export function Grid({
     ["grid-auto-rows", autoRows, "auto", cssLength],
     ["grid-row-gap", rowGap, "var(--box-gap)", scaleStep],
     ["grid-column-gap", columnGap, "var(--box-gap)", scaleStep],
-    ["grid-justify-items", justifyItems ?? placeItems, "center"],
-    ["grid-align-items", alignItems ?? placeItems, "center"],
+    ["grid-justify-items", justifyItems ?? placeItems, "stretch"],
+    ["grid-align-items", alignItems ?? placeItems, "stretch"],
     ["grid-justify-content", justifyContent ?? placeContent, "center"],
     ["grid-align-content", alignContent ?? placeContent, "center"],
   ]);

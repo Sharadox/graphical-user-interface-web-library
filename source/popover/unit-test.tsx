@@ -307,3 +307,42 @@ test("opaque transparency, on by default on its panel like every floating panel,
   rerender(draw({ defaultOpen: true, opaqueTransparency: false }));
   expect(panel().hasAttribute("data-opaque-transparency")).toBe(false);
 });
+
+test("its trigger looks pressed (active) while it is open, like a select's button while its list is", () => {
+  render(
+    <Popover trigger={(attributes) => <Button {...attributes}>Share</Button>}>
+      <p>Words</p>
+    </Popover>,
+  );
+  const share = screen.getByRole("button", { name: "Share" });
+  expect(share.getAttribute("data-state")).toBe("index");
+  fireEvent.click(share);
+  expect(share.getAttribute("data-state")).toBe("active");
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  expect(share.getAttribute("data-state")).toBe("index");
+  cleanup();
+  // Given as an element, the same; a state of its own wins; a plain element gets none.
+  render(
+    <>
+      <Popover trigger={<Button>Info</Button>} defaultOpen>
+        <p>Words</p>
+      </Popover>
+      <Popover trigger={<Button state="hover">Kept</Button>} defaultOpen>
+        <p>Words</p>
+      </Popover>
+      <Popover
+        trigger={
+          <button type="button" data-plain="">
+            Plain
+          </button>
+        }
+        defaultOpen
+      >
+        <p>Words</p>
+      </Popover>
+    </>,
+  );
+  expect(screen.getByRole("button", { name: "Info" }).getAttribute("data-state")).toBe("active");
+  expect(screen.getByRole("button", { name: "Kept" }).getAttribute("data-state")).toBe("hover");
+  expect(screen.getByRole("button", { name: "Plain" }).hasAttribute("chosen")).toBe(false);
+});

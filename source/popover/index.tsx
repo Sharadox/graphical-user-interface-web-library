@@ -34,7 +34,9 @@ import styles from "./index.module.scss";
  * for each change). Opening moves the focus in: to what is marked `data-autofocus`, else the first thing the keyboard
  * reaches, else the panel itself. Escape closes it and gives the focus back to its trigger, as does `close`, handed to
  * a function as its content; a press outside closes it and leaves the focus where the press put it. Its trigger says it
- * opens a dialog (`aria-haspopup`), whether it is open (`aria-expanded`) and, while it is, which (`aria-controls`); the
+ * opens a dialog (`aria-haspopup`), whether it is open (`aria-expanded`) and, while it is, which (`aria-controls`), and
+ * looks pressed while it is (`chosen`: a `Button`'s active look, still taking presses, like a select's button while
+ * its list is; a state or chosen of its own wins); the
  * panel (a non-modal `dialog`) is named by its trigger unless given a name of its own. Non-modal by default, the focus
  * leaving the trigger and the panel closes it; `modal` keeps the focus inside instead (Tab goes around it).
  *
@@ -126,16 +128,26 @@ export function Popover({
     "aria-haspopup": "dialog",
     "aria-expanded": open,
     ...(open && { "aria-controls": panelId }),
+    // Pressed while open, like a select's button while its list is (a `Button`'s chosen look: it still takes clicks).
+    ...(open && { chosen: true }),
     onClick: () => setOpen(!open),
     onKeyDown: (event) => {
       if (event.key === "Escape" && open) close();
     },
   };
   const element = trigger as ReactElement<Record<string, unknown>>;
+  // Given as an element, its own state (or chosen) wins, and a plain element (not a piece) takes none.
+  const { chosen, ...plain } = attributes;
   const shownTrigger =
     typeof trigger === "function"
       ? trigger(attributes)
-      : cloneElement(element, ownProperties(element.props, attributes));
+      : cloneElement(element, {
+          ...ownProperties(element.props, plain),
+          ...(typeof element.type !== "string" &&
+            element.props.state === undefined &&
+            element.props.chosen === undefined &&
+            chosen && { chosen }),
+        });
   // Its trigger's variant would be the caller's to say; its own is outlined, and an inline one floats outlined.
   const look = { ...base, variant: floatingVariant(base) ?? "outlined" };
   const named = base["aria-label"] !== undefined || base["aria-labelledby"] !== undefined;

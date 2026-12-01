@@ -70,7 +70,7 @@ test("each part builds on Box: the container, the fill, the thumb and the value'
     );
 });
 
-test("the parts take the track's look; the thumb, on the fill, its text", () => {
+test("the parts take the track's look; the knob, beside the fill on the rail, its look", () => {
   const { container } = render(
     <Progress label="Volume" adjustable showValue value={40} color="brand" corner="square" size="large" />,
   );
@@ -79,9 +79,10 @@ test("the parts take the track's look; the thumb, on the fill, its text", () => 
   expect(fill(container).getAttribute("data-style-corner")).toBe("square");
   expect(fill(container).getAttribute("data-size")).toBe("large");
   const thumb = container.querySelector("[data-thumb]")!;
-  expect(thumb.getAttribute("data-color")).toBe("inherit");
+  expect(thumb.getAttribute("data-color")).toBe("brand");
   expect(thumb.getAttribute("data-variant")).toBe("filled");
-  expect(thumb.parentElement).toBe(fill(container));
+  expect(thumb.getAttribute("data-size")).toBe("large");
+  expect(thumb.parentElement!.hasAttribute("data-rail")).toBe(true);
 });
 
 test("on a filled track, the fill and the value inside it take the text on the track's fill", () => {
@@ -91,11 +92,8 @@ test("on a filled track, the fill and the value inside it take the text on the t
   expect(fill(container).getAttribute("data-color")).toBe("inherit");
   expect(fill(container).getAttribute("data-variant")).toBe("filled");
   expect(container.querySelector("[data-rail] > [data-value]")!.getAttribute("data-color")).toBe("inherit");
-  // The thumb, on a fill in the track's text, is in the track's color again, so it shows on it.
-  expect(container.querySelector("[data-thumb]")!.getAttribute("data-color")).toBe("blue");
-  cleanup();
-  const { container: index } = render(<Progress label="Volume" adjustable value={40} variant="filled" />);
-  expect(index.querySelector("[data-thumb]")!.getAttribute("data-color")).toBe("index");
+  // The knob is drawn like the fill: the text on the track's fill.
+  expect(container.querySelector("[data-thumb]")!.getAttribute("data-color")).toBe("inherit");
   cleanup();
   // A value beside a filled track keeps the track's color.
   const { container: beside } = render(<Progress label="Volume" showValue value={40} variant="filled" color="blue" />);
@@ -192,6 +190,8 @@ test("adjustable: a slider thumb on the fill, moved by the keyboard, telling its
   expect(track(container).hasAttribute("role")).toBe(false);
   expect(track(container).getAttribute("data-state")).toBe("index");
   expect(track(container).getAttribute("data-adjustable")).toBe("");
+  // Like a switch, a slider is small by default.
+  expect(track(container).getAttribute("data-size")).toBe("small");
   expect((track(container) as HTMLElement).style.getPropertyValue("--track-thumb")).toBe("1");
   const input = container.querySelector<HTMLInputElement>('input[type="hidden"]')!;
   expect(input.name).toBe("volume");
@@ -319,8 +319,9 @@ test("a state passed stays on the track", () => {
 test("its style: logical sides, sized by its size, a percent fill and thumb from the rail, motion it can do without", () => {
   const sheet = compiledStyle("track");
   expect(sheet).toMatch(/container-type: size/);
-  expect(sheet).toMatch(/inset-inline-start: calc\(var\(--track-start\)/);
-  expect(sheet).toMatch(/inset-block-end: calc\(var\(--track-start\)/);
+  expect(sheet).toMatch(/--fill-from: calc\(var\(--track-start\) \* var\(--rail-length\)\)/);
+  expect(sheet).toMatch(/inset-inline-start: var\(--fill-from\)/);
+  expect(sheet).toMatch(/inset-block-end: var\(--fill-from\)/);
   expect(sheet).toMatch(/:dir\(rtl\)/);
   expect(sheet).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
   expect(sheet).toMatch(/cursor: grab/);

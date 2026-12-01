@@ -45,9 +45,9 @@ export interface TrackLook extends ValueFormat {
   headerValueBox?: PartProperties;
   /** The box around the bar and its value (and its hidden inputs). */
   container?: PartProperties;
-  /** The fill: filled in the bar's color by default. */
+  /** The fill (adjustable, the chosen area): filled in the bar's color by default. */
   fill?: PartProperties;
-  /** Each thumb, drawn on the fill (filled in the text on the fill by default). */
+  /** Each knob (adjustable): the switch's, filled like the fill, left to the pointer (active while dragged). */
   thumb?: PartProperties;
   /** The value's box beside the bar (or the value's words inside it). */
   valueBox?: PartProperties;
