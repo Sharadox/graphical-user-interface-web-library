@@ -58,13 +58,14 @@ test("at any edge, logical or physical, and any extent", () => {
 });
 
 test("while open, the page behind holds still", () => {
+  const root = document.documentElement;
   const { rerender, container } = render(draw({ open: false }));
-  expect(document.documentElement.style.overflow).toBe("");
+  expect(root.hasAttribute("data-scroll-locked")).toBe(false);
   rerender(draw());
-  expect(document.documentElement.style.overflow).toBe("hidden");
+  expect(root.hasAttribute("data-scroll-locked")).toBe(true);
   rerender(draw({ open: false }));
   fireEvent.animationEnd(container.querySelector("dialog")!);
-  expect(document.documentElement.style.overflow).toBe("");
+  expect(root.hasAttribute("data-scroll-locked")).toBe(false);
 });
 
 test("it builds on Box: every base property reaches its panel and wins over its defaults", () => {

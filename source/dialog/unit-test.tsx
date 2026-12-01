@@ -245,15 +245,14 @@ test("while open, and while it leaves, the page behind holds still; it moves aga
     </Dialog>
   );
   const { rerender, container } = render(draw(false));
-  expect(root.style.overflow).toBe("");
+  expect(root.hasAttribute("data-scroll-locked")).toBe(false);
+  // Held still, the page keeps its scrollbar drawn (see `useScrollLock`).
   rerender(draw(true));
-  expect(root.style.overflow).toBe("hidden");
-  expect(root.style.getPropertyValue("scrollbar-gutter")).toBe("stable");
+  expect(root.getAttribute("data-scroll-locked")).toBe("scrollbar");
   rerender(draw(false));
-  expect(root.style.overflow).toBe("hidden");
+  expect(root.getAttribute("data-scroll-locked")).toBe("scrollbar");
   fireEvent.animationEnd(container.querySelector("dialog")!);
-  expect(root.style.overflow).toBe("");
-  expect(root.style.getPropertyValue("scrollbar-gutter")).toBe("");
+  expect(root.hasAttribute("data-scroll-locked")).toBe(false);
   Reflect.deleteProperty(document.documentElement, "clientWidth");
 });
 

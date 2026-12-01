@@ -423,38 +423,29 @@ test("the bar is active by default without the hand cursor (a state, color or ba
   expect(own.getAttribute("data-background")).toBe("none");
 });
 
-test("opening the phone menu keeps the page's scrollbar's room, so nothing behind it moves", () => {
+test("opening the phone menu holds the page still, its scrollbar still drawn, so nothing behind it moves", () => {
   const root = document.documentElement;
   const width = (inner: number, client: number) => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: inner });
     Object.defineProperty(root, "clientWidth", { configurable: true, value: client });
   };
-  const gutter = () => root.style.getPropertyValue("scrollbar-gutter");
-  // A page with a scrollbar: its room stays while the page is held still, and goes back with the menu.
+  // A page with a scrollbar: it stays drawn while the page is held still (see `useScrollLock`), whatever the menu's
+  // own lock does to the page's overflow, and the page scrolls again with the menu gone.
   width(1024, 1009);
   render(draw({}));
   const toggle = screen.getByRole("button", { name: "Open the menu" });
   fireEvent.click(toggle);
-  expect(root.style.overflow).toBe("hidden");
-  expect(gutter()).toBe("stable");
+  expect(root.getAttribute("data-scroll-locked")).toBe("scrollbar");
   fireEvent.click(toggle);
+  expect(root.hasAttribute("data-scroll-locked")).toBe(false);
   expect(root.style.overflow).toBe("");
-  expect(gutter()).toBe("");
   cleanup();
-  // A page's own gutter is kept as it was.
-  root.style.setProperty("scrollbar-gutter", "stable both-edges");
-  render(draw({}));
-  fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
-  expect(gutter()).toBe("stable both-edges");
-  fireEvent.click(screen.getByRole("button", { name: "Close the menu" }));
-  expect(gutter()).toBe("stable both-edges");
-  root.style.removeProperty("scrollbar-gutter");
-  cleanup();
-  // A page without a scrollbar (or one drawn over it): no room to keep.
+  // A page without a scrollbar (or one drawn over it): simply held by its overflow.
   width(1024, 1024);
   render(draw({}));
   fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
-  expect(gutter()).toBe("");
+  expect(root.getAttribute("data-scroll-locked")).toBe("");
+  expect(root.style.overflow).toBe("hidden");
   cleanup();
   Reflect.deleteProperty(root, "clientWidth");
 });

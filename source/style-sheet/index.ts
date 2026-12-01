@@ -287,7 +287,8 @@ const SCROLLBAR_TRACK =
  * and state (filled: the color's fill; outlined: its outline; outlined and transparent on their state's tint: none at
  * rest, the see-through hover tint hovered, the pressed one active or loading), with the interface's corners (it is an
  * outline), turning filled when hovered and while grabbed (only the thumb; the track stays); disabled, faded and
- * still. The page always shows its scrollbar (its line too), even with nothing to scroll: the line is the scrollbar's
+ * still. The page always shows its scrollbar (its line too), even with nothing to scroll and while it is held still
+ * (`data-scroll-locked="scrollbar"`, see `useScrollLock`), so its gutter is never empty: the line is the scrollbar's
  * own edge, which is always drawn, not its track's, which isn't when there is nothing to scroll. Chromium and Safari
  * draw the WebKit scrollbar (which the standard properties would switch off in Chromium): the thumb 4px from the
  * line, the page's edge and the buttons, and a button at each end with a small triangle (in the fill when filled,
@@ -309,8 +310,11 @@ function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defau
   const line = `var(--line-thickness) var(--line-style) ${border}`;
   return [
     `@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:${thumb} ${SCROLLBAR_TRACK}}}`,
-    // At no weight: a scroll lock's `overflow` wins.
+    // At no weight: a site's own overflow wins.
     block(":where(html)", ["overflow-y:scroll"]),
+    // Held still (`useScrollLock`), the page keeps its scrollbar drawn, never an empty gutter, whatever hides its
+    // overflow (the phone menu's own lock): the lock keeps the page from moving itself.
+    block(':root[data-scroll-locked="scrollbar"]', ["overflow-y:scroll !important"]),
     block("::-webkit-scrollbar", [
       `width:${SCROLLBAR_THICKNESS}`,
       `height:${SCROLLBAR_THICKNESS}`,

@@ -31,6 +31,9 @@ test("scrollbars, the page's and every scrolling box's: a floating surface, the 
   );
   // The page always shows its scrollbar, with its line, even with nothing to scroll (at no weight: a scroll lock wins).
   expect(rule(sheet, ":where(html)")).toEqual(["overflow-y:scroll"]);
+  // Held still (`useScrollLock`), the page keeps its scrollbar drawn (its track, its line, its thumb), never an empty
+  // gutter, whatever hides its overflow (the phone menu's own lock): above anything but another important rule.
+  expect(rule(sheet, ':root[data-scroll-locked="scrollbar"]')).toEqual(["overflow-y:scroll !important"]);
   // Room for the line, the thumb and a 4px gap on either side of it. Its background is a floating piece's: the
   // background color's pressed tint with opaque transparency (15% mirrored to 85%), glassed.
   expect(rule(sheet, "::-webkit-scrollbar")).toEqual([
