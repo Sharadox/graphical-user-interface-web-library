@@ -1,0 +1,20 @@
+// The canvas lies over the drawing's SVG (its axes under the marks, as SVG draws them), letting the pointer through to
+// it, in the drawing's pixels.
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+// A hidden box of a mark's look, read back from the browser: never mid-transition.
+.probe {
+  transition: none;
+}
+
+// A line's thickness as the browser resolves it: twice the line's.
+.line {
+  border-block-start: calc(2 * var(--line-thickness)) solid;
+}

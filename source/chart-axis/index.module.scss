@@ -8,6 +8,10 @@
   @include chart-mark.axis-line;
 }
 
+// The words read left to right in their own order whatever the page's direction, so their anchors are where the
+// layout put them (a chart following right-to-left text mirrors its drawing and turns each word back).
 .axis text {
   @include chart-mark.axis-text;
+
+  direction: ltr;
 }

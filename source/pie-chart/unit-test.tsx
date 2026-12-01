@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { PieChart } from "@sharadox/graphical-user-interface-web-library/pie-chart";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { leave, pointTo } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
 
 afterEach(() => {
   cleanup();
@@ -16,6 +17,15 @@ const data = [
 ];
 
 const slices = (container: HTMLElement) => [...container.querySelectorAll("[data-chart-item]")];
+
+/** The shares of `data` before each slice, and each one's. */
+const SHARES = [0, 0.5, 0.8, 1];
+
+/** Points the pointer into a slice of `data` on a drawing of the size before it is measured (480 by 256). */
+const hoverSlice = (container: HTMLElement, index: number, turn = 1) => {
+  const angle = turn * Math.PI * (SHARES[index]! + SHARES[index + 1]!);
+  pointTo(container, { x: 240 + 60 * Math.sin(angle), y: 128 - 60 * Math.cos(angle) });
+};
 
 test("a figure whose drawing is an image named by its label and described, one slice per positive value", () => {
   const { container } = render(
@@ -85,7 +95,9 @@ test("a gradient color paints its slices with its gradient (an SVG gradient from
   expect(gradient.querySelector("stop")!.getAttribute("stop-color")).toBe("rgb(220 38 38 / 100%)");
   expect((plain as SVGElement).style.getPropertyValue("--chart-mark-paint")).toBe("");
   expect(container.querySelectorAll("linearGradient")).toHaveLength(1);
-  expect(compiledStyle("pie-chart")).toMatch(/\.slice \{[^}]*fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
+  expect(compiledStyle("chart-svg-renderer")).toMatch(
+    /\.slice[^{]*\{[^}]*fill: var\(--chart-mark-paint, var\(--box-background\)\)/,
+  );
 });
 
 test("its table is heard, not seen, even in a gradient color (whose text paint would draw any words inside it)", () => {
@@ -98,7 +110,7 @@ test("on its fill, the first slice (and its swatch) is the text on it, never the
   expect(slices(container).map((slice) => slice.getAttribute("data-color"))).toEqual(["inherit", "blue", "brand"]);
   // On a filled chart every slice is filled, hovered or not.
   expect(slices(container).map((slice) => slice.getAttribute("data-variant"))).toEqual(["filled", "filled", "filled"]);
-  fireEvent.pointerEnter(slices(container)[0]!);
+  hoverSlice(container, 0);
   expect(slices(container)[0]!.getAttribute("data-variant")).toBe("filled");
   const swatches = [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
   expect(swatches.map((swatch) => swatch.getAttribute("data-color"))).toEqual(["inherit", "blue", "brand"]);
@@ -164,7 +176,7 @@ test("clockwise from the top, or the other way right to left", () => {
 
 test("hovering a slice shows its value and share in a tip above it, and follows the hover state", () => {
   const { container } = render(<PieChart label="Spending" data={data} unit="kilogram" />);
-  fireEvent.pointerEnter(slices(container)[1]!);
+  hoverSlice(container, 1);
   const tip = screen.getByRole("tooltip");
   expect(tip.textContent).toBe("Food: 30 kg (30%)");
   expect(tip.getAttribute("popover")).toBe("manual");
@@ -178,7 +190,7 @@ test("hovering a slice shows its value and share in a tip above it, and follows 
     "filled",
     "transparent",
   ]);
-  fireEvent.pointerLeave(slices(container)[1]!);
+  leave(container);
   expect(slices(container)[1]!.getAttribute("data-variant")).toBe("transparent");
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
@@ -222,8 +234,23 @@ test("right to left, the arrows follow what they point at, and the slices run co
     "getComputedStyle",
     () => ({ direction: "rtl", fontSize: "", getPropertyValue: () => "" }) as unknown as CSSStyleDeclaration,
   );
-  const { container } = render(<PieChart label="Spending" data={data} />);
+  const { container, rerender } = render(<PieChart label="Spending" data={data} />);
+  // Following the text: drawn clockwise, the style sheet mirrors it; the pointer finds what is drawn where it is.
+  expect(slices(container)[0]!.getAttribute("d")).toMatch(/A [\d.]+ [\d.]+ 0 0 1 /);
+  expect(container.querySelector("[data-flow]")!.hasAttribute("data-follows")).toBe(true);
+  hoverSlice(container, 1, -1);
+  expect(screen.getByRole("tooltip").textContent).toBe("Food: 30 (30%)");
+  leave(container);
+  // Given, its own: counterclockwise, not mirrored; down or up, a pie follows the text.
+  rerender(<PieChart label="Spending" data={data} direction="right-to-left" />);
   expect(slices(container)[0]!.getAttribute("d")).toMatch(/A [\d.]+ [\d.]+ 0 0 0 /);
+  expect(container.querySelector("[data-flow]")!.hasAttribute("data-follows")).toBe(false);
+  hoverSlice(container, 1, -1);
+  expect(screen.getByRole("tooltip").textContent).toBe("Food: 30 (30%)");
+  leave(container);
+  rerender(<PieChart label="Spending" data={data} direction="top-to-bottom" />);
+  expect(container.querySelector("[data-flow]")!.hasAttribute("data-follows")).toBe(true);
+  rerender(<PieChart label="Spending" data={data} direction="right-to-left" />);
   const drawing = screen.getByRole("img");
   fireEvent.keyDown(drawing, { key: "ArrowLeft" });
   fireEvent.keyDown(drawing, { key: "ArrowLeft" });
@@ -261,6 +288,8 @@ test("the frame builds on Box: every base property reaches it and wins over its 
   buildsOnBox(
     (base) => <PieChart label="Spending" data={data} {...(base as object)} />,
     (container) => container.querySelector("[data-chart]")!,
+    // Its direction is the chart's own: the way its slices turn.
+    { without: ["direction"] },
   );
 });
 
@@ -282,7 +311,7 @@ test("its parts build on Box: each slice, the legend, each entry and the tip's b
   const { container } = render(
     <PieChart label="Spending" data={data} color="red" bubble={{ variant: "filled", className: "mine" }} />,
   );
-  fireEvent.pointerEnter(slices(container)[0]!);
+  hoverSlice(container, 0);
   const bubble = screen.getByRole("tooltip");
   expect(bubble.getAttribute("data-variant")).toBe("filled");
   expect(bubble.getAttribute("data-color")).toBe("red");
@@ -291,19 +320,27 @@ test("its parts build on Box: each slice, the legend, each entry and the tip's b
 });
 
 test("its style: every slice is drawn like a box, and comes in only where motion is welcome", () => {
-  const sheet = compiledStyle("pie-chart");
+  const sheet = compiledStyle("chart-svg-renderer");
   expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
   expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+});
+
+test("between slices and outside the pie, the pointer finds nothing", () => {
+  const { container } = render(<PieChart label="Spending" data={data} donut />);
+  pointTo(container, { x: 240, y: 128 });
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  pointTo(container, { x: 10, y: 10 });
+  expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
 test("filled, hovering a slice or its legend entry turns every other slice and swatch transparent", () => {
   const { container } = render(<PieChart label="Spending" data={data} variant="filled" />);
   const swatches = () => [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
   const variants = (elements: Element[]) => elements.map((element) => element.getAttribute("data-variant"));
-  fireEvent.pointerEnter(slices(container)[1]!);
+  hoverSlice(container, 1);
   expect(variants(slices(container))).toEqual(["transparent", "filled", "transparent"]);
   expect(variants(swatches())).toEqual(["transparent", "filled", "transparent"]);
-  fireEvent.pointerLeave(slices(container)[1]!);
+  leave(container);
   fireEvent.pointerEnter(container.querySelector("[data-legend]")!.children[2]!);
   expect(variants(slices(container))).toEqual(["transparent", "transparent", "filled"]);
   expect(variants(swatches())).toEqual(["transparent", "transparent", "filled"]);

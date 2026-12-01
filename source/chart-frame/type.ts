@@ -1,6 +1,11 @@
-import type { ReactNode } from "react";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { ChartDirection, ChartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction/type";
+import type { ChartModel, ChartSize } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import type { ChartRenderer } from "@sharadox/graphical-user-interface-web-library/chart-renderer/type";
+import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 import type { ValueFormat } from "@sharadox/graphical-user-interface-web-library/value-format/type";
+
+export type { ChartPoint } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
 
 /** Where a chart's legend sits: `below` (the default) or `above` the drawing, or at its `start` or `end`. */
 export type ChartLegendPosition = "start" | "end" | "above" | "below";
@@ -17,9 +22,24 @@ export interface ChartLook extends ValueFormat {
   legend?: boolean;
   legendPosition?: ChartLegendPosition;
   /**
-   * Each mark (a slice, a bar, a point, an area), in its series' color: on a filled chart filled, every other turning
-   * transparent (its pressed tint) while one is hovered or reached; on any other transparent in its color's pressed
-   * tint, the one focused filling (a line chart's areas rest transparent on every variant). Its properties win.
+   * The way the chart runs, in Box's words: its categories across (`left-to-right`, `right-to-left`; the values
+   * upward) or down or up (`top-to-bottom`, `bottom-to-top`; the values from where the text starts); a pie turns
+   * counterclockwise `right-to-left`. None (the default) follows the text's direction: laid out left to right and
+   * mirrored whole by its style sheet where the text runs right to left (so it draws right on the server, with no
+   * flash), its words never mirrored. Given, it wins; per breakpoint, the viewport's width picks it once measured (the
+   * base until then, on the server).
+   */
+  direction?: Responsive<ChartDirection>;
+  /**
+   * What draws the marks: `automatic` (the default: SVG up to `CHART_WEB_GL_THRESHOLD` marks, WebGL past it), `svg`
+   * or `web-gl`. The axes, the legend, the tip and the table are the same in both.
+   */
+  renderer?: ChartRenderer;
+  /**
+   * Each mark (a slice, a bar, a point, a line, an area), in its series' color: on a filled chart filled, every other
+   * turning transparent (its pressed tint) while one is hovered or reached; on any other transparent in its color's
+   * pressed tint, the one focused filling (a line chart's areas rest transparent on every variant). Its properties
+   * win.
    */
   mark?: PartProperties;
   /** The legend's list. */
@@ -67,53 +87,19 @@ export interface ChartTable {
  */
 export type ChartFocus = "self" | "other";
 
-/** A point of the drawing, in pixels from its top left. */
-export interface ChartPoint {
-  x: number;
-  y: number;
-}
-
-/** What a chart draws in: the drawing's size, its text's size and direction, and each mark's properties. */
-export interface ChartCanvas {
-  width: number;
-  height: number;
-  /** The text's size in pixels, to make room for labels. */
-  fontSize: number;
-  rightToLeft: boolean;
-  /**
-   * A mark's own properties: its place in the keyboard's order, its hover, its state, its focus (`data-chart-focus`:
-   * `self` while it is hovered or reached, or its series' legend entry hovered; `other` while another is) and in a
-   * gradient color its gradient (`--chart-mark-paint`, an SVG paint its fill takes).
-   */
-  item: (index: number) => Record<string, unknown>;
-  /**
-   * A series' focus (`data-chart-focus`, for `markProperties`): `self` while one of its items is hovered or reached,
-   * or its legend entry hovered; `other` while another series is; none at rest. For what belongs to a whole series (a
-   * line, an area, every point of it).
-   */
-  focus: (group: number) => Record<string, unknown>;
-  /**
-   * What any other element drawn in a color needs to paint a gradient color with its gradient: give it these
-   * properties, under a name of its own, and read the custom property named (an SVG paint) for its fill or stroke.
-   */
-  paint: (name: string, property: `--${string}`) => Record<string, unknown>;
-}
-
-/** What a chart drew: its marks, and the point each item's tip shows at. */
-export interface ChartDrawing {
-  content: ReactNode;
-  anchors: readonly ChartPoint[];
-}
-
 /** A chart's frame: the drawing, its legend, its tip and its table. */
 export interface ChartFrameProperties
-  extends Omit<BaseProperties, "children">, Omit<ChartLook, keyof ValueFormat | "legend" | "mark"> {
-  /** Each item's tip, in the keyboard's order. */
+  extends Omit<BaseProperties, "children" | "direction">, Omit<ChartLook, keyof ValueFormat | "legend"> {
+  /** Each item's words (its tip, and what screen readers hear as the keyboard reaches it), in the keyboard's order. */
   tips: readonly string[];
   /** The legend's entries, one per series; none, no legend. */
   entries?: readonly ChartLegendEntry[];
-  /** Each item's series (the legend entry it belongs to), in the keyboard's order; each item its own by default. */
-  groups?: readonly number[];
   table: ChartTable;
-  draw: (canvas: ChartCanvas) => ChartDrawing;
+  /** The chart laid out in its drawing's size and its flow, independent of any drawing (see `ChartModel`). */
+  model: (size: ChartSize, flow: ChartFlow) => ChartModel;
+  /**
+   * The chart's direction now (none: the text's) resolved (`chartFlow`): the way its model runs, and whether it
+   * follows the text's.
+   */
+  flow: (direction: ChartDirection | undefined) => ChartFlow;
 }

@@ -10,9 +10,9 @@ export interface PieSlice {
 }
 
 /**
- * A pie chart, or a donut. It builds on Box: every base property goes to its figure and wins over its defaults.
+ * A pie chart, or a donut. It builds on Box: every base property but `direction` (the chart's own) goes to its figure and wins over its defaults.
  */
-export interface PieChartProperties extends Omit<BaseProperties, "children">, ChartLook {
+export interface PieChartProperties extends Omit<BaseProperties, "children" | "direction">, ChartLook {
   data: readonly PieSlice[];
   /** A hole in the middle: a donut (its inner radius 60% of the outer by default). */
   donut?: boolean;
