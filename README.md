@@ -675,7 +675,10 @@ drawn as elements (never HTML). `language` takes a name or an alias; `detect` gu
 Tokens take the interface's code colors (`--code-keyword-color`… from the palette, so each color style has its own;
 `--monospace-font-family`), and on a fill (`--box-on-fill`) the fill's text at 100, 80 or 60%, so they always show.
 A block is a `figure`: a header (its `title` in a `figcaption`, the copy button), then the lines in a `pre` that
-scrolls sideways (copyable without a title: no header, a square copy button in the top end corner beside the lines) and takes the keyboard's focus (or wraps with `wrapLines`). Line numbers are drawn by the style sheet
+scrolls sideways (copyable without a title: no header, a square copy button floating over the lines at their top end
+corner, 8 from both edges, on the background color with opaque transparency, so the lines and their scrollbar run
+from edge to edge and keep room at their end for it) and takes the keyboard's focus (its ring on the figure, which
+clips the lines and their scrollbar at its corners), or wraps with `wrapLines`. Line numbers are drawn by the style sheet
 and never copied. Parts: `header`, `block`, `copyButton`.
 
 **QR code.** Any value (UTF-8) as SVG, crisp at any size: an outlined index box eight times its size's height wide
