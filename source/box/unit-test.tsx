@@ -299,8 +299,9 @@ test("an indicator is the box's last child, a dot by default, in its own default
   const indicator = box.lastElementChild!;
   expect(indicator.getAttribute("data-indicator")).toBe("");
   expect(indicator.hasAttribute("data-dot")).toBe(true);
-  // Its own color and size (brand, small), not the box's; the box's corner, line, color style and glass.
-  expect(indicator.getAttribute("data-color")).toBe("brand");
+  // Its host's color (inherit: what the box hands down), its own size (small); the box's corner, line, color style
+  // and glass.
+  expect(indicator.getAttribute("data-color")).toBe("inherit");
   expect(indicator.getAttribute("data-size")).toBe("small");
   expect(indicator.getAttribute("data-style-corner")).toBe("square");
   expect(indicator.getAttribute("data-style-line")).toBe("dashed");
@@ -905,4 +906,24 @@ test("icons inside a box take its icon paint, as its text does: a gradient color
   expect(box).toMatch(
     /:where\(\.box\) :where\(svg\[fill=currentColor\]\) \{\s*fill: var\(--icon-paint, currentcolor\);/,
   );
+});
+
+test("opaque transparency mirrors the see-through alphas the box's background uses, off by default", () => {
+  const { container } = render(
+    <>
+      <Box variant="transparent">Plain</Box>
+      <Box variant="transparent" opaqueTransparency>
+        Opaque
+      </Box>
+      <Box variant="outlined" opaqueTransparency={false}>
+        Off
+      </Box>
+    </>,
+  );
+  const [plain, opaque, off] = [...container.children];
+  expect(plain!.hasAttribute("data-opaque-transparency")).toBe(false);
+  expect(opaque!.getAttribute("data-opaque-transparency")).toBe("");
+  // The variant stays the one given: only its alphas turn.
+  expect(opaque!.getAttribute("data-variant")).toBe("transparent");
+  expect(off!.hasAttribute("data-opaque-transparency")).toBe(false);
 });

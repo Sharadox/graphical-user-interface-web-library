@@ -6,12 +6,13 @@ import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/te
 
 const find = (container: HTMLElement) => container.querySelector("[data-indicator]")!;
 
-test("by default a small filled brand dot, active, at the end of the end (the bottom of the end side)", () => {
+test("by default a small filled dot in its host's color, active, at the end of the end (the bottom of the end side)", () => {
   const { container } = render(<Indicator />);
   const indicator = find(container);
   expect(indicator.tagName).toBe("SPAN");
   expect(indicator.getAttribute("data-variant")).toBe("filled");
-  expect(indicator.getAttribute("data-color")).toBe("brand");
+  // Its host's color: what its host hands down (its color, or the text on its fill), so it always shows.
+  expect(indicator.getAttribute("data-color")).toBe("inherit");
   expect(indicator.getAttribute("data-state")).toBe("active");
   expect(indicator.getAttribute("data-size")).toBe("small");
   expect(indicator.getAttribute("data-indicator-horizontal")).toBe("end");
@@ -40,8 +41,13 @@ test("a count shows as it is, up to its maximum (99 by default), then the maximu
   expect(find(container).hasAttribute("data-dot")).toBe(false);
   rerender(<Indicator count={12} maximum={9} />);
   expect(find(container).textContent).toBe("9+");
+  // A count of none hides it, unless asked to show it.
   rerender(<Indicator count={0} />);
+  expect(find(container)).toBeNull();
+  rerender(<Indicator count={0} showZero />);
   expect(find(container).textContent).toBe("0");
+  expect(find(container).hasAttribute("show-zero")).toBe(false);
+  expect(find(container).hasAttribute("showZero")).toBe(false);
 });
 
 test("any short content instead of a count", () => {
@@ -92,7 +98,7 @@ test("it builds on Box: every base property reaches it and wins over its default
 
 test("a property passed as undefined keeps its default", () => {
   const { container } = render(<Indicator color={undefined} horizontal={undefined} maximum={undefined} count={120} />);
-  expect(find(container).getAttribute("data-color")).toBe("brand");
+  expect(find(container).getAttribute("data-color")).toBe("inherit");
   expect(find(container).getAttribute("data-indicator-horizontal")).toBe("end");
   expect(find(container).textContent).toBe("99+");
 });

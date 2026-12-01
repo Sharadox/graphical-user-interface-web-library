@@ -125,7 +125,8 @@ test("a click outside closes it; controlled, disabled, an error and any look", (
   fireEvent.keyDown(select, { key: "ArrowDown" });
   expect(select.getAttribute("aria-expanded")).toBe("false");
   const field = select.closest("[data-field]")!;
-  expect(field.getAttribute("data-color")).toBe("blue");
+  // With an error, the error color over the one passed.
+  expect(field.getAttribute("data-color")).toBe("error");
   expect(field.getAttribute("data-state")).toBe("hover");
   expect(select.getAttribute("aria-invalid")).toBe("true");
 });
@@ -292,7 +293,9 @@ test("an inline field, or a transparent one with no background, opens an outline
 
 test("its rules check the chosen value once one was chosen and it was left, live from then on", () => {
   checksRules(
-    (value, rules) => <Select label="Month" options={MONTHS} value={value} rules={rules} onChange={() => {}} />,
+    (value, rules, color) => (
+      <Select label="Month" options={MONTHS} value={value} rules={rules} onChange={() => {}} color={color} />
+    ),
     {
       values: ["", "2", "1"],
       right: (value) => value !== "2",

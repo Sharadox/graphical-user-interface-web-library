@@ -1,0 +1,32 @@
+@use "presence";
+@use "top-layer";
+
+// Holds the trigger and the panel; where the panel sits comes from its horizontal and vertical positions.
+:where(.anchor) {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+
+  @include top-layer.placement;
+}
+
+// In the top layer by its trigger, a little away from it, never wider or taller than the screen (scrolling itself).
+.panel {
+  @include top-layer.panel(var(--top-layer-y) var(--top-layer-x));
+
+  box-sizing: border-box;
+  margin: var(--scale-4);
+  inline-size: max-content;
+  max-inline-size: min(400px, calc(100vw - 2 * var(--scale-16)));
+  max-block-size: calc(100dvh - 2 * var(--scale-16));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --presence-translate: 0 calc(-1 * var(--scale-4));
+
+  @include presence.presence;
+}
+
+// Focused itself (nothing inside to focus), it shows no ring: its own line already outlines it.
+.panel:focus {
+  outline: none;
+}

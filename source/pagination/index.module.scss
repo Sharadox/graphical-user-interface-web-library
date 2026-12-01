@@ -57,8 +57,3 @@
 :where(.pagination[data-orientation="horizontal"]) :where(.previous, .next, .first, .last):dir(rtl) svg {
   transform: scaleX(-1);
 }
-
-// Down a column, first points up and last down: their icons (pointing across) take a quarter turn.
-:where(.pagination[data-orientation="vertical"]) :where(.first, .last) svg {
-  rotate: 90deg;
-}

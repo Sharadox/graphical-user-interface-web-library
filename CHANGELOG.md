@@ -2,6 +2,20 @@
 
 ## 0.2.0
 
+- Fundamentals. New pieces, each on Box: `Grid` and `GridItem` (tracks, areas, flow, gaps and every alignment,
+  per breakpoint, with breakpoint values for free lengths), `Image` (next/image with ratio, fit, a shimmer until
+  loaded and a fallback), `ButtonGroup` (joined buttons, toolbar keys), `ScrollArea` (fading edges, snap),
+  `Popover` (a panel anchored to any trigger), `Drawer` (a modal sheet from any edge; Dialog and Drawer share
+  `Modal`) and `Form` (reveals every rule error, focuses the first broken field and blocks sending; pending state).
+  `opaqueTransparency` mirrors a box's see-through alphas (15% → 85%), on by default for every floating piece. The date
+  picker selects ranges (`selection="range"`, days and/or times, `disabledDays`). On filled charts the hovered mark
+  turns the others transparent; the line chart and the legend follow the same focus. The picture picker shows the whole
+  picture in a square frame with three cyan guides and zooms with a slider between minus and plus buttons (no preview).
+  The scrollbar thumb rests transparent and active, filled on hover, on a glass background track. The skip link is
+  filled brand medium, placeable, 16px from the edges. A bar link to the current page scrolls to the top. The phone
+  menu is only as tall as its items. Code lines are 1.75 high. The indicator follows its host's color and hides at 0
+  (`showZero`). A field with errors takes the error color over a passed one, and its list is announced once typing
+  settles. Pagination's first and last use double chevrons.
 - Refinements. An `Indicator` any box carries (Box's `indicator`: a dot, a count with `maximum` (99+) or short
   content, at any vertical and horizontal position, end and end by default; filled brand active small by default). The
   `NotificationBell` is a plain icon button (outlined, index, medium) showing its unread count in an indicator (its

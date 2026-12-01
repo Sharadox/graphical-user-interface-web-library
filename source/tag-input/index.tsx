@@ -236,9 +236,11 @@ export function TagInput(properties: TagInputProperties) {
         // Index by default, the error's color while the error list shows.
         const invalid = control["aria-invalid"] === true;
         const color = invalid ? "error" : "index";
+        // While it has errors, the error color over any color passed; fixed, the passed one comes back.
+        const look = invalid ? { ...base, color: "error" } : base;
         // Each tag is outlined, a size under the field's (small at the least); on a filled field, the text on its fill.
         const tagLook = insidePartProperties(
-          { color, ...defined(base), size: responsiveMap(base.size ?? "medium", smaller) },
+          { color, ...defined(look), size: responsiveMap(base.size ?? "medium", smaller) },
           tagBox,
         );
         return (
@@ -250,7 +252,7 @@ export function TagInput(properties: TagInputProperties) {
               color={color}
               size="medium"
               state={disabled ? "disabled" : undefined}
-              {...ownProperties(defined(base), {
+              {...ownProperties(defined(look), {
                 // A press anywhere but on a tag or a button goes to the input (the tags' list isn't a control).
                 onClick: (event: MouseEvent<HTMLElement>) => {
                   if ((event.target as Element).closest("button, [role='listitem']")) return;
@@ -327,7 +329,7 @@ export function TagInput(properties: TagInputProperties) {
                 // The field's look (outlined for a field without a box, the error color with an error), active on the
                 // background color's tint like every floating panel; its own win.
                 variant={floatingVariant(base)}
-                {...partProperties({ ...(invalid && { color: "error" }), ...defined(base) }, listbox)}
+                {...partProperties(defined(look), listbox)}
                 option={{ ...listbox?.option, ...option }}
                 open={listed}
                 id={listId(control.id)}

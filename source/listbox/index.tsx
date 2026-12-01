@@ -11,7 +11,7 @@ import styles from "./index.module.scss";
  * The list a select or a combobox opens, under its field (its parent element), in the browser's top layer so no
  * ancestor that scrolls or clips can cut it (above the field when there is no room below; exactly as wide as it, long
  * options wrapping and growing taller; coming in with a fade and leaving the same way): an outlined panel, active and
- * on the `background` color's see-through tint like every floating panel (a filled one in its own fill; a `state`,
+ * on the `background` color's see-through tint with opaque transparency (its alphas mirrored: 15% becomes 85%; `opaqueTransparency={false}` turns it off) like every floating panel (a filled one in its own fill; a `state`,
  * `background` or `backgroundColor` passed wins),
  * of transparent options 4px apart (a `gap` passed wins), the chosen one active (in the others' variant, over their state, no check mark),
  * the keyboard's one lit (`aria-activedescendant` points at it, and it scrolls into view). The pointer moves the
@@ -59,6 +59,7 @@ export function Listbox({
       direction="top-to-bottom"
       align="stretch"
       padding={4}
+      opaqueTransparency
       {...ownProperties(base, {
         // A background color passed tints it, unless it is filled: then its fill is its own color's.
         backgroundColor: floatingBackgroundColor({

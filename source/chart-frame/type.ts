@@ -17,9 +17,9 @@ export interface ChartLook extends ValueFormat {
   legend?: boolean;
   legendPosition?: ChartLegendPosition;
   /**
-   * Each mark (a slice, a bar, a point, an area), in its series' color: filled on a filled chart, else transparent in
-   * its color's pressed tint, only the one hovered or reached filling (a line chart's points stay filled, its areas
-   * transparent). Its properties win.
+   * Each mark (a slice, a bar, a point, an area), in its series' color: on a filled chart filled, every other turning
+   * transparent (its pressed tint) while one is hovered or reached; on any other transparent in its color's pressed
+   * tint, the one focused filling (a line chart's areas rest transparent on every variant). Its properties win.
    */
   mark?: PartProperties;
   /** The legend's list. */
@@ -62,6 +62,11 @@ export interface ChartTable {
   rows: readonly (readonly string[])[];
 }
 
+/**
+ * A mark's focus: `self` while it (or its series) is hovered or reached, `other` while another is; none at rest.
+ */
+export type ChartFocus = "self" | "other";
+
 /** A point of the drawing, in pixels from its top left. */
 export interface ChartPoint {
   x: number;
@@ -76,10 +81,17 @@ export interface ChartCanvas {
   fontSize: number;
   rightToLeft: boolean;
   /**
-   * A mark's own properties: its place in the keyboard's order, its hover and its state, and in a gradient color its
-   * gradient (`--chart-mark-paint`, an SVG paint its fill takes).
+   * A mark's own properties: its place in the keyboard's order, its hover, its state, its focus (`data-chart-focus`:
+   * `self` while it is hovered or reached, or its series' legend entry hovered; `other` while another is) and in a
+   * gradient color its gradient (`--chart-mark-paint`, an SVG paint its fill takes).
    */
   item: (index: number) => Record<string, unknown>;
+  /**
+   * A series' focus (`data-chart-focus`, for `markProperties`): `self` while one of its items is hovered or reached,
+   * or its legend entry hovered; `other` while another series is; none at rest. For what belongs to a whole series (a
+   * line, an area, every point of it).
+   */
+  focus: (group: number) => Record<string, unknown>;
   /**
    * What any other element drawn in a color needs to paint a gradient color with its gradient: give it these
    * properties, under a name of its own, and read the custom property named (an SVG paint) for its fill or stroke.
@@ -98,8 +110,10 @@ export interface ChartFrameProperties
   extends Omit<BaseProperties, "children">, Omit<ChartLook, keyof ValueFormat | "legend" | "mark"> {
   /** Each item's tip, in the keyboard's order. */
   tips: readonly string[];
-  /** The legend's entries; none, no legend. */
+  /** The legend's entries, one per series; none, no legend. */
   entries?: readonly ChartLegendEntry[];
+  /** Each item's series (the legend entry it belongs to), in the keyboard's order; each item its own by default. */
+  groups?: readonly number[];
   table: ChartTable;
   draw: (canvas: ChartCanvas) => ChartDrawing;
 }

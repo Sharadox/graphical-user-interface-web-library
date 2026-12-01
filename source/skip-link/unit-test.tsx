@@ -12,8 +12,39 @@ test("a link to the main content, first in the tab order, named by its label", (
   const link = screen.getByRole("link", { name: "Skip to the Content" });
   expect(link.getAttribute("href")).toBe("#main");
   expect(link.getAttribute("data-skip-link")).toBe("");
-  expect(link.getAttribute("data-variant")).toBe("outlined");
   expect(link.tabIndex).toBe(0);
+});
+
+test("filled, brand and medium by default, over the top start corner; passed looks and positions win", () => {
+  const { rerender } = render(<SkipLink label="Skip" />);
+  const link = screen.getByRole("link", { name: "Skip" });
+  expect(
+    ["data-variant", "data-color", "data-size", "data-horizontal", "data-vertical"].map((name) =>
+      link.getAttribute(name),
+    ),
+  ).toEqual(["filled", "brand", "medium", "start", "start"]);
+  rerender(<SkipLink label="Skip" variant="outlined" color="red" size="large" horizontal="center" vertical="end" />);
+  expect(
+    ["data-variant", "data-color", "data-size", "data-horizontal", "data-vertical"].map((name) =>
+      link.getAttribute(name),
+    ),
+  ).toEqual(["outlined", "red", "large", "center", "end"]);
+});
+
+test("16 pixels from the page's edges, at any position: vertical start, center or end by horizontal start, center or end", () => {
+  const css = compile(join(process.cwd(), "source/skip-link/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  const rule = (selector: string) =>
+    css.match(new RegExp(`(^|\\n)${selector.replace(/[[\].]/g, "\\$&")} \\{([^}]*)\\}`))?.[2] ?? "";
+  expect(rule(".skipLink[data-horizontal=start]")).toMatch(/inset-inline: var\(--scale-16\) auto;/);
+  expect(rule(".skipLink[data-horizontal=end]")).toMatch(/inset-inline: auto var\(--scale-16\);/);
+  expect(rule(".skipLink[data-horizontal=center]")).toMatch(
+    /inset-inline: var\(--scale-16\);[^}]*margin-inline: auto;/,
+  );
+  expect(rule(".skipLink[data-vertical=start]")).toMatch(/inset-block: var\(--scale-16\) auto;/);
+  expect(rule(".skipLink[data-vertical=end]")).toMatch(/inset-block: auto var\(--scale-16\);/);
+  expect(rule(".skipLink[data-vertical=center]")).toMatch(/inset-block: var\(--scale-16\);[^}]*margin-block: auto;/);
 });
 
 test("any target", () => {
@@ -99,6 +130,6 @@ test("its style undoes the browser's popover defaults, shown or not: at the top 
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   const rule = sheet.match(/(^|\n)\.skipLink \{[^}]*\}/)![0];
-  for (const reset of ["margin: 0;", "inset-block-end: auto;", "inset-inline-end: auto;", "overflow: visible;"])
+  for (const reset of ["margin: 0;", "inline-size: fit-content;", "block-size: fit-content;", "overflow: visible;"])
     expect(rule).toContain(reset);
 });

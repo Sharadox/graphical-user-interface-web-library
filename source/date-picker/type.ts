@@ -3,7 +3,7 @@ import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-in
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
 import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
-import type { DateTimeParts } from "@sharadox/graphical-user-interface-web-library/date-time/type";
+import type { DateTimeParts, DateTimeRange } from "@sharadox/graphical-user-interface-web-library/date-time/type";
 import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-library/switch/type";
 
 /** A button of the picker (a month arrow, a day, a month, a year, a time option): a `Button`'s properties. */
@@ -74,19 +74,14 @@ export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "d
   hideLabel?: boolean;
   hint?: ReactNode;
   error?: ReactNode;
-  /** What the value must be (its parts), each broken rule an item of the error list (see `Field`). */
-  rules?: FieldParts<DateTimeParts>["rules"];
-  /** Controlled: the date, time and zone, each part on its own (`{}` for none). */
-  value?: DateTimeParts;
-  /** Uncontrolled: the parts at first. */
-  defaultValue?: DateTimeParts;
-  /** Called with every part after each change (the time's missing parts filled with 0, the zone with the shown one). */
-  onChange?: (value: DateTimeParts) => void;
   /**
    * With a name, the value goes in hidden fields for forms: `<name>` the whole as ISO (`2026-02-10`, `14:30:00`,
    * `2026-02-10T14:30:00`, or with a zone `2026-02-10T14:30:00+00:00[Europe/Lisbon]`; empty while incomplete), and
    * each part shown on its own: `<name>-date` (`yyyy-mm-dd`), `<name>-time` (`hh:mm:ss`) and `<name>-time-zone` (the
-   * IANA zone).
+   * IANA zone). A range (`selection="range"`) goes in `<name>` as an ISO interval (`2026-02-10/2026-02-13`; empty
+   * until both ends are whole), each end whole in `<name>-start` and `<name>-end`, and each end's parts in
+   * `<name>-start-date`, `<name>-start-time`, `<name>-end-date` and `<name>-end-time` (the zone, one for both, still
+   * in `<name>-time-zone`).
    */
   name?: string;
   /** Seconds in the time; off by default. */
@@ -103,6 +98,11 @@ export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "d
   /** The first and last days that can be chosen (`yyyy-mm-dd`). */
   min?: string;
   max?: string;
+  /**
+   * Days that can't be chosen, besides those outside `min` and `max`: a list of days (`yyyy-mm-dd`) or a test of a
+   * day. They show disabled, still reached by the arrow keys.
+   */
+  disabledDays?: readonly string[] | ((day: string) => boolean);
   /** The language dates, months, weekdays and times are written in (`en`, `pt-PT`…); `en` by default. */
   locale?: string;
   /** The weekday weeks start on: 1 (Monday, the default) or 0 (Sunday). */
@@ -155,6 +155,10 @@ export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "d
   year?: DatePickerButtonProperties;
   /** Every day's button (a transparent `Button`): the calendar's look first, then these. */
   day?: DatePickerButtonProperties;
+  /** A range's start and end days (filled): the day's look first, then these. */
+  rangeBoundaryDay?: DatePickerButtonProperties;
+  /** The days inside a range, or its preview (tinted, on their color's see-through background): the day's look first. */
+  rangeInsideDay?: DatePickerButtonProperties;
   /** The time (its columns and its clock switch): the panel's look first, then these. */
   timeBox?: PartProperties;
   /** Each column of the time (hours, minutes, seconds, morning or afternoon): the time's look first. */
@@ -167,12 +171,53 @@ export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "d
   timeZoneCombobox?: Partial<ComboboxProperties>;
 }
 
+/** One date (and time): the default. */
+export interface DatePickerSingleProperties {
+  /** One date, time and zone (the default), or a range of them (`range`). */
+  selection?: "single";
+  /** Controlled: the date, time and zone, each part on its own (`{}` for none). */
+  value?: DateTimeParts;
+  /** Uncontrolled: the parts at first. */
+  defaultValue?: DateTimeParts;
+  /** Called with every part after each change (the time's missing parts filled with 0, the zone with the shown one). */
+  onChange?: (value: DateTimeParts) => void;
+  /** What the value must be (its parts), each broken rule an item of the error list (see `Field`). */
+  rules?: FieldParts<DateTimeParts>["rules"];
+  startLabel?: string;
+  endLabel?: string;
+  spanDisabled?: boolean;
+}
+
+/**
+ * A range: its start and its end, each a date, a date and time, or a time alone. The first pick sets the start, the
+ * second the end; a second pick before the start (or past a disabled day it can't span) starts the range there
+ * instead, and a pick once both ends are there starts a new one.
+ */
+export interface DatePickerRangeProperties {
+  selection: "range";
+  /** Controlled: the range, each end's parts on their own (`{ start: {}, end: {} }` for none). */
+  value?: DateTimeRange;
+  /** Uncontrolled: the range at first. */
+  defaultValue?: DateTimeRange;
+  /** Called with the range after each change (`end` is `{}`, or its time alone, while only the start is picked). */
+  onChange?: (value: DateTimeRange) => void;
+  /** What the range must be, each broken rule an item of the error list (see `Field`). */
+  rules?: FieldParts<DateTimeRange>["rules"];
+  /** The start's name ("Start"): its time's caption, and the range read out. */
+  startLabel: string;
+  /** The end's name ("End"). */
+  endLabel: string;
+  /** Whether a range may span a disabled day (one of `disabledDays`); off by default. */
+  spanDisabled?: boolean;
+}
+
 /**
  * A date, time and time zone picker. It builds on Box: every base property reaches its field box and wins over its
  * defaults; its parts take properties of their own. The date, the time and the zone are each on or off (`date`,
  * `time`, `timeZone`), with the words each needs.
  */
 export type DatePickerProperties = DatePickerBaseProperties &
+  (DatePickerSingleProperties | DatePickerRangeProperties) &
   DatePickerDateLabels &
   DatePickerTimeLabels &
   DatePickerTimeZoneLabels;

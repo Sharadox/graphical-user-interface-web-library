@@ -3,6 +3,7 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Icon } from "@sharadox/icon-web-library/icon";
+import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import { Pagination, paginationRange } from "@sharadox/graphical-user-interface-web-library/pagination";
 import type { PaginationProperties } from "@sharadox/graphical-user-interface-web-library/pagination/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
@@ -91,12 +92,14 @@ test("first and last buttons (by default), each its own icon; firstAndLast={fals
   fireEvent.click(screen.getByRole("button", { name: "First Page" }));
   expect(change).toHaveBeenLastCalledWith(1);
   expect(screen.getByRole("button", { name: "First Page" }).hasAttribute("disabled")).toBe(true);
-  // A chevron to a line: chevron-first and chevron-last (chevron-up-first and down-last don't exist: the same ones turned).
-  const drawn = (name: "chevron-first" | "chevron-last") => render(<Icon name={name} />).container.innerHTML;
-  const [first, last] = [drawn("chevron-first"), drawn("chevron-last")];
-  expect(screen.getByRole("button", { name: "First Page" }).querySelector("svg")!.outerHTML).toBe(first);
-  expect(screen.getByRole("button", { name: "Last Page" }).querySelector("svg")!.outerHTML).toBe(last);
-  expect(compiledStyle("pagination")).not.toContain("double");
+  // A double chevron: chevron-double-left and chevron-double-right across.
+  const drawn = (name: IconName) => render(<Icon name={name} />).container.innerHTML;
+  expect(screen.getByRole("button", { name: "First Page" }).querySelector("svg")!.outerHTML).toBe(
+    drawn("chevron-double-left"),
+  );
+  expect(screen.getByRole("button", { name: "Last Page" }).querySelector("svg")!.outerHTML).toBe(
+    drawn("chevron-double-right"),
+  );
   rerender(draw({ defaultPage: 5, firstAndLast: false }));
   expect(screen.queryByRole("button", { name: "First Page" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Last Page" })).toBeNull();
@@ -104,11 +107,16 @@ test("first and last buttons (by default), each its own icon; firstAndLast={fals
   expect(screen.getAllByRole("button")).toHaveLength(5);
 });
 
-test("vertical: first up and last down, a quarter turn of their icons", () => {
+test("vertical: first up and last down, their own double chevrons (nothing turned)", () => {
   render(draw({ orientation: "vertical" }));
-  expect(compiledStyle("pagination")).toMatch(
-    /\.pagination\[data-orientation=vertical\]\) :where\(\.first, \.last\) svg \{[^}]*rotate: 90deg;/,
+  const drawn = (name: IconName) => render(<Icon name={name} />).container.innerHTML;
+  expect(screen.getByRole("button", { name: "First Page" }).querySelector("svg")!.outerHTML).toBe(
+    drawn("chevron-double-up"),
   );
+  expect(screen.getByRole("button", { name: "Last Page" }).querySelector("svg")!.outerHTML).toBe(
+    drawn("chevron-double-down"),
+  );
+  expect(compiledStyle("pagination")).not.toMatch(/rotate/);
 });
 
 test("on a fill, where the chosen state doesn't change the look, the current page is underlined", () => {

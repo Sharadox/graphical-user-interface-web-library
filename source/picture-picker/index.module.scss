@@ -3,9 +3,11 @@
 }
 
 // The frame shows the whole picture, its shape (`--picture-ratio`, its width over its height), never wider than 320
-// nor taller; the pointer drags the crop over it (no page scroll on touch).
+// nor taller, square whatever the corner style (nothing of the picture, nor of the square outline, is cut off); the
+// pointer drags the crop over it (no page scroll on touch).
 .frame {
   position: relative;
+  border-radius: 0;
   overflow: hidden;
   inline-size: min(320px, 100%, 320px * var(--picture-ratio, 1));
   touch-action: none;
@@ -33,33 +35,34 @@
   pointer-events: none;
 }
 
-// Its outlines, one per corner style, all at once: lines in cyan, curved only where the cut itself is.
-:where(.outline) {
+// Its outlines, one per corner style, all three at once: lines in cyan, curved only where the cut itself is (the
+// rounded one with the rounded style's own radius, however little it shows). Plain classes: nothing outweighs them.
+.outline {
   position: absolute;
   inset: 0;
   border: var(--line-thickness) var(--line-style) var(--cyan-color);
 }
 
-:where(.outline[data-crop-corner="square"]) {
+.outline[data-crop-corner="square"] {
   border-radius: 0;
 }
 
-:where(.outline[data-crop-corner="rounded"]) {
-  border-radius: var(--rounded-corner-radius);
+.outline[data-crop-corner="rounded"] {
+  border-radius: var(--rounded-corner-radius, 4px);
 }
 
-:where(.outline[data-crop-corner="circle"]) {
+.outline[data-crop-corner="circle"] {
   border-radius: 50%;
 }
 
+// The zoom's row, as wide as the frame at most: the minus button, the slider taking the rest, the plus button.
 :where(.zoom) {
-  font-size: var(--current-font-size);
+  inline-size: min(320px, 100%);
 }
 
-// A native range for now, in the piece's color; a slider piece will take its place.
-:where(.range) {
-  inline-size: 160px;
-  accent-color: var(--current-active-color);
+.slider {
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 
 :where(.actions) {

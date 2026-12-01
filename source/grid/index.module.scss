@@ -1,0 +1,44 @@
+// A grid from its values: each starts from its base, which the interface's style sheet replaces with a breakpoint's
+// from its width (`[data-grid-columns-960]`, which wins: the base is at no weight).
+:where(.grid) {
+  --grid-columns: var(--grid-columns-base);
+  --grid-rows: var(--grid-rows-base);
+  --grid-column-minimum: var(--grid-column-minimum-base);
+  --grid-row-minimum: var(--grid-row-minimum-base);
+  --grid-areas: var(--grid-areas-base);
+  --grid-auto-flow: var(--grid-auto-flow-base);
+  --grid-auto-columns: var(--grid-auto-columns-base);
+  --grid-auto-rows: var(--grid-auto-rows-base);
+  --grid-row-gap: var(--grid-row-gap-base);
+  --grid-column-gap: var(--grid-column-gap-base);
+  --grid-justify-items: var(--grid-justify-items-base);
+  --grid-align-items: var(--grid-align-items-base);
+  --grid-justify-content: var(--grid-justify-content-base);
+  --grid-align-content: var(--grid-align-content-base);
+}
+
+@mixin grid {
+  display: grid;
+  grid-template-columns: var(--grid-columns);
+  grid-template-rows: var(--grid-rows);
+  grid-template-areas: var(--grid-areas);
+  grid-auto-flow: var(--grid-auto-flow);
+  grid-auto-columns: var(--grid-auto-columns);
+  grid-auto-rows: var(--grid-auto-rows);
+  row-gap: var(--grid-row-gap);
+  column-gap: var(--grid-column-gap);
+  justify-items: var(--grid-justify-items);
+  align-items: var(--grid-align-items);
+  justify-content: var(--grid-justify-content);
+  align-content: var(--grid-align-content);
+}
+
+// The box itself is the grid; with a prefix or a suffix it stays a flex row of its sections, and its content (which
+// takes the values it hands down) is the grid. At one class's weight: over the box's own (zero-weight) flex.
+.grid:where(:not(:has(> [data-section]))) {
+  @include grid;
+}
+
+.grid > :where([data-section="content"]) {
+  @include grid;
+}

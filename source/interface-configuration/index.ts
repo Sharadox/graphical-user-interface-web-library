@@ -90,7 +90,7 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
   defaultSize: "medium",
   positions: POSITIONS,
   defaultGlowPosition: { horizontal: "center", vertical: "end" },
-  defaultScrollbar: { color: "brand", variant: "outlined", state: "enabled" },
+  defaultScrollbar: { color: "brand", variant: "transparent", state: "active" },
   values: {
     "color-rgb-alpha": "100%",
     "transparent-color-rgb-alpha": "15%",

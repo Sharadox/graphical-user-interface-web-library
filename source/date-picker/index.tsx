@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import {
@@ -21,6 +21,7 @@ import { Combobox } from "@sharadox/graphical-user-interface-web-library/combobo
 import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
 import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { Field, useFieldCheck } from "@sharadox/graphical-user-interface-web-library/field";
+import type { FieldRule } from "@sharadox/graphical-user-interface-web-library/field/type";
 import { Switch } from "@sharadox/graphical-user-interface-web-library/switch";
 import {
   addDays,
@@ -30,6 +31,7 @@ import {
   formatLocalDate,
   formatLocalDateTime,
   formatLocalTime,
+  formatParts,
   hasTime,
   monthDays,
   parseIsoDate,
@@ -47,7 +49,7 @@ import {
   utcOffset,
   utcOffsetAt,
 } from "@sharadox/graphical-user-interface-web-library/date-time";
-import type { DateTimeParts } from "@sharadox/graphical-user-interface-web-library/date-time/type";
+import type { DateTimeParts, DateTimeRange } from "@sharadox/graphical-user-interface-web-library/date-time/type";
 import type {
   DatePickerButtonProperties,
   DatePickerProperties,
@@ -55,6 +57,17 @@ import type {
 import styles from "./index.module.scss";
 
 const pad = (number: number) => String(number).padStart(2, "0");
+
+/** A range's two ends. */
+type RangeEnd = keyof DateTimeRange;
+const RANGE_ENDS: readonly RangeEnd[] = ["start", "end"];
+
+/** What a range's ends are typed apart with: a dash with spaces around it, or an en or em dash. */
+const RANGE_SEPARATOR = /\s+-\s+|\s*[–—]\s*/;
+
+/** Parts without their date (a range's end once a new start is picked keeps its time). */
+const withoutDate = (parts: DateTimeParts): DateTimeParts =>
+  Object.fromEntries(Object.entries(parts).filter(([part]) => !["year", "month", "day"].includes(part)));
 
 /** Today on this device, as `yyyy-mm-dd`. */
 const deviceToday = () => {
@@ -212,8 +225,8 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  *
  * The calendar follows the ARIA date picker pattern: the arrows move by day and week, Home and End to the week's
  * start and end, Page Up and Page Down by month (with Shift, by year), Enter chooses; the month and the year in its
- * header open a grid of the months and a scrolling grid of the years to jump to one; days outside `min` and `max`
- * can't be chosen. Escape goes back to the days, then closes; a press outside or the focus leaving (Tab) closes; focus goes
+ * header open a grid of the months and a scrolling grid of the years to jump to one; days outside `min` and `max`,
+ * and `disabledDays`, can't be chosen. Escape goes back to the days, then closes; a press outside or the focus leaving (Tab) closes; focus goes
  * back to the field, which opens it again only on its next press or typing.
  *
  * It builds on Box: every base property reaches its field box (but every `aria-*`, which goes to its input, an
@@ -221,7 +234,7 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * the error color, its content spaced between: the input, then the calendar or the clock); a press anywhere on it
  * focuses the field; the field box is active while the panel is open. The panel follows the field box's look (its variant,
  * outlined for an inline field or a transparent one with no background; color (the error's with an error), color style, corner, line, size and
- * glass) and is active on the `background` color's see-through tint, like every floating panel (a `panel` state, background or
+ * glass) and is active on the `background` color's see-through tint with opaque transparency (its alphas mirrored: 15% becomes 85%; `opaqueTransparency={false}` turns it off), like every floating panel (a `panel` state, background or
  * background color wins); inside a filled
  * one everything takes
  * the fill's text color. A large picker's calendar (its days, arrows, months and years) is medium below 640 pixels
@@ -230,7 +243,23 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
  * active); `timeBox` (its columns and switch centered); `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a small
  * `Switch`, whatever the picker's size, unless its part says); and
- * `timeZoneCombobox` (a `Combobox`).
+ * `timeZoneCombobox` (a `Combobox`); and a range's `rangeBoundaryDay` (filled) and `rangeInsideDay` (tinted), the
+ * day's look first.
+ *
+ * A range (`selection="range"`, with `startLabel` and `endLabel`): one month shown; the first pick (a press, Enter or
+ * Space) sets the start, the second the end, which may be the same day. A second pick before the start, or past a
+ * disabled day the range would span (unless `spanDisabled`), starts the range there instead; a pick once both ends
+ * are there starts a new one (each end keeps its time). The ends are filled, the days between tinted in the range's
+ * color (`data-range` says `start`, `end` or `inside`); while the end is picked, the day hovered or moved to previews
+ * the range (`data-preview`). The start, the end and the days between are selected (`aria-selected`), and the range is
+ * read out as it changes ("Start: Tuesday, February 10, 2026. End: …", a status describing the calendar). With the
+ * time, each end has its own columns, captioned with its name, and one clock switch for both; the time alone makes a
+ * range of times (which may cross midnight). One zone for both ends. The field writes the ends with a dash between
+ * them, and reads them typed the same way (a spaced hyphen, an en dash or an em dash; the end left out while only the
+ * start is typed; ends out of order are invalid). In a field, the end picked closes the panel when the date is
+ * alone. The value is `{ start, end }`, each end's parts as one date's (`end` without a date while only the start is
+ * picked); with a `name`, `<name>` holds the ISO interval (`start/end`), `<name>-start` and `<name>-end` each end,
+ * and `<name>-start-date`, `<name>-start-time`, `<name>-end-date` and `<name>-end-time` their parts.
  *
  * Standalone (`standalone`), it shows the panel's content by itself in the page, with no field and nothing to press:
  * any composition of the date, the time and the zone, never in the top layer and never closing (a day, an hour or a
@@ -243,6 +272,9 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  *
  * @example
  * <DatePicker standalone label="Delivery Day" name="delivery" min={today} previousLabel="Previous Month" nextLabel="Next Month" chooseMonthLabel="Choose a Month" chooseYearLabel="Choose a Year" />
+ *
+ * @example
+ * <DatePicker standalone selection="range" label="Stay" name="stay" startLabel="Check-In" endLabel="Check-Out" disabledDays={booked} previousLabel="Previous Month" nextLabel="Next Month" chooseMonthLabel="Choose a Month" chooseYearLabel="Choose a Year" onChange={({ start, end }) => setStay({ start, end })} />
  *
  * @example
  * <DatePicker label="Visit" name="visit" time timeZone locale="pt-PT" min={today} invalidError="Escreva uma data, como 27/11/2026." previousLabel="Mês Anterior" nextLabel="Mês Seguinte" chooseMonthLabel="Escolher o Mês" chooseYearLabel="Escolher o Ano" timeLabel="Hora" hourLabel="Hora" minuteLabel="Minuto" periodLabel="Manhã ou Tarde" twelveHourLabel="Relógio de 12 Horas" timeZoneLabel="Fuso Horário" />
@@ -269,6 +301,11 @@ export function DatePicker(properties: DatePickerProperties) {
     onHourCycleChange,
     min,
     max,
+    disabledDays,
+    selection = "single",
+    startLabel,
+    endLabel,
+    spanDisabled = false,
     locale = "en",
     weekStart = 1,
     today = deviceToday(),
@@ -301,6 +338,8 @@ export function DatePicker(properties: DatePickerProperties) {
     yearSelector,
     year: yearPart,
     day: dayPart,
+    rangeBoundaryDay,
+    rangeInsideDay,
     timeBox,
     timeColumn,
     timeOption,
@@ -312,17 +351,26 @@ export function DatePicker(properties: DatePickerProperties) {
   } = properties;
   // Aria attributes go to the button, which a screen reader reads; everything else to the field box.
   const { aria, rest: base } = splitAria(given);
-  const [own, setOwn] = useState<DateTimeParts>(defaultValue ?? {});
-  const chosen = value ?? own;
+  const range = selection === "range";
+  const [own, setOwn] = useState<DateTimeParts | DateTimeRange>(defaultValue ?? (range ? { start: {}, end: {} } : {}));
+  const held = value ?? own;
+  // Both selections as a range: one date is its start alone.
+  const ends: DateTimeRange = range ? (held as DateTimeRange) : { start: held as DateTimeParts, end: {} };
+  const chosen = ends.start;
   const [device] = useState(deviceTimeZone);
+  // One zone for the whole value: a range's ends share the start's.
   const zone = timeZoneShown ? (chosen.utcTimeZone ?? device) : undefined;
   const current: DateTimeParts = zone ? { ...chosen, utcTimeZone: zone } : chosen;
+  const currentEnd: DateTimeParts = zone ? { ...ends.end, utcTimeZone: zone } : ends.end;
   const [ownCycle, setOwnCycle] = useState(defaultHourCycle);
   const cycle = hourCycle ?? ownCycle;
   const [open, setOpen] = useState(false);
   const presence = usePresence(open);
   const [view, setView] = useState<"days" | "months" | "years">("days");
   const chosenDay = toIsoDate(chosen);
+  const endDay = range ? toIsoDate(ends.end) : undefined;
+  // The day the pointer (or the focus) is on, which previews a range's end.
+  const [hovered, setHovered] = useState<string>();
   const [focused, setFocused] = useState(chosenDay ?? today);
   // The year the years selector was opened on: its range, a hundred years each way, stays put while it is open.
   const [yearsAround, setYearsAround] = useState(0);
@@ -333,19 +381,19 @@ export function DatePicker(properties: DatePickerProperties) {
   // Whether what was typed, once left, isn't a date (or a time) the picker takes.
   const [invalid, setInvalid] = useState(false);
   // Its error list: the error passed, else what was typed once invalid; then its rules, once checking.
-  const check = useFieldCheck({ error: error ?? (invalid ? invalidError : undefined), rules, value: chosen });
+  const check = useFieldCheck<DateTimeParts | DateTimeRange>({
+    error: error ?? (invalid ? invalidError : undefined),
+    rules: rules as FieldRule<DateTimeParts | DateTimeRange>[] | undefined,
+    value: held,
+  });
   // The panel follows the field box's look, its variant too (outlined for a field without a box), and its color: the
-  // error's while it has one (a color given wins, unless what was typed is invalid); inside a fill, everything takes
-  // the fill's text color.
+  // error's while it has one, over any color given (which comes back once fixed); inside a fill, everything takes the
+  // fill's text color.
   // Standalone, the panel is the main box: every base property reaches it, then its own part's.
   const panel = standalone
-    ? { ...(check.invalid && { color: "error" }), ...defined(base), ...defined(panelPart ?? {}) }
+    ? { ...defined(base), ...defined(panelPart ?? {}), ...((check.invalid || invalid) && { color: "error" }) }
     : partProperties(
-        {
-          ...(check.invalid && { color: "error" }),
-          ...defined(base),
-          ...(invalid && { color: "error" }),
-        },
+        { ...defined(base), ...((check.invalid || invalid) && { color: "error" }) },
         { variant: floatingVariant(base), ...defined(panelPart ?? {}) },
       );
   const filled = isFilled(panel.variant);
@@ -377,7 +425,19 @@ export function DatePicker(properties: DatePickerProperties) {
 
   const write = (day: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(toInstant(parseIsoDate(day)!));
-  const allowed = (day: string) => (min === undefined || day >= min) && (max === undefined || day <= max);
+  const disabledDay = (day: string) =>
+    typeof disabledDays === "function" ? disabledDays(day) : (disabledDays ?? []).includes(day);
+  const allowed = (day: string) =>
+    (min === undefined || day >= min) && (max === undefined || day <= max) && !disabledDay(day);
+  /** Whether a disabled day lies between two days, which a range can't span (unless `spanDisabled`). */
+  const crosses = (from: string, to: string) => {
+    if (spanDisabled || disabledDays === undefined) return false;
+    for (let day = addDays(from, 1); day < to; day = addDays(day, 1)) if (disabledDay(day)) return true;
+    return false;
+  };
+  // A range with its start alone waits for its end: a day from the start on, spanning no disabled day.
+  const pickingEnd = range && chosenDay !== undefined && endDay === undefined;
+  const canEnd = (day: string) => pickingEnd && day >= chosenDay! && !crosses(chosenDay!, day);
   const monthStart = toIsoDate({ ...shown, day: 1 })!;
   const weeks = monthDays(shown.year, shown.month, weekStart);
   const todayYear = parseIsoDate(today)!.year!;
@@ -418,24 +478,39 @@ export function DatePicker(properties: DatePickerProperties) {
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
-  const replace = (next: DateTimeParts) => {
+  const replace = (next: DateTimeParts | DateTimeRange) => {
     if (value === undefined) setOwn(next);
-    onChange?.(next);
+    (onChange as ((next: DateTimeParts | DateTimeRange) => void) | undefined)?.(next);
   };
-  // A change in the panel: the field writes the new value, and whatever was typed goes.
-  const update = (changes: DateTimeParts) => {
+  /** A change in the panel: the field writes the new value, and whatever was typed goes. */
+  const changeTo = (next: DateTimeParts | DateTimeRange) => {
     setTyped(undefined);
     setInvalid(false);
-    replace({ ...current, ...changes });
+    replace(next);
   };
+  /** Changes parts of one end (a range's start or end; one date's own), or of both (the zone). */
+  const update = (changes: DateTimeParts, which: RangeEnd | "both" = "start") =>
+    changeTo(
+      range
+        ? {
+            start: which === "end" ? current : { ...current, ...changes },
+            end: which === "start" ? currentEnd : { ...currentEnd, ...changes },
+          }
+        : { ...current, ...changes },
+    );
   // A part of the time chosen fills the others with zero.
-  const setTime = (changes: DateTimeParts) =>
-    update({
-      hour: current.hour ?? 0,
-      minute: current.minute ?? 0,
-      ...(seconds && { second: current.second ?? 0 }),
-      ...changes,
-    });
+  const setTime = (changes: DateTimeParts, which: RangeEnd = "start") => {
+    const parts = which === "start" ? current : currentEnd;
+    update(
+      {
+        hour: parts.hour ?? 0,
+        minute: parts.minute ?? 0,
+        ...(seconds && { second: parts.second ?? 0 }),
+        ...changes,
+      },
+      which,
+    );
+  };
   const show = () => {
     focusPanel.current = true;
     setFocusAsked((asked) => asked + 1);
@@ -461,21 +536,30 @@ export function DatePicker(properties: DatePickerProperties) {
   const typable = dateShown || timeShown;
   /** What was typed as parts, when it is a date (within `min` and `max`) or a time the picker shows. */
   const read = (text: string) => {
+    if (text.trim() === "") return {};
     const parts = dateShown
       ? (timeShown ? parseLocalDateTime : parseLocalDate)(text, locale)
       : parseLocalTime(text, locale);
     const day = parts && toIsoDate(parts);
     return parts && (!day || allowed(day)) ? parts : undefined;
   };
-  const typeInto = (text: string) => {
-    setTyped(text);
-    // Typing opens the panel (the focus stays in the field), on the chosen day or today until a day is typed.
-    showFromField();
-    const parts = text.trim() === "" ? {} : read(text);
-    if (!parts) return;
-    setInvalid(false);
+  /**
+   * What was typed as a range (one date is its start alone): a range's ends apart with a dash, the end left out while
+   * only the start is typed; its days in order, spanning no disabled day (a range of times alone may cross midnight).
+   */
+  const readValue = (text: string): DateTimeRange | undefined => {
+    const [first, second = "", ...more] = range ? text.split(RANGE_SEPARATOR) : [text];
+    const start = read(first!);
+    const end = read(second);
+    if (more.length > 0 || !start || !end) return undefined;
+    const from = toIsoDate(start);
+    const to = toIsoDate(end);
+    return from && to && (to < from || crosses(from, to)) ? undefined : { start, end };
+  };
+  /** Typed parts as the value's: the zone shown, the date shown, the time (the seconds filled with 0 when shown). */
+  const typedParts = (parts: DateTimeParts): DateTimeParts => {
     const { year, month, day } = parts;
-    replace({
+    return {
       ...(zone && { utcTimeZone: zone }),
       ...(dateShown && defined({ year, month, day })),
       // A time typed (the seconds filled with 0 when shown, dropped when not); a date alone has none.
@@ -484,20 +568,34 @@ export function DatePicker(properties: DatePickerProperties) {
         minute: parts.minute,
         ...(seconds && { second: parts.second ?? 0 }),
       }),
-    });
-    if (day !== undefined) setFocused(toIsoDate(parts)!);
+    };
+  };
+  const typeInto = (text: string) => {
+    setTyped(text);
+    // Typing opens the panel (the focus stays in the field), on the chosen day or today until a day is typed.
+    showFromField();
+    const next = readValue(text);
+    if (!next) return;
+    setInvalid(false);
+    const start = typedParts(next.start);
+    replace(range ? { start, end: typedParts(next.end) } : start);
+    if (start.day !== undefined) setFocused(toIsoDate(start)!);
   };
   /** Left (or Enter pressed): an invalid text is marked, a valid one written the locale's way. */
   const leave = () => {
     if (typed === undefined) return;
-    if (typed.trim() !== "" && !read(typed)) setInvalid(true);
+    if (!readValue(typed)) setInvalid(true);
     else setTyped(undefined);
   };
   const chooseDay = (day: string) => {
     if (!allowed(day)) return;
     setFocused(day);
-    update(parseIsoDate(day)!);
-    // A date alone is done once chosen; with a time or a zone, the panel stays for them. Standalone, it always stays.
+    const picked = parseIsoDate(day)!;
+    // A range's start picked (first, again, or where its end can't be): the end loses its day, keeping its time.
+    if (range && !canEnd(day)) return changeTo({ start: { ...current, ...picked }, end: withoutDate(currentEnd) });
+    update(picked, range ? "end" : "start");
+    // A date (or a range's end) alone is done once chosen; with a time or a zone, the panel stays for them.
+    // Standalone, it always stays.
     if (!timeShown && !timeZoneShown && !standalone) close();
   };
   const dayKey = (event: KeyboardEvent<HTMLElement>) => {
@@ -590,31 +688,46 @@ export function DatePicker(properties: DatePickerProperties) {
   // The field's text: what is being typed, else the value written as it is typed in the locale.
   // The zone's words, beside the typed text (or the field's text, when nothing is typed).
   const zoneWords = zone ? `${timeZonePlace(zone)} (UTC${utcOffsetAt(current) ?? utcOffset(zone)})` : "";
+  const writeParts = (parts: DateTimeParts) =>
+    dateShown
+      ? timeShown
+        ? formatLocalDateTime(parts, locale, cycle, seconds)
+        : formatLocalDate(parts, locale)
+      : formatLocalTime(parts, locale, cycle, seconds);
+  // A range's ends, a dash between them (the start alone while it has no end).
   const written = !typable
     ? zoneWords
-    : dateShown
-      ? timeShown
-        ? formatLocalDateTime(current, locale, cycle, seconds)
-        : formatLocalDate(current, locale)
-      : formatLocalTime(current, locale, cycle, seconds);
+    : [writeParts(current), ...(range ? [writeParts(currentEnd)] : [])].filter(Boolean).join(" – ");
   const marked = check.invalid;
   // The form's fields: the whole as ISO once every part shown is whole, and each part shown on its own.
-  const isoDate = dateShown ? toIsoDate(current) : undefined;
-  const isoTime = timeShown ? toIsoTime(current) : undefined;
-  const whole =
-    (dateShown && !isoDate) || (timeShown && !isoTime) || (!dateShown && !timeShown)
+  const isoDateOf = (parts: DateTimeParts) => (dateShown ? toIsoDate(parts) : undefined);
+  const isoTimeOf = (parts: DateTimeParts) => (timeShown ? toIsoTime(parts) : undefined);
+  const wholeOf = (parts: DateTimeParts) => {
+    const isoDate = isoDateOf(parts);
+    const isoTime = isoTimeOf(parts);
+    return (dateShown && !isoDate) || (timeShown && !isoTime) || (!dateShown && !timeShown)
       ? ""
       : !zone
         ? [isoDate, isoTime].filter(Boolean).join("T")
         : isoDate
-          ? toZonedDateTime(timeShown ? current : { ...parseIsoDate(isoDate), utcTimeZone: zone })!
+          ? toZonedDateTime(timeShown ? parts : { ...parseIsoDate(isoDate), utcTimeZone: zone })!
           : `${isoTime}[${zone}]`;
+  };
+  // A range read out: each end's date and time in full ("Start: Tuesday, February 10, 2026.").
+  const describe = (parts: DateTimeParts) =>
+    formatParts(parts, { locale, date: dateShown, time: timeShown, dateStyle: "full", hourCycle: cycle, seconds });
+  const announcement = [
+    [startLabel, describe(current)],
+    [endLabel, describe(currentEnd)],
+  ]
+    .filter(([, words]) => words)
+    .map(([name, words]) => `${name}: ${words}.`)
+    .join(" ");
 
   const hours =
     cycle === 24
       ? Array.from({ length: 24 }, (_, hour) => ({ value: hour, label: pad(hour) }))
       : [12, ...Array.from({ length: 11 }, (_, hour) => hour + 1)].map((hour) => ({ value: hour, label: pad(hour) }));
-  const afternoon = (current.hour ?? 0) >= 12;
   const steps = (step: number) =>
     Array.from({ length: Math.ceil(60 / step) }, (_, index) => ({ value: index * step, label: pad(index * step) }));
   const timeOptionPart = buttonPart(column, timeOption);
@@ -628,9 +741,76 @@ export function DatePicker(properties: DatePickerProperties) {
   const monthOptions = buttonPart(partProperties(calendar, monthSelector), monthPart);
   const yearOptions = buttonPart(partProperties(calendar, yearSelector), yearPart);
   const dayButton = buttonPart(calendar, dayPart);
+  // A range's ends are filled; the days between (or up to the day hovered, a preview) tinted in their color.
+  const boundaryButton = { ...dayButton, variant: "filled" as const, ...defined(rangeBoundaryDay ?? {}) };
+  const insideButton = {
+    ...dayButton,
+    backgroundColor: dayButton.backgroundColor ?? dayButton.color ?? "index",
+    ...defined(rangeInsideDay ?? {}),
+  };
+  // The range's end shown: its own, else (while its end is picked) the day hovered or focused, a preview.
+  const previewing = endDay === undefined;
+  const rangeEnd = endDay ?? (hovered !== undefined && canEnd(hovered) ? hovered : undefined);
+  /** A day's place in the range (`start`, `end`, both, `inside`), if any. */
+  const placeOf = (day: string) =>
+    [
+      day === chosenDay && "start",
+      day === rangeEnd && "end",
+      rangeEnd !== undefined && day > chosenDay! && day < rangeEnd && "inside",
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  /** The time's columns for one end (one date's own, a range's start or end). */
+  const columns = (which: RangeEnd) => {
+    const parts = which === "start" ? current : currentEnd;
+    const afternoon = (parts.hour ?? 0) >= 12;
+    const choose = (changes: DateTimeParts) => setTime(changes, which);
+    return (
+      // Centered where the time box has room to spare, like the switch under them.
+      <Box justify="center" align="stretch" gap={4} className={styles.columns}>
+        <TimeColumn
+          label={hourLabel}
+          options={hours}
+          chosen={parts.hour === undefined ? undefined : cycle === 24 ? parts.hour : parts.hour % 12 || 12}
+          onChoose={(hour) => choose({ hour: cycle === 24 ? hour : (hour % 12) + (afternoon ? 12 : 0) })}
+          column={column}
+          option={timeOptionPart}
+        />
+        <TimeColumn
+          label={minuteLabel}
+          options={steps(minuteStep)}
+          chosen={parts.minute}
+          onChoose={(minute) => choose({ minute })}
+          column={column}
+          option={timeOptionPart}
+        />
+        {seconds && (
+          <TimeColumn
+            label={secondLabel}
+            options={steps(secondStep)}
+            chosen={parts.second}
+            onChoose={(second) => choose({ second })}
+            column={column}
+            option={timeOptionPart}
+          />
+        )}
+        {cycle === 12 && (
+          <TimeColumn
+            label={periodLabel}
+            options={periodWords(locale).map((words, period) => ({ value: period, label: words }))}
+            chosen={parts.hour === undefined ? undefined : Number(afternoon)}
+            onChoose={(period) => choose({ hour: ((parts.hour ?? 0) % 12) + period * 12 })}
+            column={column}
+            option={timeOptionPart}
+          />
+        )}
+      </Box>
+    );
+  };
 
   // What the panel holds (the calendar, the time, the zone), in the panel or, standalone, in the page.
-  const content = () => (
+  const content = (id: string) => (
     <>
       {(dateShown || timeShown) && (
         <Box justify="start" align="start" gap={12} wrap="wrap" className={styles.sections}>
@@ -714,7 +894,14 @@ export function DatePicker(properties: DatePickerProperties) {
                 )}
               </Box>
               {view === "days" && (
-                <table role="grid" aria-label={`${monthName} ${yearName}`} className={styles.grid}>
+                <table
+                  role="grid"
+                  aria-label={`${monthName} ${yearName}`}
+                  // A range's words describe it.
+                  aria-describedby={range ? `${id}-range` : undefined}
+                  onPointerLeave={() => setHovered(undefined)}
+                  className={styles.grid}
+                >
                   <thead>
                     <tr>
                       {weekdays.map((weekday) => (
@@ -727,38 +914,54 @@ export function DatePicker(properties: DatePickerProperties) {
                   <tbody>
                     {weeks.map((week) => (
                       <tr key={week[0]}>
-                        {week.map((day) => (
-                          <td
-                            key={day}
-                            role="gridcell"
-                            aria-selected={day === chosenDay}
-                            {...(parseIsoDate(day)!.month !== shown.month && { "data-outside": "" })}
-                            className={styles.cell}
-                          >
-                            <Button
-                              square
-                              variant="transparent"
-                              color="index"
-                              size="medium"
-                              // Disabled but still focusable, so the arrow keys can pass over it.
-                              state={allowed(day) ? undefined : "disabled"}
-                              {...(ownProperties(dayButton, {
-                                // The chosen day keeps the others' variant and shows the active state,
-                                // still taking clicks (pressed again, it is chosen again).
-                                chosen: day === chosenDay && allowed(day),
-                                "data-day": day,
-                                tabIndex: day === focused ? 0 : -1,
-                                "aria-label": write(day, { dateStyle: "full" }),
-                                "aria-current": day === today ? ("date" as const) : undefined,
-                                onClick: () => chooseDay(day),
-                                onKeyDown: dayKey,
-                                className: classNames(styles.day, styles.choice, dayButton.className),
-                              }) as DatePickerButtonProperties)}
+                        {week.map((day) => {
+                          const place = range ? placeOf(day) : undefined;
+                          // A range's ends filled (a preview's end tinted like the days before it).
+                          const look = !place
+                            ? dayButton
+                            : place === "inside" || (previewing && place === "end")
+                              ? insideButton
+                              : boundaryButton;
+                          return (
+                            <td
+                              key={day}
+                              role="gridcell"
+                              aria-selected={
+                                day === chosenDay || (endDay !== undefined && day > chosenDay! && day <= endDay)
+                              }
+                              {...(parseIsoDate(day)!.month !== shown.month && { "data-outside": "" })}
+                              className={styles.cell}
                             >
-                              {parseIsoDate(day)!.day}
-                            </Button>
-                          </td>
-                        ))}
+                              <Button
+                                square
+                                variant="transparent"
+                                color="index"
+                                size="medium"
+                                // Disabled but still focusable, so the arrow keys can pass over it.
+                                state={allowed(day) ? undefined : "disabled"}
+                                {...(ownProperties(look, {
+                                  // The chosen day keeps the others' variant and shows the active state,
+                                  // still taking clicks (pressed again, it is chosen again). A range's ends are
+                                  // filled instead.
+                                  chosen: !range && day === chosenDay && allowed(day),
+                                  "data-day": day,
+                                  "data-range": place,
+                                  "data-preview": previewing && place && place !== "start" ? "" : undefined,
+                                  onPointerEnter: () => setHovered(day),
+                                  onFocus: () => setHovered(day),
+                                  tabIndex: day === focused ? 0 : -1,
+                                  "aria-label": write(day, { dateStyle: "full" }),
+                                  "aria-current": day === today ? ("date" as const) : undefined,
+                                  onClick: () => chooseDay(day),
+                                  onKeyDown: dayKey,
+                                  className: classNames(styles.day, styles.choice, look.className),
+                                }) as DatePickerButtonProperties)}
+                              >
+                                {parseIsoDate(day)!.day}
+                              </Button>
+                            </td>
+                          );
+                        })}
                       </tr>
                     ))}
                   </tbody>
@@ -879,47 +1082,28 @@ export function DatePicker(properties: DatePickerProperties) {
                 className: classNames(styles.time, time.className),
               })}
             >
-              {/* Centered where the time box has room to spare, like the switch under them. */}
-              <Box justify="center" align="stretch" gap={4} className={styles.columns}>
-                <TimeColumn
-                  label={hourLabel}
-                  options={hours}
-                  chosen={
-                    current.hour === undefined ? undefined : cycle === 24 ? current.hour : current.hour % 12 || 12
-                  }
-                  onChoose={(hour) => setTime({ hour: cycle === 24 ? hour : (hour % 12) + (afternoon ? 12 : 0) })}
-                  column={column}
-                  option={timeOptionPart}
-                />
-                <TimeColumn
-                  label={minuteLabel}
-                  options={steps(minuteStep)}
-                  chosen={current.minute}
-                  onChoose={(minute) => setTime({ minute })}
-                  column={column}
-                  option={timeOptionPart}
-                />
-                {seconds && (
-                  <TimeColumn
-                    label={secondLabel}
-                    options={steps(secondStep)}
-                    chosen={current.second}
-                    onChoose={(second) => setTime({ second })}
-                    column={column}
-                    option={timeOptionPart}
-                  />
-                )}
-                {cycle === 12 && (
-                  <TimeColumn
-                    label={periodLabel}
-                    options={periodWords(locale).map((words, period) => ({ value: period, label: words }))}
-                    chosen={current.hour === undefined ? undefined : Number(afternoon)}
-                    onChoose={(period) => setTime({ hour: ((current.hour ?? 0) % 12) + period * 12 })}
-                    column={column}
-                    option={timeOptionPart}
-                  />
-                )}
-              </Box>
+              {range ? (
+                // Each end its own time, captioned with its name.
+                <Box justify="center" align="start" gap={12} wrap="wrap">
+                  {RANGE_ENDS.map((which) => (
+                    <Box
+                      key={which}
+                      direction="top-to-bottom"
+                      align="center"
+                      gap={4}
+                      role="group"
+                      aria-labelledby={`${id}-${which}-time`}
+                    >
+                      <span id={`${id}-${which}-time`} className={styles.caption}>
+                        {which === "start" ? startLabel : endLabel}
+                      </span>
+                      {columns(which)}
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
+                columns("start")
+              )}
               <Switch
                 label={twelveHourLabel}
                 {...ownProperties(partProperties({ ...time, size: "small" }, hourCycleSwitch as PartProperties), {
@@ -943,7 +1127,7 @@ export function DatePicker(properties: DatePickerProperties) {
           empty={timeZoneEmpty}
           {...(ownProperties(partProperties(inside, timeZoneCombobox as PartProperties), {
             value: zone,
-            onChange: (utcTimeZone: string) => update({ utcTimeZone }),
+            onChange: (utcTimeZone: string) => update({ utcTimeZone }, "both"),
             // In a filled panel, the list is filled like it.
             listbox: {
               ...(filled && defined({ variant: panel.variant, color: panel.color })),
@@ -954,14 +1138,42 @@ export function DatePicker(properties: DatePickerProperties) {
       )}
     </>
   );
+  // A range: the whole as an ISO interval once both ends are whole, then each end, whole and in its parts.
+  const wholeStart = wholeOf(current);
+  const wholeEnd = wholeOf(currentEnd);
   const hiddenFields = name && (
     <>
-      <input type="hidden" name={name} value={whole} />
-      {dateShown && <input type="hidden" name={`${name}-date`} value={isoDate ?? ""} />}
-      {timeShown && <input type="hidden" name={`${name}-time`} value={isoTime ?? ""} />}
+      {range ? (
+        <>
+          <input type="hidden" name={name} value={wholeStart && wholeEnd ? `${wholeStart}/${wholeEnd}` : ""} />
+          {RANGE_ENDS.map((which) => {
+            const parts = which === "start" ? current : currentEnd;
+            return (
+              <Fragment key={which}>
+                <input type="hidden" name={`${name}-${which}`} value={wholeOf(parts)} />
+                {dateShown && <input type="hidden" name={`${name}-${which}-date`} value={isoDateOf(parts) ?? ""} />}
+                {timeShown && <input type="hidden" name={`${name}-${which}-time`} value={isoTimeOf(parts) ?? ""} />}
+              </Fragment>
+            );
+          })}
+        </>
+      ) : (
+        <>
+          <input type="hidden" name={name} value={wholeStart} />
+          {dateShown && <input type="hidden" name={`${name}-date`} value={isoDateOf(current) ?? ""} />}
+          {timeShown && <input type="hidden" name={`${name}-time`} value={isoTimeOf(current) ?? ""} />}
+        </>
+      )}
       {zone && <input type="hidden" name={`${name}-time-zone`} value={zone} />}
     </>
   );
+  // A range is read out as it changes (heard, not seen), and describes the calendar.
+  const status = (id: string) =>
+    range && (
+      <span role="status" id={`${id}-range`} className={styles.announcement}>
+        {announcement}
+      </span>
+    );
 
   if (standalone)
     return (
@@ -980,6 +1192,7 @@ export function DatePicker(properties: DatePickerProperties) {
               }}
             >
               {hiddenFields}
+              {status(control.id)}
               <Box
                 variant="outlined"
                 color={marked ? "error" : "index"}
@@ -1007,7 +1220,7 @@ export function DatePicker(properties: DatePickerProperties) {
                   className: classNames(styles.standalone, className, panel.className),
                 })}
               >
-                {content()}
+                {content(control.id)}
               </Box>
             </div>
           );
@@ -1029,6 +1242,7 @@ export function DatePicker(properties: DatePickerProperties) {
           }}
         >
           {hiddenFields}
+          {status(control.id)}
           <Box
             field
             variant="outlined"
@@ -1037,8 +1251,8 @@ export function DatePicker(properties: DatePickerProperties) {
             // Its calendar or clock only shows what it opens, so it sits in the content, at the end.
             justify="space-between"
             {...defined(base)}
-            // The error's color while what was typed is invalid, whatever color it has otherwise.
-            {...(invalid && { color: "error" })}
+            // The error's color while it has errors, whatever color it has otherwise.
+            {...((marked || invalid) && { color: "error" })}
             // Active while its panel is open; a state passed otherwise, else disabled when it is.
             state={open ? "active" : (base.state ?? (disabled ? "disabled" : undefined))}
             className={classNames(styles.field, className)}
@@ -1106,6 +1320,7 @@ export function DatePicker(properties: DatePickerProperties) {
               align="stretch"
               gap={12}
               padding={12}
+              opaqueTransparency
               ref={panelElement}
               {...ownProperties(panel, {
                 // A background color passed tints it, unless it is filled: then its fill is its own color's.
@@ -1125,7 +1340,7 @@ export function DatePicker(properties: DatePickerProperties) {
                 className: classNames(styles.panel, panel.className),
               })}
             >
-              {content()}
+              {content(control.id)}
             </Box>
           )}
         </div>

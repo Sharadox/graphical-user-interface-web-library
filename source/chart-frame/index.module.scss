@@ -82,6 +82,7 @@
   min-block-size: 0;
   padding: 0;
   border-radius: min(var(--corner-radius), 0.25em);
+  transition: background-color var(--quick-duration) var(--easing);
 }
 
 // Read by screen readers only.

@@ -228,13 +228,15 @@ export function ownProperties<Caller extends object, Own extends object>(caller:
  * pressed looks, in every variant) and any other is enabled, unless a `state` is set; only the first shows the hand
  * cursor; `interactive` also
  * sections its content; while loading, the spinner covers its content, which keeps its size and its name. Each modification
- * adds to any look on its own: `glass` (on by default) and `glow`, a light that moves toward the pointer, outside the
- * box or inside it, resting where its `horizontal` and `vertical` positions say. An `icon` sits first in the content.
+ * adds to any look on its own: `glass` (on by default), `opaqueTransparency` (every see-through alpha of its background
+ * mirrored: 15% becomes 85%; on by default on what floats over the page) and `glow`, a light that moves toward the
+ * pointer, outside the box or inside it, resting where its `horizontal` and `vertical` positions say. An `icon` sits first in the content.
  * An `indicator` (a dot, a count, any short content) sits over any corner or edge of it, its last child.
  *
  * @example
  * <Box variant="outlined" color="brand" padding={16} direction={{ base: "top-to-bottom", 960: "left-to-right" }}>…</Box>
  * <Box as="button" aria-label="Inbox, 3 unread" indicator={{ count: 3 }}>Inbox</Box>
+ * <Box variant="outlined" backgroundColor="background" opaqueTransparency>A panel over the page</Box>
  */
 export function Box(properties: BoxProperties) {
   const {
@@ -246,6 +248,7 @@ export function Box(properties: BoxProperties) {
     state,
     glass = true,
     glow: glowing = false,
+    opaqueTransparency = false,
     icon,
     indicator,
     className,
@@ -346,6 +349,7 @@ export function Box(properties: BoxProperties) {
       {...(square && { "data-square": "" })}
       {...(field && { "data-field": "" })}
       {...(!glass && { "data-glass": "false" })}
+      {...(opaqueTransparency && { "data-opaque-transparency": "" })}
       {...(glowing && { "data-glow-boundary": glowBoundary })}
       data-interactive=""
       data-state={currentState}

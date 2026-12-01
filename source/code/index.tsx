@@ -24,7 +24,7 @@ function tokens(pieces: CodeToken[]): ReactNode[] {
 /**
  * Code, highlighted on the server (synchronously, with highlight.js and its common languages: TypeScript, JavaScript,
  * JSX and TSX, JSON, HTML and XML, CSS, SCSS, shell, SQL, Markdown, YAML, Python and diffs), in monospace. A block by
- * default: a `figure` holding a `pre > code`, one line per line (numbered with `lineNumbers`, never copied), that
+ * default: a `figure` holding a `pre > code`, one line per line, 1.75 apart (numbered with `lineNumbers`, never copied), that
  * scrolls sideways (or wraps with `wrapLines`), under a header with its `title` (a file name) and, when `copyable`, a
  * copy button (without a title, no header: the button sits in the top end corner, beside the lines). With `inline`, code in running text (like `Text kind="code"`), its copy button after it. Its tokens take
  * the interface's code colors (`--code-*-color`, from the palette, so each color style has its own); on a fill, the

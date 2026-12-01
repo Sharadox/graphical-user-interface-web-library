@@ -119,7 +119,8 @@ test("focus opens it, a click outside closes it; controlled, disabled and any lo
   fireEvent.keyDown(input, { key: "ArrowDown" });
   expect(gone(screen.queryByRole("listbox"))).toBe(true);
   const field = input.closest("[data-field]")!;
-  expect(field.getAttribute("data-color")).toBe("red");
+  // With an error, the error color over the one passed.
+  expect(field.getAttribute("data-color")).toBe("error");
   expect(field.getAttribute("data-state")).toBe("active");
 });
 
@@ -292,7 +293,9 @@ test("an inline field, or a transparent one with no background, opens an outline
 
 test("its rules check the chosen value once one was chosen and it was left, live from then on", () => {
   checksRules(
-    (value, rules) => <Combobox label="City" options={CITIES} value={value} rules={rules} onChange={() => {}} />,
+    (value, rules, color) => (
+      <Combobox label="City" options={CITIES} value={value} rules={rules} onChange={() => {}} color={color} />
+    ),
     { values: ["", CITIES[1]!.value, CITIES[0]!.value], right: (value) => value !== CITIES[1]!.value },
   );
 });

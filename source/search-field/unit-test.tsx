@@ -270,6 +270,8 @@ test("it builds on Box: its field box, its container (the landmark), label, hint
   buildsOnBox(
     (base) => <SearchField label="Search" error="Wrong." errorBox={base} />,
     (container) => container.querySelector('[id$="-error"]')!,
+    // Shown, the field has errors: the error color wins over any.
+    { without: ["color"] },
   );
   buildsOnBox(
     (base) => <SearchField label="Search" defaultValue="x" clearButton={base as object} />,
@@ -316,10 +318,15 @@ test("the landmark's own submit handler runs first; prevented, nothing is search
 });
 
 test("its rules show under it once something was typed and it was left, live from then on", () => {
-  checksRules((value, rules) => <SearchField label="Search" value={value} rules={rules} onChange={() => {}} />, {
-    values: ["", "a", "ab"],
-    right: (value) => value.length !== 1,
-  });
+  checksRules(
+    (value, rules, color) => (
+      <SearchField label="Search" value={value} rules={rules} onChange={() => {}} color={color} />
+    ),
+    {
+      values: ["", "a", "ab"],
+      right: (value) => value.length !== 1,
+    },
+  );
   render(<SearchField label="Search" rules={[{ test: (value) => value.length > 2, message: "Three letters." }]} />);
   const input = screen.getByRole("searchbox", { name: "Search" });
   fireEvent.change(input, { target: { value: "ab" } });

@@ -232,3 +232,8 @@ test("the line under its header is never curved, whatever corner it is given: on
   // While it has no variant of its own (no outline), a plain rule beats the box's own corners.
   expect(compiledStyle("code")).toMatch(/\.header:not\(\[data-variant\]\) \{\s*border-radius: 0;/);
 });
+
+test("a block's lines are 1.75 apart (empty ones too); inline code keeps the running text's", () => {
+  expect(compiledStyle("code")).toMatch(/:where\(\.block\) \{[^}]*--line-height: 1\.75;/);
+  expect(compiledStyle("code")).not.toMatch(/\.code \{[^}]*line-height/);
+});

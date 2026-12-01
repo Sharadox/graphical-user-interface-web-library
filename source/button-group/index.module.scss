@@ -1,0 +1,83 @@
+// The group hands down the side its direction leads from (1 there, 0 elsewhere): where each button's previous
+// neighbor is, its next one on the opposite side.
+:where(.group) {
+  --group-leading-inline-start: var(--box-leading-inline-start);
+  --group-leading-inline-end: var(--box-leading-inline-end);
+  --group-leading-block-start: var(--box-leading-block-start);
+  --group-leading-block-end: var(--box-leading-block-end);
+}
+
+// Every button (at one class's weight, over the box's own corners): which of its sides face a neighbor (1) — the
+// leading side when it has a previous one, the other when it has a next one — so a corner is square where either of
+// its sides does, and the outer corners keep the corner style's radius.
+.group > * {
+  --group-previous: 0;
+  --group-next: 0;
+  --group-facing-inline-start: calc(
+    var(--group-leading-inline-start) * var(--group-previous) + var(--group-leading-inline-end) * var(--group-next)
+  );
+  --group-facing-inline-end: calc(
+    var(--group-leading-inline-end) * var(--group-previous) + var(--group-leading-inline-start) * var(--group-next)
+  );
+  --group-facing-block-start: calc(
+    var(--group-leading-block-start) * var(--group-previous) + var(--group-leading-block-end) * var(--group-next)
+  );
+  --group-facing-block-end: calc(
+    var(--group-leading-block-end) * var(--group-previous) + var(--group-leading-block-start) * var(--group-next)
+  );
+  border-start-start-radius: calc(
+    var(--corner-radius) * (1 - var(--group-facing-block-start)) * (1 - var(--group-facing-inline-start))
+  );
+  border-start-end-radius: calc(
+    var(--corner-radius) * (1 - var(--group-facing-block-start)) * (1 - var(--group-facing-inline-end))
+  );
+  border-end-start-radius: calc(
+    var(--corner-radius) * (1 - var(--group-facing-block-end)) * (1 - var(--group-facing-inline-start))
+  );
+  border-end-end-radius: calc(
+    var(--corner-radius) * (1 - var(--group-facing-block-end)) * (1 - var(--group-facing-inline-end))
+  );
+  // Borders collapse: each button overlaps its previous neighbor by its own border, so one line parts them.
+  margin-inline-start: calc(
+    -1 * var(--box-border-thickness) * var(--group-leading-inline-start) * var(--group-previous)
+  );
+  margin-inline-end: calc(-1 * var(--box-border-thickness) * var(--group-leading-inline-end) * var(--group-previous));
+  margin-block-start: calc(-1 * var(--box-border-thickness) * var(--group-leading-block-start) * var(--group-previous));
+  margin-block-end: calc(-1 * var(--box-border-thickness) * var(--group-leading-block-end) * var(--group-previous));
+  // What its line takes from it (its own values don't reach its pseudo-element): a button without a border (filled)
+  // has its edge as padding, where the line is drawn; an outlined one's border is the line.
+  --group-separator-color: var(--box-separator-color);
+  --group-line: calc(var(--box-edge-thickness) - var(--box-border-thickness));
+}
+
+.group > :not(:first-child) {
+  --group-previous: 1;
+
+  // The line parting it from its previous neighbor: straight, on the side facing it, inside its edge.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-style: solid;
+    border-color: var(--group-separator-color);
+    border-inline-start-width: calc(var(--group-line) * var(--group-leading-inline-start));
+    border-inline-end-width: calc(var(--group-line) * var(--group-leading-inline-end));
+    border-block-start-width: calc(var(--group-line) * var(--group-leading-block-start));
+    border-block-end-width: calc(var(--group-line) * var(--group-leading-block-end));
+    border-radius: 0;
+    pointer-events: none;
+  }
+}
+
+.group > :not(:last-child) {
+  --group-next: 1;
+}
+
+// The one hovered shows whole over its neighbors; the focused one (its ring) over everything.
+.group > :hover {
+  z-index: 1;
+}
+
+.group > :focus-visible {
+  z-index: 2;
+}

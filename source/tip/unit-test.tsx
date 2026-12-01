@@ -286,6 +286,10 @@ test("its bubble is its button's variant and color, active on the background col
   expect(bubble().getAttribute("data-background")).toBeNull();
   expect(bubble().getAttribute("data-background-color")).toBe("background");
   expect(bubble().hasAttribute("data-pressable")).toBe(false);
+  // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
+  expect(bubble().getAttribute("data-opaque-transparency")).toBe("");
+  // Its button stays as it is.
+  expect(screen.getByRole("button", { name: "Help" }).hasAttribute("data-opaque-transparency")).toBe(false);
   rerender(<Tip label="Help" text="A tip." variant="transparent" color="red" />);
   expect(bubble().getAttribute("data-variant")).toBe("transparent");
   expect(bubble().getAttribute("data-color")).toBe("red");
@@ -410,4 +414,9 @@ test("while the tip is open its button is active, still taking a press (which cl
   expect(button.getAttribute("data-state")).toBe("hover");
   fireEvent.click(button);
   expect(button.getAttribute("data-state")).toBe("active");
+});
+
+test("opaque transparency off on its bubble when the bubble says false", () => {
+  render(<Tip label="Help" text="A tip." bubble={{ opaqueTransparency: false }} />);
+  expect(screen.getByRole("tooltip", { hidden: true }).hasAttribute("data-opaque-transparency")).toBe(false);
 });

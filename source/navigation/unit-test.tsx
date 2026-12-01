@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useEffect } from "react";
 import { BAR_SURFACE } from "@sharadox/graphical-user-interface-web-library/bar-surface";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
@@ -154,7 +154,11 @@ test("the bar floats like other floating pieces: outlined foreground, active, on
   expect(bar.getAttribute("data-background-color")).toBe("background");
   // Its surface is the one every piece floating over the scrolling page wears (a sticky side menu too).
   for (const [name, value] of Object.entries(BAR_SURFACE))
-    expect(bar.getAttribute(`data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`)).toBe(value);
+    expect(bar.getAttribute(`data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`)).toBe(
+      value === true ? "" : value,
+    );
+  // Opaque transparency: its see-through alphas mirrored (the pressed tint's 15% is 85%); its links keep their own.
+  expect(bar.getAttribute("data-opaque-transparency")).toBe("");
   // Its parts keep their own defaults: the bar's color is only its own.
   for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
     expect(link.getAttribute("data-color")).toBe("index");
@@ -173,8 +177,8 @@ test("the bar floats like other floating pieces: outlined foreground, active, on
   // The phone menu has no background or glass of its own (it lies on the bar's), and one line: the bar's, between them.
   expect(sheet).not.toMatch(/\.opaque/);
   expect(sheet).toMatch(/\.menu \{[^}]*border-width: 0;[^}]*border-block-start: var\(--bar-line\);/);
-  // 16 pixels above and on each side, none below.
-  expect(sheet).toMatch(/\.menuPadded \{\s*padding: var\(--scale-16\) var\(--scale-16\) 0;/);
+  // 16 pixels on every side: only as tall as its items, it ends on the bar's line under them.
+  expect(sheet).toMatch(/\.menuPadded \{\s*padding: var\(--scale-16\);/);
 });
 
 test("the phone menu is part of the bar's own box: one background, one glass, the bar's line between them", () => {
@@ -804,14 +808,15 @@ test("at a side, wide: full height, its own width, links stacked, its line on it
   expect(outside).not.toMatch(/data-edge=side|data-position=/);
 });
 
-test("the phone menu scrolls when it doesn't fit (a phone held sideways), the page behind it held", () => {
+test("the phone menu is only as tall as its items, and scrolls when they don't fit (a phone held sideways)", () => {
   const sheet = SHEET();
   const room = "var(--bar-block-size, var(--bar-height, 64px))";
-  // In the bar's box under its row, which stays at the top: the rest of the screen, and only it scrolls.
+  // In the bar's box under its row, which stays at the top: as tall as its items, at most the rest of the screen, and
+  // only it scrolls; the page shows below a short one.
+  expect(rule(sheet, ".menu").join()).not.toMatch(/(^|,)block-size/);
   expect(rule(sheet, ".menu")).toEqual(
     expect.arrayContaining([
       "flex: none",
-      `block-size: calc(100dvh - ${room})`,
       `max-block-size: calc(100dvh - ${room})`,
       "overflow-y: auto",
       "overscroll-behavior: contain",
@@ -824,4 +829,113 @@ test("the phone menu scrolls when it doesn't fit (a phone held sideways), the pa
   );
   // Its lists keep their height, so the menu scrolls rather than squeezing them.
   expect(rule(sheet, ".menu > *")).toContain("flex-shrink: 0");
+});
+
+test("a tap on the page outside the open phone menu closes it; one inside the bar doesn't", () => {
+  const { container } = render(opened({}));
+  const toggle = screen.getByRole("button", { name: "Close the menu" });
+  // Inside the bar (its row, the menu's own space): it stays.
+  fireEvent.pointerDown(menuOf(container));
+  fireEvent.pointerDown(screen.getByRole("banner"));
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  // On the page below a short menu: it closes.
+  const page = document.createElement("main");
+  document.body.append(page);
+  fireEvent.pointerDown(page);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  // Closed, a tap on the page does nothing more.
+  fireEvent.pointerDown(page);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  page.remove();
+});
+
+test("opaque transparency, on by default on the bar, turns off when passed false", () => {
+  render(draw({ opaqueTransparency: false }));
+  expect(screen.getByRole("banner").hasAttribute("data-opaque-transparency")).toBe(false);
+});
+
+describe("a link in the bar to the page already shown scrolls to the top instead", () => {
+  let reduced = false;
+  const scrolled = vi.fn();
+  beforeEach(() => {
+    reduced = false;
+    scrolled.mockClear();
+    vi.stubGlobal("scrollTo", scrolled);
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("reduce") && reduced,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    history.replaceState(null, "", "/en");
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.querySelector("[data-skip-link]")?.remove();
+    document.body.removeAttribute("tabindex");
+  });
+  const click = (link: Element, init: MouseEventInit = {}) => {
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init });
+    link.dispatchEvent(event);
+    return event;
+  };
+
+  test("the brand on its own page: smoothly to the top, the focus to the page's start (its skip link)", () => {
+    const skip = document.createElement("a");
+    skip.href = "#main";
+    skip.setAttribute("data-skip-link", "");
+    document.body.prepend(skip);
+    setUp();
+    const brand = screen.getByRole("link", { name: "Brand" });
+    brand.focus();
+    const event = click(brand);
+    // Nothing reloads or navigates (a framework's link sees the click already handled).
+    expect(event.defaultPrevented).toBe(true);
+    expect(scrolled).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+    expect(document.activeElement).toBe(skip);
+  });
+
+  test("any link of the bar, at once under reduced motion; without a skip link, the focus to the page's body", () => {
+    reduced = true;
+    history.replaceState(null, "", "/en/component/button?tab=1#usage");
+    render(draw({ links: [{ href: "/en/component/button?tab=1", label: "Button", current: true }] }));
+    const event = click(screen.getByRole("navigation", { name: "Main" }).querySelector("a")!);
+    expect(event.defaultPrevented).toBe(true);
+    expect(scrolled).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
+    // The keyboard goes on from the top of the page: its body takes the focus, unseen.
+    expect(document.activeElement).toBe(document.body);
+    expect(document.body.getAttribute("tabindex")).toBe("-1");
+    // Its focus leaving, the body is no stop of the keyboard's again.
+    fireEvent.blur(document.body);
+    expect(document.body.hasAttribute("tabindex")).toBe(false);
+  });
+
+  test("a link elsewhere, to a section, to another site, a modified click, or a button: left alone", () => {
+    render(
+      draw({
+        brand: (
+          <>
+            <a href="/en">Brand</a>
+            <a href="/en#top">Section</a>
+            <a href="https://example.com/en">Elsewhere</a>
+            <a href="/en/elsewhere">Other</a>
+          </>
+        ),
+      }),
+    );
+    for (const name of ["Section", "Elsewhere", "Other"])
+      expect(click(screen.getByRole("link", { name })).defaultPrevented).toBe(false);
+    const brand = screen.getByRole("link", { name: "Brand" });
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }])
+      expect(click(brand, init).defaultPrevented).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Action" }));
+    expect(scrolled).not.toHaveBeenCalled();
+  });
+
+  test("the caller's own capture handler runs first, and preventing its default keeps the click its own", () => {
+    const mine = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(draw({ onClickCapture: mine }));
+    click(screen.getByRole("link", { name: "Brand" }));
+    expect(mine).toHaveBeenCalledTimes(1);
+    expect(scrolled).not.toHaveBeenCalled();
+  });
 });

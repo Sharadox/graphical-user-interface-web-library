@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Field, fieldErrors } from "@sharadox/graphical-user-interface-web-library/field";
 import type { FieldProperties, FieldRule } from "@sharadox/graphical-user-interface-web-library/field/type";
+import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
+import type { FormField } from "@sharadox/graphical-user-interface-web-library/form-context/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
@@ -24,9 +26,11 @@ test("a label for the control, and its hint and error describing it", () => {
     .split(" ")
     .map((id) => document.getElementById(id)!.textContent);
   expect(described).toEqual(["We never share it.", "Enter an email."]);
+  // While it has errors, the whole field is in the error color: its box, label, hint and error list.
   expect(errorBox().getAttribute("data-color")).toBe("error");
-  // The hint is layout: no color of its own (the error's color is what it says).
-  expect(screen.getByText("We never share it.").hasAttribute("data-color")).toBe(false);
+  expect(screen.getByText("We never share it.").getAttribute("data-color")).toBe("error");
+  expect(screen.getByText("Email").closest("label")!.getAttribute("data-color")).toBe("error");
+  expect(input.closest("[data-color]")!.getAttribute("data-color")).toBe("error");
 });
 
 test("without hint or error, nothing describes the control and it is valid", () => {
@@ -89,6 +93,8 @@ test("its label, hint and error are parts, each with every base property", () =>
       </Field>
     ),
     (container) => container.querySelector('[id$="-error"]')!,
+    // While it shows, the field has errors: the error color wins over any (see below).
+    { without: ["color"] },
   );
 });
 
@@ -107,7 +113,7 @@ test("its parts take the field's color, corner and size, then their own, which w
   expect(hint.getAttribute("data-size")).toBe("large");
 });
 
-test("its error keeps the error color, unless its own part sets another", () => {
+test("while it has errors, the error color wins over any color passed, to the field or its parts; fixed, they come back", () => {
   render(
     <Field label="Name" error="Wrong." color="red" errorBox={{ corner: "circle" }}>
       {(control) => <input {...control} />}
@@ -120,7 +126,28 @@ test("its error keeps the error color, unless its own part sets another", () => 
       {(control) => <input {...control} />}
     </Field>,
   );
-  expect(errorBox().getAttribute("data-color")).toBe("blue");
+  expect(errorBox().getAttribute("data-color")).toBe("error");
+  cleanup();
+  const draw = (error?: string) => (
+    <Field
+      label="Name"
+      hint="Help."
+      error={error}
+      color="red"
+      labelBox={{ color: "blue" }}
+      hintBox={{ color: "green" }}
+    >
+      {(control) => <input {...control} />}
+    </Field>
+  );
+  const { container, rerender } = render(draw("Wrong."));
+  const colors = () =>
+    [container.firstElementChild!, screen.getByText("Name").closest("label")!, screen.getByText("Help.")].map(
+      (element) => element.getAttribute("data-color"),
+    );
+  expect(colors()).toEqual(["error", "error", "error"]);
+  rerender(draw());
+  expect(colors()).toEqual(["red", "blue", "green"]);
 });
 
 test("a property passed as undefined keeps its default", () => {
@@ -312,4 +339,104 @@ test("rules: typing counts even when the value stays the same (words typed in a 
   fireEvent.input(city, { target: { value: "Fa" } });
   fireEvent.blur(city);
   expect(listed()).toEqual(["Choose a city."]);
+});
+
+test("in a form, it registers itself: its control's id, whether its value breaks a rule now, what reveals it", () => {
+  const fields = new Set<FormField>();
+  const register = vi.fn((field: FormField) => {
+    fields.add(field);
+    return () => fields.delete(field);
+  });
+  const rules: FieldRule[] = [{ test: (value) => value.length > 2, message: "Too short." }];
+  const draw = (value: string) => (
+    <FormContext.Provider value={{ pending: false, register }}>
+      <Field label="Name" id="name" value={value} rules={rules}>
+        {(control) => <input {...control} />}
+      </Field>
+    </FormContext.Provider>
+  );
+  const { rerender, unmount } = render(draw("a"));
+  // Broken, though nothing shows yet (never touched).
+  expect([...fields].map(({ id, broken }) => [id, broken])).toEqual([["name", true]]);
+  expect(screen.queryByRole("list")).toBeNull();
+  act(() => [...fields][0]!.reveal());
+  expect(screen.getByRole("list").textContent).toBe("Too short.");
+  rerender(draw("Ana"));
+  expect([...fields].map(({ broken }) => broken)).toEqual([false]);
+  unmount();
+  expect(fields.size).toBe(0);
+});
+
+test("a passed error shows, but only its rules count as broken (the caller clears an error of its own)", () => {
+  const fields: FormField[] = [];
+  render(
+    <FormContext.Provider value={{ pending: false, register: (field) => (fields.push(field), () => {}) }}>
+      <Field label="Email" error="Already taken.">
+        {(control) => <input {...control} />}
+      </Field>
+    </FormContext.Provider>,
+  );
+  expect(fields.at(-1)!.broken).toBe(false);
+});
+
+describe("the error list's changes are announced politely once typing settles", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const rules = [
+    { test: (value: string) => value.length >= 3, message: "At least 3 characters." },
+    { test: (value: string) => /\d/.test(value), message: <>At least one digit.</> },
+  ];
+  const draw = (value: string, error?: string) => (
+    <Field label="Code" value={value} rules={rules} error={error}>
+      {(control) => <input {...control} value={value} onChange={() => {}} />}
+    </Field>
+  );
+  const region = () => document.querySelector<HTMLElement>("[data-field-announcement]")!;
+
+  test("a polite live region, empty at first, even with an error from the start", () => {
+    render(draw("", "Taken."));
+    expect(region().getAttribute("aria-live")).toBe("polite");
+    act(() => vi.advanceTimersByTime(2000));
+    expect(region().textContent).toBe("");
+  });
+
+  test("about a second after the last change, the list is said once; unchanged, never again", () => {
+    const { rerender } = render(draw(""));
+    rerender(draw("a"));
+    fireEvent.blur(screen.getByRole("textbox"), { relatedTarget: document.body });
+    // Typing on: nothing yet, each change waiting again.
+    act(() => vi.advanceTimersByTime(600));
+    rerender(draw("ab"));
+    act(() => vi.advanceTimersByTime(600));
+    expect(region().textContent).toBe("");
+    act(() => vi.advanceTimersByTime(400));
+    expect(region().textContent).toBe("At least 3 characters. At least one digit.");
+    // The same list after more typing: not said again.
+    rerender(draw("ac"));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(region().textContent).toBe("At least 3 characters. At least one digit.");
+    // A changed list is said.
+    rerender(draw("abc"));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(region().textContent).toBe("At least one digit.");
+    // Fixed: the region empties, nothing to say.
+    rerender(draw("abc1"));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(region().textContent).toBe("");
+  });
+
+  test("what a message says: its text and numbers, in elements and lists too, nothing for the rest", () => {
+    const { rerender } = render(
+      <Field label="Count" error={["Up to ", 12, <b key="b">{[" items", null, false]}</b>, "."]}>
+        {(control) => <input {...control} />}
+      </Field>,
+    );
+    rerender(
+      <Field label="Count" error={["Up to ", 10, <b key="b">{[" items", null, false]}</b>, "."]}>
+        {(control) => <input {...control} />}
+      </Field>,
+    );
+    act(() => vi.advanceTimersByTime(1000));
+    expect(region().textContent).toBe("Up to 10 items.");
+  });
 });

@@ -336,6 +336,9 @@ test("its panel is outlined, index and active by default; its close button trans
   expect(panel.getAttribute("data-state")).toBe("active");
   expect(panel.getAttribute("data-background")).toBeNull();
   expect(panel.getAttribute("data-background-color")).toBe("background");
+  // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
+  expect(panel.getAttribute("data-opaque-transparency")).toBe("");
+  expect(document.querySelector("dialog")!.getAttribute("data-opaque-transparency")).toBe("");
   // What is passed wins: the panel's variant and state, the close button's own variant.
   rerender(
     <Dialog
@@ -495,4 +498,25 @@ test("on a filled dialog its header and close button take the text on its fill, 
     </Dialog>,
   );
   expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-color")).toBe("blue");
+});
+
+test("opaque transparency, on by default on its panel and its backdrop, turns off for both when passed false", () => {
+  render(
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close" opaqueTransparency={false}>
+      Body
+    </Dialog>,
+  );
+  expect(document.querySelector("dialog")!.hasAttribute("data-opaque-transparency")).toBe(false);
+  expect(document.querySelector("dialog > *")!.hasAttribute("data-opaque-transparency")).toBe(false);
+  // Its close button never takes it.
+  expect(screen.getByRole("button", { name: "Close", hidden: true }).hasAttribute("data-opaque-transparency")).toBe(
+    false,
+  );
+  // The backdrop: the bar's surface, its alpha mirrored while opaque.
+  const sheet = compile(join(process.cwd(), "source/dialog/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(
+    /:where\(\.dialog\)\[data-opaque-transparency\]::backdrop \{\s*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\)\);/,
+  );
 });

@@ -1,0 +1,103 @@
+// The frame: as wide as its container, holding its viewport (which fills it, up to the frame's largest size); its
+// corners inside its border, which the viewport takes.
+:where(.area) {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  --scroll-area-radius: max(0px, calc(var(--corner-radius) - var(--box-border-thickness)));
+}
+
+// The keyboard's focus ring on the frame (the viewport's own would be masked by its fade).
+:where(.area):has(> .viewport:focus-visible, > [data-section] > .viewport:focus-visible) {
+  outline: var(--focus-thickness) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+// The viewport: what scrolls, in the interface's scrollbars, keeping its scrolling to itself at its ends.
+:where(.viewport) {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  border-radius: var(--scroll-area-radius);
+  overscroll-behavior: contain;
+  scroll-snap-type: var(--scroll-area-snap);
+  outline: none;
+  // What is left to scroll on each side (1) and the scrollbars' room, which JavaScript measures.
+  --scroll-area-more-top: 0;
+  --scroll-area-more-right: 0;
+  --scroll-area-more-bottom: 0;
+  --scroll-area-more-left: 0;
+  --scroll-area-gutter-left: 0px;
+  --scroll-area-gutter-right: 0px;
+  --scroll-area-gutter-bottom: 0px;
+  --scroll-area-fade: var(--scale-32);
+}
+
+:where(.viewport[data-orientation="vertical"]) {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+:where(.viewport[data-orientation="horizontal"]) {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+:where(.viewport[data-orientation="both"]) {
+  overflow: auto;
+}
+
+// The fade: each side it can still scroll toward fades out over --scroll-area-fade (a side with nothing more doesn't),
+// across and down intersected; the scrollbars' room is added back whole, so they never fade.
+:where(.viewport[data-fade]) {
+  $content-size: calc(100% - var(--scroll-area-gutter-left) - var(--scroll-area-gutter-right))
+    calc(100% - var(--scroll-area-gutter-bottom));
+  $solid: linear-gradient(#000, #000);
+  mask-image:
+    $solid, $solid, $solid,
+    linear-gradient(
+      to right,
+      transparent,
+      #000 calc(var(--scroll-area-fade) * var(--scroll-area-more-left)),
+      #000 calc(100% - var(--scroll-area-fade) * var(--scroll-area-more-right)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 calc(var(--scroll-area-fade) * var(--scroll-area-more-top)),
+      #000 calc(100% - var(--scroll-area-fade) * var(--scroll-area-more-bottom)),
+      transparent
+    );
+  mask-size:
+    var(--scroll-area-gutter-left) 100%,
+    var(--scroll-area-gutter-right) 100%,
+    100% var(--scroll-area-gutter-bottom),
+    $content-size,
+    $content-size;
+  mask-position:
+    left top,
+    right top,
+    left bottom,
+    var(--scroll-area-gutter-left) top,
+    var(--scroll-area-gutter-left) top;
+  mask-repeat: no-repeat;
+  mask-composite: add, add, add, intersect, add;
+}
+
+// The content grows with what it holds (across too, when it scrolls across), at least as large as the viewport.
+:where(.content) {
+  min-inline-size: 100%;
+  min-block-size: 100%;
+}
+
+:where(.viewport:not([data-orientation="vertical"]) > .content) {
+  inline-size: max-content;
+}
+
+:where(.content > *) {
+  scroll-snap-align: var(--scroll-area-snap-align);
+}

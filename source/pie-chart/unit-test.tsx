@@ -115,7 +115,8 @@ test("a legend below with each slice, unless turned off; anywhere around the dra
   expect([...legend()!.children].map((entry) => entry.textContent)).toEqual(["Rent", "Food", "Fun"]);
   const swatches = [...legend()!.querySelectorAll('[aria-hidden="true"]')];
   expect(swatches.map((swatch) => swatch.getAttribute("data-color"))).toEqual(["red", "index", "brand"]);
-  expect(swatches[0]!.getAttribute("data-variant")).toBe("filled");
+  // Off a fill, a swatch rests like its slice: transparent in its pressed tint.
+  expect(swatches[0]!.getAttribute("data-variant")).toBe("transparent");
   expect(container.querySelector("[data-chart]")!.lastElementChild!.tagName).toBe("TABLE");
   expect(legend()!.previousElementSibling!.hasAttribute("data-plot")).toBe(true);
   rerender(<PieChart label="Spending" data={data} legendPosition="start" />);
@@ -293,4 +294,17 @@ test("its style: every slice is drawn like a box, and comes in only where motion
   const sheet = compiledStyle("pie-chart");
   expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
   expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+});
+
+test("filled, hovering a slice or its legend entry turns every other slice and swatch transparent", () => {
+  const { container } = render(<PieChart label="Spending" data={data} variant="filled" />);
+  const swatches = () => [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
+  const variants = (elements: Element[]) => elements.map((element) => element.getAttribute("data-variant"));
+  fireEvent.pointerEnter(slices(container)[1]!);
+  expect(variants(slices(container))).toEqual(["transparent", "filled", "transparent"]);
+  expect(variants(swatches())).toEqual(["transparent", "filled", "transparent"]);
+  fireEvent.pointerLeave(slices(container)[1]!);
+  fireEvent.pointerEnter(container.querySelector("[data-legend]")!.children[2]!);
+  expect(variants(slices(container))).toEqual(["transparent", "transparent", "filled"]);
+  expect(variants(swatches())).toEqual(["transparent", "transparent", "filled"]);
 });

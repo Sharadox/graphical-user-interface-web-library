@@ -71,7 +71,7 @@ export function unreadCount(notifications: readonly BellNotification[]): number 
  *
  * It builds on its button (and so on Box): every button property works and wins over its defaults (outlined, index,
  * medium, following the pointer, square unless given a prefix or a suffix; active while open). Its parts: `panel` (the
- * bell's variant, outlined for an inline one, active, on the background's tint; padded 8), `header`, `indicator` (the
+ * bell's variant, outlined for an inline one, active, on the background's tint with opaque transparency; padded 8), `header`, `indicator` (the
  * `Indicator`'s own defaults and every one of its settings but the count, which is the bell's), `list`, `item` (transparent, in its
  * notification's color), `readButton`, `readAllButton`, `clearButton`, each taking the bell's color (inside a
  * filled panel, the text on its fill), color style, corner, line, size and glass, then its own.
@@ -194,6 +194,7 @@ export function NotificationBell({
         gap={8}
         padding={8}
         state="active"
+        opaqueTransparency
         {...defined(panelLook)}
         backgroundColor={floatingBackgroundColor(panelLook)}
         ref={panelElement}

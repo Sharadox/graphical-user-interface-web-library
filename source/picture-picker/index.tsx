@@ -1,18 +1,22 @@
 "use client";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Avatar } from "@sharadox/graphical-user-interface-web-library/avatar";
 import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import { cropRectangle, roundRectangle } from "@sharadox/graphical-user-interface-web-library/crop-rectangle";
 import { FileDrop } from "@sharadox/graphical-user-interface-web-library/file-drop";
+import { Progress } from "@sharadox/graphical-user-interface-web-library/progress";
 import type { CropPoint, PictureSize } from "@sharadox/graphical-user-interface-web-library/crop-rectangle/type";
+import type { ProgressProperties } from "@sharadox/graphical-user-interface-web-library/progress/type";
 import type { PicturePickerProperties } from "@sharadox/graphical-user-interface-web-library/picture-picker/type";
 import styles from "./index.module.scss";
 
-/** How much a key press zooms (+, −), and how far it moves the picture (a share of what the frame shows). */
+/**
+ * How much a key press (+, −) or a button zooms, how far the slider's own step goes, and how far a key press moves the
+ * picture (a share of what the frame shows).
+ */
 const ZOOM_STEP = 0.25;
+const SLIDER_STEP = 0.05;
 const MOVE_STEP = 0.05;
 /** How fast the wheel zooms, per pixel it turns. */
 const WHEEL_ZOOM = 0.002;
@@ -33,39 +37,43 @@ const ARROWS: Record<string, CropPoint> = {
   ArrowDown: { x: 0, y: 1 },
 };
 
+/** A zoom as a percentage of the picture's size at first ("150%"). */
+const zoomText = (zoom: number) => `${Math.round(zoom * 100)}%`;
+
 /** A percentage, for a style. */
 const percent = (value: number) => `${value * 100}%`;
 
 /**
  * Picks a picture and crops it: first a drop zone for one picture (`FileDrop`: `accept`, `maxSize`, `errors`), then
- * the whole picture in a frame of its shape, the part it crops (of `aspectRatio`, square by default; at first the
- * largest that fits, centered) outlined over it in cyan lines as each corner style would cut it (square, rounded and
- * circle at once), and a large `Avatar` previewing the result as it is moved (`shape="circle"` rounds it like a round
- * avatar). Drag to move the crop, pinch or turn the wheel to zoom, or use the zoom range (1 to `maxZoom`); from the
- * keyboard, the frame takes the focus, the arrow keys move the crop and + and − zoom. It never leaves the picture's
- * edges. Save draws the part cropped on a canvas, `outputWidth` wide in `type` (webp, 512, by default), and hands out the blob, the rectangle it
- * took (in the original's pixels) and the original file through `onCrop` (busy while a promise it returns runs); no
- * uploading. Choose Another goes back to the drop zone.
+ * the whole picture in a square-cornered frame of its shape (whatever the corner style, so nothing of it is cut off),
+ * the part it crops (of `aspectRatio`, square by default; at first the largest that fits, centered) outlined over it
+ * in three cyan lines, one per corner style (square, rounded with the rounded style's radius, and circle), so it shows
+ * how each would cut it. Drag to move the crop, pinch or turn the wheel to zoom, or use the zoom slider (the library's
+ * own `Progress`, adjustable: 1 to `maxZoom`, read as a percent) between a minus and a plus button (a quarter each,
+ * disabled at the limits); from the keyboard, the frame takes the focus, the arrow keys move the crop and + and − zoom.
+ * It never leaves the picture's edges. Save draws the part cropped on a canvas, `outputWidth` wide in `type` (webp,
+ * 512, by default), and hands out the blob, the rectangle it took (in the original's pixels) and the original file
+ * through `onCrop` (busy while a promise it returns runs); no uploading. Choose Another goes back to the drop zone.
  *
  * It builds on Box: every base property reaches its column and wins over its defaults (index, medium, 16 apart). Its
- * parts, `dropZone`, `frame`, `zoomBox` (a `label` around the range), `preview`, `saveButton` and `cancelButton`, take
- * its color (on a filled column, the text on its fill), color style, corner, line, size and glass, then their own.
- *
- * The zoom is a native range for now (a slider piece will take its place).
+ * parts, `dropZone`, `frame`, `zoomBox` (the zoom's row), `zoomOutButton`, `zoomSlider` (the slider's track),
+ * `zoomInButton`, `saveButton` and `cancelButton`, take its color (on a filled column, the text on its fill), color
+ * style, corner, line, size and glass, then their own.
  *
  * @example
- * <PicturePicker name={account.name} chooseLabel="Choose a Picture" frameLabel="Picture: drag or use the arrow keys…"
- *   zoomLabel="Zoom" saveLabel="Save" cancelLabel="Choose Another" shape="circle" onCrop={({ blob }) => upload(blob)} />
+ * <PicturePicker chooseLabel="Choose a Picture" frameLabel="Picture: drag or use the arrow keys…" zoomLabel="Zoom"
+ *   zoomOutLabel="Zoom Out" zoomInLabel="Zoom In" saveLabel="Save" cancelLabel="Choose Another"
+ *   onCrop={({ blob }) => upload(blob)} />
  */
 export function PicturePicker({
-  name,
   chooseLabel,
   dropLabel,
   frameLabel,
   zoomLabel,
+  zoomOutLabel,
+  zoomInLabel,
   saveLabel,
   cancelLabel,
-  shape = "square",
   aspectRatio = 1,
   maxZoom = 4,
   outputWidth = 512,
@@ -79,7 +87,9 @@ export function PicturePicker({
   dropZone,
   frame,
   zoomBox,
-  preview,
+  zoomOutButton,
+  zoomSlider,
+  zoomInButton,
   saveButton,
   cancelButton,
   className,
@@ -187,11 +197,6 @@ export function PicturePicker({
     left: percent(rectangle.x / size!.width),
     top: percent(rectangle.y / size!.height),
   };
-  const across = (offset: number, room: number) => percent(room > 0 ? offset / room : 0);
-  const previewStyle: CSSProperties | undefined = rectangle && {
-    backgroundSize: `auto, ${percent(size!.width / rectangle.width)} ${percent(size!.height / rectangle.height)}, auto`,
-    backgroundPosition: `0 0, ${across(rectangle.x, size!.width - rectangle.width)} ${across(rectangle.y, size!.height - rectangle.height)}, 0 0`,
-  };
   return (
     <Box
       color="index"
@@ -264,38 +269,41 @@ export function PicturePicker({
               </span>
             )}
           </Box>
-          <Box
-            as="label"
-            gap={8}
-            {...zoomPart}
-            state={size ? zoomPart.state : "disabled"}
-            data-picture-zoom=""
-            className={classNames(styles.zoom, zoomPart.className)}
-          >
-            <Icon name="zoom-in" />
-            {zoomLabel}
-            <input
-              type="range"
-              className={styles.range}
-              min={1}
-              max={maxZoom}
-              step={0.01}
+          <Box gap={8} {...zoomPart} data-picture-zoom="" className={classNames(styles.zoom, zoomPart.className)}>
+            <Button
+              square
+              icon="minus"
+              {...ownProperties(inside(zoomOutButton), {
+                "aria-label": zoomOutLabel,
+                disabled: !size || zoom <= 1,
+                onClick: () => view(zoom - ZOOM_STEP, center),
+              })}
+            />
+            <Progress
+              {...(inside(zoomSlider) as Partial<ProgressProperties>)}
+              label={zoomLabel}
+              hideLabel
+              adjustable
+              minimum={1}
+              maximum={maxZoom}
+              step={SLIDER_STEP}
               value={zoom}
+              format={zoomText}
               disabled={!size}
-              aria-valuetext={`${Math.round(zoom * 100)}%`}
-              onChange={(event) => view(Number(event.target.value), center)}
+              onChange={(next) => view(next, center)}
+              column={{ className: styles.slider }}
+            />
+            <Button
+              square
+              icon="plus"
+              {...ownProperties(inside(zoomInButton), {
+                "aria-label": zoomInLabel,
+                disabled: !size || zoom >= maxZoom,
+                onClick: () => view(zoom + ZOOM_STEP, center),
+              })}
             />
           </Box>
           <Box gap={16} wrap="wrap" className={styles.actions}>
-            <Avatar
-              name={name}
-              picture={address}
-              size="large"
-              {...(shape === "circle" && { corner: "circle" })}
-              {...inside(preview)}
-              data-picture-preview=""
-              style={{ ...preview?.style, ...previewStyle }}
-            />
             <Button
               {...ownProperties(inside(saveButton), {
                 loading: saving,
