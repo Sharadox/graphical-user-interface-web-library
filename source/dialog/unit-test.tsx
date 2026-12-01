@@ -223,7 +223,8 @@ test("only its panel fades: a see-through dialog would cut its glassed panel off
 test("its backdrop is the bar's background: the page's background color's see-through tint, glassed", () => {
   const sheet = dialogSheet();
   const backdrop = sheet.match(/\.dialog\)::backdrop \{[^}]*\}/)![0];
-  expect(backdrop).toMatch(/background: var\(--background-transparent-active-color\);/);
+  expect(backdrop).toMatch(/--backdrop-alpha: var\(--background-transparent-active-color-rgb-alpha\);/);
+  expect(backdrop).toMatch(/background: rgb\(var\(--background-background-color-rgb\) ?\/ ?var\(--backdrop-alpha\)\);/);
   expect(backdrop).toMatch(/backdrop-filter: blur\(var\(--glass-blur\)\);/);
 });
 
@@ -512,11 +513,11 @@ test("opaque transparency, on by default on its panel and its backdrop, turns of
   expect(screen.getByRole("button", { name: "Close", hidden: true }).hasAttribute("data-opaque-transparency")).toBe(
     false,
   );
-  // The backdrop: the bar's surface, its alpha mirrored while opaque.
+  // The backdrop: the bar's surface, only its alpha mirrored while opaque.
   const sheet = compile(join(process.cwd(), "source/dialog/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(
-    /:where\(\.dialog\)\[data-opaque-transparency\]::backdrop \{\s*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\)\);/,
+    /:where\(\.dialog\)\[data-opaque-transparency\]::backdrop \{\s*--backdrop-alpha: calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\);\s*\}/,
   );
 });

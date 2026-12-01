@@ -120,7 +120,10 @@ test("its style: flush with its edge, as long as the screen, its extent across, 
 
 test("its backdrop is a dialog's; it slides in from its edge and back out, with no movement under reduced motion", () => {
   const css = sheet();
-  expect(css).toMatch(/\.dialog\)::backdrop \{[^}]*background: var\(--background-transparent-active-color\);/);
+  // The modal's own (see the modal's tests).
+  expect(css).toMatch(
+    /\.dialog\)::backdrop \{[^}]*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?var\(--backdrop-alpha\)\);/,
+  );
   const moving = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
   expect(moving).toMatch(/\[open\] \{\s*animation: slide var\(--duration\) var\(--easing\)/);
   expect(moving).toMatch(
@@ -149,9 +152,9 @@ test("opaque transparency, on by default on its panel and its backdrop like ever
   rerender(draw({ opaqueTransparency: false }));
   expect(document.querySelector("dialog")!.hasAttribute("data-opaque-transparency")).toBe(false);
   expect(document.querySelector("dialog > *")!.hasAttribute("data-opaque-transparency")).toBe(false);
-  // The backdrop: a dialog's, its alpha mirrored while opaque.
+  // The backdrop: a dialog's, only its alpha mirrored while opaque.
   expect(sheet()).toMatch(
-    /:where\(\.dialog\)\[data-opaque-transparency\]::backdrop \{\s*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\)\);/,
+    /:where\(\.dialog\)\[data-opaque-transparency\]::backdrop \{\s*--backdrop-alpha: calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\);\s*\}/,
   );
 });
 

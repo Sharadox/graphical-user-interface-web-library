@@ -21,8 +21,10 @@ const LEAVING_MILLISECONDS = 300;
  * dialog (focus stays inside, the page behind is inert, held still with its scrollbar's room kept, while it is open
  * and while it leaves), named by its title, closed by Escape, its close button or a click on the backdrop. It leaves
  * the way it came: marked `data-closing` while its style sheet runs its coming animation backwards, still on top of
- * the page, then it closes (at once under reduced motion, on a timer). Its backdrop's see-through alpha is mirrored
- * with its panel's while opaque (`data-opaque-transparency` on its `dialog` element).
+ * the page, then it closes (at once under reduced motion, on a timer). Its backdrop is the one every piece with a
+ * backdrop shares (the style sheet's `modal.backdrop`): the page's background color's see-through tint, glassed, only
+ * its alpha mirrored with its panel's while opaque (`data-opaque-transparency` on its `dialog` element: 15% becomes
+ * 85%, the blur stays).
  *
  * It builds on Box: every base property reaches its panel (outlined, index and active by default, on the `background`
  * color's see-through tint with opaque transparency, its alphas mirrored (15% becomes 85%; `opaqueTransparency={false}`
