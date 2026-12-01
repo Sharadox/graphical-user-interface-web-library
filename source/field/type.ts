@@ -74,6 +74,8 @@ export interface FieldCheck {
   messages: ReactNode[];
   /** Whether the list shows (the control is then invalid). */
   invalid: boolean;
+  /** Whether the value breaks any rule now, shown or not (a passed `error` doesn't count): what a `Form` checks. */
+  broken: boolean;
   /** Starts checking now (a submit attempt, a control the browser found invalid). */
   reveal: () => void;
   /** The focus left something in the field: checking starts when it went outside it after a change. */

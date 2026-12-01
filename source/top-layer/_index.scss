@@ -15,3 +15,50 @@
     flip-inline,
     flip-block flip-inline;
 }
+
+// An anchor's placement for the panel by it (`--top-layer-x`, `--top-layer-y`, for the panel's `position-area`), from
+// its `data-horizontal` and `data-vertical` positions (below, its start edge on the anchor's, by default): start and
+// end follow the text's direction, left and right are fixed sides; centered along an axis, it spans that axis,
+// centered on its anchor.
+@mixin placement($x: span-x-end, $y: y-end) {
+  --top-layer-x: #{$x};
+  --top-layer-y: #{$y};
+
+  &[data-horizontal="aligned"] {
+    --top-layer-x: span-x-end;
+  }
+
+  &[data-horizontal="start"] {
+    --top-layer-x: x-start;
+  }
+
+  &[data-horizontal="center"] {
+    --top-layer-x: span-all;
+  }
+
+  &[data-horizontal="end"] {
+    --top-layer-x: x-end;
+  }
+
+  &[data-horizontal="left"] {
+    --top-layer-x: left;
+  }
+
+  &[data-horizontal="right"] {
+    --top-layer-x: right;
+  }
+
+  &[data-vertical="start"],
+  &[data-vertical="top"] {
+    --top-layer-y: y-start;
+  }
+
+  &[data-vertical="center"] {
+    --top-layer-y: span-all;
+  }
+
+  &[data-vertical="end"],
+  &[data-vertical="bottom"] {
+    --top-layer-y: y-end;
+  }
+}
