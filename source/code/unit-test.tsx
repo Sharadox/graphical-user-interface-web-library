@@ -79,19 +79,35 @@ test("copyable: a copy button in the header copies the code as it was given", as
       {SOURCE}
     </Code>,
   );
-  // Without a title, no header: the button sits in the top end corner, beside the lines (never over them).
+  // Without a title, no header: the button floats over the code at its top end corner, so the lines (and their
+  // scrollbar) run from one edge of the piece to the other.
   expect(container.querySelector("[data-code-header]")).toBeNull();
   const figure = container.querySelector("figure")!;
-  expect(figure.getAttribute("data-direction")).toBe("left-to-right");
-  expect(figure.getAttribute("data-align")).toBe("start");
+  expect(figure.getAttribute("data-direction")).toBe("top-to-bottom");
+  expect(figure.getAttribute("data-align")).toBe("stretch");
   const button = screen.getByRole("button", { name: "Copy" });
   expect(button.parentElement).toBe(figure);
   expect(button.previousElementSibling!.tagName).toBe("PRE");
   expect(button.getAttribute("data-variant")).toBe("transparent");
-  // There, only its icon (its words are its name).
+  // There, only its icon (its words are its name), floating like every floating piece: on the page's background color
+  // with opaque transparency, so a long first line scrolling under it never shows through.
   expect(button.hasAttribute("data-square")).toBe(true);
-  expect(compiledStyle("code")).toMatch(/\.corner\) \{[^}]*flex: none;[^}]*margin: var\(--scale-4\)/);
-  expect(compiledStyle("code")).toMatch(/\.figure\) > :where\(\.block\) \{[^}]*flex: 1 1 auto;[^}]*min-inline-size: 0/);
+  expect(button.getAttribute("data-background-color")).toBe("background");
+  expect(button.getAttribute("data-opaque-transparency")).toBe("");
+  const css = compiledStyle("code");
+  // Absolutely placed in the corner, the standard gap (8) from both edges.
+  expect(css).toMatch(
+    /:where\(\.corner\) \{\s*position: absolute;\s*inset-block-start: var\(--scale-8\);\s*inset-inline-end: var\(--scale-8\);/,
+  );
+  expect(css).not.toMatch(/\.corner\) \{[^}]*(flex|margin)/);
+  // The lines fill the piece and keep clear of it: room at their end as wide as the button and its gaps, so no code is
+  // ever hidden under it (scrolled to the end, or wrapped).
+  const pre = container.querySelector("pre")!;
+  expect(pre.hasAttribute("data-copy-corner")).toBe(true);
+  expect(css).toMatch(
+    /\.block\[data-copy-corner\] \{\s*padding-inline-end: calc\(var\(--box-padding\) \+ var\(--current-minimum-size\) \+ 2 \* var\(--scale-8\)\);/,
+  );
+  expect(css).not.toMatch(/\.figure\) > :where\(\.block\)/);
   await act(async () => fireEvent.click(button));
   expect(writeText).toHaveBeenCalledWith(SOURCE);
   // With a title, in the header after it.
@@ -102,6 +118,19 @@ test("copyable: a copy button in the header copies the code as it was given", as
   );
   const header = document.querySelectorAll("[data-code-header]")[0]!;
   expect(header.querySelector("button")).not.toBeNull();
+  expect(document.querySelectorAll("pre")[1]!.hasAttribute("data-copy-corner")).toBe(false);
+});
+
+test("its scrollbar is cut by its corners: the piece clips what scrolls inside it, its focus ring on the piece", () => {
+  const css = compiledStyle("code");
+  // The lines scroll inside the piece, whose outline (and its corners) clips them and their scrollbar; the scrollbar
+  // itself stays square.
+  expect(css).toMatch(/:where\(\.figure\) \{[^}]*overflow: clip;/);
+  // Clipped there, the lines' own focus ring moves to the piece, outside its edge.
+  expect(css).toMatch(
+    /:where\(\.figure\):has\(> \.block:focus-visible\) \{\s*outline: var\(--focus-thickness\) solid var\(--focus-color\);\s*outline-offset: var\(--focus-offset\);/,
+  );
+  expect(css).toMatch(/:where\(\.block\):focus-visible \{\s*outline: none;/);
 });
 
 test("long lines scroll sideways, or wrap when asked (then nothing scrolls, so no focus)", () => {

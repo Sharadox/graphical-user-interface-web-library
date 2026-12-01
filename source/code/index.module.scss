@@ -1,4 +1,5 @@
 @use "sass:list";
+@use "scrolling-box";
 
 // Code: whether it is filled (its box's own `--box-on-fill`, at every breakpoint), handed down to its tokens, and the
 // line its sections are parted by (its border on outlined, its text on filled, none on the others).
@@ -7,8 +8,20 @@
   --code-line-color: var(--box-separator-color);
 }
 
+// It clips what scrolls inside it (its lines and their scrollbar) at its corners; the scrollbar itself stays square.
 :where(.figure) {
   margin: 0;
+  @include scrolling-box.clipping;
+}
+
+// Clipped there, the lines' focus ring is the piece's, outside its edge.
+:where(.figure):has(> .block:focus-visible) {
+  outline: var(--focus-thickness) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+:where(.block):focus-visible {
+  outline: none;
 }
 
 // A block's own part filled (at any breakpoint) is what its tokens sit on.
@@ -26,17 +39,17 @@
   border-radius: 0;
 }
 
-// Copyable without a title: the lines take the room beside the copy button, which sits in the top end corner, 4 from
-// the edges, its middle level with the first line's (so it never covers them).
-:where(.figure) > :where(.block) {
-  flex: 1 1 auto;
-  min-inline-size: 0;
+// Copyable without a title: the copy button floats over the lines at their top end corner, the standard gap (8) from
+// both edges, so the lines and their scrollbar run from one edge of the piece to the other. The lines keep room at
+// their end as wide as the button and its gaps, so none ever hides under it (scrolled to the end, or wrapped).
+:where(.corner) {
+  position: absolute;
+  inset-block-start: var(--scale-8);
+  inset-inline-end: var(--scale-8);
 }
 
-:where(.corner) {
-  flex: none;
-  margin: var(--scale-4);
-  margin-inline-start: 0;
+.block[data-copy-corner] {
+  padding-inline-end: calc(var(--box-padding) + var(--current-minimum-size) + 2 * var(--scale-8));
 }
 
 :where(.title) {

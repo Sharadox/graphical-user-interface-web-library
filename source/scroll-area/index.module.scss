@@ -1,8 +1,12 @@
+@use "scrolling-box";
+
 // The frame: as wide as its container, holding its viewport (which fills it, up to the frame's largest size); its
 // corners inside its border, which the viewport takes.
 :where(.area) {
   inline-size: 100%;
   max-inline-size: 100%;
+  // What scrolls, and its scrollbars, cut by its corners.
+  @include scrolling-box.clipping;
   --scroll-area-radius: max(0px, calc(var(--corner-radius) - var(--box-border-thickness)));
 }
 

@@ -77,7 +77,7 @@ everything below it: on the page, in one part of it, or on one piece.
   name. Index's highlight is the brand: a mark in index text sits on the brand's 15% tint.
 - **The focus ring** shows only for the keyboard (`:focus-visible`; a field's only when its control was reached by
   the keyboard, `…/focus-source`): outside the piece, 4px away (`--focus-offset`), twice a line thick
-  (`--focus-thickness`), in the `focus` color (cyan by default, `colors: { focus: { of: "blue" } }` to change it),
+  (`--focus-thickness`), in the `focus` color (magenta by default, `colors: { focus: { of: "blue" } }` to change it),
   following the piece's corners. Scrolling lists leave room for it inside them.
 - **Positions:** every place something can sit on a box, from 0 to 1 of its width and height. Physical (`center`,
   `top`, `bottom`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) and logical, following
@@ -149,7 +149,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/tag-input`               | `TagInput({ label, value?, defaultValue?, onChange?, name?, maxTags?, allowDuplicates?, validate?, onReject?, suggestions? })`                                                                                                           | Tags as small badges before an input: Enter or a comma adds, Backspace removes, paste splits, the arrows move                                                                                                                                                                                                                                                                                                                                          |
 | `…/dialog`                  | `Dialog({ open, onClose, title, closeLabel, children, …look })`                                                                                                                                                                          | A modal in the middle of the screen that leaves the way it came                                                                                                                                                                                                                                                                                                                                                                                        |
 | `…/modal`                   | `Modal({ …Dialog's, classes, attributes? })`                                                                                                                                                                                             | What Dialog and Drawer are: the browser's modal dialog, its panel, header, close button and leaving                                                                                                                                                                                                                                                                                                                                                    |
-| `…/drawer`                  | `Drawer({ open, onClose, title, closeLabel, edge?, extent?, children, …look })`                                                                                                                                                          | A modal side sheet sliding in from any edge (start, end, left, right, top, bottom)                                                                                                                                                                                                                                                                                                                                                                     |
+| `…/drawer`                  | `Drawer({ open, onClose, title, closeLabel, edge?, extent?, children, …look })`                                                                                                                                                          | A modal side sheet sliding in from any edge (start, end, left, right, top, bottom), its content starting at the top (`justify`)                                                                                                                                                                                                                                                                                                                        |
 | `…/popover`                 | `Popover({ trigger, children, open?, defaultOpen?, onOpenChange?, modal?, horizontal?, vertical?, …look })`                                                                                                                              | A panel anchored to any trigger, in the top layer: focus in and back, Escape, a press outside                                                                                                                                                                                                                                                                                                                                                          |
 | `…/form`                    | `Form({ onSubmit?, action?, onResult?, error?, errorBox?, children, …look })`                                                                                                                                                            | Checks every field's rules before sending, busy while it sends, a form-level error alert                                                                                                                                                                                                                                                                                                                                                               |
 | `…/form-context`            | `FormContext` (`{ pending, register(field) }`)                                                                                                                                                                                           | Where fields register with their form, and whether it is sending (read by `Field` and `Button`)                                                                                                                                                                                                                                                                                                                                                        |
@@ -366,13 +366,14 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   the text's direction), `left`, `right`, `top` or `bottom`; as long as that edge, reaching `extent` from it (`small`
   320, `medium` 400, `large` 560, `full`), never more than the screen; the corners against the edge are square. They
   slide in from their edge and back out (none under reduced motion), over a dialog's backdrop.
-- **Dialogs** lock the page's scroll while open (`…/scroll-lock`, `useScrollLock`, counted, keeping the scrollbar's
-  room), take their color down to their index-colored children (`data-index-inherits`), write running text in
+- **Dialogs** lock the page's scroll while open (`…/scroll-lock`, `useScrollLock`, counted; a page whose scrollbar
+  takes room keeps it drawn, track, line and thumb, never an empty gutter, while the wheel, a finger and anything else
+  move only a box of their own that can still scroll), take their color down to their index-colored children (`data-index-inherits`), write running text in
   middleground when index, sit over a backdrop like the bar's (the background's tint, mirrored to 85% with the panel's
   opaque transparency, and the glass blur) and leave as they came (only the panel and backdrop fade). The phone menu
   is part of the bar's own box: one surface (one background, one glass), its row fixed at the top, the menu under it
-  parted by the bar's line, only as tall as its items (the page shows below a short one; a tap on it closes the menu),
-  scrolling only when they don't fit; padded 16 on every side. A link of the bar to the page already shown (the brand
+  parted by the bar's line, always filling the rest of the screen on any screen (a desktop whose bar is narrow too),
+  whatever its items, scrolling only when they don't fit; padded 16 on every side. A link of the bar to the page already shown (the brand
   on the home page) scrolls smoothly to the top (at once under reduced motion), the keyboard going on from the page's
   start (its skip link, else its body). The bar's surface (`…/bar-surface`: `BAR_SURFACE` and the `glass` mixin) is
   also a sticky side menu's, from the same source.
@@ -384,6 +385,11 @@ state } })`: the color's pressed tint), and turns filled (the color's fill) when
   thumb); `filled` fills it at rest, `outlined` draws its outline; the state picks its tint (none `index` or
   `enabled`, the hover tint `hover`, the pressed one `active` and `loading`); `disabled` fades everything and never
   turns it. The line and the triangles are in the color's border color (its fill when filled).
+  Every scrollbar inside a rounded box is cut by that box's corners and stays square itself (Sass `@use
+"scrolling-box"`): a box that scrolls inside its own line draws that line as an outline over its scrollbars and clips
+  itself to its shape (`own-line`: dialog and drawer panels, menus, lists, the bell's panel, tables), one with lines
+  only along some edges clips itself (`corners`: the phone menu, a side bar), and one whose content scrolls inside it
+  clips that content (`clipping`: scroll areas, code, a side menu).
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.
@@ -675,7 +681,10 @@ drawn as elements (never HTML). `language` takes a name or an alias; `detect` gu
 Tokens take the interface's code colors (`--code-keyword-color`… from the palette, so each color style has its own;
 `--monospace-font-family`), and on a fill (`--box-on-fill`) the fill's text at 100, 80 or 60%, so they always show.
 A block is a `figure`: a header (its `title` in a `figcaption`, the copy button), then the lines in a `pre` that
-scrolls sideways (copyable without a title: no header, a square copy button in the top end corner beside the lines) and takes the keyboard's focus (or wraps with `wrapLines`). Line numbers are drawn by the style sheet
+scrolls sideways (copyable without a title: no header, a square copy button floating over the lines at their top end
+corner, 8 from both edges, on the background color with opaque transparency, so the lines and their scrollbar run
+from edge to edge and keep room at their end for it) and takes the keyboard's focus (its ring on the figure, which
+clips the lines and their scrollbar at its corners), or wraps with `wrapLines`. Line numbers are drawn by the style sheet
 and never copied. Parts: `header`, `block`, `copyButton`.
 
 **QR code.** Any value (UTF-8) as SVG, crisp at any size: an outlined index box eight times its size's height wide

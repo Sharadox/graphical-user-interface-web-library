@@ -33,6 +33,9 @@ const GRADIENT_VALUES = [
   "transparent-color-gradient",
   "transparent-hover-color-gradient",
   "transparent-active-color-gradient",
+  "opaque-transparent-color-gradient",
+  "opaque-transparent-hover-color-gradient",
+  "opaque-transparent-active-color-gradient",
   "color-gradient-weight",
   "color-gradient-display",
   "text-fill",
@@ -61,10 +64,13 @@ function ownPart(name: string, color: ColorDefinition, part: Part): string | und
   return `--${name}-${part}-color-rgb:var(--${part === "on" ? "foreground" : name}-color-rgb)`;
 }
 
-/** A gradient through the colors at one of the color's alphas. */
-const gradient = (name: string, colors: readonly string[], alpha: string) =>
+/** A gradient through the colors at one of the color's alphas (`mirrored`: 100% less it, for opaque transparency). */
+const gradient = (name: string, colors: readonly string[], alpha: string, mirrored = false) =>
   `linear-gradient(var(--${name}-gradient-angle), ${colors
-    .map((stop) => `rgb(var(--${stop}-color-rgb) / var(--${name}-${alpha}))`)
+    .map(
+      (stop) =>
+        `rgb(var(--${stop}-color-rgb) / ${mirrored ? `calc(100% - var(--${name}-${alpha}))` : `var(--${name}-${alpha})`})`,
+    )
     .join(", ")})`;
 
 /**
@@ -80,6 +86,12 @@ function ownGradient(name: string, color: ColorDefinition): Declarations {
       `--${name}-transparent-color-gradient:${gradient(name, colors, "transparent-color-rgb-alpha")}`,
       `--${name}-transparent-hover-color-gradient:${gradient(name, colors, "transparent-hover-color-rgb-alpha")}`,
       `--${name}-transparent-active-color-gradient:${gradient(name, colors, "transparent-active-color-rgb-alpha")}`,
+      // The same see-through gradients with their alphas mirrored, which a box's background takes with opaque
+      // transparency.
+      ...["", "hover-", "active-"].map(
+        (state) =>
+          `--${name}-opaque-transparent-${state}color-gradient:${gradient(name, colors, `transparent-${state}color-rgb-alpha`, true)}`,
+      ),
       `--${name}-color-gradient-weight:100%`,
       `--${name}-color-gradient-display:block`,
       `--${name}-text-fill:transparent`,
@@ -202,15 +214,21 @@ const BACKING_DEFAULTS: Declarations = [
 ];
 
 /**
- * Opaque transparency (`data-opaque-transparency`, what floats over the page): every see-through alpha of the box's
- * background mirrored, 100% less itself (15% becomes 85%, hovered and pressed too), from the box's own alphas, so a
- * brand's (or a piece's) alpha configuration still drives it. The variant keeps the rest of its look; a box inside
- * derives its own again.
+ * Opaque transparency (`data-opaque-transparency`, what floats over the page): only the see-through tints of the box's
+ * background mirrored, their alpha 100% less itself (15% becomes 85%), at rest, hovered and pressed, flat or a
+ * gradient color's gradient; from the box's own alphas, so a brand's (or a piece's) alpha configuration still drives
+ * it. The alphas themselves stay, so nothing else derived from them turns: its text, its border, its fill and the rest
+ * of its variant's look keep theirs, and a box inside derives its own again.
  */
-const OPAQUE_TRANSPARENCY: Declarations = ["", "hover-", "active-"].map(
-  (state) =>
-    `--backing-transparent-${state}color-rgb-alpha:calc(100% - var(--current-transparent-${state}color-rgb-alpha))`,
-);
+const OPAQUE_TRANSPARENCY: Declarations = [
+  ...["", "hover-", "active-"].map(
+    (state) =>
+      `--backing-transparent-${state}color:rgb(var(--backing-background-color-rgb) / calc(100% - var(--backing-transparent-${state}color-rgb-alpha)))`,
+  ),
+  ...["", "hover-", "active-"].map(
+    (state) => `--backing-transparent-${state}color-gradient:var(--backing-opaque-transparent-${state}color-gradient)`,
+  ),
+];
 
 /**
  * A background color given (`data-background-color`): the background takes that color's sources (an inheriting one
@@ -269,7 +287,8 @@ const SCROLLBAR_TRACK =
  * and state (filled: the color's fill; outlined: its outline; outlined and transparent on their state's tint: none at
  * rest, the see-through hover tint hovered, the pressed one active or loading), with the interface's corners (it is an
  * outline), turning filled when hovered and while grabbed (only the thumb; the track stays); disabled, faded and
- * still. The page always shows its scrollbar (its line too), even with nothing to scroll: the line is the scrollbar's
+ * still. The page always shows its scrollbar (its line too), even with nothing to scroll and while it is held still
+ * (`data-scroll-locked="scrollbar"`, see `useScrollLock`), so its gutter is never empty: the line is the scrollbar's
  * own edge, which is always drawn, not its track's, which isn't when there is nothing to scroll. Chromium and Safari
  * draw the WebKit scrollbar (which the standard properties would switch off in Chromium): the thumb 4px from the
  * line, the page's edge and the buttons, and a button at each end with a small triangle (in the fill when filled,
@@ -291,8 +310,11 @@ function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defau
   const line = `var(--line-thickness) var(--line-style) ${border}`;
   return [
     `@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:${thumb} ${SCROLLBAR_TRACK}}}`,
-    // At no weight: a scroll lock's `overflow` wins.
+    // At no weight: a site's own overflow wins.
     block(":where(html)", ["overflow-y:scroll"]),
+    // Held still (`useScrollLock`), the page keeps its scrollbar drawn, never an empty gutter, whatever hides its
+    // overflow (the phone menu's own lock): the lock keeps the page from moving itself.
+    block(':root[data-scroll-locked="scrollbar"]', ["overflow-y:scroll !important"]),
     block("::-webkit-scrollbar", [
       `width:${SCROLLBAR_THICKNESS}`,
       `height:${SCROLLBAR_THICKNESS}`,
@@ -540,7 +562,6 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
         .join(",")})`,
       BACKING_DEFAULTS,
     ),
-    block("[data-opaque-transparency]", OPAQUE_TRANSPARENCY),
     block(":root", root),
     block(`:root,${select("data-style-color", starting)}`, colorStyleDeclarations(configuration, starting)),
     ...attributeRules(configuration).filter((rule) => !rule.startsWith(`${select("data-style-color", starting)}{`)),
@@ -572,5 +593,7 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
   rules.push(...scrollbarRules(configuration.defaultScrollbar));
   for (const breakpoint of breakpoints)
     rules.push(media(`(min-width:${breakpoint}px)`, attributeRules(configuration, breakpoint)));
+  // Last, so it wins over a background color given at any breakpoint (which points its gradients at its color's own).
+  rules.push(block("[data-opaque-transparency]", OPAQUE_TRANSPARENCY));
   return rules.join("\n");
 }

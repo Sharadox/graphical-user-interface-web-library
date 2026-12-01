@@ -37,7 +37,7 @@ const interactiveSize = (minimum: string, font: string) => ({
 
 /**
  * The generic interface: white and black color styles (and `inherit`), the constant colors with their RGB channels,
- * the colors that refer to them (index, every component's color; focus, the keyboard's focus ring, cyan; the
+ * the colors that refer to them (index, every component's color; focus, the keyboard's focus ring, magenta; the
  * rainbow, painted with the six hues), three corner
  * styles, three line styles, the scale, the breakpoints, three interactive sizes, every position, the scrollbars' look
  * (brand, outlined, enabled) and every shared value, each pointing to its source.
@@ -64,7 +64,7 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     warn: { of: "yellow" },
     error: { of: "red" },
     // The keyboard's focus ring, outside every box.
-    focus: { of: "cyan" },
+    focus: { of: "magenta" },
     index: {
       of: "middleground",
       on: "background",

@@ -49,9 +49,10 @@ export interface BoxModifications {
    */
   glass?: boolean;
   /**
-   * Mirrors every see-through alpha of the piece's background: each becomes 100% less itself (the resting 15% becomes
-   * 85%, hovered and pressed alike), from the configured alphas, so a brand's alpha configuration still drives it. Not
-   * a variant: the variant keeps all its behavior, only the see-through alphas it uses turn. Off on a plain box, on by
+   * Mirrors the alpha of the piece's see-through backgrounds, and only theirs: each becomes 100% less itself (the
+   * resting 15% becomes 85%, hovered and pressed alike, a gradient color's gradient too), from the configured alphas,
+   * so a brand's alpha configuration still drives it. Never its border, its text or anything else. Not a variant: the
+   * variant keeps all its behavior, only the see-through backgrounds it uses turn. Off on a plain box, on by
    * default on everything that floats over the page (the navigation bar and its phone menu, dialogs, tips, menus,
    * lists, panels, notifications, a sticky side menu); `false` turns it off.
    */

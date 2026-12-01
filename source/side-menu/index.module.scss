@@ -1,4 +1,5 @@
 @use "bar-surface";
+@use "scrolling-box";
 
 // Sticky below the site's bar (its inset, or its height, 64 by default), 16 under it, glassed like the bar: plain
 // classes, to beat the box's own (zero-weight) position.
@@ -9,6 +10,8 @@
   align-self: start;
   max-inline-size: 100%;
   z-index: 1;
+  // Its list's scrollbar cut by its corners.
+  @include scrolling-box.clipping;
 }
 
 :where(.list) {

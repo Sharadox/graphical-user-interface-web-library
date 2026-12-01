@@ -177,7 +177,7 @@ test("the bar floats like other floating pieces: outlined foreground, active, on
   // The phone menu has no background or glass of its own (it lies on the bar's), and one line: the bar's, between them.
   expect(sheet).not.toMatch(/\.opaque/);
   expect(sheet).toMatch(/\.menu \{[^}]*border-width: 0;[^}]*border-block-start: var\(--bar-line\);/);
-  // 16 pixels on every side: only as tall as its items, it ends on the bar's line under them.
+  // 16 pixels on every side.
   expect(sheet).toMatch(/\.menuPadded \{\s*padding: var\(--scale-16\);/);
 });
 
@@ -423,38 +423,29 @@ test("the bar is active by default without the hand cursor (a state, color or ba
   expect(own.getAttribute("data-background")).toBe("none");
 });
 
-test("opening the phone menu keeps the page's scrollbar's room, so nothing behind it moves", () => {
+test("opening the phone menu holds the page still, its scrollbar still drawn, so nothing behind it moves", () => {
   const root = document.documentElement;
   const width = (inner: number, client: number) => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: inner });
     Object.defineProperty(root, "clientWidth", { configurable: true, value: client });
   };
-  const gutter = () => root.style.getPropertyValue("scrollbar-gutter");
-  // A page with a scrollbar: its room stays while the page is held still, and goes back with the menu.
+  // A page with a scrollbar: it stays drawn while the page is held still (see `useScrollLock`), whatever the menu's
+  // own lock does to the page's overflow, and the page scrolls again with the menu gone.
   width(1024, 1009);
   render(draw({}));
   const toggle = screen.getByRole("button", { name: "Open the menu" });
   fireEvent.click(toggle);
-  expect(root.style.overflow).toBe("hidden");
-  expect(gutter()).toBe("stable");
+  expect(root.getAttribute("data-scroll-locked")).toBe("scrollbar");
   fireEvent.click(toggle);
+  expect(root.hasAttribute("data-scroll-locked")).toBe(false);
   expect(root.style.overflow).toBe("");
-  expect(gutter()).toBe("");
   cleanup();
-  // A page's own gutter is kept as it was.
-  root.style.setProperty("scrollbar-gutter", "stable both-edges");
-  render(draw({}));
-  fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
-  expect(gutter()).toBe("stable both-edges");
-  fireEvent.click(screen.getByRole("button", { name: "Close the menu" }));
-  expect(gutter()).toBe("stable both-edges");
-  root.style.removeProperty("scrollbar-gutter");
-  cleanup();
-  // A page without a scrollbar (or one drawn over it): no room to keep.
+  // A page without a scrollbar (or one drawn over it): simply held by its overflow.
   width(1024, 1024);
   render(draw({}));
   fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
-  expect(gutter()).toBe("");
+  expect(root.getAttribute("data-scroll-locked")).toBe("");
+  expect(root.style.overflow).toBe("hidden");
   cleanup();
   Reflect.deleteProperty(root, "clientWidth");
 });
@@ -808,20 +799,23 @@ test("at a side, wide: full height, its own width, links stacked, its line on it
   expect(outside).not.toMatch(/data-edge=side|data-position=/);
 });
 
-test("the phone menu is only as tall as its items, and scrolls when they don't fit (a phone held sideways)", () => {
+test("the phone menu always fills the screen below the bar (above a bar at the bottom), on any screen, and scrolls", () => {
   const sheet = SHEET();
   const room = "var(--bar-block-size, var(--bar-height, 64px))";
-  // In the bar's box under its row, which stays at the top: as tall as its items, at most the rest of the screen, and
-  // only it scrolls; the page shows below a short one.
-  expect(rule(sheet, ".menu").join()).not.toMatch(/(^|,)block-size/);
+  // In the bar's box under its row, which stays at the top: always the whole rest of the screen, whatever its items
+  // (few or many) and whatever the screen (a phone, or a desktop where the bar is narrow or the menu is open), and
+  // only it scrolls when they don't fit.
   expect(rule(sheet, ".menu")).toEqual(
     expect.arrayContaining([
       "flex: none",
-      `max-block-size: calc(100dvh - ${room})`,
+      `block-size: calc(100dvh - ${room})`,
       "overflow-y: auto",
       "overscroll-behavior: contain",
     ]),
   );
+  expect(rule(sheet, ".menu").join()).not.toMatch(/max-block-size|min-block-size/);
+  // Never only at some widths: its height is the same at every width.
+  expect(sheet).not.toMatch(/@media[^{]*\{[^@]*\.menu \{[^}]*block-size/);
   expect(rule(sheet, ".menu").join()).not.toMatch(/position|inset|z-index/);
   // The line under the row is never curved, whatever corner the menu is given.
   expect(rule(sheet, ".menu")).toEqual(

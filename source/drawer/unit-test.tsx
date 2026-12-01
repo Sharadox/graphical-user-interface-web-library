@@ -58,13 +58,14 @@ test("at any edge, logical or physical, and any extent", () => {
 });
 
 test("while open, the page behind holds still", () => {
+  const root = document.documentElement;
   const { rerender, container } = render(draw({ open: false }));
-  expect(document.documentElement.style.overflow).toBe("");
+  expect(root.hasAttribute("data-scroll-locked")).toBe(false);
   rerender(draw());
-  expect(document.documentElement.style.overflow).toBe("hidden");
+  expect(root.hasAttribute("data-scroll-locked")).toBe(true);
   rerender(draw({ open: false }));
   fireEvent.animationEnd(container.querySelector("dialog")!);
-  expect(document.documentElement.style.overflow).toBe("");
+  expect(root.hasAttribute("data-scroll-locked")).toBe(false);
 });
 
 test("it builds on Box: every base property reaches its panel and wins over its defaults", () => {
@@ -120,7 +121,10 @@ test("its style: flush with its edge, as long as the screen, its extent across, 
 
 test("its backdrop is a dialog's; it slides in from its edge and back out, with no movement under reduced motion", () => {
   const css = sheet();
-  expect(css).toMatch(/\.dialog\)::backdrop \{[^}]*background: var\(--background-transparent-active-color\);/);
+  // The modal's own (see the modal's tests).
+  expect(css).toMatch(
+    /\.dialog\)::backdrop \{[^}]*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?var\(--backdrop-alpha\)\);/,
+  );
   const moving = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
   expect(moving).toMatch(/\[open\] \{\s*animation: slide var\(--duration\) var\(--easing\)/);
   expect(moving).toMatch(
@@ -149,9 +153,9 @@ test("opaque transparency, on by default on its panel and its backdrop like ever
   rerender(draw({ opaqueTransparency: false }));
   expect(document.querySelector("dialog")!.hasAttribute("data-opaque-transparency")).toBe(false);
   expect(document.querySelector("dialog > *")!.hasAttribute("data-opaque-transparency")).toBe(false);
-  // The backdrop: a dialog's, its alpha mirrored while opaque.
+  // The backdrop: a dialog's, only its alpha mirrored while opaque.
   expect(sheet()).toMatch(
-    /:where\(\.dialog\)\[data-opaque-transparency\]::backdrop \{\s*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\)\);/,
+    /:where\(\.dialog\)\[data-opaque-transparency\]::backdrop \{\s*--backdrop-alpha: calc\(100% - var\(--background-transparent-active-color-rgb-alpha\)\);\s*\}/,
   );
 });
 
@@ -163,4 +167,15 @@ test("its dialog carries the class its style sheet styles, so its edge, extent a
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   for (const name of dialog.className.split(" ")) expect(sheet).toContain(`.${name}`);
+});
+
+test("its content starts at the top (its block start) by default, flush against its edge, and changes by property", () => {
+  const { container, rerender } = render(draw());
+  const panel = () => container.querySelector("dialog > [data-index-inherits]")!;
+  expect(panel().getAttribute("data-direction")).toBe("top-to-bottom");
+  expect(panel().getAttribute("data-justify")).toBe("start");
+  rerender(draw({ justify: "center" }));
+  expect(panel().getAttribute("data-justify")).toBe("center");
+  rerender(draw({ justify: "end" }));
+  expect(panel().getAttribute("data-justify")).toBe("end");
 });

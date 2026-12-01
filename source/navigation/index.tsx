@@ -58,7 +58,7 @@ function scrollToTopOnCurrentPage(event: MouseEvent<HTMLElement>) {
   focusPageStart();
 }
 
-/** Closes the open phone menu on a tap anywhere outside the bar (the page showing below a short menu). */
+/** Closes the open phone menu on a tap anywhere outside the bar (the page's scrollbar beside it, say). */
 function useCloseOutside(open: boolean, bar: RefObject<HTMLElement | null>, close: () => void): void {
   useEffect(() => {
     if (!open) return;
@@ -127,9 +127,9 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
 /**
  * The site's bar, sticky at the top (or at another edge, see `position`) and as wide as the screen (its line goes from edge to edge, its content sits in a
  * wrapper): the brand at its start, the links, and the actions at its end. Below `collapse`
- * pixels wide the links and actions move into a phone menu, opened by a button: only as tall as its items under the
- * bar (the page shows below a short one), it scrolls when they don't fit (a phone held sideways), keeps the page
- * behind still (its scrollbar's room kept, so nothing moves), and closes on Escape, on anything tapped in it, on a tap
+ * pixels wide the links and actions move into a phone menu, opened by a button: always the whole rest of the screen
+ * under the bar, on any screen (a desktop whose bar is narrow too), it scrolls when they don't fit (a phone held sideways), keeps the page
+ * behind still (its scrollbar still drawn, so nothing moves), and closes on Escape, on anything tapped in it, on a tap
  * on the page outside it, and when the screen widens (`@sharadox/menu-web-library`). A link of the bar to the page
  * already shown (the brand on the home page) scrolls smoothly to the top instead (at once under reduced motion), the
  * keyboard going on from the page's start (its skip link, else its body). Links are transparent index buttons, like the
@@ -143,8 +143,8 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
  * 15% becomes 85%; `opaqueTransparency={false}` turns it off) by default, but its line runs only along its edge on the
  * page, from edge to edge of the screen, whatever its variant. It stays above every floating panel (in the browser's
  * top layer, raised again after each), under a modal dialog. Its phone menu is part of the bar's own box, one surface
- * (one background, one glass): a column of its row, which stays at the top, and the menu under it, as tall as its
- * items (at most the rest of the screen), the only part that scrolls, parted from the row by the bar's own line
+ * (one background, one glass): a column of its row, which stays at the top, and the menu under it, filling the rest
+ * of the screen whatever its items, the only part that scrolls, parted from the row by the bar's own line
  * (straight). The menu has no background or glass of its own; it is square, padded 16 pixels on every side; on a filled bar,
  * what is drawn on it takes the text on its fill. Opening, the bar's surface unrolls from its row (the menu's
  * contents fading in), and rolls back the same way.
@@ -189,7 +189,7 @@ export function Navigation({
 }: NavigationProperties) {
   const id = useId();
   const menu = useMenu({ wide: `(min-width: ${collapse}px)`, id });
-  // The page behind the phone menu holds still, its scrollbar's room kept, so nothing moves sideways.
+  // The page behind the phone menu holds still, its scrollbar still drawn, so nothing moves sideways.
   useScrollLock(menu.open);
   const shown = usePresence(menu.open);
   const bar = useRef<HTMLElement>(null);

@@ -1,5 +1,6 @@
 @use "presence";
 @use "top-layer";
+@use "scrolling-box";
 
 // Where its menu sits along each axis, from its horizontal and vertical positions (below, its start edge on the
 // button's, by default): start and end follow the text's direction, left and right are fixed sides; centered along an
@@ -63,6 +64,8 @@
   list-style: none;
   overscroll-behavior: contain;
   --presence-translate: 0 calc(-1 * var(--scale-4));
+  // Its scrollbars cut by its corners, its line whole over them.
+  @include scrolling-box.own-line;
 
   @include presence.presence;
 }

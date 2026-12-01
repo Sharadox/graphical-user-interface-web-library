@@ -5,7 +5,7 @@ import styles from "./index.module.scss";
 
 /**
  * A pop-up in the middle of the screen (the browser's own modal dialog, through `Modal`: focus stays inside, the page behind is
- * inert, held still with its scrollbar's room kept, while it is open and while it leaves), named by its title, closed by
+ * inert, held still with its scrollbar still drawn, while it is open and while it leaves), named by its title, closed by
  * Escape, its close button or a click on the backdrop. Its backdrop is the navigation bar's background (the
  * `background` color's see-through tint, its alpha mirrored with its panel's while opaque, glassed). It leaves the way it came: the panel and its backdrop fade away
  * backwards, still on top of the page, before it closes; only the panel fades (the dialog around it rises, never

@@ -4,6 +4,7 @@ import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-int
 import { highlightCode } from "@sharadox/graphical-user-interface-web-library/code-highlight";
 import type { CodeToken } from "@sharadox/graphical-user-interface-web-library/code-highlight/type";
 import { CopyButton } from "@sharadox/graphical-user-interface-web-library/copy-button";
+import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import { Text } from "@sharadox/graphical-user-interface-web-library/text";
 import type { CodeProperties } from "@sharadox/graphical-user-interface-web-library/code/type";
 import styles from "./index.module.scss";
@@ -26,7 +27,10 @@ function tokens(pieces: CodeToken[]): ReactNode[] {
  * JSX and TSX, JSON, HTML and XML, CSS, SCSS, shell, SQL, Markdown, YAML, Python and diffs), in monospace. A block by
  * default: a `figure` holding a `pre > code`, one line per line, 1.75 apart (numbered with `lineNumbers`, never copied), that
  * scrolls sideways (or wraps with `wrapLines`), under a header with its `title` (a file name) and, when `copyable`, a
- * copy button (without a title, no header: the button sits in the top end corner, beside the lines). With `inline`, code in running text (like `Text kind="code"`), its copy button after it. Its tokens take
+ * copy button (without a title, no header: the button floats over the code at its top end corner, 8 from both edges,
+ * so the lines and their scrollbar run from one edge of the piece to the other, the lines keeping room at their end
+ * so none hides under it). What scrolls is clipped by the piece's corners, its scrollbar too (its focus ring on the
+ * piece). With `inline`, code in running text (like `Text kind="code"`), its copy button after it. Its tokens take
  * the interface's code colors (`--code-*-color`, from the palette, so each color style has its own); on a fill, the
  * fill's text at an opacity per token, so they always show. It builds on Box: every base property works and wins over
  * its defaults (an outlined index medium block); its parts `header`, `block` and `copyButton` take its look (on a fill,
@@ -91,7 +95,7 @@ export function Code(properties: CodeProperties) {
   const blockBox = insidePartProperties(base, block);
   const lines = highlighted.lines;
   const name = label ?? (typeof title === "string" ? title : undefined);
-  // Copyable without a title: no header, the button in the top end corner beside the lines.
+  // Copyable without a title: no header, the button floating over the lines at their top end corner.
   const corner = copyable && title === undefined;
   return (
     <Box
@@ -99,8 +103,8 @@ export function Code(properties: CodeProperties) {
       variant="outlined"
       color="index"
       size="medium"
-      direction={corner ? "left-to-right" : "top-to-bottom"}
-      align={corner ? "start" : "stretch"}
+      direction="top-to-bottom"
+      align="stretch"
       textAlign="start"
       {...defined(base)}
       data-code=""
@@ -129,6 +133,8 @@ export function Code(properties: CodeProperties) {
         aria-label={name}
         {...blockBox}
         {...(wrapLines && { "data-wrap-lines": "" })}
+        // Room at the lines' end for the copy button floating over them.
+        {...(corner && { "data-copy-corner": "" })}
         data-code-block=""
         className={classNames(styles.block, blockBox.className)}
       >
@@ -148,7 +154,21 @@ export function Code(properties: CodeProperties) {
           ))}
         </code>
       </Box>
-      {corner && copy({ square: true }, styles.corner)}
+      {corner &&
+        // Floating over the lines: on the page's background color with opaque transparency, like every floating piece
+        // (its own fill when filled), so a long first line scrolling under it never shows through.
+        copy(
+          {
+            square: true,
+            opaqueTransparency: true,
+            backgroundColor: floatingBackgroundColor({
+              variant: copyButton?.variant ?? "transparent",
+              color: copyButton?.color,
+              backgroundColor: copyButton?.backgroundColor,
+            }),
+          },
+          styles.corner,
+        )}
     </Box>
   );
 }

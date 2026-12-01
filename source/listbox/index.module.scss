@@ -1,5 +1,6 @@
 @use "presence";
 @use "top-layer";
+@use "scrolling-box";
 
 // Under its field (above it without room below), in the top layer, exactly as wide as it (long options wrap). Its
 // background and glass are its variant's, in its state (active by default), like every box's.
@@ -13,6 +14,8 @@
   list-style: none;
   overscroll-behavior: contain;
   --presence-translate: 0 calc(-1 * var(--scale-4));
+  // Its scrollbars cut by its corners, its line whole over them.
+  @include scrolling-box.own-line;
 
   @include presence.presence;
 }

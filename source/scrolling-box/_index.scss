@@ -1,0 +1,27 @@
+// What scrolls in a rounded box is cut by its corners, and so are its scrollbars, which stay square: no radius of their
+// own, only the box's corners clipping them. The browser draws a box's own scrollbars over its border and past its
+// corners, so each kind of scrolling box needs its own way.
+
+// A box that scrolls inside its own line (a dialog's panel, a list): its line is drawn as an outline in its border's
+// place (the browser paints outlines above scrollbars), in the border's color and style (see-through where a gradient
+// color draws its ring instead), its border see-through, so the line stays whole over its scrollbars; and it clips
+// itself to its own shape, every corner as it is, so nothing of them shows past its corners.
+@mixin own-line {
+  border-color: transparent;
+  outline: var(--box-border-thickness) var(--line-style)
+    color-mix(in srgb, transparent calc(var(--box-border-gradient-weight) * var(--line-solid)), var(--box-border-color));
+  outline-offset: calc(-1 * var(--box-border-thickness));
+  @include corners;
+}
+
+// A box that scrolls with lines only along some of its edges (the phone menu under the bar's row, a side bar): it clips
+// itself, and its scrollbars, to its own shape; its lines stay as they are.
+@mixin corners {
+  clip-path: border-box;
+}
+
+// A box whose content scrolls inside it (a scroll area's viewport, code's lines): it clips that content, and its
+// scrollbars, at its corners, inside its line.
+@mixin clipping {
+  overflow: clip;
+}
