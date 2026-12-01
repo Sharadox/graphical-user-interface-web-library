@@ -1999,3 +1999,86 @@ test("the month arrows point to the start and the end, which the icons turn with
   );
   expect(screen.getByRole("button", { name: "Next month" }).querySelector("svg")!.outerHTML).toBe(drawn("chevron-end"));
 });
+
+test("a range on one day: an end time before the start is refused, and those times are disabled in the end's columns", () => {
+  const change = vi.fn();
+  render(<DatePicker label="Visit" today="2026-02-01" onChange={change} {...WORDS} {...TIME} {...RANGE} />);
+  open();
+  fireEvent.click(dayButton("2026-02-10"));
+  fireEvent.click(dayButton("2026-02-10"));
+  const time = screen.getByRole("group", { name: "Time" });
+  const start = within(time).getByRole("group", { name: "Start" });
+  const end = within(time).getByRole("group", { name: "End" });
+  fireEvent.click(option(start, "Hour", "09"));
+  fireEvent.click(option(start, "Minute", "30"));
+  // Before the start's hour: disabled, and a press does nothing.
+  expect(option(end, "Hour", "08").getAttribute("data-state")).toBe("disabled");
+  expect(option(end, "Hour", "09").getAttribute("data-state")).not.toBe("disabled");
+  change.mockClear();
+  fireEvent.click(option(end, "Hour", "08"));
+  expect(change).not.toHaveBeenCalled();
+  // The start's hour: never earlier than the start, its minutes before it disabled.
+  fireEvent.click(option(end, "Hour", "09"));
+  expect(change).toHaveBeenLastCalledWith({
+    start: { ...FEBRUARY_10, hour: 9, minute: 30 },
+    end: { ...FEBRUARY_10, hour: 9, minute: 30 },
+  });
+  expect(option(end, "Minute", "15").getAttribute("data-state")).toBe("disabled");
+  expect(option(end, "Minute", "45").getAttribute("data-state")).not.toBe("disabled");
+  // The keyboard skips what is disabled: up from 09 stays (08 and before are before the start).
+  act(() => option(end, "Hour", "09").focus());
+  key("ArrowUp");
+  expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ end: { ...FEBRUARY_10, hour: 9, minute: 30 } }));
+  // The start moved past the end: the end follows it.
+  fireEvent.click(option(start, "Hour", "11"));
+  expect(change).toHaveBeenLastCalledWith({
+    start: { ...FEBRUARY_10, hour: 11, minute: 30 },
+    end: { ...FEBRUARY_10, hour: 11, minute: 30 },
+  });
+  // The 12-hour clock: the morning is before an afternoon start.
+  fireEvent.click(option(start, "Hour", "14"));
+  fireEvent.click(within(time).getByRole("switch"));
+  expect(option(end, "Morning or Afternoon", "AM").getAttribute("data-state")).toBe("disabled");
+  // Typed, an end before the start on the same day is invalid: nothing changes.
+  change.mockClear();
+  type("02/10/2026, 10:00 AM – 02/10/2026, 09:00 AM");
+  expect(change).not.toHaveBeenCalled();
+  type("02/10/2026, 09:00 AM – 02/10/2026, 10:00 AM");
+  expect(change).toHaveBeenCalledTimes(1);
+  // Other days are free: an end on a later day takes any time.
+  cleanup();
+  render(
+    <DatePicker
+      label="Visit"
+      today="2026-02-01"
+      defaultValue={{ start: { ...FEBRUARY_10, hour: 9, minute: 30 }, end: { ...FEBRUARY(11), hour: 9, minute: 0 } }}
+      {...WORDS}
+      {...TIME}
+      {...RANGE}
+    />,
+  );
+  open();
+  const later = within(screen.getByRole("group", { name: "Time" })).getByRole("group", { name: "End" });
+  expect(option(later, "Hour", "08").getAttribute("data-state")).not.toBe("disabled");
+});
+
+test("a range on one day with seconds: the end's seconds before the start's are disabled; left behind, it takes them", () => {
+  const change = vi.fn();
+  render(<DatePicker label="Visit" today="2026-02-01" seconds onChange={change} {...WORDS} {...TIME} {...RANGE} />);
+  open();
+  fireEvent.click(dayButton("2026-02-10"));
+  fireEvent.click(dayButton("2026-02-10"));
+  const time = screen.getByRole("group", { name: "Time" });
+  const start = within(time).getByRole("group", { name: "Start" });
+  const end = within(time).getByRole("group", { name: "End" });
+  // An end time before the start has one: anything goes.
+  fireEvent.click(option(end, "Second", "30"));
+  fireEvent.click(option(start, "Second", "20"));
+  expect(option(end, "Second", "10").getAttribute("data-state")).toBe("disabled");
+  // The start moved past the end: the end takes the start's time, its seconds too.
+  fireEvent.click(option(start, "Second", "40"));
+  expect(change).toHaveBeenLastCalledWith({
+    start: { ...FEBRUARY_10, hour: 0, minute: 0, second: 40 },
+    end: { ...FEBRUARY_10, hour: 0, minute: 0, second: 40 },
+  });
+});

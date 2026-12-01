@@ -125,6 +125,8 @@ interface TimeColumnProperties {
   options: ReadonlyArray<{ value: number; label: string }>;
   chosen: number | undefined;
   onChoose: (value: number) => void;
+  /** Whether an option can't be chosen (a range's end time before its start, on one day). */
+  disabled: (value: number) => boolean;
   column: PartProperties;
   option: DatePickerButtonProperties;
 }
@@ -132,9 +134,9 @@ interface TimeColumnProperties {
 /**
  * One column of the time (hours, minutes, seconds, morning or afternoon): a list of options, one tab stop, the
  * chosen one active. The arrows, Home, End, Page Up and Page Down choose as they move, and typed digits or letters
- * jump to the option starting with them.
+ * jump to the option starting with them, skipping those `disabled` (which a press doesn't choose either).
  */
-function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeColumnProperties) {
+function TimeColumn({ label, options, chosen, onChoose, disabled, column, option }: TimeColumnProperties) {
   const list = useRef<HTMLDivElement>(null);
   const index = Math.max(
     0,
@@ -146,29 +148,34 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
   }, []);
   const keyDown = (event: KeyboardEvent<HTMLElement>, at: number) => {
     const columnElement = event.currentTarget.closest('[role="listbox"]')!;
-    const go = (to: number) => {
-      const next = options[Math.max(0, Math.min(options.length - 1, to))]!;
+    /** Chooses the option at `to`, or the nearest one after it going `step` that isn't disabled (none: nothing). */
+    const go = (to: number, step: number) => {
+      let at = Math.max(0, Math.min(options.length - 1, to));
+      while (options[at] && disabled(options[at]!.value)) at += step;
+      const next = options[at];
+      if (!next) return;
       onChoose(next.value);
       columnElement.querySelector<HTMLElement>(`[data-value="${next.value}"]`)!.focus();
     };
-    const moves: Record<string, number> = {
-      ArrowDown: at + 1,
-      ArrowUp: at - 1,
-      Home: 0,
-      End: options.length - 1,
-      PageDown: at + 5,
-      PageUp: at - 5,
+    // Where each key goes, and which way it looks on past a disabled option.
+    const moves: Record<string, [number, number]> = {
+      ArrowDown: [at + 1, 1],
+      ArrowUp: [at - 1, -1],
+      Home: [0, 1],
+      End: [options.length - 1, -1],
+      PageDown: [at + 5, 1],
+      PageUp: [at - 5, -1],
     };
     if (event.key in moves) {
       event.preventDefault();
-      go(moves[event.key]!);
+      go(...moves[event.key]!);
     } else if (event.key.length === 1) {
       const found = typeAhead(
         columnElement,
         event.key,
         options.map((each) => each.label),
       );
-      if (found !== -1) go(found);
+      if (found !== -1) go(found, 1);
     }
   };
   return (
@@ -193,6 +200,7 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
             role: "option",
             "aria-selected": each.value === chosen,
             chosen: each.value === chosen,
+            disabled: disabled(each.value),
             "data-value": each.value,
             tabIndex: at === index ? 0 : -1,
             onClick: () => onChoose(each.value),
@@ -250,7 +258,9 @@ function TimeColumn({ label, options, chosen, onChoose, column, option }: TimeCo
  * A range (`selection="range"`, with `startLabel` and `endLabel`): one month shown; the first pick (a press, Enter or
  * Space) sets the start, the second the end, which may be the same day. A second pick before the start, or past a
  * disabled day the range would span (unless `spanDisabled`), starts the range there instead; a pick once both ends
- * are there starts a new one (each end keeps its time). The ends are filled, the days between tinted in the range's
+ * are there starts a new one (each end keeps its time). On one day, the end's time can't come before the start's: those
+ * times are disabled in the end's columns (a press or a key skips them), an end time left behind when the start moves
+ * past it takes the start's, and such a range typed is invalid. The ends are filled, the days between tinted in the range's
  * color (`data-range` says `start`, `end` or `inside`); while the end is picked, the day hovered or moved to previews
  * the range (`data-preview`). The start, the end and the days between are selected (`aria-selected`), and the range is
  * read out as it changes ("Start: Tuesday, February 10, 2026. End: …", a status describing the calendar). With the
@@ -436,6 +446,26 @@ export function DatePicker(properties: DatePickerProperties) {
     for (let day = addDays(from, 1); day < to; day = addDays(day, 1)) if (disabledDay(day)) return true;
     return false;
   };
+  /** A time of day in seconds, the parts left out counting as zero. */
+  const secondsOf = (parts: DateTimeParts) => (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0);
+  /** Whether a range's two ends are on one day, where the end can't come before the start. */
+  const oneDay = (start: DateTimeParts, end: DateTimeParts) => {
+    const day = dateShown ? toIsoDate(start) : undefined;
+    return range && day !== undefined && day === toIsoDate(end);
+  };
+  /** A range on one day whose end time came before its start (the start moved past it): the end takes the start's. */
+  const ordered = ({ start, end }: DateTimeRange): DateTimeRange =>
+    oneDay(start, end) && end.hour !== undefined && secondsOf(end) < secondsOf(start)
+      ? {
+          start,
+          end: {
+            ...end,
+            hour: start.hour,
+            minute: start.minute,
+            ...(seconds && { second: start.second }),
+          },
+        }
+      : { start, end };
   // A range with its start alone waits for its end: a day from the start on, spanning no disabled day.
   const pickingEnd = range && chosenDay !== undefined && endDay === undefined;
   const canEnd = (day: string) => pickingEnd && day >= chosenDay! && !crosses(chosenDay!, day);
@@ -493,10 +523,10 @@ export function DatePicker(properties: DatePickerProperties) {
   const update = (changes: DateTimeParts, which: RangeEnd | "both" = "start") =>
     changeTo(
       range
-        ? {
+        ? ordered({
             start: which === "end" ? current : { ...current, ...changes },
             end: which === "start" ? currentEnd : { ...currentEnd, ...changes },
-          }
+          })
         : { ...current, ...changes },
     );
   // A part of the time chosen fills the others with zero.
@@ -555,7 +585,9 @@ export function DatePicker(properties: DatePickerProperties) {
     if (more.length > 0 || !start || !end) return undefined;
     const from = toIsoDate(start);
     const to = toIsoDate(end);
-    return from && to && (to < from || crosses(from, to)) ? undefined : { start, end };
+    return from && to && (to < from || crosses(from, to) || (to === from && secondsOf(end) < secondsOf(start)))
+      ? undefined
+      : { start, end };
   };
   /** Typed parts as the value's: the zone shown, the date shown, the time (the seconds filled with 0 when shown). */
   const typedParts = (parts: DateTimeParts): DateTimeParts => {
@@ -767,6 +799,12 @@ export function DatePicker(properties: DatePickerProperties) {
     const parts = which === "start" ? current : currentEnd;
     const afternoon = (parts.hour ?? 0) >= 12;
     const choose = (changes: DateTimeParts) => setTime(changes, which);
+    // A range's end on its start's day: the times before the start are disabled.
+    const floor = which === "end" && oneDay(current, currentEnd) ? current : undefined;
+    const before = (earlier: boolean) => floor !== undefined && earlier;
+    const hourOf = (option: number) => (cycle === 24 ? option : (option % 12) + (afternoon ? 12 : 0));
+    const sameHour = (parts.hour ?? 0) === (floor?.hour ?? 0);
+    const sameMinute = sameHour && (parts.minute ?? 0) === (floor?.minute ?? 0);
     return (
       // Centered where the time box has room to spare, like the switch under them.
       <Box justify="center" align="stretch" gap={4} className={styles.columns}>
@@ -774,7 +812,8 @@ export function DatePicker(properties: DatePickerProperties) {
           label={hourLabel}
           options={hours}
           chosen={parts.hour === undefined ? undefined : cycle === 24 ? parts.hour : parts.hour % 12 || 12}
-          onChoose={(hour) => choose({ hour: cycle === 24 ? hour : (hour % 12) + (afternoon ? 12 : 0) })}
+          onChoose={(hour) => choose({ hour: hourOf(hour) })}
+          disabled={(hour) => before(hourOf(hour) < (floor?.hour ?? 0))}
           column={column}
           option={timeOptionPart}
         />
@@ -783,6 +822,7 @@ export function DatePicker(properties: DatePickerProperties) {
           options={steps(minuteStep)}
           chosen={parts.minute}
           onChoose={(minute) => choose({ minute })}
+          disabled={(minute) => before(sameHour && minute < (floor?.minute ?? 0))}
           column={column}
           option={timeOptionPart}
         />
@@ -792,6 +832,7 @@ export function DatePicker(properties: DatePickerProperties) {
             options={steps(secondStep)}
             chosen={parts.second}
             onChoose={(second) => choose({ second })}
+            disabled={(second) => before(sameMinute && second < (floor?.second ?? 0))}
             column={column}
             option={timeOptionPart}
           />
@@ -802,6 +843,8 @@ export function DatePicker(properties: DatePickerProperties) {
             options={periodWords(locale).map((words, period) => ({ value: period, label: words }))}
             chosen={parts.hour === undefined ? undefined : Number(afternoon)}
             onChoose={(period) => choose({ hour: ((parts.hour ?? 0) % 12) + period * 12 })}
+            // The whole morning is before an afternoon start.
+            disabled={(period) => before(period * 12 + 11 < (floor?.hour ?? 0))}
             column={column}
             option={timeOptionPart}
           />
