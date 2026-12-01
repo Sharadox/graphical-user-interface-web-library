@@ -2,6 +2,9 @@
 
 ## 0.2.0
 
+- Charts are one drawing-independent engine: a model (data, scales, layout and every mark's shape, in any `direction`: left-to-right, right-to-left, top-to-bottom, bottom-to-top, following the page's direction by default), an SVG renderer, a WebGL renderer chosen past `CHART_WEB_GL_THRESHOLD` marks (or by `renderer`), and shared interaction (a spatial index, the keyboard, HTML tooltips and legend) and accessibility (labels, announcements, the hidden table). Bars round their corners clamped to half their smaller side (never an oval); lines follow the marks' rule (pale at rest, full when focused).
+- Surfaces. `opaqueTransparency` flips only see-through backgrounds (gradients too), never borders or text; one shared backdrop. The phone menu always fills the screen. Scrollbars are cut by their box's corners, and the page keeps its scrollbar drawn while it is locked. Code's copy button floats over its top end corner. The focus ring is magenta. A drawer's content starts at the top.
+- Pieces. The range is drawn like the switch (an outlined track, filled knobs and chosen area; small by default). Grid stretches its items by default. Image takes the picture's own shape unless given a ratio. Form turns off the browser's pop-ups and lists its checks in each field's errors, padded when it has a surface. An inline button group keeps its gap. On one day, a date range's end time is never before its start. A popover's trigger looks pressed while it is open. Pagination, breadcrumb, menu and date picker use the icons' relative names, so their arrows follow the reading direction.
 - Fundamentals. New pieces, each on Box: `Grid` and `GridItem` (tracks, areas, flow, gaps and every alignment,
   per breakpoint, with breakpoint values for free lengths), `Image` (next/image with ratio, fit, a shimmer until
   loaded and a fallback), `ButtonGroup` (joined buttons, toolbar keys), `ScrollArea` (fading edges, snap),
