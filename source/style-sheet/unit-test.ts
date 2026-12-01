@@ -340,6 +340,9 @@ test("a component's color points the current values at that color, and the curre
     "--current-transparent-color-gradient:var(--red-transparent-color-gradient)",
     "--current-transparent-hover-color-gradient:var(--red-transparent-hover-color-gradient)",
     "--current-transparent-active-color-gradient:var(--red-transparent-active-color-gradient)",
+    "--current-opaque-transparent-color-gradient:var(--red-opaque-transparent-color-gradient)",
+    "--current-opaque-transparent-hover-color-gradient:var(--red-opaque-transparent-hover-color-gradient)",
+    "--current-opaque-transparent-active-color-gradient:var(--red-opaque-transparent-active-color-gradient)",
     "--current-color-gradient-weight:var(--red-color-gradient-weight)",
     "--current-color-gradient-display:var(--red-color-gradient-display)",
     "--current-text-fill:var(--red-text-fill)",
@@ -603,6 +606,9 @@ test("a box's background color: its background (tints and fill) in another color
     "transparent-color-gradient",
     "transparent-hover-color-gradient",
     "transparent-active-color-gradient",
+    "opaque-transparent-color-gradient",
+    "opaque-transparent-hover-color-gradient",
+    "opaque-transparent-active-color-gradient",
     "color-gradient-weight",
     "color-gradient-display",
     "text-fill",
@@ -772,6 +778,9 @@ const SOURCES = [
   "transparent-color-gradient",
   "transparent-hover-color-gradient",
   "transparent-active-color-gradient",
+  "opaque-transparent-color-gradient",
+  "opaque-transparent-hover-color-gradient",
+  "opaque-transparent-active-color-gradient",
   "color-gradient-weight",
   "color-gradient-display",
   "text-fill",
@@ -797,6 +806,9 @@ test("color inherit follows the parent: its current color, or the text on its fi
     "--inherited-transparent-color-gradient:initial",
     "--inherited-transparent-hover-color-gradient:initial",
     "--inherited-transparent-active-color-gradient:initial",
+    "--inherited-opaque-transparent-color-gradient:initial",
+    "--inherited-opaque-transparent-hover-color-gradient:initial",
+    "--inherited-opaque-transparent-active-color-gradient:initial",
     "--inherited-color-gradient-weight:0%",
     "--inherited-color-gradient-display:none",
     "--inherited-text-fill:currentcolor",
@@ -912,16 +924,44 @@ test("a piece's free values per breakpoint (a grid's tracks): the breakpoint's v
   expect(sheet).not.toContain("[data-grid-columns]{");
 });
 
-test("opaque transparency mirrors every see-through alpha of a box's background: 15% becomes 85%, hovered and pressed too", () => {
-  // From the box's own alphas, so a brand's (or a piece's) alpha configuration still drives it; the variant keeps the
-  // rest of its look (text, border, fill), and the boxes inside it derive their own again.
+test("opaque transparency mirrors only the see-through alphas of a box's background: 15% becomes 85%, hovered and pressed too", () => {
+  // From the box's own alphas, so a brand's (or a piece's) alpha configuration still drives it. Only its background's
+  // see-through tints, at rest, hovered and pressed, flat or a gradient color's (the rainbow's too); never its text, its
+  // border, its fill or anything else, and the boxes inside it derive their own again.
+  const mirrored = (state: string) =>
+    `--backing-transparent-${state}color:rgb(var(--backing-background-color-rgb) / calc(100% - var(--backing-transparent-${state}color-rgb-alpha)))`;
   expect(rule(sheet, "[data-opaque-transparency]")).toEqual([
-    "--backing-transparent-color-rgb-alpha:calc(100% - var(--current-transparent-color-rgb-alpha))",
-    "--backing-transparent-hover-color-rgb-alpha:calc(100% - var(--current-transparent-hover-color-rgb-alpha))",
-    "--backing-transparent-active-color-rgb-alpha:calc(100% - var(--current-transparent-active-color-rgb-alpha))",
+    mirrored(""),
+    mirrored("hover-"),
+    mirrored("active-"),
+    "--backing-transparent-color-gradient:var(--backing-opaque-transparent-color-gradient)",
+    "--backing-transparent-hover-color-gradient:var(--backing-opaque-transparent-hover-color-gradient)",
+    "--backing-transparent-active-color-gradient:var(--backing-opaque-transparent-active-color-gradient)",
   ]);
-  // After the background's defaults (which are at no weight), so it wins.
+  // Its alphas themselves stay, so nothing else derived from them (a border, a highlight) turns.
+  expect(rule(sheet, "[data-opaque-transparency]").join(";")).not.toMatch(/rgb-alpha:|border|highlight|--current-/);
+  // A gradient color has its see-through gradients mirrored too, each from its own alpha.
+  const scope = rule(sheet, SCOPE);
+  const hues = ["red", "yellow", "green", "cyan", "blue", "magenta"];
+  for (const state of ["", "hover-", "active-"])
+    expect(scope).toContain(
+      `--rainbow-opaque-transparent-${state}color-gradient:linear-gradient(var(--rainbow-gradient-angle), ${hues
+        .map((hue) => `rgb(var(--${hue}-color-rgb) / calc(100% - var(--rainbow-transparent-${state}color-rgb-alpha)))`)
+        .join(", ")})`,
+    );
+  // A box's background takes them from its color, a reference from the color it points to.
+  expect(rule(sheet, '[data-background-color="rainbow"]')).toContain(
+    "--backing-opaque-transparent-hover-color-gradient:var(--rainbow-opaque-transparent-hover-color-gradient)",
+  );
+  expect(scope).toContain(
+    "--brand-opaque-transparent-color-gradient:var(--foreground-opaque-transparent-color-gradient)",
+  );
+  // After the background's defaults (which are at no weight) and after every background color given (at any
+  // breakpoint, at its weight), which points the gradients at its color's own: last, so it wins over them.
   expect(sheet.indexOf("[data-opaque-transparency]{")).toBeGreaterThan(
     sheet.indexOf(":where([data-variant],[data-variant-640]"),
+  );
+  expect(sheet.indexOf("[data-opaque-transparency]{")).toBeGreaterThan(
+    sheet.lastIndexOf('[data-background-color-1280="rainbow"]{'),
   );
 });

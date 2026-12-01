@@ -228,8 +228,9 @@ export function ownProperties<Caller extends object, Own extends object>(caller:
  * pressed looks, in every variant) and any other is enabled, unless a `state` is set; only the first shows the hand
  * cursor; `interactive` also
  * sections its content; while loading, the spinner covers its content, which keeps its size and its name. Each modification
- * adds to any look on its own: `glass` (on by default), `opaqueTransparency` (every see-through alpha of its background
- * mirrored: 15% becomes 85%; on by default on what floats over the page) and `glow`, a light that moves toward the
+ * adds to any look on its own: `glass` (on by default), `opaqueTransparency` (the alpha of its see-through backgrounds
+ * mirrored, flat or a gradient's, at rest, hovered and pressed: 15% becomes 85%; never its border, text or anything
+ * else; on by default on what floats over the page) and `glow`, a light that moves toward the
  * pointer, outside the box or inside it, resting where its `horizontal` and `vertical` positions say. An `icon` sits first in the content.
  * An `indicator` (a dot, a count, any short content) sits over any corner or edge of it, its last child.
  *
