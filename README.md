@@ -535,14 +535,18 @@ new one joins it, and the list goes once nothing is wrong. A plain `form` isn't 
 `fieldErrors(value, rules)` (the same messages) before sending it, or use `Form`, which does. `useFieldCheck` gives a
 piece of your own the same check before it draws (pass it to `Field` as `check`).
 
-**Forms.** `Form` (a Box `form`, a column 16 apart) checks its fields before sending. How fields register: every
+**Forms.** `Form` (a Box `form`, a column 16 apart, padded 24 wherever its variant draws a surface: filled or
+outlined, not transparent or none; a padding passed wins) checks its fields before sending. How fields register: every
 `Field` inside it (so every field above) registers itself through `FormContext` with its control's id, whether its
 value breaks one of its `rules` now (`broken`, from `useFieldCheck`; a passed `error` doesn't count: clear it
 yourself) and what reveals its errors; it unregisters when it goes. A piece of your own that isn't built on `Field`
 registers the same way: `useContext(FormContext)?.register({ id, broken, reveal })` in an effect, returning what it
 gives back. On a submit attempt the form reveals every field's errors (even of fields never touched) and, while any
 rule breaks, sends nothing and focuses the first broken field in the page's order. The browser's own checks
-(`required`, `type="email"`…) still run first; a control they find invalid reveals every field's rules too. Nothing
+(`required`, `type="email"`/`url`, `min`/`max`, `minLength`/`maxLength`, `pattern`…) never show the browser's bubble
+(the form is `noValidate`): each field reads them from its control and lists the browser's message in its own error
+list, first, with the same timing as its rules (and they count as broken). A control outside any field that they find
+invalid blocks the sending too, and the browser says why on it (`reportValidity`). Nothing
 broken, it sends: with `onSubmit(data, event)` in the page, with a function `action` through React (a Next.js server
 action), or the browser's own way to an `action` address. While `onSubmit`'s promise or the action runs, the form is
 busy (`aria-busy`): every `Button type="submit"` inside shows its spinner, every other button and every field is

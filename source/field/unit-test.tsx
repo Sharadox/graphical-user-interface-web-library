@@ -440,3 +440,60 @@ describe("the error list's changes are announced politely once typing settles", 
     expect(region().textContent).toBe("Up to 10 items.");
   });
 });
+
+/** Lets the field read its control again once an event is done (a timer later). */
+const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
+
+/** A field whose control the browser checks itself (required, an email), holding its own value. */
+const Browser = () => (
+  <form aria-label="Sign Up" noValidate>
+    <Field label="Email">{(control) => <input {...control} type="email" required />}</Field>
+  </form>
+);
+
+test("the browser's own checks are rules too: in the field's error list, with the rules' timing", async () => {
+  render(<Browser />);
+  const email = screen.getByRole<HTMLInputElement>("textbox", { name: "Email" });
+  // Focused and left untouched: nothing, though it is empty and required.
+  fireEvent.focus(email);
+  fireEvent.blur(email);
+  await settle();
+  expect(errorBox()).toBeNull();
+  // Something typed that isn't an email, then left: the browser's own message, in the list.
+  fireEvent.input(email, { target: { value: "ana" } });
+  await settle();
+  expect(errorBox()).toBeNull();
+  fireEvent.blur(email);
+  await settle();
+  expect(listed()).toEqual([email.validationMessage]);
+  expect(email.validationMessage).not.toBe("");
+  expect(email.getAttribute("aria-invalid")).toBe("true");
+  // From then on live: fixed, the list goes.
+  fireEvent.input(email, { target: { value: "ana@example.com" } });
+  await settle();
+  expect(errorBox()).toBeNull();
+});
+
+test("the browser's checks show on a submit attempt, even of a field never touched, before the rules", async () => {
+  render(
+    <form aria-label="Sign Up" noValidate>
+      <Field label="Code" rules={[{ test: () => false, message: "Never." }]}>
+        {(control) => <input {...control} required />}
+      </Field>
+    </form>,
+  );
+  fireEvent.submit(screen.getByRole("form"));
+  await settle();
+  expect(listed()).toEqual([screen.getByRole<HTMLInputElement>("textbox").validationMessage, "Never."]);
+});
+
+test("in a form, a control the browser finds invalid counts as broken", async () => {
+  const fields: FormField[] = [];
+  render(
+    <FormContext.Provider value={{ pending: false, register: (field) => (fields.push(field), () => {}) }}>
+      <Field label="Email">{(control) => <input {...control} required />}</Field>
+    </FormContext.Provider>,
+  );
+  await settle();
+  expect(fields.at(-1)!.broken).toBe(true);
+});
