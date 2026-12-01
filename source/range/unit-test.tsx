@@ -196,3 +196,14 @@ test("each value is isolated (bdi), so the two read from start to end in either 
   expect(value.childElementCount).toBe(1);
   expect(value.firstElementChild!.tagName).toBe("SPAN");
 });
+
+test("on a filled track, the value over the chosen area and the knobs is in the contrast of their own fill", () => {
+  const sheet = compiledStyle("track");
+  // The fill and each knob say what they are filled with, for the words on them.
+  expect(sheet).toMatch(/\.fill,\s*\.thumb \{\s*--track-part-background: var\(--box-background\);/);
+  // There they are filled in the text on the track (no color of their own, so no text of their own to pair with):
+  // the words take white or black, whichever reads on that fill.
+  expect(sheet).toMatch(
+    /\.track\[data-variant=filled\] :is\(\.over, \.on-thumb\) \{[^}]*color: oklch\(from var\(--track-part-background\) clamp\(0, \(0\.6 - l\) \* 1000, 1\) 0 0\);[^}]*-webkit-text-fill-color: currentcolor;/,
+  );
+});

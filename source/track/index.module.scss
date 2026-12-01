@@ -226,6 +226,20 @@
   transition: inset-block-end var(--duration) var(--easing);
 }
 
+// What the fill and each knob are filled with, for the words on them (a box's own values don't pass down).
+.fill,
+.thumb {
+  --track-part-background: var(--box-background);
+}
+
+// On a filled track, the fill and the knobs are filled in the text on the track: a fill with no color of its own, so
+// no text of its own to pair with. The words on them take white or black, whichever reads on that fill.
+.track[data-variant="filled"] :is(.over, .on-thumb) {
+  color: oklch(from var(--track-part-background) clamp(0, (0.6 - l) * 1000, 1) 0 0);
+  -webkit-text-fill-color: currentcolor;
+  background-image: none;
+}
+
 // Indeterminate: a fill of two fifths sweeps along the track, from where the text starts (or upward), again and again.
 .track[data-indeterminate] .fill {
   inset-inline-start: 0;

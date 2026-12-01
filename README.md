@@ -919,7 +919,8 @@ Down by a tenth, Home and End; right to left, the left arrow raises it), with `v
 hidden input named `name`. `showValue` shows the value, a percent of the range by default, or a `currency`, a `unit`
 (any `Intl.NumberFormat` unit) or a `format` of your own, in the `locale`; at the `end` (default horizontal), `start`,
 `above`, `below` (default vertical) or `inside` (centered on the track and always whole: in the track's color over
-the track, and in the fill's text over the fill and over each knob, so a value wider than the chosen area still reads).
+the track, and in the fill's text over the fill and over each knob, so a value wider than the chosen area still reads;
+on a filled track, whose fill and knobs are filled in its text, white or black, whichever reads on them).
 Each value shown is isolated (`<bdi>`), so a range reads from its first value to its last in either direction (in
 right-to-left text, the low value on the right, where its knob is).
 `orientation="vertical"` fills upward; horizontal fills from where the text starts. Like a field, it shows its `label`
