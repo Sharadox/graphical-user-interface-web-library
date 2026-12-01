@@ -73,11 +73,9 @@ export function BarChart({
           valueText: text,
         })
       }
-      tips={labels.flatMap((_, category) =>
-        series.map((__, order) => seriesTip(labels, series, category, order, text)),
-      )}
+      tip={(item) => seriesTip(labels, series, Math.floor(item / series.length), item % series.length, text)}
       {...(legend && { entries: series.map((each, index) => ({ label: each.label, color: colors[index]! })) })}
-      table={seriesTable(labels, series, text)}
+      table={() => seriesTable(labels, series, text)}
     />
   );
 }

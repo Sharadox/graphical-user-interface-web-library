@@ -4,6 +4,7 @@ import { PieChart } from "@sharadox/graphical-user-interface-web-library/pie-cha
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { leave, pointTo } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
+import { items, lookOf } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
 
 afterEach(() => {
   cleanup();
@@ -16,7 +17,7 @@ const data = [
   { label: "Fun", value: 20, color: "brand" },
 ];
 
-const slices = (container: HTMLElement) => [...container.querySelectorAll("[data-chart-item]")];
+const slices = (container: HTMLElement) => items(container);
 
 /** The shares of `data` before each slice, and each one's. */
 const SHARES = [0, 0.5, 0.8, 1];
@@ -43,11 +44,15 @@ test("a figure whose drawing is an image named by its label and described, one s
   expect(slices(container)).toHaveLength(3);
   expect(slices(container).map((slice) => slice.tagName.toLowerCase())).toEqual(["path", "path", "path"]);
   // Colors in the palette's order from the piece's own, unless a slice has its own.
-  expect(slices(container).map((slice) => slice.getAttribute("data-color"))).toEqual(["index", "blue", "brand"]);
+  expect(slices(container).map((slice) => lookOf(slice).getAttribute("data-color"))).toEqual([
+    "index",
+    "blue",
+    "brand",
+  ]);
   // Off a fill, each slice rests transparent in its color's pressed tint.
-  expect(slices(container)[0]!.getAttribute("data-variant")).toBe("transparent");
-  expect(slices(container)[0]!.getAttribute("data-state")).toBe("active");
-  expect(slices(container)[0]!.hasAttribute("data-pressable")).toBe(false);
+  expect(lookOf(slices(container)[0]!).getAttribute("data-variant")).toBe("transparent");
+  expect(lookOf(slices(container)[0]!).getAttribute("data-state")).toBe("active");
+  expect(lookOf(slices(container)[0]!).hasAttribute("data-pressable")).toBe(false);
 });
 
 test("the numbers as a table for screen readers: each slice's value and share", () => {
@@ -77,7 +82,7 @@ test("a gradient color paints its slices with its gradient (an SVG gradient from
         direction: "ltr",
         fontSize: "14px",
         getPropertyValue: (name: string) =>
-          element.getAttribute("data-color") === "rainbow" &&
+          lookOf(element).getAttribute("data-color") === "rainbow" &&
           ["--current-color-gradient", "--box-background-image"].includes(name)
             ? RAINBOW
             : "",
@@ -87,16 +92,16 @@ test("a gradient color paints its slices with its gradient (an SVG gradient from
     <PieChart label="Spending" data={[{ label: "Rent", value: 50, color: "rainbow" }, ...data.slice(1)]} />,
   );
   const [rainbow, plain] = slices(container);
-  const paint = (rainbow as SVGElement).style.getPropertyValue("--chart-mark-paint");
+  const paint = (lookOf(rainbow!) as SVGElement).style.getPropertyValue("--chart-mark-paint");
   expect(paint).toMatch(/^url\(#[\w-]+\)$/);
   const gradient = container.querySelector(`linearGradient${paint.slice(4, -1)}`)!;
   expect(gradient.getAttribute("gradientUnits")).toBe("userSpaceOnUse");
   expect([...gradient.querySelectorAll("stop")].map((stop) => stop.getAttribute("offset"))).toEqual(["0", "0.5", "1"]);
   expect(gradient.querySelector("stop")!.getAttribute("stop-color")).toBe("rgb(220 38 38 / 100%)");
-  expect((plain as SVGElement).style.getPropertyValue("--chart-mark-paint")).toBe("");
+  expect((lookOf(plain!) as SVGElement).style.getPropertyValue("--chart-mark-paint")).toBe("");
   expect(container.querySelectorAll("linearGradient")).toHaveLength(1);
   expect(compiledStyle("chart-svg-renderer")).toMatch(
-    /\.slice[^{]*\{[^}]*fill: var\(--chart-mark-paint, var\(--box-background\)\)/,
+    /\.group \{[^}]*fill: var\(--chart-mark-paint, var\(--box-background\)\)/,
   );
 });
 
@@ -107,11 +112,19 @@ test("its table is heard, not seen, even in a gradient color (whose text paint w
 
 test("on its fill, the first slice (and its swatch) is the text on it, never the fill's own color", () => {
   const { container } = render(<PieChart label="Spending" data={data} variant="filled" color="red" />);
-  expect(slices(container).map((slice) => slice.getAttribute("data-color"))).toEqual(["inherit", "blue", "brand"]);
+  expect(slices(container).map((slice) => lookOf(slice).getAttribute("data-color"))).toEqual([
+    "inherit",
+    "blue",
+    "brand",
+  ]);
   // On a filled chart every slice is filled, hovered or not.
-  expect(slices(container).map((slice) => slice.getAttribute("data-variant"))).toEqual(["filled", "filled", "filled"]);
+  expect(slices(container).map((slice) => lookOf(slice).getAttribute("data-variant"))).toEqual([
+    "filled",
+    "filled",
+    "filled",
+  ]);
   hoverSlice(container, 0);
-  expect(slices(container)[0]!.getAttribute("data-variant")).toBe("filled");
+  expect(lookOf(slices(container)[0]!).getAttribute("data-variant")).toBe("filled");
   const swatches = [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
   expect(swatches.map((swatch) => swatch.getAttribute("data-color"))).toEqual(["inherit", "blue", "brand"]);
   // The legend is drawn on the fill: its words, and an inheriting swatch, take the text on it.
@@ -126,7 +139,7 @@ test("a legend below with each slice, unless turned off; anywhere around the dra
   expect(legend()!.tagName).toBe("UL");
   expect([...legend()!.children].map((entry) => entry.textContent)).toEqual(["Rent", "Food", "Fun"]);
   const swatches = [...legend()!.querySelectorAll('[aria-hidden="true"]')];
-  expect(swatches.map((swatch) => swatch.getAttribute("data-color"))).toEqual(["red", "index", "brand"]);
+  expect(swatches.map((swatch) => swatch.getAttribute("data-color"))).toEqual(["red", "blue", "brand"]);
   // Off a fill, a swatch rests like its slice: transparent in its pressed tint.
   expect(swatches[0]!.getAttribute("data-variant")).toBe("transparent");
   expect(container.querySelector("[data-chart]")!.lastElementChild!.tagName).toBe("TABLE");
@@ -183,15 +196,15 @@ test("hovering a slice shows its value and share in a tip above it, and follows 
   expect(tip.getAttribute("data-state")).toBe("active");
   expect(tip.getAttribute("data-variant")).toBe("outlined");
   expect(tip.getAttribute("data-background-color")).toBe("background");
-  expect(slices(container)[1]!.getAttribute("data-state")).toBe("hover");
+  expect(lookOf(slices(container)[1]!).getAttribute("data-state")).toBe("hover");
   // Only the slice hovered fills.
-  expect(slices(container).map((slice) => slice.getAttribute("data-variant"))).toEqual([
+  expect(slices(container).map((slice) => lookOf(slice).getAttribute("data-variant"))).toEqual([
     "transparent",
     "filled",
     "transparent",
   ]);
   leave(container);
-  expect(slices(container)[1]!.getAttribute("data-variant")).toBe("transparent");
+  expect(lookOf(slices(container)[1]!).getAttribute("data-variant")).toBe("transparent");
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
@@ -296,7 +309,8 @@ test("the frame builds on Box: every base property reaches it and wins over its 
 test("its parts build on Box: each slice, the legend, each entry and the tip's bubble", () => {
   buildsOnBox(
     (base) => <PieChart label="Spending" data={data} mark={base} />,
-    (container) => container.querySelector("[data-chart-item]")!,
+    // Marks drawn alike share their group, which carries their look.
+    (container) => container.querySelector("[data-chart-item]")!.closest("[data-chart-group]")!,
     // A slice is a path: it holds nothing, and its color is its slice's.
     { without: ["prefix", "suffix", "icon", "color", "glow", "as"] },
   );
@@ -336,7 +350,7 @@ test("between slices and outside the pie, the pointer finds nothing", () => {
 test("filled, hovering a slice or its legend entry turns every other slice and swatch transparent", () => {
   const { container } = render(<PieChart label="Spending" data={data} variant="filled" />);
   const swatches = () => [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
-  const variants = (elements: Element[]) => elements.map((element) => element.getAttribute("data-variant"));
+  const variants = (elements: Element[]) => elements.map((element) => lookOf(element).getAttribute("data-variant"));
   hoverSlice(container, 1);
   expect(variants(slices(container))).toEqual(["transparent", "filled", "transparent"]);
   expect(variants(swatches())).toEqual(["transparent", "filled", "transparent"]);

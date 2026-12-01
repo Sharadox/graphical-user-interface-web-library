@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { BarChart } from "@sharadox/graphical-user-interface-web-library/bar-chart";
 import { CHART_WEB_GL_THRESHOLD } from "@sharadox/graphical-user-interface-web-library/chart-renderer";
+import { releaseSharedWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-context";
 import { LineChart } from "@sharadox/graphical-user-interface-web-library/line-chart";
 import { PieChart } from "@sharadox/graphical-user-interface-web-library/pie-chart";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
@@ -35,9 +36,16 @@ function computedStyle(element: Element, { direction = "ltr", gradient = "" } = 
   } as unknown as CSSStyleDeclaration;
 }
 
+/** Each chart's own canvas: what the shared context's drawing is copied to. */
+let surface: { clearRect: ReturnType<typeof vi.fn>; drawImage: ReturnType<typeof vi.fn> };
+
 beforeEach(() => {
+  releaseSharedWebGl();
   gl = fakeWebGlContext();
-  getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(gl as never);
+  surface = { clearRect: vi.fn(), drawImage: vi.fn() };
+  getContext = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockImplementation(((kind: string) => (kind === "webgl" ? gl : surface)) as never);
   vi.stubGlobal("getComputedStyle", (element: Element) => {
     const style = computedStyle(element);
     // The line probe: twice the line's thickness.
@@ -145,10 +153,41 @@ test("a chart laid out again (resized) draws its new geometry, never the arrays 
   Object.defineProperty(plot, "clientWidth", { value: 240, configurable: true });
   act(() => observers.forEach((observer) => observer([], {} as ResizeObserver)));
   const xs = gl.bufferData.mock.calls.flatMap((call) =>
-    [...(call[1] as Float32Array)].filter((_, index) => index % 3 === 0),
+    [...(call[1] as Float32Array)].filter((_, index) => index % 4 === 0),
   );
   expect(xs.length).toBeGreaterThan(0);
   expect(Math.max(...xs)).toBeLessThanOrEqual(240);
+});
+
+test("any number of charts share one WebGL context, each copying its drawing to its own canvas", () => {
+  const { container, unmount } = render(
+    <>
+      {Array.from({ length: 20 }, (_, index) => (
+        <BarChart key={index} label="Sales" labels={labels} series={series} renderer="web-gl" />
+      ))}
+    </>,
+  );
+  expect(getContext.mock.calls.filter((call: unknown[]) => call[0] === "webgl")).toHaveLength(1);
+  expect(container.querySelectorAll("canvas")).toHaveLength(20);
+  expect(surface.drawImage).toHaveBeenCalledTimes(20);
+  // The drawing is in the bottom left of the shared canvas: copied out at the chart's size, after clearing the last.
+  const [source, sourceX, sourceY, width, height, x, y, targetWidth, targetHeight] = surface.drawImage.mock.calls[0]!;
+  expect(source).toBeInstanceOf(HTMLCanvasElement);
+  expect([sourceX, sourceY, width, height, x, y, targetWidth, targetHeight]).toEqual([
+    0,
+    (source as HTMLCanvasElement).height - 256,
+    480,
+    256,
+    0,
+    0,
+    480,
+    256,
+  ]);
+  expect(surface.clearRect).toHaveBeenCalledWith(0, 0, 480, 256);
+  // Each chart going lets its buffers go.
+  const deleted = gl.deleteBuffer.mock.calls.length;
+  unmount();
+  expect(gl.deleteBuffer.mock.calls.length).toBeGreaterThan(deleted);
 });
 
 test("past the threshold of marks, automatically WebGL; up to it, SVG", () => {
@@ -175,7 +214,9 @@ test("where there is no WebGL, or its shaders don't compile, SVG draws instead",
   expect(container.querySelector("canvas")).toBeNull();
   expect(container.querySelectorAll("[data-chart-item]")).toHaveLength(6);
   cleanup();
-  getContext.mockReturnValue(fakeWebGlContext({ compiles: false }) as never);
+  releaseSharedWebGl();
+  const failing = fakeWebGlContext({ compiles: false });
+  getContext.mockImplementation(((kind: string) => (kind === "webgl" ? failing : surface)) as never);
   const { container: failed } = render(<BarChart label="Sales" labels={labels} series={series} renderer="web-gl" />);
   expect(failed.querySelectorAll("[data-chart-item]")).toHaveLength(6);
 });
@@ -214,7 +255,8 @@ test("a gradient color paints its marks with its gradient, across the drawing as
     computedStyle(element, { gradient: "linear-gradient(90deg, rgb(255 0 0), rgb(0 0 255), currentcolor)" }),
   );
   // Where there is no canvas to read a color by, that stop is clear.
-  getContext.mockImplementation((kind: string) => (kind === "webgl" ? gl : null) as never);
+  getContext.mockImplementation(((kind: string, options?: { willReadFrequently?: boolean }) =>
+    kind === "webgl" ? gl : options?.willReadFrequently ? null : surface) as never);
   render(<PieChart label="Spending" data={[{ label: "Rent", value: 5, color: "rainbow" }]} renderer="web-gl" />);
   expect(gl.uniform1i).toHaveBeenCalledWith({ name: "stops" }, 3);
   expect([...(gl.uniform4fv.mock.calls[0]![1] as Float32Array).slice(8, 12)]).toEqual([0, 0, 0, 0]);
@@ -225,22 +267,21 @@ test("a line is stroked twice the line's thickness; quiet points are drawn only 
   const { container } = render(
     <LineChart label="Visits" labels={labels} series={[series[0]!]} points={false} area renderer="web-gl" />,
   );
-  // An area, a line, no point.
-  const batches = gl.drawArrays.mock.calls.length;
-  expect(batches).toBe(2);
+  // An area, a line (its segments, then its round joins as points), no point.
+  expect(gl.drawArrays.mock.calls.map(([mode]) => mode)).toEqual([gl.TRIANGLES, gl.TRIANGLES, gl.POINTS]);
   gl.drawArrays.mockClear();
   pointTo(container, { x: 0, y: 0 });
-  expect(gl.drawArrays.mock.calls.length).toBe(3);
+  expect(gl.drawArrays.mock.calls.map(([mode]) => mode)).toEqual([gl.TRIANGLES, gl.TRIANGLES, gl.POINTS, gl.POINTS]);
 });
 
 test("following right-to-left text, the graphics card mirrors the drawing as the style sheet mirrors SVG", () => {
   vi.stubGlobal("getComputedStyle", (element: Element) => computedStyle(element, { direction: "rtl" }));
   render(<BarChart label="Sales" labels={labels} series={series} renderer="web-gl" />);
-  expect(gl.uniform1f).toHaveBeenLastCalledWith({ name: "mirrored" }, 1);
+  expect(gl.uniform1f.mock.calls.filter((call) => call[0].name === "mirrored").at(-1)![1]).toBe(1);
   cleanup();
   gl.uniform1f.mockClear();
   render(<BarChart label="Sales" labels={labels} series={series} renderer="web-gl" direction="right-to-left" />);
-  expect(gl.uniform1f).toHaveBeenLastCalledWith({ name: "mirrored" }, 0);
+  expect(gl.uniform1f.mock.calls.filter((call) => call[0].name === "mirrored").at(-1)![1]).toBe(0);
 });
 
 test("a color the browser resolves to nothing draws transparent; a screen without a pixel ratio counts one", () => {

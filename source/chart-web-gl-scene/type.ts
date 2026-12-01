@@ -23,6 +23,8 @@ export interface ChartWebGlSceneOptions {
   width: number;
   height: number;
   mirrored: boolean;
+  /** The largest point the graphics card draws, in pixels (64 by default): a larger circle is made of triangles. */
+  largestPoint?: number;
   /** The mark the pointer or the keyboard is on, drawn again over everything in its own paint. */
   overlay?: { index: number; paint: ChartMarkPaint };
   /** Where each batch's array is kept, by its paint and its marks, to hand the same array again. */

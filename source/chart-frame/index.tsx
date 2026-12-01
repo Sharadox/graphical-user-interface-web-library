@@ -20,6 +20,7 @@ import {
 import type { BoxVariant, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
 import { ChartAxis } from "@sharadox/graphical-user-interface-web-library/chart-axis";
+import { fillChartTable } from "@sharadox/graphical-user-interface-web-library/chart-data-table";
 import { directionAt } from "@sharadox/graphical-user-interface-web-library/chart-direction";
 import type { ChartFocus, ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
 import type {
@@ -47,6 +48,9 @@ import {
 import { focusedByPointer } from "@sharadox/graphical-user-interface-web-library/focus-source";
 import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
 import styles from "./index.module.scss";
+
+/** The most rows a chart's table is filled with at once; a larger one waits until the page is idle. */
+const IMMEDIATE_ROWS = 200;
 
 /** The drawing's size before it is measured (and wherever it can't be): a medium chart's. */
 const FALLBACK = { width: 480, height: 256, fontSize: 14, rightToLeft: false };
@@ -143,7 +147,7 @@ const statusProperties = (status: ChartMarkStatus) => ({
  * `opaqueTransparency: false`).
  *
  * @example
- * <ChartFrame label="Sales" tips={tips} table={table} flow={(direction) => chartFlow(direction, "left-to-right")} model={(size, flow) => barChartModel({ ...size, ...options, direction: flow.direction })} />
+ * <ChartFrame label="Sales" tip={(item) => tips[item]} table={() => table} flow={(direction) => chartFlow(direction, "left-to-right")} model={(size, flow) => barChartModel({ ...size, ...options, direction: flow.direction })} />
  */
 export function ChartFrame(properties: ChartFrameProperties) {
   const {
@@ -156,7 +160,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
     bubble,
     mark,
     renderer,
-    tips,
+    tip,
     entries,
     table,
     model,
@@ -234,15 +238,11 @@ export function ChartFrame(properties: ChartFrameProperties) {
   };
   const markPart = partProperties(base, mark);
   // A mark's look in a status: the same in every renderer (an area rests transparent on every variant).
+  const statusOf = (each: ChartMark) => markStatus(each, interaction);
   const look = (role: ChartMarkRole, color: string, status: ChartMarkStatus, own: Record<string, unknown> = {}) => ({
     ...markProperties({ ...own, ...statusProperties(status) }, markPart, role === "area" ? undefined : base.variant),
     color,
   });
-  const markLook = (each: ChartMark, index: number) =>
-    look(each.role, each.color, markStatus(each, interaction), {
-      ...(each.item !== undefined && { "data-chart-item": each.item }),
-      ...paint(`mark-${index}`),
-    });
   // The pointer finds its item through a spatial index of the model's items, built once per model.
   const index = useRef<{ model: ChartModel; index: ChartSpatialIndex }>(undefined);
   const point = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -258,10 +258,10 @@ export function ChartFrame(properties: ChartFrameProperties) {
   };
   const reach = (next: number | undefined) => {
     setActive(next);
-    setAnnouncement(next === undefined ? "" : tips[next]!);
+    setAnnouncement(next === undefined ? "" : tip(next));
   };
   const keys = (event: ReactKeyboardEvent<SVGSVGElement>) => {
-    const last = tips.length - 1;
+    const last = chart.items.length - 1;
     const from = active ?? -1;
     if (event.key === "Escape") return reach(undefined);
     const step = chartKeySteps(flow.direction, mirrored)[event.key];
@@ -311,34 +311,17 @@ export function ChartFrame(properties: ChartFrameProperties) {
     </Box>
   );
   const first = legendPosition === "above" || legendPosition === "start";
-  // The numbers, made once per table: thousands of rows never redrawn as the pointer moves.
-  const numbers = useMemo(
-    () => (
-      <table className={styles.table}>
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            {table.head.map((heading, column) => (
-              <th key={column} scope="col">
-                {heading}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map(([heading, ...cells], row) => (
-            <tr key={row}>
-              <th scope="row">{heading}</th>
-              {cells.map((cell, column) => (
-                <td key={column}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    ),
-    [table, label],
-  );
+  // The numbers for screen readers, filled straight in the page: at once for a small table, once the page is idle for
+  // a large one, so thousands of rows never hold up the drawing (and never redrawn as the pointer moves).
+  const tableElement = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => {
+    const fill = () => fillChartTable(tableElement.current!, label, table());
+    if (chart.items.length <= IMMEDIATE_ROWS) return fill();
+    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 1));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(fill);
+    return () => cancel(handle);
+  }, [table, label]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Box
       as="figure"
@@ -399,7 +382,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
             className={classNames(flow.follows && styles.follows)}
           >
             {chart.layout && <ChartAxis layout={chart.layout} />}
-            {drawWith === "svg" && <ChartSvgRenderer model={chart} look={markLook} />}
+            {drawWith === "svg" && <ChartSvgRenderer model={chart} statusOf={statusOf} look={look} paint={paint} />}
           </g>
         </svg>
         {drawWith === "web-gl" && (
@@ -408,7 +391,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
             width={size.width}
             height={size.height}
             mirrored={mirrored}
-            statusOf={(each) => markStatus(each, interaction)}
+            statusOf={statusOf}
             look={(role, color, status) => look(role, color, status)}
             onUnavailable={() => setUnavailable(true)}
           />
@@ -431,7 +414,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
               data-open=""
               className={classNames(styles.bubble, bubble?.className)}
             >
-              {tips[active!]}
+              {tip(active!)}
             </Box>
           </span>
         )}
@@ -440,7 +423,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
       <span aria-live="polite" className={styles.announcement}>
         {announcement}
       </span>
-      {numbers}
+      <table ref={tableElement} className={styles.table} />
     </Box>
   );
 }

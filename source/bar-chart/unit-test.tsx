@@ -4,6 +4,7 @@ import { BarChart } from "@sharadox/graphical-user-interface-web-library/bar-cha
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 import { hover, leave, pointTo } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
+import { items, lookOf } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
 
 afterEach(() => {
   cleanup();
@@ -16,7 +17,7 @@ const series = [
   { label: "Online", values: [30, 20] },
 ];
 
-const bars = (container: HTMLElement) => [...container.querySelectorAll("[data-chart-item]")];
+const bars = (container: HTMLElement) => items(container);
 const number = (element: Element, name: string) => Number(element.getAttribute(name));
 
 /** Draws right to left. */
@@ -32,18 +33,20 @@ test("on its fill, the first series is the text on it (never the fill's own colo
   );
   expect(
     bars(container)
-      .map((bar) => bar.getAttribute("data-color"))
+      .map((bar) => lookOf(bar).getAttribute("data-color"))
       .slice(0, 2),
   ).toEqual(["inherit", "green"]);
-  expect(bars(container).every((bar) => bar.getAttribute("data-variant") === "filled")).toBe(true);
+  expect(bars(container).every((bar) => lookOf(bar).getAttribute("data-variant") === "filled")).toBe(true);
 });
 
 test("off a fill, bars rest transparent in their pressed tint; only the one hovered or reached fills", () => {
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} variant="transparent" />);
-  expect(new Set(bars(container).map((bar) => bar.getAttribute("data-variant")))).toEqual(new Set(["transparent"]));
-  expect(new Set(bars(container).map((bar) => bar.getAttribute("data-state")))).toEqual(new Set(["active"]));
+  expect(new Set(bars(container).map((bar) => lookOf(bar).getAttribute("data-variant")))).toEqual(
+    new Set(["transparent"]),
+  );
+  expect(new Set(bars(container).map((bar) => lookOf(bar).getAttribute("data-state")))).toEqual(new Set(["active"]));
   hover(container, bars(container)[2]!);
-  expect(bars(container).map((bar) => bar.getAttribute("data-variant"))).toEqual([
+  expect(bars(container).map((bar) => lookOf(bar).getAttribute("data-variant"))).toEqual([
     "transparent",
     "transparent",
     "filled",
@@ -53,7 +56,7 @@ test("off a fill, bars rest transparent in their pressed tint; only the one hove
   ]);
 });
 
-const variants = (elements: Element[]) => elements.map((element) => element.getAttribute("data-variant"));
+const variants = (elements: Element[]) => elements.map((element) => lookOf(element).getAttribute("data-variant"));
 const swatches = (container: HTMLElement) => [...container.querySelectorAll('[data-legend] [aria-hidden="true"]')];
 const entries = (container: HTMLElement) => [...container.querySelector("[data-legend]")!.children];
 
@@ -61,13 +64,13 @@ test("filled, hovering a bar turns every other transparent to focus it; leaving 
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} variant="filled" />);
   hover(container, bars(container)[2]!);
   expect(variants(bars(container))).toEqual(["transparent", "transparent", "filled", ...Array(3).fill("transparent")]);
-  expect(bars(container)[2]!.getAttribute("data-state")).toBe("hover");
+  expect(lookOf(bars(container)[2]!).getAttribute("data-state")).toBe("hover");
   // Its series' swatch stays filled, the others' turn transparent.
   expect(variants(swatches(container))).toEqual(["filled", "transparent"]);
   leave(container);
   expect(new Set(variants(bars(container)))).toEqual(new Set(["filled"]));
   expect(variants(swatches(container))).toEqual(["filled", "filled"]);
-  expect(bars(container).some((bar) => bar.hasAttribute("data-chart-focus"))).toBe(false);
+  expect(bars(container).some((bar) => lookOf(bar).hasAttribute("data-chart-focus"))).toBe(false);
 });
 
 test("the keyboard focuses a bar as the pointer does", () => {
@@ -130,7 +133,14 @@ test("a bar per category and series, standing up, each series in its color, its 
   expect(all).toHaveLength(6);
   expect(all.map((bar) => bar.tagName.toLowerCase())).toEqual(Array(6).fill("rect"));
   // Category by category, series by series.
-  expect(all.map((bar) => bar.getAttribute("data-color"))).toEqual(["index", "blue", "index", "blue", "index", "blue"]);
+  expect(all.map((bar) => lookOf(bar).getAttribute("data-color"))).toEqual([
+    "index",
+    "blue",
+    "index",
+    "blue",
+    "index",
+    "blue",
+  ]);
   const [january, januaryOnline, february] = all;
   // Grouped: side by side, the first series first.
   expect(number(january!, "x")).toBeLessThan(number(januaryOnline!, "x"));
@@ -267,6 +277,19 @@ test("a direction per breakpoint follows the viewport's width", () => {
   expect(bars(container)[0]!.getAttribute("data-grow")).toBe("up");
 });
 
+test("the bars grow in from their baseline, all together: up across, from the left down or up", () => {
+  const { container, rerender } = render(<BarChart label="Sales" labels={labels} series={series} />);
+  const marks = () => container.querySelector<SVGElement>("[data-marks]")!;
+  const baseline = Number(container.querySelector("[data-baseline]")!.getAttribute("y1"));
+  expect(marks().classList).toContain("grow");
+  expect(marks().style.getPropertyValue("--chart-grow-origin")).toBe(`0px ${baseline}px`);
+  expect(marks().style.getPropertyValue("--grow-scale")).toBe("1 0");
+  rerender(<BarChart label="Sales" labels={labels} series={series} direction="top-to-bottom" />);
+  const across = Number(container.querySelector("[data-baseline]")!.getAttribute("x1"));
+  expect(marks().style.getPropertyValue("--chart-grow-origin")).toBe(`${across}px 0px`);
+  expect(marks().style.getPropertyValue("--grow-scale")).toBe("0 1");
+});
+
 test("every corner of a bar follows the corner style, its radius never past half its smaller side: never an oval", () => {
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} />);
   const bar = bars(container)[0] as SVGElement;
@@ -328,7 +351,8 @@ test("the frame and each bar build on Box", () => {
   );
   buildsOnBox(
     (base) => <BarChart label="Sales" labels={labels} series={series} mark={base} />,
-    (container) => container.querySelector("[data-chart-item]")!,
+    // Marks drawn alike share their group, which carries their look.
+    (container) => container.querySelector("[data-chart-item]")!.closest("[data-chart-group]")!,
     // A bar is a rect: it holds nothing, and its color is its series'.
     { without: ["prefix", "suffix", "icon", "color", "glow", "as"] },
   );
@@ -336,8 +360,13 @@ test("the frame and each bar build on Box", () => {
 
 test("its style: bars drawn like boxes with the corner style, growing in only where motion is welcome", () => {
   const sheet = compiledStyle("chart-svg-renderer");
-  expect(sheet).toMatch(/\.bar \{[^}]*fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
-  expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)[^@]*\.bar\[data-grow=up\]/);
+  expect(sheet).toMatch(/\.group \{[^}]*fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
+  // One animation for every bar, never one per bar (thousands would hold the page): the whole set grows from the
+  // baseline, each bar with it.
+  const moving = sheet.slice(sheet.indexOf("@media (prefers-reduced-motion: no-preference)"));
+  expect(moving).toMatch(/\.grow \{[^}]*transform-origin: var\(--chart-grow-origin\)[^}]*animation: grow/);
+  expect(moving).not.toMatch(/\.bar[ [{]/);
+  expect(moving).not.toMatch(/\.point[ ,{]/);
 });
 
 test("no categories, no bars: just the axes", () => {

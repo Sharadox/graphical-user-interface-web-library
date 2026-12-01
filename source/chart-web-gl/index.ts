@@ -1,23 +1,36 @@
 import type {
-  ChartWebGlPaint,
+  ChartWebGlBatch,
   ChartWebGlScene,
+  ChartWebGlTarget,
 } from "@sharadox/graphical-user-interface-web-library/chart-web-gl/type";
 
 /** The most colors a gradient drawn by the graphics card holds (the first ones, past it). */
 export const MAXIMUM_GRADIENT_STOPS = 8;
 
-/** Places each vertex (pixels, mirrored if asked) in the drawing, and hands its place on to color it. */
+/**
+ * Places each vertex (pixels, mirrored if asked) in the drawing, sizes a point (its diameter in device pixels, a pixel
+ * more for its soft edge), and hands its place on to color it.
+ */
 const VERTEX_SHADER = `
-attribute vec3 position;
+attribute vec4 position;
 uniform vec2 size;
 uniform float mirrored;
+uniform float ratio;
 varying vec2 pixel;
+varying float diameter;
+varying float scale;
 void main() {
+  scale = ratio;
   pixel = vec2(mirrored > 0.5 ? size.x - position.x : position.x, position.y);
+  diameter = position.w * ratio;
+  gl_PointSize = diameter + 1.0;
   gl_Position = vec4(pixel.x / size.x * 2.0 - 1.0, 1.0 - pixel.y / size.y * 2.0, position.z, 1.0);
 }`;
 
-/** Paints a flat color, or a gradient along its line; premultiplied, as the page composes it. */
+/**
+ * Paints a flat color, or a gradient along its line; a point round, with a soft edge and its outline; premultiplied,
+ * as the page composes it.
+ */
 const FRAGMENT_SHADER = `
 precision mediump float;
 uniform vec4 color;
@@ -26,7 +39,12 @@ uniform vec4 stopColors[${MAXIMUM_GRADIENT_STOPS}];
 uniform float stopOffsets[${MAXIMUM_GRADIENT_STOPS}];
 uniform vec2 gradientStart;
 uniform vec2 gradientEnd;
+uniform int points;
+uniform vec4 strokeColor;
+uniform float strokeWidth;
 varying vec2 pixel;
+varying float diameter;
+varying float scale;
 void main() {
   vec4 paint = color;
   if (stops > 1) {
@@ -40,14 +58,23 @@ void main() {
       if (along >= from) paint = mix(stopColors[index - 1], stopColors[index], clamp((along - from) / max(to - from, 0.00001), 0.0, 1.0));
     }
   }
-  gl_FragColor = vec4(paint.rgb * paint.a, paint.a);
+  float coverage = 1.0;
+  if (points == 1) {
+    float away = length(gl_PointCoord - 0.5) * (diameter + 1.0);
+    float radius = diameter / 2.0;
+    coverage = clamp(radius - away + 0.5, 0.0, 1.0);
+    if (coverage <= 0.0) discard;
+    float inner = radius - strokeWidth * scale;
+    if (strokeWidth > 0.0) paint = mix(paint, strokeColor, clamp(away - inner + 0.5, 0.0, 1.0));
+  }
+  gl_FragColor = vec4(paint.rgb * paint.a, paint.a) * coverage;
 }`;
 
 /** A context's program, its buffer and where its inputs are. */
 interface Program {
   program: WebGLProgram;
-  /** Each array's buffer on the card, uploaded once. */
-  buffers: Map<Float32Array, WebGLBuffer>;
+  /** Each chart's arrays' buffers on the card, each uploaded once. */
+  buffers: Map<object, Map<Float32Array, WebGLBuffer>>;
   position: number;
   uniform: (name: string) => WebGLUniformLocation | null;
 }
@@ -88,7 +115,13 @@ function makeProgram(gl: WebGLRenderingContext): Program | null {
 }
 
 /** Sets a batch's paint: its flat color, or its gradient's line and colors. */
-function setPaint(gl: WebGLRenderingContext, { uniform }: Program, { color, gradient }: ChartWebGlPaint) {
+function setPaint(gl: WebGLRenderingContext, { uniform }: Program, { mode, paint, stroke }: ChartWebGlBatch) {
+  const { color, gradient } = paint;
+  gl.uniform1i(uniform("points"), mode === "points" ? 1 : 0);
+  if (stroke) {
+    gl.uniform4f(uniform("strokeColor"), ...stroke.color);
+    gl.uniform1f(uniform("strokeWidth"), stroke.width);
+  } else gl.uniform1f(uniform("strokeWidth"), 0);
   gl.uniform4f(uniform("color"), ...color);
   const stops = gradient?.stops.slice(0, MAXIMUM_GRADIENT_STOPS) ?? [];
   gl.uniform1i(uniform("stops"), stops.length);
@@ -106,19 +139,23 @@ function setPaint(gl: WebGLRenderingContext, { uniform }: Program, { color, grad
 }
 
 /**
- * Draws a chart's scene with the graphics card: the whole drawing cleared, then each batch's triangles in its paint,
- * blended over what is under them; each mark's vertices carry its depth, so a mark is over the ones before it and
- * never blends with itself where its own triangles overlap (a line's round joins). Its program is made once per
- * context, and each array uploaded once (the buffers of arrays no longer drawn deleted). False, drawing nothing, where the card can't compile or link it (then draw in SVG instead).
+ * Draws a chart's scene with the graphics card into the bottom left of its drawing buffer, `pixelWidth` by
+ * `pixelHeight` device pixels (one context can serve many charts, each copying its drawing out): the area cleared,
+ * then each batch in its paint, blended over what is under it, as triangles or as round points (their outline in the
+ * same draw); each mark's vertices carry its depth, so a mark is over the ones before it and never blends with
+ * itself. Its program is made once per context; each chart (`owner`) keeps its own buffers, each array uploaded once,
+ * the buffers of its arrays no longer drawn deleted (`releaseWebGl` deletes them all). False, drawing nothing, where
+ * the card can't compile or link it (then draw in SVG instead).
  *
  * @example
- * drawWebGl(canvas.getContext("webgl")!, chartWebGlScene({ marks, paintOf, width, height, mirrored, lineWidth }));
+ * drawWebGl(gl, chartWebGlScene({ marks, paintOf, width, height, mirrored, lineWidth }), { owner, pixelWidth, pixelHeight });
  */
-export function drawWebGl(gl: WebGLRenderingContext, scene: ChartWebGlScene): boolean {
+export function drawWebGl(gl: WebGLRenderingContext, scene: ChartWebGlScene, target: ChartWebGlTarget): boolean {
   if (!programs.has(gl)) programs.set(gl, makeProgram(gl));
   const program = programs.get(gl);
   if (!program) return false;
-  gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+  const { owner, pixelWidth, pixelHeight } = target;
+  gl.viewport(0, 0, pixelWidth, pixelHeight);
   gl.clearColor(0, 0, 0, 0);
   gl.clearDepth(1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -129,26 +166,42 @@ export function drawWebGl(gl: WebGLRenderingContext, scene: ChartWebGlScene): bo
   gl.useProgram(program.program);
   gl.uniform2f(program.uniform("size"), scene.width, scene.height);
   gl.uniform1f(program.uniform("mirrored"), scene.mirrored ? 1 : 0);
+  gl.uniform1f(program.uniform("ratio"), pixelWidth / scene.width);
   gl.enableVertexAttribArray(program.position);
+  if (!program.buffers.has(owner)) program.buffers.set(owner, new Map());
+  const buffers = program.buffers.get(owner)!;
   const drawn = new Set<Float32Array>();
   for (const batch of scene.batches) {
     drawn.add(batch.vertices);
-    let buffer = program.buffers.get(batch.vertices);
+    let buffer = buffers.get(batch.vertices);
     if (buffer) gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     else {
       buffer = gl.createBuffer()!;
-      program.buffers.set(batch.vertices, buffer);
+      buffers.set(batch.vertices, buffer);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferData(gl.ARRAY_BUFFER, batch.vertices, gl.STATIC_DRAW);
     }
-    gl.vertexAttribPointer(program.position, 3, gl.FLOAT, false, 0, 0);
-    setPaint(gl, program, batch.paint);
-    gl.drawArrays(gl.TRIANGLES, 0, batch.vertices.length / 3);
+    gl.vertexAttribPointer(program.position, 4, gl.FLOAT, false, 0, 0);
+    setPaint(gl, program, batch);
+    gl.drawArrays(batch.mode === "points" ? gl.POINTS : gl.TRIANGLES, 0, batch.vertices.length / 4);
   }
-  for (const [vertices, buffer] of program.buffers)
+  for (const [vertices, buffer] of buffers)
     if (!drawn.has(vertices)) {
       gl.deleteBuffer(buffer);
-      program.buffers.delete(vertices);
+      buffers.delete(vertices);
     }
   return true;
+}
+
+/**
+ * Deletes every buffer a chart (`owner`) holds on a context, once it no longer draws (it unmounted).
+ *
+ * @example
+ * releaseWebGl(gl, canvas);
+ */
+export function releaseWebGl(gl: WebGLRenderingContext, owner: object) {
+  const buffers = programs.get(gl)?.buffers.get(owner);
+  if (!buffers) return;
+  for (const buffer of buffers.values()) gl.deleteBuffer(buffer);
+  programs.get(gl)!.buffers.delete(owner);
 }

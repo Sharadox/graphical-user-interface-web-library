@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { formatShare, formatValue } from "@sharadox/graphical-user-interface-web-library/value-format";
 
 test("a share of a range reads as a percent by default; elsewhere a plain number", () => {
@@ -22,4 +22,16 @@ test("a currency, any unit, or a format of your own wins over the percent", () =
 test("a share alone reads as a percent", () => {
   expect(formatShare(0.25)).toBe("25%");
   expect(formatShare(0.255, { locale: "pt-PT", fractionDigits: 1 })).toBe("25,5%");
+});
+
+test("each format is made once and kept: thousands of values never build thousands of formatters", () => {
+  const made = vi.spyOn(Intl, "NumberFormat");
+  for (let value = 0; value < 50; value++) {
+    formatValue(value, { locale: "de", currency: "JPY" });
+    formatValue(value, { locale: "de", unit: "meter" });
+    formatValue(value, { locale: "de" });
+    formatShare(value / 50, { locale: "de" });
+  }
+  expect(made.mock.calls.length).toBeLessThanOrEqual(4);
+  made.mockRestore();
 });

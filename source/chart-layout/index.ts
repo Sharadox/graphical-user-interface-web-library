@@ -16,7 +16,7 @@ const FILLED = 0.7;
 
 /**
  * Lays out a chart's axes, independent of any drawing: round ticks from below the lowest value to above the highest
- * (0 always among them), room for the values' and the categories' words, the plot, the category bands in the way the
+ * (0 always among them), room for the values' and the categories' words (the categories' thinned evenly where they don't all fit, never overlapping, the first and the last always shown), the plot, the category bands in the way the
  * categories run, the grid, the baseline and every word's place.
  *
  * Categories running across (`left-to-right`, `right-to-left`): the values upward, their words at the side the
@@ -58,6 +58,16 @@ export function chartLayout(options: ChartLayoutOptions): ChartLayout {
     const { start: from, size } = slot(category, 0, 1);
     return from + size / 2;
   };
+  // The categories' words, thinned evenly so none overlap: each takes its widest word's width across (its line's
+  // height down or up) and a gap, the first and the last always kept.
+  const room = (across ? widest(categories) : fontSize) + GAP;
+  const every = Math.max(1, Math.ceil(room / Math.max(band, Number.EPSILON)));
+  const last = categories.length - 1;
+  const steps = every === 1 ? last : Math.floor(last / every);
+  const shown =
+    steps < 1
+      ? categories.slice(0, Math.min(1, categories.length)).map((_, index) => index)
+      : Array.from({ length: steps + 1 }, (_, step) => Math.round((step * last) / steps));
   const line = (at: number): ChartSegment =>
     across ? { x1: left, y1: at, x2: right, y2: at } : { x1: at, y1: top, x2: at, y2: lowest };
   const labels: ChartLabel[] = !axes
@@ -82,8 +92,9 @@ export function chartLayout(options: ChartLayoutOptions): ChartLayout {
                 kind: "value",
               },
         ),
-        ...categories.map((category, index): ChartLabel =>
-          across
+        ...shown.map((index): ChartLabel => {
+          const category = categories[index]!;
+          return across
             ? {
                 x: middle(index),
                 y: lowest + GAP,
@@ -92,8 +103,8 @@ export function chartLayout(options: ChartLayoutOptions): ChartLayout {
                 baseline: "hanging",
                 kind: "category",
               }
-            : { x: left - GAP, y: middle(index), text: category, anchor: "end", baseline: "middle", kind: "category" },
-        ),
+            : { x: left - GAP, y: middle(index), text: category, anchor: "end", baseline: "middle", kind: "category" };
+        }),
       ];
   return {
     direction,

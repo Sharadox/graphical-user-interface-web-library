@@ -28,6 +28,33 @@ test("screen readers hear each mark the keyboard reaches, in either renderer; th
   expect(compiledStyle("chart-frame")).toMatch(/\.announcement \{[^}]*clip-path: inset\(50%\)/);
 });
 
+test("thousands of values: no words made but the axes' while drawing; the table is built once the page is idle", async () => {
+  const format = vi.fn((value: number) => `${value} points`);
+  const labels = Array.from({ length: 1000 }, (_, index) => String(index));
+  const { container } = render(
+    <BarChart
+      label="Many"
+      labels={labels}
+      series={[{ label: "S", values: labels.map(Number) }]}
+      format={format}
+      renderer="svg"
+    />,
+  );
+  expect(format.mock.calls.length).toBeLessThan(50);
+  expect(container.querySelectorAll("table tbody tr")).toHaveLength(0);
+  await vi.waitFor(() => expect(container.querySelectorAll("table tbody tr")).toHaveLength(1000));
+  const table = container.querySelector("table")!;
+  expect(table.querySelector("caption")!.textContent).toBe("Many");
+  expect([...table.querySelectorAll("tbody tr")][999]!.textContent).toBe("999999 points");
+  expect(table.querySelector("th")!.getAttribute("scope")).toBe("col");
+  expect(table.querySelector("tbody th")!.getAttribute("scope")).toBe("row");
+  // Only the item reached makes its words.
+  const before = format.mock.calls.length;
+  fireEvent.keyDown(screen.getByRole("img"), { key: "End" });
+  expect(screen.getByRole("tooltip").textContent).toBe("999: 999 points");
+  expect(format.mock.calls.length - before).toBeLessThan(5);
+});
+
 test("the model is laid out once per size and direction, never again as the pointer or the keyboard moves", () => {
   const model = vi.fn((size: ChartSize, flow: ChartFlow) =>
     barChartModel({
@@ -44,7 +71,13 @@ test("the model is laid out once per size and direction, never again as the poin
   );
   const flow = (direction: ChartDirection | undefined) => chartFlow(direction, "left-to-right");
   render(
-    <ChartFrame label="Sales" tips={["Jan: 10", "Feb: 40"]} table={{ head: [], rows: [] }} model={model} flow={flow} />,
+    <ChartFrame
+      label="Sales"
+      tip={(item) => ["Jan: 10", "Feb: 40"][item]!}
+      table={() => ({ head: [], rows: [] })}
+      model={model}
+      flow={flow}
+    />,
   );
   const calls = model.mock.calls.length;
   const drawing = screen.getByRole("img");
@@ -61,7 +94,7 @@ test("the pointer finds what is drawn under it whatever size the drawing is show
   const drawing = screen.getByRole("img");
   // Shown at half its size, 10 pixels in from the page's left.
   drawing.getBoundingClientRect = () => ({ left: 10, top: 0, width: 240, height: 128 }) as DOMRect;
-  const february = container.querySelectorAll("[data-chart-item]")[1]!;
+  const february = container.querySelector("[data-chart-item='1']")!;
   const x = Number(february.getAttribute("x")) + Number(february.getAttribute("width")) / 2;
   const y = Number(february.getAttribute("y")) + 1;
   fireEvent.pointerMove(drawing, { clientX: 10 + x / 2, clientY: y / 2 });

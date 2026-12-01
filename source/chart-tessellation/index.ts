@@ -176,6 +176,20 @@ export function strokeTriangles(points: readonly ChartPoint[], thickness: number
     });
     return strip([...outer, outer[0]!], [...inner, inner[0]!]);
   }
+  const triangles = segmentTriangles(points, thickness);
+  for (const point of points) triangles.push(...fan(point, arc(point, half, 0, 2 * Math.PI), false));
+  return triangles;
+}
+
+/**
+ * The triangles of a line's segments alone, `thickness` across and centered on them, without their joins and ends (the
+ * graphics card draws those as round points; `strokeTriangles` makes them of triangles too).
+ *
+ * @example
+ * segmentTriangles([{ x: 0, y: 0 }, { x: 100, y: 0 }], 4); // a 100 by 4 band
+ */
+export function segmentTriangles(points: readonly ChartPoint[], thickness: number): number[] {
+  const half = thickness / 2;
   const triangles: number[] = [];
   for (let index = 0; index + 1 < points.length; index++) {
     const [a, b] = [points[index]!, points[index + 1]!];
@@ -194,6 +208,5 @@ export function strokeTriangles(points: readonly ChartPoint[], thickness: number
       ),
     );
   }
-  for (const point of points) triangles.push(...fan(point, arc(point, half, 0, 2 * Math.PI), false));
   return triangles;
 }

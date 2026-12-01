@@ -6,7 +6,8 @@ import type { ChartColor } from "@sharadox/graphical-user-interface-web-library/
 import type { ChartMark, ChartMarkRole } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
 import type { ChartMarkStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
 import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
-import { drawWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl";
+import { drawWebGl, releaseWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl";
+import { sharedWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-context";
 import type { ChartWebGlGradient } from "@sharadox/graphical-user-interface-web-library/chart-web-gl/type";
 import { chartWebGlScene } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene";
 import type {
@@ -84,7 +85,7 @@ export function ChartWebGlRenderer({
 }: ChartWebGlRendererProperties) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const probes = useRef<HTMLDivElement>(null);
-  const context = useRef<WebGLRenderingContext | null | undefined>(undefined);
+  const surface = useRef<CanvasRenderingContext2D | null | undefined>(undefined);
   // Each mark's triangles, made once per model.
   const triangles = useRef(new WeakMap<ChartMark, ChartMarkTriangles>());
   // Each batch's array, handed again while the same (the card keeps it).
@@ -94,17 +95,13 @@ export function ChartWebGlRenderer({
   const kinds = [...new Map(model.marks.map((mark) => [`${mark.role} ${mark.color}`, mark])).values()];
   useLayoutEffect(() => {
     const element = canvas.current!;
-    context.current ??= element.getContext("webgl", {
-      alpha: true,
-      antialias: true,
-      depth: true,
-      premultipliedAlpha: true,
-    }) as WebGLRenderingContext | null;
-    const gl = context.current;
-    if (!gl) return onUnavailable();
     const ratio = window.devicePixelRatio || 1;
-    // Sized only when it changes: setting a canvas's size, even the same, reallocates it.
     const [pixelWidth, pixelHeight] = [Math.round(width * ratio), Math.round(height * ratio)];
+    // Every chart draws with the page's one shared context, then copies its drawing to its own canvas.
+    surface.current ??= element.getContext("2d");
+    const shared = surface.current ? sharedWebGl(pixelWidth, pixelHeight) : undefined;
+    if (!shared) return onUnavailable();
+    // Sized only when it changes: setting a canvas's size, even the same, reallocates it.
     if (element.width !== pixelWidth) element.width = pixelWidth;
     if (element.height !== pixelHeight) element.height = pixelHeight;
     const paints = readPaints(probes.current!, width, height);
@@ -136,8 +133,29 @@ export function ChartWebGlRenderer({
       mirrored,
       cache: triangles.current,
     });
-    if (!drawWebGl(gl, scene)) onUnavailable();
+    if (!drawWebGl(shared.gl, scene, { owner: element, pixelWidth, pixelHeight })) return onUnavailable();
+    const target = surface.current!;
+    target.clearRect(0, 0, pixelWidth, pixelHeight);
+    target.drawImage(
+      shared.canvas,
+      0,
+      shared.canvas.height - pixelHeight,
+      pixelWidth,
+      pixelHeight,
+      0,
+      0,
+      pixelWidth,
+      pixelHeight,
+    );
   });
+  // Gone, it lets its buffers on the shared context go.
+  useEffect(() => {
+    const element = canvas.current!;
+    return () => {
+      const shared = sharedWebGl(0, 0);
+      if (shared) releaseWebGl(shared.gl, element);
+    };
+  }, []);
   useEffect(() => {
     const redraw = () => setVersion((version) => version + 1);
     const observer = new MutationObserver((records) => {
