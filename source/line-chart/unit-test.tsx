@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { LineChart } from "@sharadox/graphical-user-interface-web-library/line-chart";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { hover, leave, pointTo } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
 
 afterEach(() => {
   cleanup();
@@ -38,7 +39,7 @@ test("a gradient color paints its line (and its points) with its gradient", () =
   expect(plain!.style.getPropertyValue("--chart-mark-paint")).toBe("");
   // Its points read the box's own paint first, else the color's.
   expect(points(container)[0]!.getAttribute("style")).toMatch(/--chart-mark-paint: url\(#[\w-]+\)/);
-  expect(compiledStyle("line-chart")).toMatch(
+  expect(compiledStyle("chart-svg-renderer")).toMatch(
     /\.line \{[^}]*stroke: var\(--chart-mark-paint, var\(--box-background\)\)/,
   );
 });
@@ -53,8 +54,8 @@ test("on its fill, the first series is the text on it (never the fill's own colo
       color="green"
     />,
   );
-  const groups = [...container.querySelectorAll("[data-series]")];
-  expect(groups.map((group) => group.getAttribute("data-color"))).toEqual(["inherit", "blue"]);
+  const lines = [...container.querySelectorAll("[data-line]")];
+  expect(lines.map((line) => line.getAttribute("data-color"))).toEqual(["inherit", "blue"]);
 });
 
 test("on a filled chart too, areas stay their tint and a grid shows where the values reach", () => {
@@ -63,21 +64,22 @@ test("on a filled chart too, areas stay their tint and a grid shows where the va
   expect(container.querySelectorAll("[data-grid] line").length).toBeGreaterThan(1);
 });
 
-test("the mark part reaches the areas too, and wins", () => {
+test("the mark part reaches the areas and the lines too, and wins", () => {
   const { container } = render(
     <LineChart label="Traffic" labels={labels} series={series} area mark={{ colorStyle: "black", state: "enabled" }} />,
   );
-  const area = container.querySelector("[data-area]")!;
-  expect(area.getAttribute("data-style-color")).toBe("black");
-  expect(area.getAttribute("data-state")).toBe("enabled");
+  for (const mark of [container.querySelector("[data-area]")!, container.querySelector("[data-line]")!]) {
+    expect(mark.getAttribute("data-style-color")).toBe("black");
+    expect(mark.getAttribute("data-state")).toBe("enabled");
+  }
 });
 
 test("a line per series through a point on each value, each series in its color", () => {
   const { container } = render(<LineChart label="Traffic" labels={labels} series={series} />);
   expect(screen.getByRole("img", { name: "Traffic" })).toBeTruthy();
-  const groups = [...container.querySelectorAll("[data-series]")];
-  expect(groups.map((group) => group.getAttribute("data-color"))).toEqual(["index", "success"]);
-  const line = groups[0]!.querySelector("[data-line]")!;
+  const lines = [...container.querySelectorAll("[data-line]")];
+  expect(lines.map((line) => line.getAttribute("data-color"))).toEqual(["index", "success"]);
+  const line = lines[0]!;
   expect(line.getAttribute("pathLength")).toBe("1");
   expect(line.getAttribute("d")!.match(/[ML]/g)).toEqual(["M", "L", "L"]);
   // Series by series, category by category.
@@ -99,7 +101,7 @@ test("a line per series through a point on each value, each series in its color"
   // Points are marks: off a fill, transparent in their pressed tint at rest.
   expect(monday!.getAttribute("data-variant")).toBe("transparent");
   expect(monday!.getAttribute("data-state")).toBe("active");
-  fireEvent.pointerEnter(monday!);
+  hover(container, monday!);
   expect(monday!.getAttribute("data-state")).toBe("hover");
   expect(container.querySelector("[data-area]")).toBeNull();
 });
@@ -113,13 +115,13 @@ test("an area under each line on request; points only while hovered without them
   expect(area.getAttribute("data-variant")).toBe("transparent");
   expect(area.getAttribute("data-state")).toBe("active");
   expect(area.getAttribute("data-color")).toBe("index");
-  expect(area.getAttribute("data-chart-paint")).toBe("area-0");
+  expect(area.hasAttribute("data-chart-paint")).toBe(true);
   expect(points(container)[0]!.getAttribute("data-quiet")).toBe("");
 });
 
 test("tips name the category and the series; the table holds every value; a legend for several series", () => {
   const { container } = render(<LineChart label="Traffic" labels={labels} series={series} currency="EUR" />);
-  fireEvent.pointerEnter(points(container)[4]!);
+  hover(container, points(container)[4]!);
   expect(screen.getByRole("tooltip").textContent).toBe("Tue · Orders: €8.00");
   // Floating over the page: opaque transparency (its see-through alphas mirrored), on by default.
   expect(screen.getByRole("tooltip").getAttribute("data-opaque-transparency")).toBe("");
@@ -136,10 +138,33 @@ test("a single category sits in the middle", () => {
   expect(points(container)).toHaveLength(1);
 });
 
+test("the pointer finds the nearest point, anywhere over the drawing; leaving hides its tip", () => {
+  const { container } = render(<LineChart label="Traffic" labels={labels} series={series} />);
+  const tuesday = points(container)[1]!;
+  pointTo(container, { x: number(tuesday, "cx") + 20, y: number(tuesday, "cy") + 15 });
+  expect(screen.getByRole("tooltip").textContent).toBe("Tue · Visits: 40");
+  // A point is a mark only while the pointer is near it: the others follow.
+  expect(tuesday.getAttribute("data-state")).toBe("hover");
+  leave(container);
+  expect(screen.queryByRole("tooltip")).toBeNull();
+});
+
+test("down, the categories run from the top and the values from the left", () => {
+  const { container } = render(
+    <LineChart label="Traffic" labels={labels} series={series} area direction="top-to-bottom" />,
+  );
+  const [monday, tuesday] = points(container);
+  expect(number(monday!, "cy")).toBeLessThan(number(tuesday!, "cy"));
+  expect(number(tuesday!, "cx")).toBeGreaterThan(number(monday!, "cx"));
+  expect(container.querySelector("[data-flow]")!.hasAttribute("data-follows")).toBe(true);
+});
+
 test("the frame and each point build on Box", () => {
   buildsOnBox(
     (base) => <LineChart label="Traffic" labels={labels} series={series} {...(base as object)} />,
     (container) => container.querySelector("[data-chart]")!,
+    // Its direction is the chart's own: the way its categories run.
+    { without: ["direction"] },
   );
   buildsOnBox(
     (base) => <LineChart label="Traffic" labels={labels} series={series} mark={base} />,
@@ -150,7 +175,7 @@ test("the frame and each point build on Box", () => {
 });
 
 test("its style: lines in their color, areas in its tint, drawn in only where motion is welcome", () => {
-  const sheet = compiledStyle("line-chart");
+  const sheet = compiledStyle("chart-svg-renderer");
   expect(sheet).toMatch(/stroke: var\(--chart-mark-paint, var\(--box-background\)\)/);
   expect(sheet).toMatch(/\.line \{[^}]*transition:[^}]*stroke/);
   expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
@@ -172,18 +197,19 @@ const look = (container: HTMLElement) => ({
 });
 const three = (variant: string) => Array(3).fill(variant);
 
-test("off a fill, hovering a point focuses its series: its points, its area and its swatch fill; lines stay", () => {
+test("off a fill, lines rest pale like every mark; hovering a point fills its series: points, line, area, swatch", () => {
   const { container } = render(<LineChart label="Traffic" labels={labels} series={series} area />);
   expect(look(container)).toEqual({
     points: three("transparent").concat(three("transparent")),
-    lines: ["filled", "filled"],
+    lines: ["transparent", "transparent"],
     areas: ["transparent", "transparent"],
     swatches: ["transparent", "transparent"],
   });
-  fireEvent.pointerEnter(points(container)[1]!);
+  expect(container.querySelector("[data-line]")!.getAttribute("data-state")).toBe("active");
+  hover(container, points(container)[1]!);
   expect(look(container)).toEqual({
     points: three("filled").concat(three("transparent")),
-    lines: ["filled", "filled"],
+    lines: ["filled", "transparent"],
     areas: ["filled", "transparent"],
     swatches: ["filled", "transparent"],
   });
@@ -199,7 +225,7 @@ test("filled, hovering a point turns every other series transparent: its points,
     areas: ["transparent", "transparent"],
     swatches: ["filled", "filled"],
   });
-  fireEvent.pointerEnter(points(container)[4]!);
+  hover(container, points(container)[4]!);
   expect(look(container)).toEqual({
     points: three("transparent").concat(three("filled")),
     lines: ["transparent", "filled"],
@@ -217,14 +243,14 @@ test("hovering a legend entry focuses its series", () => {
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
-test("a chart filled only at some widths dims the other lines only there", () => {
+test("a chart filled only at some widths: its lines rest filled only there, and the focused one fills everywhere", () => {
   const { container } = render(
     <LineChart label="Traffic" labels={labels} series={series} variant={{ base: "outlined", 960: "filled" }} />,
   );
-  fireEvent.pointerEnter(points(container)[4]!);
+  expect(container.querySelector("[data-line]")!.getAttribute("data-variant")).toBe("transparent");
+  expect(container.querySelector("[data-line]")!.getAttribute("data-variant-960")).toBe("filled");
+  hover(container, points(container)[4]!);
   const [other, focused] = [...container.querySelectorAll("[data-line]")];
-  expect(other!.getAttribute("data-variant")).toBe("filled");
-  expect(other!.getAttribute("data-variant-960")).toBe("transparent");
+  expect(other!.getAttribute("data-variant")).toBe("transparent");
   expect(focused!.getAttribute("data-variant")).toBe("filled");
-  expect(focused!.hasAttribute("data-variant-960")).toBe(false);
 });

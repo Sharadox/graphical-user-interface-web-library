@@ -89,3 +89,23 @@
 .table {
   @include visually-hidden.visually-hidden;
 }
+
+// Following the text's direction, a drawing laid out left to right is mirrored whole where the text runs right to
+// left, by its style sheet, so it is right from the first paint (the server's too); each of its words turned back
+// where it is, never read mirrored.
+.plot:dir(rtl) .follows {
+  transform: scale(-1, 1);
+  transform-origin: center;
+  transform-box: view-box;
+}
+
+.plot:dir(rtl) .follows text {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(-1, 1);
+}
+
+// What screen readers hear as the keyboard reaches each mark: heard, not seen.
+.announcement {
+  @include visually-hidden.visually-hidden;
+}

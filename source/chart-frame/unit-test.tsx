@@ -1,6 +1,64 @@
-import { expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { BarChart } from "@sharadox/graphical-user-interface-web-library/bar-chart";
 import { markProperties, markVariant } from "@sharadox/graphical-user-interface-web-library/chart-frame";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+
+afterEach(cleanup);
+
+test("screen readers hear each mark the keyboard reaches, in either renderer; the pointer alone says nothing", () => {
+  const { container } = render(
+    <BarChart label="Sales" labels={["Jan", "Feb"]} series={[{ label: "Shop", values: [10, 40] }]} />,
+  );
+  const announcement = () => container.querySelector("[aria-live]")!;
+  expect(announcement().getAttribute("aria-live")).toBe("polite");
+  expect(announcement().textContent).toBe("");
+  const drawing = screen.getByRole("img");
+  fireEvent.keyDown(document.body, { key: "Tab" });
+  act(() => drawing.focus());
+  expect(announcement().textContent).toBe("Jan: 10");
+  fireEvent.keyDown(drawing, { key: "ArrowRight" });
+  expect(announcement().textContent).toBe("Feb: 40");
+  fireEvent.keyDown(drawing, { key: "Escape" });
+  expect(announcement().textContent).toBe("");
+  expect(compiledStyle("chart-frame")).toMatch(/\.announcement \{[^}]*clip-path: inset\(50%\)/);
+});
+
+test("the pointer finds what is drawn under it whatever size the drawing is shown at", () => {
+  const { container } = render(
+    <BarChart label="Sales" labels={["Jan", "Feb"]} series={[{ label: "Shop", values: [10, 40] }]} />,
+  );
+  const drawing = screen.getByRole("img");
+  // Shown at half its size, 10 pixels in from the page's left.
+  drawing.getBoundingClientRect = () => ({ left: 10, top: 0, width: 240, height: 128 }) as DOMRect;
+  const february = container.querySelectorAll("[data-chart-item]")[1]!;
+  const x = Number(february.getAttribute("x")) + Number(february.getAttribute("width")) / 2;
+  const y = Number(february.getAttribute("y")) + 1;
+  fireEvent.pointerMove(drawing, { clientX: 10 + x / 2, clientY: y / 2 });
+  expect(screen.getByRole("tooltip").textContent).toBe("Feb: 40");
+});
+
+test("a gradient followed right to left runs as CSS draws it: the drawing is mirrored, so its gradient too", () => {
+  vi.stubGlobal(
+    "getComputedStyle",
+    (element: Element) =>
+      ({
+        direction: "rtl",
+        fontSize: "14px",
+        getPropertyValue: (name: string) =>
+          element.getAttribute("data-color") === "rainbow" && name === "--current-color-gradient"
+            ? "linear-gradient(90deg, red, blue)"
+            : "",
+      }) as unknown as CSSStyleDeclaration,
+  );
+  const { container } = render(
+    <BarChart label="Sales" labels={["Jan"]} series={[{ label: "Shop", values: [10], color: "rainbow" }]} />,
+  );
+  // 90° mirrored is 270°: from the right edge, drawn mirrored, it runs from the left as CSS paints it.
+  const gradient = container.querySelector("linearGradient")!;
+  expect([gradient.getAttribute("x1"), gradient.getAttribute("x2")]).toEqual(["480", "0"]);
+  vi.unstubAllGlobals();
+});
 
 test("a mark rests transparent in its color's pressed tint, and fills only while it is interacted with", () => {
   const rest = markProperties({ "data-chart-item": 0, state: "index" }, {}, "outlined");

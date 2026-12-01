@@ -6,6 +6,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import {
@@ -17,9 +18,27 @@ import {
 } from "@sharadox/graphical-user-interface-web-library/box";
 import type { BoxVariant, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import { ChartAxis } from "@sharadox/graphical-user-interface-web-library/chart-axis";
+import { directionAt } from "@sharadox/graphical-user-interface-web-library/chart-direction";
 import type { ChartFocus, ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import type {
+  ChartMark,
+  ChartMarkRole,
+  ChartModel,
+} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { groupStatus, markStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction";
+import type {
+  ChartInteraction,
+  ChartMarkStatus,
+} from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
+import { chartKeySteps } from "@sharadox/graphical-user-interface-web-library/chart-keyboard";
 import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
 import type { ChartGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint/type";
+import { chartRenderer } from "@sharadox/graphical-user-interface-web-library/chart-renderer";
+import { chartSpatialIndex } from "@sharadox/graphical-user-interface-web-library/chart-spatial-index";
+import type { ChartSpatialIndex } from "@sharadox/graphical-user-interface-web-library/chart-spatial-index/type";
+import { ChartSvgRenderer } from "@sharadox/graphical-user-interface-web-library/chart-svg-renderer";
+import { ChartWebGlRenderer } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-renderer";
 import {
   floatingBackgroundColor,
   floatingVariant,
@@ -52,14 +71,15 @@ export function markVariant(variant: unknown, focus?: ChartFocus): Responsive<Bo
 
 /**
  * A mark's properties (a slice, a bar, a point, a line, an area, a legend's swatch) on a chart of `variant`, from
- * its item (`canvas.item`) or its series' focus (`canvas.focus`): its look (`markVariant`: on a filled chart filled,
+ * its own (its status: `state: "hover"` while the pointer or the keyboard is on it, `data-chart-focus` while it or its
+ * series is focused or another is; see `markStatus`): its look (`markVariant`: on a filled chart filled,
  * turning transparent while another is focused; on any other transparent, filling while it is focused) pressed
  * (`active`), so a transparent mark shows its color's pressed tint; the one under the pointer or the keyboard (its
  * item's state `hover`) hovered. Then the mark part's (its look, its state), which win, its item's place and hover
  * joining the part's handlers.
  *
  * @example
- * <Box as="rect" {...markProperties(canvas.item(index), partProperties(base, mark), base.variant)} color={colors[index]} />
+ * <Box as="rect" {...markProperties({ state: "hover" }, partProperties(base, mark), base.variant)} color="blue" />
  */
 export function markProperties(item: Record<string, unknown>, part: PartProperties, variant: unknown): PartProperties {
   const { state, ...own } = item;
@@ -92,22 +112,37 @@ function readPaints(drawing: SVGSVGElement): Record<string, ChartGradient> {
   return paints;
 }
 
+/** A mark's own properties in a status: hovered (its state), focused (`data-chart-focus`) or at rest. */
+const statusProperties = (status: ChartMarkStatus) => ({
+  ...(status === "hover" && { state: "hover" }),
+  ...(status !== "rest" && { "data-chart-focus": (status === "other" ? "other" : "self") satisfies ChartFocus }),
+});
+
 /**
- * The frame every chart draws in: a figure (an outlined index medium box, padded 16) holding the drawing (an SVG of
- * role `img`, named by the chart's label and described by its description, as wide as the frame and as tall as its
- * height, eight times the size's by default, measured so the chart draws in real pixels), its legend, a tip showing
- * the value of the mark the pointer is on or the keyboard reached (the arrows go from one mark to the next, Home and
- * End to the first and the last, Escape hides it), and the numbers as a table only screen readers read. The mark
- * hovered or reached is focused (`canvas.item`), and so is its series (`canvas.focus`, by `groups`); hovering a legend
- * entry focuses its series too. Each legend swatch is a mark of its series (`markProperties`).
+ * The frame every chart draws in, the engine joining its layers: the chart's model (`model`: its layout and every
+ * mark's geometry, independent of any drawing) drawn by a renderer (SVG by default, WebGL past
+ * `CHART_WEB_GL_THRESHOLD` marks or with `renderer="web-gl"`), one interaction for both (the pointer finds its item
+ * through a spatial index: the box or slice holding it, else the nearest point; the keyboard goes through the items in
+ * their reading order; the tip; the hover and focus rules of `markProperties`), and one accessibility for both (the
+ * drawing an image named by the label and described by the description, each item's words heard as the keyboard
+ * reaches it, the numbers as a table only screen readers read). The legend and the tip are HTML.
+ *
+ * A figure (an outlined index medium box, padded 16) holds the drawing (an SVG as wide as the frame and as tall as its
+ * height, eight times the size's by default, measured so the chart draws in real pixels), its legend, a tip showing the
+ * value of the item the pointer is on or the keyboard reached (the arrows go from one to the next in the way the chart
+ * runs, Home and End to the first and the last, Escape hides it), and its table. The item hovered or reached is
+ * focused, and so is its series where its marks focus together (a line chart's); hovering a legend entry focuses its
+ * series too. Each legend swatch is a mark of its series (`markProperties`). Its `direction` (one, or one per
+ * breakpoint) is resolved by `flow`; following the text's direction, the drawing is mirrored by its style sheet where
+ * the text runs right to left, never its words.
  *
  * It builds on Box: every base property goes to the figure and wins over its defaults. Its parts, each with every base
- * property after the figure's color, color style, corner, line, size and glass: `legendBox`, `legendItem` and
+ * property after the figure's color, color style, corner, line, size and glass: `mark`, `legendBox`, `legendItem` and
  * `bubble` (the tip, floating with opaque transparency: its see-through alphas mirrored, unless it says
  * `opaqueTransparency: false`).
  *
  * @example
- * <ChartFrame label="Sales" tips={tips} table={table} draw={({ width, height, item }) => ({ content, anchors })} />
+ * <ChartFrame label="Sales" tips={tips} table={table} flow={(direction) => chartFlow(direction, "left-to-right")} model={(size, flow) => barChartModel({ ...size, ...options, direction: flow.direction })} />
  */
 export function ChartFrame(properties: ChartFrameProperties) {
   const {
@@ -118,11 +153,14 @@ export function ChartFrame(properties: ChartFrameProperties) {
     legendBox,
     legendItem,
     bubble,
+    mark,
+    renderer,
     tips,
     entries,
-    groups,
     table,
-    draw,
+    model,
+    flow: flowOf,
+    direction,
     ...base
   } = properties;
   const plot = useRef<HTMLDivElement>(null);
@@ -130,6 +168,8 @@ export function ChartFrame(properties: ChartFrameProperties) {
   const [size, setSize] = useState(FALLBACK);
   const [active, setActive] = useState<number | undefined>(undefined);
   const [hoveredEntry, setHoveredEntry] = useState<number | undefined>(undefined);
+  const [announcement, setAnnouncement] = useState("");
+  const [unavailable, setUnavailable] = useState(false);
   const id = useId();
   useLayoutEffect(() => {
     const element = plot.current!;
@@ -152,6 +192,23 @@ export function ChartFrame(properties: ChartFrameProperties) {
     measure();
     return () => observer.disconnect();
   }, []);
+  // A direction per breakpoint follows the viewport's width, once measured.
+  const [viewport, setViewport] = useState<number | undefined>(undefined);
+  const responsive = typeof direction === "object";
+  useLayoutEffect(() => {
+    if (!responsive) return;
+    const measure = () => setViewport(window.innerWidth);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [responsive]);
+  const flow = flowOf(directionAt(direction, viewport));
+  const chart = model(size, flow);
+  const drawWith = unavailable ? "svg" : chartRenderer(renderer, chart.marks.length);
+  // Following right-to-left text, the drawing is mirrored by its style sheet: the pointer, the tip and the keyboard
+  // turn with it.
+  const mirrored = flow.follows && size.rightToLeft;
+  const turn = (x: number) => (mirrored ? size.width - x : x);
   // Gradient colors: SVG can't paint with a CSS gradient, so each one drawn is read back from the browser after every
   // drawing (its variant, color or state may have changed it) and drawn again as an SVG gradient.
   const drawingElement = useRef<SVGSVGElement>(null);
@@ -159,53 +216,61 @@ export function ChartFrame(properties: ChartFrameProperties) {
   useLayoutEffect(() => {
     const next = readPaints(drawingElement.current!);
     setPaints((previous) => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next));
-  }, [properties, size, active, hoveredEntry]);
+  }, [properties, size, active, hoveredEntry, drawWith]);
   const open = active !== undefined;
   const paintId = (name: string) => `${id.replace(/[^\w-]/g, "")}-paint-${name}`;
-  const paint = (name: string, property: `--${string}`) => ({
+  const paint = (name: string) => ({
     "data-chart-paint": name,
-    ...(paints[name] && { style: { [property]: `url(#${paintId(name)})` } as CSSProperties }),
+    ...(paints[name] && { style: { "--chart-mark-paint": `url(#${paintId(name)})` } as CSSProperties }),
   });
   useTopLayer(bubbleElement, open, { placement: { horizontal: "center", vertical: "start" } });
-  // What is focused: the item under the pointer or the keyboard, and the series of the legend entry hovered.
-  const groupOf = (index: number) => groups?.[index] ?? index;
-  const focusedGroup = hoveredEntry ?? (open ? groupOf(active) : undefined);
-  const focusing = open || hoveredEntry !== undefined;
-  const focusOf = (self: boolean) =>
-    focusing ? { "data-chart-focus": (self ? "self" : "other") satisfies ChartFocus } : {};
-  const focus = (group: number) => focusOf(group === focusedGroup);
-  const drawing = draw({
-    ...size,
-    focus,
-    item: (index) => ({
-      "data-chart-item": index,
-      ...paint(`item-${index}`, "--chart-mark-paint"),
-      ...focusOf(index === active || groupOf(index) === hoveredEntry),
-      state: active === index ? "hover" : "index",
-      onPointerEnter: () => setActive(index),
-      onPointerLeave: () => setActive(undefined),
-    }),
-    paint,
+  // What is focused: the item under the pointer or the keyboard (and its series), and the legend entry hovered.
+  const interaction: ChartInteraction = {
+    active,
+    activeGroup: open ? chart.items[active]?.group : undefined,
+    entry: hoveredEntry,
+  };
+  const markPart = partProperties(base, mark);
+  // A mark's look in a status: the same in every renderer (an area rests transparent on every variant).
+  const look = (role: ChartMarkRole, color: string, status: ChartMarkStatus, own: Record<string, unknown> = {}) => ({
+    ...markProperties({ ...own, ...statusProperties(status) }, markPart, role === "area" ? undefined : base.variant),
+    color,
   });
+  const markLook = (each: ChartMark, index: number) =>
+    look(each.role, each.color, markStatus(each, interaction), {
+      ...(each.item !== undefined && { "data-chart-item": each.item }),
+      ...paint(`mark-${index}`),
+    });
+  // The pointer finds its item through a spatial index of the model's items, built once per model.
+  const index = useRef<{ model: ChartModel; index: ChartSpatialIndex }>(undefined);
+  const point = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (index.current?.model !== chart)
+      index.current = { model: chart, index: chartSpatialIndex(chart.items, size.width, size.height) };
+    const box = event.currentTarget.getBoundingClientRect();
+    const scale = box.width > 0 ? size.width / box.width : 1;
+    const found = index.current.index.find({
+      x: turn((event.clientX - box.left) * scale),
+      y: (event.clientY - box.top) * scale,
+    });
+    setActive(found);
+  };
+  const reach = (next: number | undefined) => {
+    setActive(next);
+    setAnnouncement(next === undefined ? "" : tips[next]!);
+  };
   const keys = (event: ReactKeyboardEvent<SVGSVGElement>) => {
     const last = tips.length - 1;
-    const turned = size.rightToLeft;
     const from = active ?? -1;
-    const moves: Record<string, number> = {
-      ArrowRight: turned ? from - 1 : from + 1,
-      ArrowLeft: turned ? from + 1 : from - 1,
-      ArrowDown: from + 1,
-      ArrowUp: from - 1,
-      Home: 0,
-      End: last,
-    };
-    if (event.key === "Escape") return setActive(undefined);
-    const next = moves[event.key];
+    if (event.key === "Escape") return reach(undefined);
+    const step = chartKeySteps(flow.direction, mirrored)[event.key];
+    const moves: Record<string, number> = { Home: 0, End: last };
+    const next = step === undefined ? moves[event.key] : from + step;
     if (next === undefined) return;
     event.preventDefault();
-    setActive(Math.min(last, Math.max(0, next)));
+    reach(Math.min(last, Math.max(0, next)));
   };
-  const anchor = open ? drawing.anchors[active] : undefined;
+  const item = open ? chart.items[active] : undefined;
+  const anchor = item && { x: turn(item.anchor.x), y: item.anchor.y };
   const bubbleLook = { variant: floatingVariant(base) ?? "outlined", ...partProperties(base, bubble) };
   // Beside the drawing, the legend is a column in the middle, and goes under it (or over it) once there's no room.
   const beside = legendPosition === "start" || legendPosition === "end";
@@ -220,20 +285,20 @@ export function ChartFrame(properties: ChartFrameProperties) {
       data-legend=""
       className={classNames(styles.legend, legendBox?.className)}
     >
-      {entries.map((entry, index) => (
+      {entries.map((entry, group) => (
         <Box
           as="li"
-          key={index}
+          key={group}
           gap={4}
           {...ownProperties(insidePartProperties(base, legendItem), {
-            onPointerEnter: () => setHoveredEntry(index),
+            onPointerEnter: () => setHoveredEntry(group),
             onPointerLeave: () => setHoveredEntry(undefined),
           })}
           className={classNames(styles.entry, legendItem?.className)}
         >
           <Box
             as="span"
-            {...markProperties(focus(index), {}, base.variant)}
+            {...markProperties(statusProperties(groupStatus(group, interaction)), {}, base.variant)}
             color={entry.color}
             aria-hidden="true"
             className={styles.swatch}
@@ -274,8 +339,10 @@ export function ChartFrame(properties: ChartFrameProperties) {
           viewBox={`0 0 ${size.width} ${size.height}`}
           className={styles.drawing}
           onKeyDown={keys}
-          onFocus={() => !focusedByPointer() && setActive((current) => current ?? 0)}
-          onBlur={() => setActive(undefined)}
+          onFocus={() => !focusedByPointer() && reach(active ?? 0)}
+          onBlur={() => reach(undefined)}
+          onPointerMove={point}
+          onPointerLeave={() => setActive(undefined)}
           ref={drawingElement}
         >
           <title id={`${id}-title`}>{label}</title>
@@ -287,17 +354,35 @@ export function ChartFrame(properties: ChartFrameProperties) {
                   key={name}
                   id={paintId(name)}
                   gradientUnits="userSpaceOnUse"
-                  {...gradientLine(angle, size.width, size.height)}
+                  {...gradientLine(mirrored ? (360 - angle) % 360 : angle, size.width, size.height)}
                 >
-                  {stops.map(({ color, offset }, index) => (
-                    <stop key={index} offset={String(offset)} stopColor={color} />
+                  {stops.map(({ color, offset }, stop) => (
+                    <stop key={stop} offset={String(offset)} stopColor={color} />
                   ))}
                 </linearGradient>
               ))}
             </defs>
           )}
-          {drawing.content}
+          <g
+            data-flow=""
+            {...(flow.follows && { "data-follows": "" })}
+            className={classNames(flow.follows && styles.follows)}
+          >
+            {chart.layout && <ChartAxis layout={chart.layout} />}
+            {drawWith === "svg" && <ChartSvgRenderer model={chart} look={markLook} />}
+          </g>
         </svg>
+        {drawWith === "web-gl" && (
+          <ChartWebGlRenderer
+            model={chart}
+            width={size.width}
+            height={size.height}
+            mirrored={mirrored}
+            statusOf={(each) => markStatus(each, interaction)}
+            look={(role, color, status) => look(role, color, status)}
+            onUnavailable={() => setUnavailable(true)}
+          />
+        )}
         {anchor && (
           <span className={styles.anchor} style={{ left: anchor.x, top: anchor.y }}>
             <Box
@@ -322,12 +407,15 @@ export function ChartFrame(properties: ChartFrameProperties) {
         )}
       </div>
       {!first && legend}
+      <span aria-live="polite" className={styles.announcement}>
+        {announcement}
+      </span>
       <table className={styles.table}>
         <caption>{label}</caption>
         <thead>
           <tr>
-            {table.head.map((heading, index) => (
-              <th key={index} scope="col">
+            {table.head.map((heading, column) => (
+              <th key={column} scope="col">
                 {heading}
               </th>
             ))}
@@ -337,8 +425,8 @@ export function ChartFrame(properties: ChartFrameProperties) {
           {table.rows.map(([heading, ...cells], row) => (
             <tr key={row}>
               <th scope="row">{heading}</th>
-              {cells.map((cell, index) => (
-                <td key={index}>{cell}</td>
+              {cells.map((cell, column) => (
+                <td key={column}>{cell}</td>
               ))}
             </tr>
           ))}

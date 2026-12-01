@@ -8,7 +8,7 @@ export type BarChartOrientation = "vertical" | "horizontal";
  * A bar chart: a bar per category and series, grouped side by side or stacked. It builds on Box: every base property
  * goes to its figure and wins over its defaults.
  */
-export interface BarChartProperties extends Omit<BaseProperties, "children">, ChartLook, ChartAxesLook {
+export interface BarChartProperties extends Omit<BaseProperties, "children" | "direction">, ChartLook, ChartAxesLook {
   orientation?: BarChartOrientation;
   /** Each category's series one on another (negative values below the baseline) rather than side by side. */
   stacked?: boolean;

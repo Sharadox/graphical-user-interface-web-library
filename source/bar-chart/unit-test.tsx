@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { BarChart } from "@sharadox/graphical-user-interface-web-library/bar-chart";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { hover, leave, pointTo } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
 
 afterEach(() => {
   cleanup();
@@ -41,7 +42,7 @@ test("off a fill, bars rest transparent in their pressed tint; only the one hove
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} variant="transparent" />);
   expect(new Set(bars(container).map((bar) => bar.getAttribute("data-variant")))).toEqual(new Set(["transparent"]));
   expect(new Set(bars(container).map((bar) => bar.getAttribute("data-state")))).toEqual(new Set(["active"]));
-  fireEvent.pointerEnter(bars(container)[2]!);
+  hover(container, bars(container)[2]!);
   expect(bars(container).map((bar) => bar.getAttribute("data-variant"))).toEqual([
     "transparent",
     "transparent",
@@ -58,12 +59,12 @@ const entries = (container: HTMLElement) => [...container.querySelector("[data-l
 
 test("filled, hovering a bar turns every other transparent to focus it; leaving fills them all again", () => {
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} variant="filled" />);
-  fireEvent.pointerEnter(bars(container)[2]!);
+  hover(container, bars(container)[2]!);
   expect(variants(bars(container))).toEqual(["transparent", "transparent", "filled", ...Array(3).fill("transparent")]);
   expect(bars(container)[2]!.getAttribute("data-state")).toBe("hover");
   // Its series' swatch stays filled, the others' turn transparent.
   expect(variants(swatches(container))).toEqual(["filled", "transparent"]);
-  fireEvent.pointerLeave(bars(container)[2]!);
+  leave(container);
   expect(new Set(variants(bars(container)))).toEqual(new Set(["filled"]));
   expect(variants(swatches(container))).toEqual(["filled", "filled"]);
   expect(bars(container).some((bar) => bar.hasAttribute("data-chart-focus"))).toBe(false);
@@ -80,7 +81,7 @@ test("off a fill, swatches rest in their pressed tint; the focused series' fills
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} />);
   expect(variants(swatches(container))).toEqual(["transparent", "transparent"]);
   expect(swatches(container)[0]!.getAttribute("data-state")).toBe("active");
-  fireEvent.pointerEnter(bars(container)[1]!);
+  hover(container, bars(container)[1]!);
   expect(variants(swatches(container))).toEqual(["transparent", "filled"]);
 });
 
@@ -173,7 +174,7 @@ test("negative values reach below the baseline, stacked too", () => {
   expect(number(second!, "y")).toBeCloseTo(number(first!, "y") + number(first!, "height"));
 });
 
-test("horizontal: the bars lie from the side the text starts at, the right right to left", () => {
+test("horizontal: the bars lie from the side the text starts at, down the categories", () => {
   const { container } = render(
     <BarChart label="Sales" labels={labels} series={[series[0]!]} orientation="horizontal" />,
   );
@@ -182,9 +183,10 @@ test("horizontal: the bars lie from the side the text starts at, the right right
   expect(number(january!, "x")).toBe(number(february!, "x"));
   expect(number(february!, "width") / number(january!, "width")).toBeCloseTo(4);
   expect(january!.getAttribute("data-grow")).toBe("right");
+  // Lying from where the text starts: it follows the reading direction.
+  expect(container.querySelector("[data-flow]")!.hasAttribute("data-follows")).toBe(true);
   cleanup();
-  rightToLeft();
-  const { container: turned } = render(
+  const { container: losses } = render(
     <BarChart
       label="Sales"
       labels={["Gain", "Loss"]}
@@ -192,18 +194,87 @@ test("horizontal: the bars lie from the side the text starts at, the right right
       orientation="horizontal"
     />,
   );
-  const [gain, loss] = bars(turned);
-  expect(gain!.getAttribute("data-grow")).toBe("left");
-  expect(loss!.getAttribute("data-grow")).toBe("right");
-  expect(number(gain!, "x") + number(gain!, "width")).toBeCloseTo(number(loss!, "x"));
+  const [gain, loss] = bars(losses);
+  expect(gain!.getAttribute("data-grow")).toBe("right");
+  expect(loss!.getAttribute("data-grow")).toBe("left");
+  expect(number(loss!, "x") + number(loss!, "width")).toBeCloseTo(number(gain!, "x"));
 });
 
-test("right to left, upright bars run from the right", () => {
+test("with no direction, the drawing follows the text's: laid out left to right, mirrored whole by its style sheet", () => {
   rightToLeft();
   const { container } = render(<BarChart label="Sales" labels={labels} series={series} />);
+  const [january, januaryOnline] = bars(container);
+  // The same drawing on the server and in the browser: no flash; the style sheet mirrors it, never its words.
+  expect(number(january!, "x")).toBeLessThan(number(januaryOnline!, "x"));
+  expect(container.querySelector("[data-flow]")!.hasAttribute("data-follows")).toBe(true);
+  const sheet = compiledStyle("chart-frame");
+  expect(sheet).toMatch(/\.plot:dir\(rtl\) \.follows \{[^}]*transform: scale\(-1, 1\)/);
+  expect(sheet).toMatch(
+    /\.plot:dir\(rtl\) \.follows text \{[^}]*transform-box: fill-box;[^}]*transform: scale\(-1, 1\)/,
+  );
+  // The pointer finds the mark drawn where it is: mirrored, January's first bar is at the right.
+  const right = 480 - (number(january!, "x") + number(january!, "width") / 2);
+  pointTo(container, { x: right, y: number(january!, "y") + 1 });
+  expect(screen.getByRole("tooltip").textContent).toBe("Jan · Shop: 10");
+  // Its tip shows above it, where it is drawn.
+  expect(screen.getByRole("tooltip").parentElement!.style.left).toBe(`${right}px`);
+  // The arrow pointing the way the categories run (left) goes on.
+  fireEvent.keyDown(screen.getByRole("img"), { key: "ArrowLeft" });
+  expect(screen.getByRole("tooltip").textContent).toBe("Jan · Online: 30");
+});
+
+test("a direction given is the chart's own, whatever the text's: right to left runs from the right", () => {
+  const { container } = render(<BarChart label="Sales" labels={labels} series={series} direction="right-to-left" />);
   const [january, januaryOnline, february] = bars(container);
   expect(number(january!, "x")).toBeGreaterThan(number(januaryOnline!, "x"));
   expect(number(januaryOnline!, "x")).toBeGreaterThan(number(february!, "x"));
+  expect(container.querySelector("[data-flow]")!.hasAttribute("data-follows")).toBe(false);
+  fireEvent.keyDown(screen.getByRole("img"), { key: "ArrowLeft" });
+  fireEvent.keyDown(screen.getByRole("img"), { key: "ArrowLeft" });
+  expect(screen.getByRole("tooltip").textContent).toBe("Jan · Online: 30");
+});
+
+test("down or up, the categories run that way and the bars lie, whatever the orientation", () => {
+  const { container, rerender } = render(
+    <BarChart label="Sales" labels={labels} series={[series[0]!]} direction="bottom-to-top" />,
+  );
+  const [january, february] = bars(container);
+  expect(number(january!, "y")).toBeGreaterThan(number(february!, "y"));
+  expect(january!.getAttribute("data-grow")).toBe("right");
+  fireEvent.keyDown(screen.getByRole("img"), { key: "ArrowUp" });
+  fireEvent.keyDown(screen.getByRole("img"), { key: "ArrowUp" });
+  expect(screen.getByRole("tooltip").textContent).toBe("Feb: 40");
+  rerender(
+    <BarChart label="Sales" labels={labels} series={[series[0]!]} direction="top-to-bottom" orientation="vertical" />,
+  );
+  const [top, below] = bars(container);
+  expect(number(top!, "y")).toBeLessThan(number(below!, "y"));
+});
+
+test("a direction per breakpoint follows the viewport's width", () => {
+  vi.stubGlobal("innerWidth", 1200);
+  const { container } = render(
+    <BarChart
+      label="Sales"
+      labels={labels}
+      series={[series[0]!]}
+      direction={{ base: "left-to-right", 960: "top-to-bottom" }}
+    />,
+  );
+  expect(bars(container)[0]!.getAttribute("data-grow")).toBe("right");
+  vi.stubGlobal("innerWidth", 500);
+  act(() => window.dispatchEvent(new Event("resize")));
+  expect(bars(container)[0]!.getAttribute("data-grow")).toBe("up");
+});
+
+test("every corner of a bar follows the corner style, its radius never past half its smaller side: never an oval", () => {
+  const { container } = render(<BarChart label="Sales" labels={labels} series={series} />);
+  const bar = bars(container)[0] as SVGElement;
+  const half = Math.min(number(bar, "width"), number(bar, "height")) / 2;
+  expect(Number.parseFloat(bar.style.getPropertyValue("--chart-mark-half"))).toBeCloseTo(half, 1);
+  const sheet = compiledStyle("chart-svg-renderer");
+  expect(sheet).toMatch(/\.bar \{[^}]*rx: min\(var\(--corner-radius\), var\(--chart-mark-half\)\);/);
+  expect(sheet).toMatch(/\.bar \{[^}]*ry: min\(var\(--corner-radius\), var\(--chart-mark-half\)\);/);
 });
 
 test("axes with the categories and round values in the chart's format, and a grid; either can go", () => {
@@ -233,7 +304,7 @@ test("a legend where there is more than one series, unless turned off", () => {
 
 test("tips name the category and the series; the table holds every value", () => {
   const { container, rerender } = render(<BarChart label="Sales" labels={labels} series={series} unit="kilogram" />);
-  fireEvent.pointerEnter(bars(container)[1]!);
+  hover(container, bars(container)[1]!);
   expect(screen.getByRole("tooltip").textContent).toBe("Jan · Online: 30 kg");
   expect([...container.querySelectorAll("tr")].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual(
     [
@@ -244,7 +315,7 @@ test("tips name the category and the series; the table holds every value", () =>
     ],
   );
   rerender(<BarChart label="Sales" labels={labels} series={[series[0]!]} />);
-  fireEvent.pointerEnter(bars(container)[1]!);
+  hover(container, bars(container)[1]!);
   expect(screen.getByRole("tooltip").textContent).toBe("Feb: 40");
 });
 
@@ -252,6 +323,8 @@ test("the frame and each bar build on Box", () => {
   buildsOnBox(
     (base) => <BarChart label="Sales" labels={labels} series={series} {...(base as object)} />,
     (container) => container.querySelector("[data-chart]")!,
+    // Its direction is the chart's own: the way its categories run.
+    { without: ["direction"] },
   );
   buildsOnBox(
     (base) => <BarChart label="Sales" labels={labels} series={series} mark={base} />,
@@ -262,10 +335,9 @@ test("the frame and each bar build on Box", () => {
 });
 
 test("its style: bars drawn like boxes with the corner style, growing in only where motion is welcome", () => {
-  const sheet = compiledStyle("bar-chart");
-  expect(sheet).toMatch(/fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
-  expect(sheet).toMatch(/rx: var\(--corner-radius\)/);
-  expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+  const sheet = compiledStyle("chart-svg-renderer");
+  expect(sheet).toMatch(/\.bar \{[^}]*fill: var\(--chart-mark-paint, var\(--box-background\)\)/);
+  expect(sheet).toMatch(/@media \(prefers-reduced-motion: no-preference\)[^@]*\.bar\[data-grow=up\]/);
 });
 
 test("no categories, no bars: just the axes", () => {
@@ -283,9 +355,9 @@ test("filled, a tip's bubble fills in its own color, ignoring a background color
       bubble={{ variant: "filled", backgroundColor: "background" }}
     />,
   );
-  fireEvent.pointerEnter(bars(container)[1]!);
+  hover(container, bars(container)[1]!);
   expect(screen.getByRole("tooltip").hasAttribute("data-background-color")).toBe(false);
   rerender(<BarChart label="Sales" labels={labels} series={series} bubble={{ backgroundColor: "red" }} />);
-  fireEvent.pointerEnter(bars(container)[0]!);
+  hover(container, bars(container)[0]!);
   expect(screen.getByRole("tooltip").getAttribute("data-background-color")).toBe("red");
 });
