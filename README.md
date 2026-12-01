@@ -900,8 +900,11 @@ uploading.
 **Progress** fills its track (the main box: outlined index medium) with a fill (a part, filled in the track's color; on
 a filled track, in the text on its fill) up to the value's share of `minimum`–`maximum`. It is a `progressbar`, or
 sweeping while `indeterminate` (resting over the whole track, half seen, under reduced motion). `adjustable` makes it a
-slider: a thumb on the fill's end (role `slider`, aria value, minimum, maximum, value text and orientation) that the
-pointer drags (a press anywhere on the track moves it there) and the keyboard moves (arrows by `step`, Page Up and Page
+slider drawn like a `Switch`: the track small by default and left to the pointer (hover, and active while a knob is
+dragged); a knob the switch's (a square of the track's inner height, a line inside its border, in the corner style) at
+the value's share (role `slider`, aria value, minimum, maximum, value text and orientation); the chosen area from the
+start, a line from the knob; the knob and the chosen area filled, state index (hover and pressed looks). The
+pointer drags it (a press anywhere on the track moves it there) and the keyboard moves (arrows by `step`, Page Up and Page
 Down by a tenth, Home and End; right to left, the left arrow raises it), with `value`/`defaultValue`/`onChange` and a
 hidden input named `name`. `showValue` shows the value, a percent of the range by default, or a `currency`, a `unit`
 (any `Intl.NumberFormat` unit) or a `format` of your own, in the `locale`; at the `end` (default horizontal), `start`,
@@ -912,7 +915,7 @@ value shows once, where `showValue` puts it): the label names the progress bar,
 the slider or the range's group (`aria-labelledby`), and `hideLabel` hides the row from sight only. The column around
 everything (`column`), the row (`header`), the label (`labelBox`, the track's look first, like a field's label) and
 the value in it (`headerValueBox`) are parts. **Range** is the same with two
-thumbs, the fill between them, neither passing the other. `prefix`, `suffix` and `icon` go to the `container` part (the
+knobs, the chosen area between them (a line from each), neither passing the other. `prefix`, `suffix` and `icon` go to the `container` part (the
 track holds only its fill); every `aria-*` goes to the progress bar or the sliders.
 
 **Charts** draw their own SVG (no chart dependency) in a figure (outlined index medium, padded 16, every base property),

@@ -5,7 +5,6 @@ import { clamp } from "@sharadox/web-library/math/clamp";
 import {
   Box,
   insidePartProperties,
-  isFilled,
   ownProperties,
   partProperties,
 } from "@sharadox/graphical-user-interface-web-library/box";
@@ -23,8 +22,10 @@ const readsRightToLeft = (element: Element) => getComputedStyle(element).directi
 /**
  * A track filled to one value (a progress bar, a slider) or between two (a range): the shared body of `Progress` and
  * `Range`. The track is the main box (outlined index medium by default); the fill is a part, filled in its color, that
- * reaches each value's share of the range; with `adjustable`, each value has a thumb on the fill (role `slider`) that
- * the pointer drags (a press anywhere on the track moves the nearest one there) and the keyboard moves (arrows,
+ * reaches each value's share of the range; with `adjustable` it is drawn like a `Switch` (the track small and left to
+ * the pointer, active while dragged), each value has a knob, the switch's, at its share (role `slider`), and the fill
+ * (the chosen area, from the start or between two knobs, a line from each; filled like the knobs, left to the
+ * pointer) reaches it; the pointer drags a knob (a press anywhere on the track moves the nearest one there) and the keyboard moves (arrows,
  * Page Up and Page Down, Home and End, by `step`), never past its neighbor. Logical: a horizontal track fills from the
  * end the text starts at, a vertical one from the bottom. The value can show beside it, above, below or inside it.
  * Like a field, its label shows above it (`hideLabel` hides it from sight only), in a row with the value at its end;
@@ -131,10 +132,8 @@ export function Track(properties: TrackProperties) {
   // drawn on the fill (the thumbs, the value over it), the text on the fill.
   const trackLook: PartProperties = { variant: "outlined", ...base };
   const fillLook: PartProperties = { variant: "filled", ...insidePartProperties(trackLook, fill) };
-  // A thumb on the fill takes the text on it; on a fill that is itself the text on a filled track, the track's color.
-  const thumbLook = isFilled(trackLook.variant)
-    ? { color: base.color ?? "index", ...partProperties(base, thumb) }
-    : insidePartProperties(fillLook, thumb);
+  // Each knob is drawn like the chosen area, beside it on the rail: filled, in what the track hands what is inside it.
+  const thumbLook: PartProperties = { variant: "filled", ...insidePartProperties(trackLook, thumb) };
   const places = {
     beside: { look: partProperties(base, valueBox), className: undefined },
     under: { look: insidePartProperties(trackLook, valueBox), className: styles.under },
@@ -156,13 +155,14 @@ export function Track(properties: TrackProperties) {
   const insideValue = showValue && !indeterminate && valuePosition === "inside";
   const first = valuePosition === "start" || valuePosition === "above";
   const inColumn = valuePosition === "above" || valuePosition === "below";
-  const trackState = disabled ? "disabled" : adjustable ? "index" : "enabled";
+  // Adjustable, the track is left to the pointer like a switch's, and pressed while a knob is dragged.
+  const trackState = disabled ? "disabled" : !adjustable ? "enabled" : dragging === undefined ? "index" : "active";
 
   const trackBox = (
     <Box
       variant="outlined"
       color="index"
-      size="medium"
+      size={adjustable ? "small" : "medium"}
       state={trackState}
       {...ownProperties(base, {
         ...(!adjustable && {
@@ -191,51 +191,63 @@ export function Track(properties: TrackProperties) {
           "--track-start": String(start),
           "--track-end": String(end),
           "--track-thumb": adjustable ? "1" : "0",
+          "--track-between": between ? "1" : "0",
         } as CSSProperties,
         className: classNames(styles.track, base.className),
       })}
     >
       <span className={styles.rail} data-rail="">
         {insideValue && valueWords("under")}
-        <Box as="span" {...fillLook} data-fill="" className={classNames(styles.fill, fill?.className)}>
+        <Box
+          as="span"
+          {...(adjustable && { state: disabled ? "disabled" : "index" })}
+          {...fillLook}
+          data-fill=""
+          className={classNames(styles.fill, fill?.className)}
+        >
           {insideValue && valueWords("over")}
-          {adjustable &&
-            current.map((each, index) => (
-              <Box
-                key={index}
-                as="span"
-                variant="filled"
-                state={disabled ? "disabled" : dragging === index ? "active" : "index"}
-                {...thumbLook}
-                role="slider"
-                {...(!disabled && { tabIndex: 0 })}
-                {...(thumbLabels[index] === undefined
-                  ? { "aria-labelledby": labelId }
-                  : { "aria-label": thumbLabels[index] })}
-                aria-valuemin={current[index - 1] ?? minimum}
-                aria-valuemax={current[index + 1] ?? maximum}
-                aria-valuenow={each}
-                aria-valuetext={text(each)}
-                aria-orientation={orientation}
-                {...(disabled && { "aria-disabled": "true" })}
-                {...aria}
-                onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-                  if (disabled) return;
-                  const next = keyboardValue(event.key, each, {
-                    ...range,
-                    orientation,
-                    rightToLeft: readsRightToLeft(event.currentTarget),
-                  });
-                  if (next === undefined) return;
-                  event.preventDefault();
-                  change(index, next);
-                }}
-                data-thumb=""
-                data-thumb-at={index === 0 && current.length > 1 ? "start" : "end"}
-                className={classNames(styles.thumb, thumb?.className)}
-              />
-            ))}
         </Box>
+        {adjustable &&
+          current.map((each, index) => (
+            <Box
+              key={index}
+              as="span"
+              state={disabled ? "disabled" : dragging === index ? "active" : "index"}
+              {...thumbLook}
+              style={
+                {
+                  ...(thumbLook.style as CSSProperties | undefined),
+                  "--thumb-share": String(shareOf(each, minimum, maximum)),
+                } as CSSProperties
+              }
+              role="slider"
+              {...(!disabled && { tabIndex: 0 })}
+              {...(thumbLabels[index] === undefined
+                ? { "aria-labelledby": labelId }
+                : { "aria-label": thumbLabels[index] })}
+              aria-valuemin={current[index - 1] ?? minimum}
+              aria-valuemax={current[index + 1] ?? maximum}
+              aria-valuenow={each}
+              aria-valuetext={text(each)}
+              aria-orientation={orientation}
+              {...(disabled && { "aria-disabled": "true" })}
+              {...aria}
+              onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
+                if (disabled) return;
+                const next = keyboardValue(event.key, each, {
+                  ...range,
+                  orientation,
+                  rightToLeft: readsRightToLeft(event.currentTarget),
+                });
+                if (next === undefined) return;
+                event.preventDefault();
+                change(index, next);
+              }}
+              data-thumb=""
+              data-thumb-at={index === 0 && current.length > 1 ? "start" : "end"}
+              className={classNames(styles.thumb, thumb?.className)}
+            />
+          ))}
       </span>
     </Box>
   );

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Range } from "@sharadox/graphical-user-interface-web-library/range";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
 
@@ -112,4 +113,55 @@ test("its visible label names the group; the value at the end of its row reads l
   expect(label.textContent).toBe("Price");
   expect(screen.getByRole("group", { name: "Price" }).getAttribute("aria-labelledby")).toBe(label.id);
   expect(container.querySelector("[data-header-value]")!.textContent).toBe("€20.00 – €60.00");
+});
+
+test("like a switch: an outlined index small track left to the pointer; the knobs and the chosen area filled", () => {
+  const { container } = render(<Range {...labels} defaultValue={[20, 60]} />);
+  const bar = track(container);
+  expect(bar.getAttribute("data-variant")).toBe("outlined");
+  expect(bar.getAttribute("data-color")).toBe("index");
+  expect(bar.getAttribute("data-size")).toBe("small");
+  expect(bar.getAttribute("data-state")).toBe("index");
+  const fill = container.querySelector("[data-fill]")!;
+  expect(fill.getAttribute("data-variant")).toBe("filled");
+  expect(fill.getAttribute("data-state")).toBe("index");
+  for (const knob of screen.getAllByRole("slider")) {
+    expect(knob.getAttribute("data-variant")).toBe("filled");
+    expect(knob.getAttribute("data-state")).toBe("index");
+    // In the knob's own color, like the chosen area: beside it on the rail, not drawn on it.
+    expect(knob.getAttribute("data-color")).toBe(fill.getAttribute("data-color"));
+    expect(knob.parentElement!.hasAttribute("data-rail")).toBe(true);
+  }
+  const [low, high] = screen.getAllByRole("slider");
+  expect(low!.style.getPropertyValue("--thumb-share")).toBe("0.2");
+  expect(high!.style.getPropertyValue("--thumb-share")).toBe("0.6");
+});
+
+test("pressed: the track is active while a knob is dragged, then left to the pointer again; a state passed stays", () => {
+  const { container } = render(<Range {...labels} defaultValue={[20, 80]} />);
+  placeRail(container);
+  fireEvent.pointerDown(track(container), { clientX: 60, clientY: 10, button: 0, pointerId: 1 });
+  expect(track(container).getAttribute("data-state")).toBe("active");
+  fireEvent.pointerUp(track(container), { pointerId: 1 });
+  expect(track(container).getAttribute("data-state")).toBe("index");
+  cleanup();
+  const { container: set } = render(<Range {...labels} state="hover" />);
+  placeRail(set);
+  fireEvent.pointerDown(track(set), { clientX: 60, clientY: 10, button: 0, pointerId: 1 });
+  expect(track(set).getAttribute("data-state")).toBe("hover");
+  cleanup();
+  const { container: disabled } = render(<Range {...labels} disabled />);
+  expect(track(disabled).getAttribute("data-state")).toBe("disabled");
+  expect(disabled.querySelector("[data-fill]")!.getAttribute("data-state")).toBe("disabled");
+});
+
+test("its knobs' look: the switch's knob, a square of the track's inner height a line inside it, in the corner style", () => {
+  const sheet = compiledStyle("track");
+  // Adjustable, the rail sits a line inside the track's border, the switch's inner gap.
+  expect(sheet).toMatch(/\.track\[data-adjustable\] \.rail \{[^}]*inset: var\(--line-thickness\)/);
+  // A knob as tall as the rail, square, rounded like the switch's knob, placed by its own share.
+  expect(sheet).toMatch(/\.track\[data-adjustable\] \.thumb \{[^}]*border-radius: var\(--corner-radius\)/);
+  expect(sheet).toMatch(/\.track\[data-adjustable\] \.thumb \{[^}]*inset-inline-start: calc\(var\(--thumb-share\)/);
+  // The chosen area keeps a line from each knob.
+  expect(sheet).toMatch(/--fill-to: max\([^;]*var\(--line-thickness\)/);
 });
