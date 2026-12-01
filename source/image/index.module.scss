@@ -1,0 +1,44 @@
+@use "shimmer";
+
+// The frame: its shape from its ratio, as wide as its container unless given a width; the picture (and its shimmer)
+// fill it inside its border, following its corners there. Each value starts from its base (at no weight), which the
+// interface's style sheet replaces with a breakpoint's from its width.
+:where(.image) {
+  --image-ratio: var(--image-ratio-base);
+  --image-fit: var(--image-fit-base);
+  --image-position: var(--image-position-base);
+  // Its corners inside its border, which the picture and the shimmer take.
+  --image-radius: max(0px, calc(var(--corner-radius) - var(--box-border-thickness)));
+  inline-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: var(--image-ratio);
+}
+
+:where(.picture) {
+  object-fit: var(--image-fit);
+  object-position: var(--image-position);
+  border-radius: var(--image-radius);
+}
+
+// Until the picture loads: the skeleton's shimmer over the whole frame, inside its border.
+:where(.shimmer) {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--image-radius);
+  pointer-events: none;
+  @include shimmer.shimmer;
+}
+
+// What shows when it fails: centered in the frame, the size's text.
+:where(.fallback) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: var(--current-font-size);
+}
+
+// A prefix, a suffix or an icon sits over the picture.
+:where(.image > [data-section]) {
+  position: relative;
+  z-index: 1;
+}

@@ -1,0 +1,20 @@
+// An item's place and alignment from its values: each starts from its base (at no weight), which the interface's style
+// sheet replaces with a breakpoint's from its width. Its lines default to its area (a named area's lines), its ends to
+// its span, its span to its area, so an area alone fills it and a span or a line given wins on its side.
+:where(.item) {
+  --grid-item-area: var(--grid-item-area-base);
+  --grid-item-column-span: var(--grid-item-column-span-base);
+  --grid-item-column-start: var(--grid-item-column-start-base);
+  --grid-item-column-end: var(--grid-item-column-end-base);
+  --grid-item-row-span: var(--grid-item-row-span-base);
+  --grid-item-row-start: var(--grid-item-row-start-base);
+  --grid-item-row-end: var(--grid-item-row-end-base);
+  --grid-item-justify-self: var(--grid-item-justify-self-base);
+  --grid-item-align-self: var(--grid-item-align-self-base);
+  grid-column-start: var(--grid-item-column-start);
+  grid-column-end: var(--grid-item-column-end);
+  grid-row-start: var(--grid-item-row-start);
+  grid-row-end: var(--grid-item-row-end);
+  justify-self: var(--grid-item-justify-self);
+  align-self: var(--grid-item-align-self);
+}

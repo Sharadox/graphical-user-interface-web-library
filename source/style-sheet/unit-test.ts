@@ -878,3 +878,11 @@ test("icons take a gradient color's paint like its text: its gradient where the 
   expect(rule(sheet, '[data-variant="filled"]')).toContain("--box-icon-paint:currentcolor");
   expect(sheet).toContain('@property --box-icon-paint{syntax:"*";inherits:false;initial-value:currentcolor}');
 });
+
+test("a piece's free values per breakpoint (a grid's tracks): the breakpoint's value replaces the base from its width", () => {
+  // The base is the piece's own (`--grid-columns: var(--grid-columns-base)` in its style); each breakpoint's wins from
+  // its width, only on the element marked with it.
+  expect(inBreakpoint(640, "[data-grid-columns-640]{--grid-columns:var(--grid-columns-640)}")).toBe(true);
+  expect(inBreakpoint(1280, "[data-image-ratio-1280]{--image-ratio:var(--image-ratio-1280)}")).toBe(true);
+  expect(sheet).not.toContain("[data-grid-columns]{");
+});

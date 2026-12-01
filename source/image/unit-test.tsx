@@ -1,0 +1,155 @@
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import type { ImageProps } from "next/image";
+import { Image } from "@sharadox/graphical-user-interface-web-library/image";
+import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+
+afterEach(cleanup);
+
+const own = (element: Element) => {
+  const style = (element as HTMLElement).style;
+  return Object.fromEntries(
+    Array.from({ length: style.length }, (_, index) => style.item(index)).map((name) => [
+      name,
+      style.getPropertyValue(name),
+    ]),
+  );
+};
+
+test("a picture through next/image in an outlined index frame, 16 / 9, covering it, shimmering until it loads", async () => {
+  const { container } = render(<Image src="/garden.jpg" alt="The Garden" />);
+  const frame = container.firstElementChild!;
+  expect(frame.tagName).toBe("SPAN");
+  expect(frame.hasAttribute("data-image")).toBe(true);
+  expect(frame.getAttribute("data-variant")).toBe("outlined");
+  expect(frame.getAttribute("data-color")).toBe("index");
+  expect(frame.getAttribute("aria-busy")).toBe("true");
+  expect(own(frame)).toEqual(
+    expect.objectContaining({
+      "--image-ratio-base": "16 / 9",
+      "--image-fit-base": "cover",
+      "--image-position-base": "center",
+    }),
+  );
+  const picture = frame.querySelector("img")!;
+  expect(picture.getAttribute("alt")).toBe("The Garden");
+  // next/image's own: optimized, filling the frame, loaded at the screen's width.
+  expect(picture.getAttribute("src")).toContain("/_next/image?url=%2Fgarden.jpg");
+  expect(picture.getAttribute("sizes")).toBe("100vw");
+  expect(picture.style.position).toBe("absolute");
+  const shimmer = frame.querySelector("[data-part='shimmer']")!;
+  expect(shimmer.getAttribute("aria-hidden")).toBe("true");
+  expect(shimmer.getAttribute("data-color")).toBe("inherit");
+  fireEvent.load(picture);
+  await waitFor(() => expect(frame.querySelector("[data-part='shimmer']")).toBeNull());
+  expect(frame.hasAttribute("aria-busy")).toBe(false);
+  expect(frame.hasAttribute("data-loaded")).toBe(true);
+});
+
+test("failing, its fallback (the image icon) in its place, still named; a new picture tries again", () => {
+  const { container, rerender } = render(<Image src="/missing.jpg" alt="The Garden" />);
+  const frame = container.firstElementChild!;
+  fireEvent.error(frame.querySelector("img")!);
+  expect(frame.querySelector("img")).toBeNull();
+  expect(frame.querySelector("[data-part='shimmer']")).toBeNull();
+  expect(frame.getAttribute("role")).toBe("img");
+  expect(frame.getAttribute("aria-label")).toBe("The Garden");
+  expect(frame.hasAttribute("aria-busy")).toBe(false);
+  expect(frame.querySelector("[data-part='fallback'] svg")).not.toBeNull();
+  rerender(<Image src="/missing.jpg" alt="The Garden" fallback={<b>No Picture</b>} />);
+  expect(frame.querySelector("[data-part='fallback']")!.textContent).toBe("No Picture");
+  rerender(<Image src="/other.jpg" alt="The Garden" />);
+  expect(frame.querySelector("img")).not.toBeNull();
+  expect(frame.hasAttribute("role")).toBe(false);
+});
+
+test("decorative: an empty alt, and nothing said when it fails", () => {
+  const { container } = render(<Image src="/pattern.png" decorative />);
+  const frame = container.firstElementChild!;
+  expect(frame.querySelector("img")!.getAttribute("alt")).toBe("");
+  fireEvent.error(frame.querySelector("img")!);
+  expect(frame.getAttribute("aria-hidden")).toBe("true");
+  expect(frame.hasAttribute("role")).toBe(false);
+});
+
+test("its shape, fit and crop per breakpoint; a fixed size gives its ratio and the width it loads at", () => {
+  const { container, rerender } = render(
+    <Image
+      src="/garden.jpg"
+      alt="The Garden"
+      ratio={{ base: 1, 960: "4 / 3" }}
+      fit={{ base: "cover", 640: "contain" }}
+      position="top"
+    />,
+  );
+  const frame = () => container.firstElementChild!;
+  expect(own(frame())).toEqual(
+    expect.objectContaining({
+      "--image-ratio-base": "1",
+      "--image-ratio-960": "4 / 3",
+      "--image-fit-640": "contain",
+      "--image-position-base": "top",
+    }),
+  );
+  expect(frame().hasAttribute("data-image-ratio-960")).toBe(true);
+  rerender(<Image src="/garden.jpg" alt="The Garden" width={320} height={200} style={{ margin: "4px" }} />);
+  expect(own(frame())).toEqual(
+    expect.objectContaining({
+      "--image-ratio-base": "320 / 200",
+      "inline-size": "320px",
+      "block-size": "200px",
+      "margin-top": "4px",
+    }),
+  );
+  expect(frame().querySelector("img")!.getAttribute("sizes")).toBe("320px");
+  rerender(<Image src="/garden.jpg" alt="The Garden" width={320} sizes="50vw" />);
+  expect(own(frame())["--image-ratio-base"]).toBe("16 / 9");
+  expect(frame().querySelector("img")!.getAttribute("sizes")).toBe("50vw");
+});
+
+test("next/image's own settings pass through, and a site's own image component draws it", () => {
+  const drawn = vi.fn((properties: ImageProps) => <img data-own="" alt={properties.alt} />);
+  const { container } = render(
+    <Image src="/garden.jpg" alt="The Garden" picture={{ quality: 90, unoptimized: true }} image={drawn} />,
+  );
+  expect(container.querySelector("[data-own]")).not.toBeNull();
+  expect(drawn.mock.calls[0]![0]).toEqual(
+    expect.objectContaining({ src: "/garden.jpg", alt: "The Garden", fill: true, quality: 90, unoptimized: true }),
+  );
+});
+
+test("its style: the picture inside the border's corners, filling and cropped as told; sections over it", () => {
+  const sheet = compiledStyle("image");
+  expect(sheet).toContain("aspect-ratio: var(--image-ratio)");
+  expect(sheet).toContain("object-fit: var(--image-fit)");
+  expect(sheet).toContain("object-position: var(--image-position)");
+  expect(sheet).toContain("--image-ratio: var(--image-ratio-base)");
+  expect(sheet).toContain("max(0px, calc(var(--corner-radius) - var(--box-border-thickness)))");
+  expect(sheet).toContain("animation: shimmer");
+});
+
+test("it builds on Box: every base property reaches its frame and wins", () => {
+  buildsOnBox(
+    (base) => <Image src="/garden.jpg" alt="The Garden" {...base} />,
+    (container) => container.querySelector("[data-image]")!,
+  );
+});
+
+test("its frame is enabled like every box nothing presses, unless given a state", () => {
+  followsThePointer(
+    (base) => <Image src="/garden.jpg" alt="The Garden" {...base} />,
+    (container) => container.firstElementChild!,
+  );
+});
+
+test("a static import loads and fails as its own picture, whether a module or its default", () => {
+  const garden = { src: "/garden.jpg", width: 640, height: 480 };
+  const { container, rerender } = render(<Image src={garden} alt="The Garden" />);
+  const frame = container.firstElementChild!;
+  fireEvent.error(frame.querySelector("img")!);
+  expect(frame.querySelector("img")).toBeNull();
+  rerender(<Image src={{ default: { src: "/other.jpg", width: 640, height: 480 } }} alt="The Garden" />);
+  expect(frame.querySelector("img")!.getAttribute("src")).toContain("other.jpg");
+});
