@@ -1,4 +1,5 @@
 @use "modal";
+@use "scrolling-box";
 
 // Always in the middle of the screen, whatever a site resets margins and positions to.
 :where(.dialog) {
@@ -51,6 +52,8 @@
 // An index panel's running text is middleground (its title keeps its own color); a filled one's, the text on its fill.
 .panel {
   @include modal.index-text;
+  // Its scrollbars cut by its corners, its line whole over them.
+  @include scrolling-box.own-line;
 }
 
 :where(.title) {

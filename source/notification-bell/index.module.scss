@@ -1,4 +1,5 @@
 @use "top-layer";
+@use "scrolling-box";
 
 // The panel's anchor: the bell and its panel, in the page's flow.
 :where(.bell) {
@@ -19,6 +20,8 @@
   inline-size: min(360px, calc(100vw - 2 * var(--scale-16)));
   max-block-size: min(480px, calc(100dvh - 2 * var(--scale-64)));
   overflow-y: auto;
+  // Its scrollbars cut by its corners, its line whole over them.
+  @include scrolling-box.own-line;
   // Hidden until open, fading in and out the same way.
   opacity: 0;
   visibility: hidden;

@@ -384,6 +384,11 @@ state } })`: the color's pressed tint), and turns filled (the color's fill) when
   thumb); `filled` fills it at rest, `outlined` draws its outline; the state picks its tint (none `index` or
   `enabled`, the hover tint `hover`, the pressed one `active` and `loading`); `disabled` fades everything and never
   turns it. The line and the triangles are in the color's border color (its fill when filled).
+  Every scrollbar inside a rounded box is cut by that box's corners and stays square itself (Sass `@use
+"scrolling-box"`): a box that scrolls inside its own line draws that line as an outline over its scrollbars and clips
+  itself to its shape (`own-line`: dialog and drawer panels, menus, lists, the bell's panel, tables), one with lines
+  only along some edges clips itself (`corners`: the phone menu, a side bar), and one whose content scrolls inside it
+  clips that content (`clipping`: scroll areas, code, a side menu).
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.

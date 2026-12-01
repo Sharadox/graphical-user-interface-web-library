@@ -1,5 +1,6 @@
 @use "bar-surface";
 @use "presence";
+@use "scrolling-box";
 
 // The bar: sticky, glass over the page, one surface for its row and its phone menu (one background, one blur). Plain
 // classes, to beat the box's own values. The browser's popover defaults (fixed, centered, fit to its content,
@@ -152,6 +153,8 @@
   border-start-start-radius: 0;
   border-start-end-radius: 0;
   --presence-translate: 0 calc(-1 * var(--scale-8));
+  // Its scrollbar cut by its corners (any passed), its line as it is.
+  @include scrolling-box.corners;
 
   @include presence.presence;
 }
@@ -211,6 +214,8 @@
       overscroll-behavior: contain;
       border-block-width: 0;
       border-inline-width: 0;
+      // Its scrollbar cut by its corners (any passed), its line as it is.
+      @include scrolling-box.corners;
     }
 
     .bar[data-collapse="#{$width}"][data-edge="side"] + .room {

@@ -1,4 +1,5 @@
 @use "visually-hidden";
+@use "scrolling-box";
 
 // The box around the table: as wide as its container, scrolling across (and down, given a height) when the table is
 // wider (or taller), its corners clipping the table's.
@@ -12,6 +13,11 @@
     var(--box-background) calc(var(--box-on-fill, 0) * 100%),
     var(--background-color)
   );
+}
+
+// Its scrollbars cut by its corners, its line whole over them.
+.whole {
+  @include scrolling-box.own-line;
 }
 
 // Plain classes for the table's own layout, so the box's flex (zero-weight) never applies to it.

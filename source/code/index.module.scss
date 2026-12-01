@@ -1,4 +1,5 @@
 @use "sass:list";
+@use "scrolling-box";
 
 // Code: whether it is filled (its box's own `--box-on-fill`, at every breakpoint), handed down to its tokens, and the
 // line its sections are parted by (its border on outlined, its text on filled, none on the others).
@@ -10,7 +11,7 @@
 // It clips what scrolls inside it (its lines and their scrollbar) at its corners; the scrollbar itself stays square.
 :where(.figure) {
   margin: 0;
-  overflow: clip;
+  @include scrolling-box.clipping;
 }
 
 // Clipped there, the lines' focus ring is the piece's, outside its edge.
