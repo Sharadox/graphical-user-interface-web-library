@@ -280,8 +280,8 @@ test("every scope derives every value of every color from its sources", () => {
       "--red-color-gradient-display:none",
       "--red-text-fill:currentcolor",
       "--red-text-clip:border-box",
-      // The focus ring: a color like any other, cyan by default.
-      "--focus-color-rgb:var(--cyan-color-rgb)",
+      // The focus ring: a color like any other, magenta by default.
+      "--focus-color-rgb:var(--magenta-color-rgb)",
       "--focus-color:rgb(var(--focus-color-rgb) / var(--focus-color-rgb-alpha))",
       // Middleground has no exceptions.
       "--middleground-hover-color-rgb:var(--middleground-color-rgb)",

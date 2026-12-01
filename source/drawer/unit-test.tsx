@@ -164,3 +164,14 @@ test("its dialog carries the class its style sheet styles, so its edge, extent a
   }).css;
   for (const name of dialog.className.split(" ")) expect(sheet).toContain(`.${name}`);
 });
+
+test("its content starts at the top (its block start) by default, flush against its edge, and changes by property", () => {
+  const { container, rerender } = render(draw());
+  const panel = () => container.querySelector("dialog > [data-index-inherits]")!;
+  expect(panel().getAttribute("data-direction")).toBe("top-to-bottom");
+  expect(panel().getAttribute("data-justify")).toBe("start");
+  rerender(draw({ justify: "center" }));
+  expect(panel().getAttribute("data-justify")).toBe("center");
+  rerender(draw({ justify: "end" }));
+  expect(panel().getAttribute("data-justify")).toBe("end");
+});
