@@ -36,7 +36,7 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
  * and a column from 640 by default, any orientation per breakpoint. Give the sections a `scroll-margin-top` clearing the
  * site's bar.
  *
- * It builds on Box: every base property reaches the `nav` and wins over its defaults (transparent on the bar's surface, `BAR_SURFACE`, glassed like it, index, medium, sticky). Its
+ * It builds on Box: every base property reaches the `nav` and wins over its defaults (transparent on the bar's surface, `BAR_SURFACE`, glassed like it, index, 32, sticky). Its
  * parts, `list` (the `ul`) and `item` (each link: transparent, from the start), take the menu's color (on a filled menu,
  * the text on its fill), color style, corner, line, size and glass, then their own.
  *
@@ -140,7 +140,7 @@ export function SideMenu({
       variant="transparent"
       {...BAR_SURFACE}
       color="index"
-      size="medium"
+      size={32}
       direction="top-to-bottom"
       align="stretch"
       {...defined(base)}

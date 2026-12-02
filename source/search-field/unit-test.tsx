@@ -17,7 +17,7 @@ const SUGGESTIONS = [
   { value: "loule", label: "Loulé" },
 ];
 
-test("a search input in a search landmark (a form), a search icon in its main section, outlined index and medium", () => {
+test("a search input in a search landmark (a form), a search icon in its main section, outlined index and 32", () => {
   render(<SearchField label="Search" name="query" placeholder="Search the site" />);
   const input = screen.getByRole("searchbox", { name: "Search" }) as HTMLInputElement;
   expect(input.type).toBe("search");
@@ -29,7 +29,7 @@ test("a search input in a search landmark (a form), a search icon in its main se
   const field = box(input);
   expect(field.getAttribute("data-variant")).toBe("outlined");
   expect(field.getAttribute("data-color")).toBe("index");
-  expect(field.getAttribute("data-size")).toBe("medium");
+  expect(field.getAttribute("data-size")).toBe("32");
   expect(field.getAttribute("data-state")).toBe("index");
   // Its icon only shows what the field is: in the main section, not a section of its own.
   expect(field.querySelector('[data-section="prefix"]')).toBeNull();
@@ -56,7 +56,7 @@ test("typing shows a clear button in the suffix: square, transparent with no bac
   expect(button.getAttribute("data-background")).toBe("none");
   expect(button.getAttribute("data-color")).toBe("index");
   expect(button.getAttribute("data-state")).toBe("index");
-  expect(button.getAttribute("data-size")).toBe("medium");
+  expect(button.getAttribute("data-size")).toBe("32");
   expect([...button.querySelectorAll("path")].map((path) => path.getAttribute("d"))).toContain(
     ICON_PATHS.close.rounded,
   );
@@ -232,7 +232,7 @@ test("the clear button takes the field's look, then its own; on a filled field, 
       label="Search"
       defaultValue="x"
       color="green"
-      size="large"
+      size={48}
       suffix="!"
       clearLabel="Limpar a Pesquisa"
       clearButton={{ corner: "square" }}
@@ -240,7 +240,7 @@ test("the clear button takes the field's look, then its own; on a filled field, 
   );
   const button = screen.getByRole("button", { name: "Limpar a Pesquisa" });
   expect(button.getAttribute("data-color")).toBe("green");
-  expect(button.getAttribute("data-size")).toBe("large");
+  expect(button.getAttribute("data-size")).toBe("48");
   expect(button.getAttribute("data-style-corner")).toBe("square");
   expect(button.closest('[data-section="suffix"]')!.textContent).toBe("!");
   cleanup();

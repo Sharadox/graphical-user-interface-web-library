@@ -21,7 +21,7 @@ test("a radio group: the chosen option checked, active in the others' variant an
     "transparent",
     "transparent",
   ]);
-  expect(radios.map((radio) => radio.getAttribute("data-size"))).toEqual(["medium", "medium", "medium"]);
+  expect(radios.map((radio) => radio.getAttribute("data-size"))).toEqual(["32", "32", "32"]);
   expect(radios[0]!.hasAttribute("data-style-corner")).toBe(false);
   expect(radios[0]!.hasAttribute("data-style-line")).toBe(false);
   expect(radios.map((radio) => radio.getAttribute("data-state"))).toEqual(["index", "active", "index"]);
@@ -58,10 +58,10 @@ test("a click chooses; arrow keys move and choose, wrapping around, Home and End
 
 test("with no option chosen the first takes the tab; size, color and a class pass through", () => {
   const { container } = render(
-    <Choice label="Size" options={OPTIONS} value="" onChange={() => {}} size="small" color="red" className="custom" />,
+    <Choice label="Size" options={OPTIONS} value="" onChange={() => {}} size={16} color="red" className="custom" />,
   );
   expect(screen.getAllByRole("radio").map((radio) => radio.tabIndex)).toEqual([0, -1, -1]);
-  expect(screen.getAllByRole("radio")[0]!.getAttribute("data-size")).toBe("small");
+  expect(screen.getAllByRole("radio")[0]!.getAttribute("data-size")).toBe("16");
   expect(screen.getAllByRole("radio")[0]!.getAttribute("data-color")).toBe("red");
   expect(container.firstElementChild!.className).toContain("custom");
 });
@@ -84,7 +84,7 @@ test("its options take its looks, and their own (the chosen one keeps their vari
       colorStyle="black"
       corner="circle"
       line="dashed"
-      size="large"
+      size={48}
       glass={false}
       glow
     />,
@@ -96,7 +96,7 @@ test("its options take its looks, and their own (the chosen one keeps their vari
       "data-style-color": "black",
       "data-style-corner": "circle",
       "data-style-line": "dashed",
-      "data-size": "large",
+      "data-size": "48",
       "data-glass": "false",
     }),
   );

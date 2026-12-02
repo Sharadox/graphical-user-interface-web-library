@@ -123,7 +123,7 @@ export interface DatePickerBaseProperties extends Omit<BaseProperties, "id" | "d
    * Shown by itself in the page: the panel's content (the calendar, the time, the zone, whichever are on) without the
    * field or anything to press to open it, never in the top layer and never closing; what is chosen stays shown.
    * Its box (a `group` named by the label, described by the hint and error) is the main box: every base property
-   * reaches it (outlined, index, enabled and medium by default, at rest in the page), then `panel`'s. The value,
+   * reaches it (outlined, index, enabled and 32 by default, at rest in the page), then `panel`'s. The value,
    * `defaultValue`, `onChange` and `name` work as with the field; the field's own properties (`placeholder`,
    * `invalidError`, `children`) have nothing to act on. Off by default.
    */

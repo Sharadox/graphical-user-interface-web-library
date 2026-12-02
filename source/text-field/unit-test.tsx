@@ -8,7 +8,7 @@ import { checksRules } from "@sharadox/graphical-user-interface-web-library/test
 afterEach(cleanup);
 const box = (control: HTMLElement) => control.closest("[data-field]")!;
 
-test("an input named by its label, in an outlined, index, medium field box", () => {
+test("an input named by its label, in an outlined, index, 32 field box", () => {
   const change = vi.fn();
   render(<TextField label="Name" name="name" placeholder="Your name" onChange={change} />);
   const input = screen.getByRole("textbox", { name: "Name" });
@@ -17,7 +17,7 @@ test("an input named by its label, in an outlined, index, medium field box", () 
   expect(input.getAttribute("placeholder")).toBe("Your name");
   expect(box(input).getAttribute("data-variant")).toBe("outlined");
   expect(box(input).getAttribute("data-color")).toBe("index");
-  expect(box(input).getAttribute("data-size")).toBe("medium");
+  expect(box(input).getAttribute("data-size")).toBe("32");
   expect(box(input).getAttribute("data-state")).toBe("index");
   expect(box(input).hasAttribute("data-style-corner")).toBe(false);
   expect(box(input).hasAttribute("data-style-line")).toBe(false);
@@ -46,7 +46,7 @@ test("disabled, or any forced state, and every look passes to the field box", ()
       disabled
       variant="filled"
       color="blue"
-      size="large"
+      size={48}
       corner="circle"
       line="dashed"
       colorStyle="black"
@@ -59,7 +59,7 @@ test("disabled, or any forced state, and every look passes to the field box", ()
   for (const [name, value] of [
     ["data-variant", "filled"],
     ["data-color", "blue"],
-    ["data-size", "large"],
+    ["data-size", "48"],
     ["data-style-corner", "circle"],
     ["data-style-line", "dashed"],
     ["data-style-color", "black"],
@@ -208,7 +208,7 @@ test("a password field has a button in its suffix showing and hiding the passwor
   expect(button.getAttribute("data-background")).toBe("none");
   expect(button.getAttribute("data-color")).toBe("index");
   expect(button.getAttribute("data-state")).toBe("index");
-  expect(button.getAttribute("data-size")).toBe("medium");
+  expect(button.getAttribute("data-size")).toBe("32");
   // An eye while hidden (press to show), a crossed eye while shown (press to hide).
   // Its icon draws every corner version (the corner style picks one): the eye's.
   const drawn = () => [...button.querySelectorAll("path")].map((path) => path.getAttribute("d"));
@@ -234,7 +234,7 @@ test("the password's button is named in English by default, takes the field's lo
       label="Password"
       type="password"
       color="green"
-      size="large"
+      size={48}
       suffix="!"
       disabled
       passwordButton={{ variant: "transparent" }}
@@ -242,7 +242,7 @@ test("the password's button is named in English by default, takes the field's lo
   );
   const button = screen.getByRole("button", { name: "Show Password" });
   expect(button.getAttribute("data-color")).toBe("green");
-  expect(button.getAttribute("data-size")).toBe("large");
+  expect(button.getAttribute("data-size")).toBe("48");
   expect(button.getAttribute("data-variant")).toBe("transparent");
   expect((button as HTMLButtonElement).disabled).toBe(true);
   expect(button.closest('[data-section="suffix"]')!.textContent).toBe("!");

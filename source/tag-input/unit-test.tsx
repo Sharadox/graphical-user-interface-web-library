@@ -15,7 +15,7 @@ const hidden = (name: string) =>
 // Closed: gone, or leaving the way it came (it goes when its animation ends).
 const gone = (element: Element | null) => element === null || element.hasAttribute("data-leaving");
 
-test("its tags are small badges in a list before the input, in an outlined index medium field box; hidden inputs for forms", () => {
+test("its tags are badges a size down (24) in a list before the input, in an outlined index 32 field box; hidden inputs for forms", () => {
   render(<TagInput label="Tags" name="tag" defaultValue={["faro", "lagos"]} placeholder="Add a tag" />);
   const input = screen.getByRole("textbox", { name: "Tags" }) as HTMLInputElement;
   expect(input.placeholder).toBe("Add a tag");
@@ -23,20 +23,22 @@ test("its tags are small badges in a list before the input, in an outlined index
   const field = box(input);
   expect(field.getAttribute("data-variant")).toBe("outlined");
   expect(field.getAttribute("data-color")).toBe("index");
-  expect(field.getAttribute("data-size")).toBe("medium");
+  expect(field.getAttribute("data-size")).toBe("32");
   expect(tagList().getAttribute("aria-labelledby")).toBe(`${input.id}-label`);
   expect(tags()).toEqual(["faro", "lagos"]);
   const badge = tagList().querySelector("[role=listitem]")!;
   expect(badge.hasAttribute("data-badge")).toBe(true);
-  expect(badge.getAttribute("data-size")).toBe("small");
+  expect(badge.getAttribute("data-size")).toBe("24");
+  expect(badge.getAttribute("data-outline")).toBe("index");
   expect(badge.getAttribute("data-variant")).toBe("outlined");
-  // Its remove button, a real action, is in the badge's suffix: square, transparent with no background, small.
+  // Its remove button, a real action, is in the badge's suffix: square, transparent with no background, its tag's size.
   const remove = screen.getByRole("button", { name: "Remove faro" });
   expect(remove.closest('[data-section="suffix"]')!.parentElement).toBe(badge);
   expect(remove.hasAttribute("data-square")).toBe(true);
   expect(remove.getAttribute("data-variant")).toBe("transparent");
   expect(remove.getAttribute("data-background")).toBe("none");
-  expect(remove.getAttribute("data-size")).toBe("small");
+  expect(remove.getAttribute("data-size")).toBe("24");
+  expect(remove.getAttribute("data-outline")).toBe("index");
   expect(remove.getAttribute("data-state")).toBe("index");
   // Each its own tab stop (the arrows reach them from the input too).
   expect(remove.hasAttribute("tabindex")).toBe(false);
@@ -368,19 +370,43 @@ test("its rules check its tags once one was added and it was left, live from the
   expect(box(input).getAttribute("data-color")).toBe("error");
 });
 
-test("its tags are a size under the field's (small at the least), their remove buttons the tags' size", () => {
-  render(<TagInput label="Tags" defaultValue={["faro"]} size={{ base: "small", 640: "medium", 960: "large" }} />);
+test("its tags are a size down from the field's (16 at the least: drawn without their outline), at every breakpoint", () => {
+  // 48 holds 32, 32 holds 24, 24 holds 16; 16 holds 16 drawn without their outline, so the field stays 16 pixels tall.
+  render(<TagInput label="Tags" defaultValue={["faro"]} size={{ base: 16, 640: 24, 960: 32, 1280: 48 }} />);
   const badge = tagList().querySelector("[role=listitem]")!;
-  expect(badge.getAttribute("data-size")).toBe("small");
-  expect(badge.getAttribute("data-size-640")).toBe("small");
-  expect(badge.getAttribute("data-size-960")).toBe("medium");
-  const remove = screen.getByRole("button", { name: "Remove faro" });
-  expect(remove.getAttribute("data-size")).toBe("small");
-  expect(remove.getAttribute("data-size-960")).toBe("medium");
+  const sizes = (element: Element) =>
+    ["", "-640", "-960", "-1280"].map((width) => [
+      element.getAttribute(`data-size${width}`),
+      element.getAttribute(`data-outline${width}`),
+    ]);
+  const expected = [
+    ["16", "none"],
+    ["16", "index"],
+    ["24", "index"],
+    ["32", "index"],
+  ];
+  expect(sizes(badge)).toEqual(expected);
+  // The remove button takes its tag's size, and goes without its outline with it.
+  expect(sizes(screen.getByRole("button", { name: "Remove faro" }))).toEqual(expected);
   cleanup();
-  render(<TagInput label="Tags" defaultValue={["faro"]} size="large" tagBox={{ size: "large" }} />);
-  expect(tagList().querySelector("[role=listitem]")!.getAttribute("data-size")).toBe("large");
-  expect(screen.getByRole("button", { name: "Remove faro" }).getAttribute("data-size")).toBe("large");
+  for (const [field, tag] of [
+    [16, "16"],
+    [24, "16"],
+    [32, "24"],
+    [48, "32"],
+  ] as const) {
+    render(<TagInput label="Tags" defaultValue={["faro"]} size={field} />);
+    expect(tagList().querySelector("[role=listitem]")!.getAttribute("data-size")).toBe(tag);
+    expect(tagList().querySelector("[role=listitem]")!.getAttribute("data-outline")).toBe(
+      field === 16 ? "none" : "index",
+    );
+    cleanup();
+  }
+  // A size or an outline given to the tags wins.
+  render(<TagInput label="Tags" defaultValue={["faro"]} size={16} tagBox={{ size: 48, outline: "index" }} />);
+  expect(tagList().querySelector("[role=listitem]")!.getAttribute("data-size")).toBe("48");
+  expect(tagList().querySelector("[role=listitem]")!.getAttribute("data-outline")).toBe("index");
+  expect(screen.getByRole("button", { name: "Remove faro" }).getAttribute("data-size")).toBe("48");
 });
 
 import { join } from "node:path";

@@ -22,7 +22,7 @@ import { formatValue } from "@sharadox/graphical-user-interface-web-library/valu
  * growing in from the baseline where motion is welcome), or by the graphics card past `CHART_WEB_GL_THRESHOLD` bars
  * or with `renderer="web-gl"`.
  *
- * It builds on Box: every base property goes to its figure (outlined index medium, padded 16) and wins over its
+ * It builds on Box: every base property goes to its figure (outlined index 32, padded 16) and wins over its
  * defaults. Its parts, each with every base property after the figure's look: `mark` (each bar in its series' color:
  * filled on a filled chart, the others turning transparent while one is hovered or reached; else transparent in its
  * pressed tint, filling while hovered or reached; hovering a legend entry focuses every bar of its series, and its

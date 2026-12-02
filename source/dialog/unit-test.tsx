@@ -153,7 +153,7 @@ test("takes every look: its panel's variant, color, line and size, its corners a
       colorStyle="black"
       corner="circle"
       line="dashed"
-      size="large"
+      size={48}
       glass={false}
       glow
     >
@@ -169,7 +169,7 @@ test("takes every look: its panel's variant, color, line and size, its corners a
       "data-color": "red",
       "data-style-corner": "circle",
       "data-style-line": "dashed",
-      "data-size": "large",
+      "data-size": "48",
       "data-glass": "false",
     }),
   );
@@ -287,13 +287,13 @@ test("its header builds on Box, taking the panel's look first", () => {
     (container) => container.querySelector("dialog > * > *")!,
   );
   render(
-    <Dialog open onClose={() => {}} title="T" closeLabel="Close" color="red" header={{ size: "large" }}>
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close" color="red" header={{ size: 48 }}>
       Body
     </Dialog>,
   );
   const header = screen.getByRole("heading").parentElement!;
   expect(header.getAttribute("data-color")).toBe("red");
-  expect(header.getAttribute("data-size")).toBe("large");
+  expect(header.getAttribute("data-size")).toBe("48");
 });
 
 test("its close button builds on Box (always a button), taking the panel's look first", () => {
@@ -393,22 +393,24 @@ test("no background of its own: the panel's variant draws it, glassed like every
   expect(sheet).not.toMatch(/background: var\(--background-color\)/);
 });
 
-test("its close button is the dialog's size (medium by default), unless its part sets one", () => {
-  for (const size of [undefined, "small", "large"]) {
+test("its close button is the dialog's size (32 by default), unless its part sets one", () => {
+  for (const size of [undefined, 16, 24, 48] as const) {
     render(
       <Dialog open onClose={() => {}} title="T" closeLabel="Close" size={size}>
         Body
       </Dialog>,
     );
-    expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-size")).toBe(size ?? null);
+    expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-size")).toBe(
+      size === undefined ? null : String(size),
+    );
     cleanup();
   }
   render(
-    <Dialog open onClose={() => {}} title="T" closeLabel="Close" size="large" closeButton={{ size: "small" }}>
+    <Dialog open onClose={() => {}} title="T" closeLabel="Close" size={48} closeButton={{ size: 16 }}>
       Body
     </Dialog>,
   );
-  expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-size")).toBe("small");
+  expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-size")).toBe("16");
 });
 
 test("its close button's own click joins the caller's; a prevented click closes nothing", () => {

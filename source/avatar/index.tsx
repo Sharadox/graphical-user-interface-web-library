@@ -41,14 +41,14 @@ function cssUrl(address: string): string {
  * name, else its `label`, else its text; the user icon alone by its label, "Signed Out" by default; with nothing
  * naming it (a swatch or a gradient alone) it is decoration, hidden from assistive technology.
  *
- * A square, outlined (filled as a swatch), medium box in index (the interface's corner) by default, in the three
+ * A square, outlined (filled as a swatch), 32 box in index (the interface's corner) by default, in the three
  * sizes; it builds on Box, so every base property works and wins.
  *
  * The picture is a plain address: avatars come from anywhere (uploads, other services), which next/image would need
  * each site to allow by address.
  *
  * @example
- * <Avatar name={account?.name} picture={account?.picture} variant="outlined" size="large" />
+ * <Avatar name={account?.name} picture={account?.picture} variant="outlined" size={48} />
  * <Avatar text="+3" label="Three More People" />
  * <Avatar swatch color="rainbow" label="Rainbow" />
  * <Avatar gradient="linear-gradient(135deg, #ff7a00, #ff0069)" label="Sunset" />
@@ -92,7 +92,7 @@ export function Avatar({
     <Box
       as="span"
       square
-      size="medium"
+      size={32}
       color="index"
       variant={swatch ? "filled" : "outlined"}
       {...defined(base)}

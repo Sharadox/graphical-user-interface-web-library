@@ -29,7 +29,7 @@ test("copies the value, says so for two seconds, and tells who asked", async () 
   expect(words!.hasAttribute("data-shown")).toBe(true);
   expect(words!.textContent).toBe("Copy");
   expect(screen.getByRole("status").textContent).toBe("");
-  expect(screen.getByRole("button").getAttribute("data-size")).toBe("medium");
+  expect(screen.getByRole("button").getAttribute("data-size")).toBe("32");
   expect(screen.getByRole("button").getAttribute("data-color")).toBe("index");
   rerender(<CopyButton value="EFGH" label="Copy" copiedLabel="Copied." />);
   await act(async () => fireEvent.click(screen.getByRole("button")));
@@ -38,10 +38,10 @@ test("copies the value, says so for two seconds, and tells who asked", async () 
 
 test("square: only its icon (then the check), its words its name, at the size's square", async () => {
   Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} }, configurable: true });
-  render(<CopyButton value="x" label="Copy" copiedLabel="Copied." square size="large" />);
+  render(<CopyButton value="x" label="Copy" copiedLabel="Copied." square size={48} />);
   const button = screen.getByRole("button", { name: "Copy" });
   expect(button.hasAttribute("data-square")).toBe(true);
-  expect(button.getAttribute("data-size")).toBe("large");
+  expect(button.getAttribute("data-size")).toBe("48");
   const [icon, check] = [...button.querySelector('[data-section="content"] > span')!.children];
   expect(icon!.textContent).toBe("");
   expect(icon!.querySelector("svg")).not.toBeNull();
@@ -66,7 +66,7 @@ test("takes every look, state and section of a button", () => {
       colorStyle="black"
       corner="circle"
       line="dashed"
-      size="large"
+      size={48}
       glass={false}
       glow
     />,
@@ -78,7 +78,7 @@ test("takes every look, state and section of a button", () => {
       "data-style-color": "black",
       "data-style-corner": "circle",
       "data-style-line": "dashed",
-      "data-size": "large",
+      "data-size": "48",
       "data-glass": "false",
     }),
   );

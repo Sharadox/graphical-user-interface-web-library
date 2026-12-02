@@ -8,7 +8,7 @@ import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/bu
 import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 
-test("without href it is a button: outlined, index, medium, left to the pointer (state index)", () => {
+test("without href it is a button: outlined, index, 32, left to the pointer (state index)", () => {
   const click = vi.fn();
   render(<Button onClick={click}>Save</Button>);
   const button = screen.getByRole("button", { name: "Save" });
@@ -89,14 +89,14 @@ test("loading: busy, the spinner instead of the words, and clicks ignored", () =
 
 test("any state, size, corner, prefix and suffix, and icons sized like the words", () => {
   render(
-    <Button state="hover" size={{ base: "small", 960: "large" }} corner="circle" prefix="+" suffix={<span>→</span>}>
+    <Button state="hover" size={{ base: 16, 960: 48 }} corner="circle" prefix="+" suffix={<span>→</span>}>
       Add
     </Button>,
   );
   const button = screen.getByRole("button");
   expect(button.getAttribute("data-state")).toBe("hover");
-  expect(button.getAttribute("data-size")).toBe("small");
-  expect(button.getAttribute("data-size-960")).toBe("large");
+  expect(button.getAttribute("data-size")).toBe("16");
+  expect(button.getAttribute("data-size-960")).toBe("48");
   expect(button.getAttribute("data-style-corner")).toBe("circle");
   expect([...button.children].map((section) => section.getAttribute("data-section"))).toEqual([
     "prefix",

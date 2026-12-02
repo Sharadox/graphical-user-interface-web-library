@@ -44,18 +44,31 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
   expect(DEFAULT_INTERFACE.defaultCornerStyle).toBe("rounded");
   expect(DEFAULT_INTERFACE.lineStyles).toEqual({ line: "solid", dotted: "dotted", dashed: "dashed" });
   expect(DEFAULT_INTERFACE.defaultLineStyle).toBe("line");
-  expect(DEFAULT_INTERFACE.scale).toEqual([0, 4, 8, 12, 14, 16, 24, 32, 64, 128]);
+  expect(DEFAULT_INTERFACE.scale).toEqual([0, 4, 8, 10, 12, 14, 16, 24, 32, 64, 128]);
   expect(DEFAULT_INTERFACE.breakpoints).toEqual([640, 960, 1280]);
-  expect(DEFAULT_INTERFACE.defaultSize).toBe("medium");
-  expect(DEFAULT_INTERFACE.sizes.small).toMatchObject({
+  // Sizes are named by their height in pixels: 16, 24, 32 (the default) and 48, each with its font and icons' size.
+  expect(DEFAULT_INTERFACE.defaultSize).toBe(32);
+  expect(Object.keys(DEFAULT_INTERFACE.sizes)).toEqual(["16", "24", "32", "48"]);
+  expect(DEFAULT_INTERFACE.sizes[16]).toMatchObject({
     "minimum-size": "var(--scale-16)",
-    "font-size": "var(--scale-12)",
+    "font-size": "var(--scale-10)",
+    "section-padding": "var(--scale-8)",
   });
-  expect(DEFAULT_INTERFACE.sizes.medium).toMatchObject({
+  expect(DEFAULT_INTERFACE.sizes[24]).toMatchObject({
+    "minimum-size": "var(--scale-24)",
+    "font-size": "var(--scale-12)",
+    "section-padding": "var(--scale-8)",
+  });
+  expect(DEFAULT_INTERFACE.sizes[32]).toMatchObject({
     "minimum-size": "var(--scale-32)",
     "font-size": "var(--scale-14)",
+    "section-padding": "var(--scale-8)",
   });
-  expect(DEFAULT_INTERFACE.sizes.large).toMatchObject({ "minimum-size": "48px", "font-size": "var(--scale-16)" });
+  expect(DEFAULT_INTERFACE.sizes[48]).toMatchObject({
+    "minimum-size": "48px",
+    "font-size": "var(--scale-16)",
+    "section-padding": "var(--scale-8)",
+  });
   expect(DEFAULT_INTERFACE.values).toMatchObject({
     "color-rgb-alpha": "100%",
     "transparent-color-rgb-alpha": "15%",
@@ -135,7 +148,7 @@ test("a brand overrides and adds to the defaults, one level deep, without changi
     defaultCornerStyle: "circle",
     inheritColorStyles: { light: "black" },
     values: { "transparent-color-rgb-alpha": "20%" },
-    sizes: { small: { "minimum-size": "24px" } },
+    sizes: { 16: { "minimum-size": "20px" } },
     positions: { horizontal: { "a-quarter": { inline: 0.25 } }, vertical: { "a-third": 0.33 } },
   });
   expect(brand.positions.horizontal["a-quarter"]).toEqual({ inline: 0.25 });
@@ -149,7 +162,7 @@ test("a brand overrides and adds to the defaults, one level deep, without changi
   expect(brand.inheritColorStyles).toEqual({ light: "black", dark: "black" });
   expect(brand.values["transparent-color-rgb-alpha"]).toBe("20%");
   expect(brand.values["disabled-opacity"]).toBe("50%");
-  expect(brand.sizes.small).toMatchObject({ "minimum-size": "24px", "font-size": "var(--scale-12)" });
+  expect(brand.sizes[16]).toMatchObject({ "minimum-size": "20px", "font-size": "var(--scale-10)" });
   expect(DEFAULT_INTERFACE.colors.brand).toEqual({ of: "foreground", on: "background" });
   expect(defineInterface()).toEqual(DEFAULT_INTERFACE);
 });
@@ -175,7 +188,7 @@ test("refuses a configuration that points nowhere", () => {
   expect(() => defineInterface({ inheritColorStyles: { dark: "grey" } })).toThrow('no color style "grey"');
   expect(() => defineInterface({ defaultCornerStyle: "oval" })).toThrow('no corner style "oval"');
   expect(() => defineInterface({ defaultLineStyle: "wavy" })).toThrow('no line style "wavy"');
-  expect(() => defineInterface({ defaultSize: "huge" })).toThrow('no size "huge"');
+  expect(() => defineInterface({ defaultSize: 40 })).toThrow('no size "40"');
   expect(() => defineInterface({ colors: { gold: { of: "white", gradient: ["white", "silver"] } } })).toThrow(
     'color "gold" refers to "silver"',
   );

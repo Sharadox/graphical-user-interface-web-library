@@ -80,7 +80,7 @@ export function NumberField(properties: NumberFieldProperties) {
         // Index by default, the error's color with an error; a color given to the field wins; on a filled field, the
         // text on its fill.
         color={color}
-        size="medium"
+        size={32}
         // Following the pointer, like every control in a section of its own.
         state="index"
         square
@@ -118,7 +118,7 @@ export function NumberField(properties: NumberFieldProperties) {
             field
             variant="outlined"
             color={color}
-            size="medium"
+            size={32}
             state={disabled ? "disabled" : undefined}
             {...defined(look)}
             prefix={button(-1, color, look)}

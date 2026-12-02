@@ -52,7 +52,7 @@ import styles from "./index.module.scss";
 /** The most rows a chart's table is filled with at once; a larger one waits until the page is idle. */
 const IMMEDIATE_ROWS = 200;
 
-/** The drawing's size before it is measured (and wherever it can't be): a medium chart's. */
+/** The drawing's size before it is measured (and wherever it can't be): a 32 chart's. */
 const FALLBACK = { width: 480, height: 256, fontSize: 14, rightToLeft: false };
 
 /**
@@ -132,7 +132,7 @@ const statusProperties = (status: ChartMarkStatus) => ({
  * drawing an image named by the label and described by the description, each item's words heard as the keyboard
  * reaches it, the numbers as a table only screen readers read). The legend and the tip are HTML.
  *
- * A figure (an outlined index medium box, padded 16) holds the drawing (an SVG as wide as the frame and as tall as its
+ * A figure (an outlined index 32 box, padded 16) holds the drawing (an SVG as wide as the frame and as tall as its
  * height, eight times the size's by default, measured so the chart draws in real pixels), its legend, a tip showing the
  * value of the item the pointer is on or the keyboard reached (the arrows go from one to the next in the way the chart
  * runs, Home and End to the first and the last, Escape hides it), and its table. The item hovered or reached is
@@ -327,7 +327,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
       as="figure"
       variant="outlined"
       color="index"
-      size="medium"
+      size={32}
       padding={16}
       gap={16}
       direction={beside ? "left-to-right" : "top-to-bottom"}
@@ -401,7 +401,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
             <Box
               as="span"
               color="index"
-              size="small"
+              size={16}
               padding={8}
               textAlign="start"
               state="active"

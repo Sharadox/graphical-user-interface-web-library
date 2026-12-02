@@ -204,7 +204,7 @@ test("its digit boxes take its color, color style, corner, line, size and glass;
       colorStyle="black"
       corner="circle"
       line="dashed"
-      size="large"
+      size={48}
       glass={false}
       digit={{ variant: "filled", state: "hover", glow: true }}
     />,
@@ -216,7 +216,7 @@ test("its digit boxes take its color, color style, corner, line, size and glass;
       "data-style-color": "black",
       "data-style-corner": "circle",
       "data-style-line": "dashed",
-      "data-size": "large",
+      "data-size": "48",
       "data-glass": "false",
     }),
   );
@@ -260,7 +260,7 @@ test("the group is enabled by default and each digit (a field, pressable) follow
   );
 });
 
-test("each digit is its box's size's text size (16 pixels on large)", () => {
+test("each digit is its box's size's text size (16 pixels at 48)", () => {
   expect(fontSizes(compiledStyle("code-boxes"), ".box")).toEqual(["var(--current-font-size)"]);
 });
 
@@ -275,14 +275,14 @@ test("each input fills its box to the edge: no padding of its own to beat the bo
   expect(sheet).not.toMatch(/\.box\) \{[^}]*padding/);
 });
 
-test("each digit box is exactly square, the size's 16, 32 or 48 pixels (large by default), spread over the width", () => {
+test("each digit box is exactly square, the size's 16, 24, 32 or 48 pixels (48 by default), spread over the width", () => {
   render(<CodeBoxes label="Code" digitLabel="digit" ofLabel="of" />);
   const box = boxes()[0]!.closest("[data-field]")!;
   expect(box.hasAttribute("data-square")).toBe(true);
   expect(box.getAttribute("data-variant")).toBe("outlined");
   expect(box.getAttribute("data-color")).toBe("index");
-  expect(box.getAttribute("data-size")).toBe("large");
-  expect(screen.getByRole("group").getAttribute("data-size")).toBe("large");
+  expect(box.getAttribute("data-size")).toBe("48");
+  expect(screen.getByRole("group").getAttribute("data-size")).toBe("48");
   expect(screen.getByRole("group").getAttribute("data-justify")).toBe("space-between");
   const sheet = compile(join(process.cwd(), "source/code-boxes/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],

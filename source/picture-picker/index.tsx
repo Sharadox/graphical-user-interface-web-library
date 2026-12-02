@@ -55,7 +55,7 @@ const percent = (value: number) => `${value * 100}%`;
  * 512, by default), and hands out the blob, the rectangle it took (in the original's pixels) and the original file
  * through `onCrop` (busy while a promise it returns runs); no uploading. Choose Another goes back to the drop zone.
  *
- * It builds on Box: every base property reaches its column and wins over its defaults (index, medium, 16 apart). Its
+ * It builds on Box: every base property reaches its column and wins over its defaults (index, 32, 16 apart). Its
  * parts, `dropZone`, `frame`, `zoomBox` (the zoom's row), `zoomOutButton`, `zoomSlider` (the slider's track),
  * `zoomInButton`, `saveButton` and `cancelButton`, take its color (on a filled column, the text on its fill), color
  * style, corner, line, size and glass, then their own.
@@ -200,7 +200,7 @@ export function PicturePicker({
   return (
     <Box
       color="index"
-      size="medium"
+      size={32}
       direction="top-to-bottom"
       gap={16}
       {...defined(base)}

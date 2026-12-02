@@ -5,7 +5,7 @@ import type { Responsive } from "@sharadox/graphical-user-interface-web-library/
  * width, `data-size-960` from 960 pixels wide. `fallback` is the base when none is given.
  *
  * @example
- * responsiveAttributes("data-size", { base: "small", 960: "large" }); // { "data-size": "small", "data-size-960": "large" }
+ * responsiveAttributes("data-size", { base: 16, 960: 48 }); // { "data-size": "16", "data-size-960": "48" }
  */
 export function responsiveAttributes<Value extends string | number>(
   name: string,

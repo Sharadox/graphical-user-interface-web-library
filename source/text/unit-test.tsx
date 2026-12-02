@@ -55,14 +55,14 @@ test("each kind of text is drawn in the element that means it", () => {
   expect(Object.keys(TEXT_KINDS).sort()).toEqual([...Object.keys(EXPECTED_ELEMENTS), "heading"].sort());
 });
 
-test("a paragraph by default: inline variant (no border, no padding), index, medium", () => {
+test("a paragraph by default: inline variant (no border, no padding), index, 32", () => {
   const { container } = render(<Text>Hello.</Text>);
   const text = container.firstElementChild!;
   expect(text.tagName).toBe("P");
   expect(text.getAttribute("data-text-kind")).toBe("paragraph");
   expect(text.getAttribute("data-variant")).toBe("inline");
   expect(text.getAttribute("data-color")).toBe("index");
-  expect(text.getAttribute("data-size")).toBe("medium");
+  expect(text.getAttribute("data-size")).toBe("32");
   expect(text.getAttribute("data-flow")).toBe("block");
 });
 
@@ -75,11 +75,11 @@ test("text in running text follows the text around it: its color (inherit) and i
   expect(text.className).toMatch("relative");
   cleanup();
   const { container: sized } = render(
-    <Text kind="strong" size="large">
+    <Text kind="strong" size={48}>
       Now
     </Text>,
   );
-  expect(sized.firstElementChild!.getAttribute("data-size")).toBe("large");
+  expect(sized.firstElementChild!.getAttribute("data-size")).toBe("48");
   expect(sized.firstElementChild!.className).not.toMatch("relative");
 });
 
@@ -161,7 +161,7 @@ test("a property passed as undefined keeps its default", () => {
   expect(text.tagName).toBe("P");
   expect(text.getAttribute("data-color")).toBe("index");
   expect(text.getAttribute("data-variant")).toBe("inline");
-  expect(text.getAttribute("data-size")).toBe("medium");
+  expect(text.getAttribute("data-size")).toBe("32");
 });
 
 test("it is enabled by default (nothing presses it), without the hand cursor; a set state stays", () => {

@@ -948,7 +948,7 @@ test("a filled panel's time zone list is filled like it", () => {
   expect(list.getAttribute("data-color")).toBe("red");
 });
 
-test("by default everything is outlined, index and medium; the days, month arrows and time options transparent", () => {
+test("by default everything is outlined, index and 32; the days, month arrows and time options transparent", () => {
   render(<DatePicker label="Visit" defaultValue={FEBRUARY_10} {...WORDS} {...TIME} today="2026-02-20" />);
   const box = fieldBox();
   open();
@@ -964,7 +964,7 @@ test("by default everything is outlined, index and medium; the days, month arrow
   for (const each of [box, panel]) {
     expect(each.getAttribute("data-variant")).toBe("outlined");
     expect(each.getAttribute("data-color")).toBe("index");
-    expect(each.getAttribute("data-size")).toBe("medium");
+    expect(each.getAttribute("data-size")).toBe("32");
   }
   const transparent = [
     screen.getByRole("button", { name: "Previous month" }),
@@ -975,7 +975,7 @@ test("by default everything is outlined, index and medium; the days, month arrow
   for (const each of transparent) {
     expect(each.getAttribute("data-variant")).toBe("transparent");
     expect(each.getAttribute("data-color")).toBe("index");
-    expect(each.getAttribute("data-size")).toBe("medium");
+    expect(each.getAttribute("data-size")).toBe("32");
     expect(each.hasAttribute("data-style-corner")).toBe(false);
     expect(each.hasAttribute("data-style-line")).toBe(false);
   }
@@ -1340,8 +1340,8 @@ test("on a phone its panel is a sheet at the bottom of the screen, scrolling ins
   );
 });
 
-test("the time's columns and its switch are centered in the time box; the switch is small, unless its part says", () => {
-  render(<DatePicker label="Visit" date={false} size="large" {...TIME} />);
+test("the time's columns and its switch are centered in the time box; the switch is 16, unless its part says", () => {
+  render(<DatePicker label="Visit" date={false} size={48} {...TIME} />);
   open();
   const group = screen.getByRole("group", { name: TIME.timeLabel });
   expect(group.getAttribute("data-align")).toBe("center");
@@ -1350,11 +1350,11 @@ test("the time's columns and its switch are centered in the time box; the switch
   const columns = screen.getByRole("listbox", { name: TIME.hourLabel }).parentElement!;
   expect(columns.getAttribute("data-justify")).toBe("center");
   const track = () => screen.getByRole("switch").querySelector("[data-interactive]")!;
-  expect(track().getAttribute("data-size")).toBe("small");
+  expect(track().getAttribute("data-size")).toBe("16");
   cleanup();
-  render(<DatePicker label="Visit" date={false} {...TIME} hourCycleSwitch={{ size: "large" }} />);
+  render(<DatePicker label="Visit" date={false} {...TIME} hourCycleSwitch={{ size: 48 }} />);
   open();
-  expect(track().getAttribute("data-size")).toBe("large");
+  expect(track().getAttribute("data-size")).toBe("48");
 });
 
 test("the time zone list is active on the background color's tint like every floating list, in the panel's look", () => {
@@ -1382,35 +1382,35 @@ test("an inline field, or a transparent one with no background, opens an outline
   expect(panel.getAttribute("data-variant")).toBe("filled");
 });
 
-test("a large picker's calendar is medium on a phone (its sheet), so a week fits, and large from 640; parts win", () => {
-  render(<DatePicker label="Visit" size="large" defaultValue={FEBRUARY_10} {...WORDS} {...TIME} />);
+test("a 48 picker's calendar is 32 on a phone (its sheet), so a week fits, and 48 from 640; parts win", () => {
+  render(<DatePicker label="Visit" size={48} defaultValue={FEBRUARY_10} {...WORDS} {...TIME} />);
   open();
   const calendar = screen.getByRole("dialog").querySelector("[data-calendar]")!;
   const day = screen.getByRole("gridcell", { selected: true }).querySelector("button")!;
   const phoneThenLarge = (each: Element) => [each.getAttribute("data-size"), each.getAttribute("data-size-640")];
-  // The calendar, its days and its arrows: medium below 640 pixels wide, large from there.
+  // The calendar, its days and its arrows: 32 below 640 pixels wide, 48 from there.
   for (const each of [calendar, day, screen.getByRole("button", { name: "Previous month" })])
-    expect(phoneThenLarge(each)).toEqual(["medium", "large"]);
+    expect(phoneThenLarge(each)).toEqual(["32", "48"]);
   // The months and the years too.
   fireEvent.click(screen.getByRole("button", { name: /Choose a Month/ }));
   const month = within(screen.getByRole("grid", { name: "Choose a Month" })).getAllByRole("button")[0]!;
-  expect(phoneThenLarge(month)).toEqual(["medium", "large"]);
-  // The field, the panel and the time (it fits) stay large at every width.
+  expect(phoneThenLarge(month)).toEqual(["32", "48"]);
+  // The field, the panel and the time (it fits) stay 48 at every width.
   for (const each of [fieldBox(), screen.getByRole("dialog"), screen.getAllByRole("option")[0]!])
-    expect(phoneThenLarge(each)).toEqual(["large", null]);
+    expect(phoneThenLarge(each)).toEqual(["48", null]);
   cleanup();
-  // A size given to the calendar or its days wins; a picker that isn't large keeps its size everywhere.
-  render(<DatePicker label="Visit" size="large" calendar={{ size: "large" }} {...WORDS} />);
+  // A size given to the calendar or its days wins; a picker that isn't 48 keeps its size everywhere.
+  render(<DatePicker label="Visit" size={48} calendar={{ size: 48 }} {...WORDS} />);
   open();
-  expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["large", null]);
+  expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["48", null]);
   cleanup();
-  render(<DatePicker label="Visit" size="large" day={{ size: "small" }} {...WORDS} />);
+  render(<DatePicker label="Visit" size={48} day={{ size: 16 }} {...WORDS} />);
   open();
-  expect(phoneThenLarge(screen.getAllByRole("gridcell")[0]!.querySelector("button")!)).toEqual(["small", null]);
+  expect(phoneThenLarge(screen.getAllByRole("gridcell")[0]!.querySelector("button")!)).toEqual(["16", null]);
   cleanup();
-  render(<DatePicker label="Visit" size="small" {...WORDS} />);
+  render(<DatePicker label="Visit" size={16} {...WORDS} />);
   open();
-  expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["small", null]);
+  expect(phoneThenLarge(screen.getByRole("dialog").querySelector("[data-calendar]")!)).toEqual(["16", null]);
 });
 
 /** A standalone picker's main box: the panel's content in the page, named by its label. */
@@ -1442,13 +1442,13 @@ test("standalone, the panel's content sits in the page by itself: no field, no b
   }
 });
 
-test("standalone, it is a box at rest in the page: outlined, index, enabled, medium, no floating background", () => {
+test("standalone, it is a box at rest in the page: outlined, index, enabled, 32, no floating background", () => {
   render(<DatePicker standalone label="Visit" {...WORDS} />);
   const box = standalone();
   expect(box.getAttribute("data-variant")).toBe("outlined");
   expect(box.getAttribute("data-color")).toBe("index");
   expect(box.getAttribute("data-state")).toBe("enabled");
-  expect(box.getAttribute("data-size")).toBe("medium");
+  expect(box.getAttribute("data-size")).toBe("32");
   expect(box.getAttribute("data-background-color")).toBeNull();
   expect(box.className).not.toMatch(/panel/);
   expect(box.className).toMatch(/standalone/);

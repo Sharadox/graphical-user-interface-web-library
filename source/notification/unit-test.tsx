@@ -441,7 +441,7 @@ test("sits at the end of the top by default, or anywhere along each axis; every 
       vertical="bottom"
       variant="filled"
       corner="circle"
-      size="large"
+      size={48}
       glass={false}
     >
       <Trigger />
@@ -453,7 +453,7 @@ test("sits at the end of the top by default, or anywhere along each axis; every 
   const notification = screen.getByRole("status");
   expect(notification.getAttribute("data-variant")).toBe("filled");
   expect(notification.getAttribute("data-style-corner")).toBe("circle");
-  expect(notification.getAttribute("data-size")).toBe("large");
+  expect(notification.getAttribute("data-size")).toBe("48");
   expect(notification.getAttribute("data-glass")).toBe("false");
 });
 
@@ -517,13 +517,13 @@ test("each close button builds on Box (always a button), taking its notification
     { without: ["as"] },
   );
   render(
-    <NotificationProvider label="Notifications" dismissLabel="Dismiss" corner="circle" closeButton={{ size: "large" }}>
+    <NotificationProvider label="Notifications" dismissLabel="Dismiss" corner="circle" closeButton={{ size: 48 }}>
       <Notify />
     </NotificationProvider>,
   );
   const button = screen.getByRole("button", { name: "Dismiss" });
   expect(button.getAttribute("data-style-corner")).toBe("circle");
-  expect(button.getAttribute("data-size")).toBe("large");
+  expect(button.getAttribute("data-size")).toBe("48");
 });
 
 test("each close button wears its notification's color profile by default: transparent, inherited, index", () => {
@@ -555,16 +555,18 @@ test("each close button wears its notification's color profile by default: trans
   expect(screen.getByRole("button", { name: "Dismiss" }).getAttribute("data-color")).toBe("green");
 });
 
-test("each close button is its notification's size (medium by default), unless its part sets one", () => {
-  for (const size of [undefined, "small", "medium", "large"]) {
+test("each close button is its notification's size (32 by default), unless its part sets one", () => {
+  for (const size of [undefined, 16, 24, 32, 48] as const) {
     render(
       <NotificationProvider label="Notifications" dismissLabel="Dismiss" size={size}>
         <Notify />
       </NotificationProvider>,
     );
     const button = screen.getByRole("button", { name: "Dismiss" });
-    expect(button.getAttribute("data-size")).toBe(size ?? null);
-    expect(button.closest("[role=status], [role=alert]")!.getAttribute("data-size")).toBe(size ?? null);
+    expect(button.getAttribute("data-size")).toBe(size === undefined ? null : String(size));
+    expect(button.closest("[role=status], [role=alert]")!.getAttribute("data-size")).toBe(
+      size === undefined ? null : String(size),
+    );
     cleanup();
   }
 });

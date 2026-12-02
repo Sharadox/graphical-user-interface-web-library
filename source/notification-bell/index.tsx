@@ -70,7 +70,7 @@ export function unreadCount(notifications: readonly BellNotification[]): number 
  * all as read and to clear them. Data only: where the notifications come from, and what reading does, is the site's.
  *
  * It builds on its button (and so on Box): every button property works and wins over its defaults (outlined, index,
- * medium, following the pointer, square unless given a prefix or a suffix; active while open). Its parts: `panel` (the
+ * 32, following the pointer, square unless given a prefix or a suffix; active while open). Its parts: `panel` (the
  * bell's variant, outlined for an inline one, active, on the background's tint with opaque transparency; padded 8), `header`, `indicator` (the
  * `Indicator`'s own defaults and every one of its settings but the count, which is the bell's), `list`, `item` (transparent, in its
  * notification's color), `readButton`, `readAllButton`, `clearButton`, each taking the bell's color (inside a
@@ -167,7 +167,7 @@ export function NotificationBell({
         square={base.prefix === undefined && base.suffix === undefined}
         variant="outlined"
         color="index"
-        size="medium"
+        size={32}
         state="index"
         {...ownProperties(base, {
           id: buttonId,

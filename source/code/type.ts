@@ -24,7 +24,7 @@ export interface CodeOwnProperties extends Omit<BaseProperties, "children" | "ti
   header?: PartProperties;
   /** The box holding a block's lines: a `pre` (`padding` 8, its text from the start). */
   block?: PartProperties;
-  /** The copy button (transparent; small inline). */
+  /** The copy button (transparent; 16 inline). */
   copyButton?: PartProperties;
 }
 

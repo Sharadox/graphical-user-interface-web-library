@@ -1,7 +1,7 @@
 @use "sass:list";
 
 // Text: every kind's look, each a default (`:where`), so a passed class wins. Sizes are a factor of the piece's size
-// (`--current-font-size`: 12, 14 or 16), so `size` changes every kind; running text without a size of its own is a
+// (`--current-font-size`: 10, 12, 14 or 16), so `size` changes every kind; running text without a size of its own is a
 // factor of the text around it (`.relative`).
 :where(.text) {
   --text-scale: 1;

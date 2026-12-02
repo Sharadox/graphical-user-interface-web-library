@@ -28,7 +28,7 @@ import { formatValue } from "@sharadox/graphical-user-interface-web-library/valu
  * transparent in their pressed tint on every variant and fill while their series is focused. Each legend swatch
  * follows its series' marks.
  *
- * It builds on Box: every base property goes to its figure (outlined index medium, padded 16) and wins over its
+ * It builds on Box: every base property goes to its figure (outlined index 32, padded 16) and wins over its
  * defaults. Its parts, each with every base property after the figure's look: `mark` (each point, line and area, in
  * its series' color), `legendBox`, `legendItem` and `bubble` (the tip).
  *

@@ -25,7 +25,7 @@ export function indicatorText(count: number, maximum = MAXIMUM): string {
  * height; it can hold a count (99+ past its `maximum`; a count of 0 hides it unless `showZero`) or any short content. Its drawn content is never heard: its
  * `label`, visually hidden, is heard with a host named by its content; a host named by `aria-label` says it there.
  * It pops in, unless motion is reduced. It builds on Box: every base property works and wins over its defaults
- * (a small, filled, active `span` in its host's color: `inherit`, what its host hands down, its color or the text on
+ * (a 16, filled, active `span` in its host's color: `inherit`, what its host hands down, its color or the text on
  * its fill, so it always shows). Its host must be positioned (every box is): the easiest way is a box's
  * `indicator` property, which every piece built on Box takes.
  *
@@ -56,7 +56,7 @@ export function Indicator({
       variant="filled"
       color="inherit"
       state="active"
-      size="small"
+      size={16}
       {...defined(base)}
       {...responsiveAttributes("data-indicator-horizontal", horizontal, "end")}
       {...responsiveAttributes("data-indicator-vertical", vertical, "end")}

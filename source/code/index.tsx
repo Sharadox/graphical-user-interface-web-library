@@ -33,7 +33,7 @@ function tokens(pieces: CodeToken[]): ReactNode[] {
  * piece). With `inline`, code in running text (like `Text kind="code"`), its copy button after it. Its tokens take
  * the interface's code colors (`--code-*-color`, from the palette, so each color style has its own); on a fill, the
  * fill's text at an opacity per token, so they always show. It builds on Box: every base property works and wins over
- * its defaults (an outlined index medium block); its parts `header`, `block` and `copyButton` take its look (on a fill,
+ * its defaults (an outlined index 32 block); its parts `header`, `block` and `copyButton` take its look (on a fill,
  * its text's color), then their own.
  *
  * @example
@@ -81,7 +81,7 @@ export function Code(properties: CodeProperties) {
     return (
       <Text
         kind="code"
-        {...(copyable && { suffix: copy({ size: "small" }) })}
+        {...(copyable && { suffix: copy({ size: 16 }) })}
         {...defined(base)}
         {...languageAttribute}
         aria-label={label}
@@ -102,7 +102,7 @@ export function Code(properties: CodeProperties) {
       as="figure"
       variant="outlined"
       color="index"
-      size="medium"
+      size={32}
       direction="top-to-bottom"
       align="stretch"
       textAlign="start"

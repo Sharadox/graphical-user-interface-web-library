@@ -1,3 +1,5 @@
+import { SIZES } from "@sharadox/graphical-user-interface-web-library/size";
+
 /**
  * Every value the design system shows a button in. It sits apart from the (client) button, so server code can read
  * it.
@@ -9,5 +11,5 @@ export const BUTTON_AXES = {
   variant: ["filled", "outlined", "transparent", "inline"],
   background: ["index", "none"],
   state: ["index", "enabled", "hover", "active", "loading", "disabled"],
-  size: ["small", "medium", "large"],
+  size: SIZES,
 } as const;

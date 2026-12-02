@@ -135,7 +135,7 @@ export function Select(properties: SelectProperties) {
               field
               variant="outlined"
               color={invalid ? "error" : "index"}
-              size="medium"
+              size={32}
               // Pressed while its list is open.
               state={disabled ? "disabled" : open ? "active" : undefined}
               // Its chevron only shows what it does, so it sits in the content, at the end.

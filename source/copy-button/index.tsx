@@ -11,7 +11,7 @@ import styles from "./index.module.scss";
  * Copies a value to the clipboard (a key, a set of recovery codes): its words give way to a check for two seconds, in
  * the same place, so its size never changes, and screen readers hear `copiedLabel`. With `square`, only its icon shows
  * (its words stay its name), at the size's square. It builds on its button (and so
- * on Box): every button property works and wins over its defaults (a medium, outlined index button); a passed
+ * on Box): every button property works and wins over its defaults (a 32, outlined index button); a passed
  * `onClick` runs before it copies, and stops it by calling `event.preventDefault()`.
  *
  * @example
@@ -28,7 +28,7 @@ export function CopyButton({ value, label, copiedLabel, onCopied, ...base }: Cop
     <Button
       variant="outlined"
       color="index"
-      size="medium"
+      size={32}
       {...ownProperties(base, {
         "aria-label": label,
         onClick: async () => {

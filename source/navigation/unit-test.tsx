@@ -273,19 +273,19 @@ const looksOf = (element: Element) =>
     element.getAttribute(name),
   );
 
-test("the bar's links, actions and menu button are medium, the phone menu's links too, unless a size is passed", () => {
+test("the bar's links, actions and menu button are 32, the phone menu's links too, unless a size is passed", () => {
   const { container, unmount } = render(opened({}));
   const navigation = container.querySelector("[data-wrapper] > nav")!;
-  for (const link of navigation.querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("medium");
-  expect(container.querySelector("[data-wrapper] > :nth-child(3)")!.getAttribute("data-size")).toBe("medium");
-  expect(container.querySelector("[data-menu-toggle]")!.getAttribute("data-size")).toBe("medium");
-  for (const link of menuOf(container).querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("medium");
+  for (const link of navigation.querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("32");
+  expect(container.querySelector("[data-wrapper] > :nth-child(3)")!.getAttribute("data-size")).toBe("32");
+  expect(container.querySelector("[data-menu-toggle]")!.getAttribute("data-size")).toBe("32");
+  for (const link of menuOf(container).querySelectorAll("a")) expect(link.getAttribute("data-size")).toBe("32");
   unmount();
-  const again = render(draw({ size: "small", actionsBox: { size: "large" } }));
+  const again = render(draw({ size: 16, actionsBox: { size: 48 } }));
   for (const link of screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a"))
-    expect(link.getAttribute("data-size")).toBe("small");
-  expect(again.container.querySelector("[data-wrapper] > :nth-child(3)")!.getAttribute("data-size")).toBe("large");
-  expect(again.container.querySelector("[data-menu-toggle]")!.getAttribute("data-size")).toBe("small");
+    expect(link.getAttribute("data-size")).toBe("16");
+  expect(again.container.querySelector("[data-wrapper] > :nth-child(3)")!.getAttribute("data-size")).toBe("48");
+  expect(again.container.querySelector("[data-menu-toggle]")!.getAttribute("data-size")).toBe("16");
 });
 
 test("it builds on Box: every base property reaches its bar and wins over its defaults", () => {
@@ -325,10 +325,10 @@ test("each of its parts builds on Box, taking the bar's look first", () => {
     (menuActionsBox) => opened({ menuActionsBox }),
     (container) => container.querySelector("[data-menu-actions]")!,
   );
-  render(draw({ color: "red", list: { size: "large" } }));
+  render(draw({ color: "red", list: { size: 48 } }));
   const list = screen.getByRole("navigation", { name: "Main" });
   expect(list.getAttribute("data-color")).toBe("red");
-  expect(list.getAttribute("data-size")).toBe("large");
+  expect(list.getAttribute("data-size")).toBe("48");
 });
 
 test("its menu button and each link build on Box (a button, links), taking the bar's look first", () => {

@@ -135,7 +135,7 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
  * keyboard going on from the page's start (its skip link, else its body). Links are transparent index buttons, like the
  * menu button and the buttons among the actions (`ButtonDefault`), unless given a variant; the current
  * page's is chosen (the same variant, active, still taking clicks) and marked `aria-current`. The bar's links, its
- * actions (their box, which the actions inside take), the menu button and the phone menu's links are medium, unless
+ * actions (their box, which the actions inside take), the menu button and the phone menu's links are 32, unless
  * the bar or a part is given a size.
  *
  * The bar is a box like any other and floats like the other floating pieces: outlined in foreground, active, on the
@@ -213,7 +213,7 @@ export function Navigation({
       <Button
         key={link.href}
         variant="transparent"
-        size="medium"
+        size={32}
         {...(direction === "left-to-right" ? onBar(linkBox) : onMenu(linkBox))}
         chosen={link.current}
         href={link.href}
@@ -277,7 +277,7 @@ export function Navigation({
               gap={8}
               wrap="wrap"
               justify="end"
-              size="medium"
+              size={32}
               {...onBar(actionsBox)}
               className={classNames(styles.wide, styles.actions, actionsBox?.className)}
             >
@@ -287,7 +287,7 @@ export function Navigation({
           <Button
             square
             variant="transparent"
-            size="medium"
+            size={32}
             icon={menu.open ? "close" : "menu"}
             {...ownProperties(onBar(menuButton), {
               ...menu.toggle,

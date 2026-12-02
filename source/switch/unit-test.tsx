@@ -18,8 +18,8 @@ test("a switch named by its label: outlined off and on: only its knob moves", ()
   expect(track(control).hasAttribute("data-style-corner")).toBe(false);
   expect(track(control).hasAttribute("data-style-line")).toBe(false);
   expect(track(control).getAttribute("data-color")).toBe("index");
-  // Small by default, the owner's choice.
-  expect(track(control).getAttribute("data-size")).toBe("small");
+  // 16 by default, the owner's choice.
+  expect(track(control).getAttribute("data-size")).toBe("16");
   // A drawn control: it follows the pointer, over its whole button (its label's words too).
   expect(track(control).getAttribute("data-state")).toBe("index");
   expect(track(control).hasAttribute("data-follow-pressable")).toBe(true);
@@ -64,7 +64,7 @@ test("controlled, starting on, disabled, or any look and forced state", () => {
   fireEvent.click(control); // the owner keeps it off
   expect(control.getAttribute("aria-checked")).toBe("false");
   cleanup();
-  render(<Switch label="B" defaultChecked disabled color="green" size="large" />);
+  render(<Switch label="B" defaultChecked disabled color="green" size={48} />);
   const other = screen.getByRole("switch", { name: "B" }) as HTMLButtonElement;
   expect(other.getAttribute("aria-checked")).toBe("true");
   expect(other.disabled).toBe(true);
@@ -104,7 +104,7 @@ test("takes every look: its variant, on or off, its line, color style, glass and
       colorStyle="black"
       corner="circle"
       line="dashed"
-      size="large"
+      size={48}
       glass={false}
       glow
     />,
@@ -116,7 +116,7 @@ test("takes every look: its variant, on or off, its line, color style, glass and
       "data-style-color": "black",
       "data-style-corner": "circle",
       "data-style-line": "dashed",
-      "data-size": "large",
+      "data-size": "48",
       "data-glass": "false",
     }),
   );

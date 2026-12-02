@@ -21,7 +21,7 @@ test("a tab list named by its label; the chosen tab active in the others' varian
   expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
   expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
   expect(tabs.map((tab) => tab.getAttribute("data-variant"))).toEqual(["transparent", "transparent", "transparent"]);
-  expect(tabs.map((tab) => tab.getAttribute("data-size"))).toEqual(["medium", "medium", "medium"]);
+  expect(tabs.map((tab) => tab.getAttribute("data-size"))).toEqual(["32", "32", "32"]);
   expect(tabs[0]!.hasAttribute("data-style-corner")).toBe(false);
   expect(tabs[0]!.hasAttribute("data-style-line")).toBe(false);
   expect(tabs.map((tab) => tab.getAttribute("data-state"))).toEqual(["active", "index", "index"]);
@@ -57,12 +57,12 @@ test("a click or the arrow keys choose, wrapping around; Home and End jump", () 
 
 test("controlled, and any look for the tabs", () => {
   const change = vi.fn();
-  render(<Tabs label="Account" tabs={TABS} value="security" onChange={change} color="blue" size="small" />);
+  render(<Tabs label="Account" tabs={TABS} value="security" onChange={change} color="blue" size={16} />);
   fireEvent.click(screen.getByRole("tab", { name: "Profile" }));
   expect(change).toHaveBeenLastCalledWith("profile");
   expect(screen.getByRole("tabpanel").textContent).toBe("Security panel");
   expect(screen.getByRole("tab", { name: "Security" }).getAttribute("data-color")).toBe("blue");
-  expect(screen.getByRole("tab", { name: "Security" }).getAttribute("data-size")).toBe("small");
+  expect(screen.getByRole("tab", { name: "Security" }).getAttribute("data-size")).toBe("16");
 });
 
 test("the tab list's line runs straight, without corners: defaults its own passed look replaces", () => {
@@ -100,7 +100,7 @@ test("takes every look for its tabs (the chosen one keeps their variant, active 
       colorStyle="black"
       corner="circle"
       line="dashed"
-      size="large"
+      size={48}
       glass={false}
       glow
     />,
@@ -112,7 +112,7 @@ test("takes every look for its tabs (the chosen one keeps their variant, active 
       "data-style-color": "black",
       "data-style-corner": "circle",
       "data-style-line": "dashed",
-      "data-size": "large",
+      "data-size": "48",
       "data-glass": "false",
     }),
   );

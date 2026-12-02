@@ -28,8 +28,8 @@ const readsRightToLeft = (element: Element) => getComputedStyle(element).directi
 
 /**
  * A track filled to one value (a progress bar, a slider) or between two (a range): the shared body of `Progress` and
- * `Range`. The track is the main box (outlined index medium by default); the fill is a part, filled in its color, that
- * reaches each value's share of the range; with `adjustable` it is drawn like a `Switch` (the track small and left to
+ * `Range`. The track is the main box (outlined index 32 by default); the fill is a part, filled in its color, that
+ * reaches each value's share of the range; with `adjustable` it is drawn like a `Switch` (the track 16 and left to
  * the pointer, active while dragged), each value has a knob, the switch's, at its share (role `slider`), and the fill
  * (the chosen area, from the start or between two knobs, a line from each; filled like the knobs, left to the
  * pointer) reaches it; the pointer drags a knob (a press anywhere on the track moves the nearest one there) and the keyboard moves (arrows,
@@ -187,7 +187,7 @@ export function Track(properties: TrackProperties) {
     <Box
       variant="outlined"
       color="index"
-      size={adjustable ? "small" : "medium"}
+      size={adjustable ? 16 : 32}
       state={trackState}
       {...ownProperties(base, {
         ...(!adjustable && {

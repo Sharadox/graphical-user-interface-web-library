@@ -34,7 +34,7 @@ test("a QR code as one image, named by its label: an outlined index medium box h
   const image = screen.getByRole("img", { name: "Our site" });
   expect(image.getAttribute("data-variant")).toBe("outlined");
   expect(image.getAttribute("data-color")).toBe("index");
-  expect(image.getAttribute("data-size")).toBe("medium");
+  expect(image.getAttribute("data-size")).toBe("32");
   const svg = image.querySelector("svg")!;
   expect(svg.getAttribute("aria-hidden")).toBe("true");
   // Medium correction, and the quiet zone of 4 modules all around.
@@ -97,7 +97,7 @@ test("a property passed as undefined keeps its default", () => {
   const image = screen.getByRole("img");
   expect(image.getAttribute("data-variant")).toBe("outlined");
   expect(image.getAttribute("data-color")).toBe("index");
-  expect(image.getAttribute("data-size")).toBe("medium");
+  expect(image.getAttribute("data-size")).toBe("32");
 });
 
 test("its center wears its look; on a fill, its text's color", () => {

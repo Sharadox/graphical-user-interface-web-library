@@ -19,6 +19,6 @@ export interface ChoiceProperties extends Omit<BaseProperties, "children" | "onC
   options: readonly ChoiceOption[];
   value: string;
   onChange: (value: string) => void;
-  /** Every option's button: every property of a `Button` (transparent, index and medium by default; the chosen one active). */
+  /** Every option's button: every property of a `Button` (transparent, index and 32 by default; the chosen one active). */
   option?: Partial<ButtonProperties>;
 }

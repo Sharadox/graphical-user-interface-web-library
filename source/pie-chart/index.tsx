@@ -20,7 +20,7 @@ const DONUT = 0.6;
  * `currency`, a `unit` or a `format` of your own, in the `locale`. Drawn in SVG, or by the graphics card past
  * `CHART_WEB_GL_THRESHOLD` slices or with `renderer="web-gl"`.
  *
- * It builds on Box: every base property goes to its figure (outlined index medium, padded 16) and wins over its
+ * It builds on Box: every base property goes to its figure (outlined index 32, padded 16) and wins over its
  * defaults. Its parts, each with every base property after the figure's look: `mark` (each slice, in its own color:
  * filled on a filled chart, the others turning transparent while one is hovered or reached (or its legend entry
  * hovered); else transparent in its pressed tint, filling while focused; its swatch follows it; see

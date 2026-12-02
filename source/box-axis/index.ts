@@ -76,6 +76,20 @@ export const BACKGROUND_AXIS: Axis = {
   },
 };
 
+/**
+ * Whether a box draws its outline, each value for every width or per breakpoint: `index` (the default) draws its
+ * variant's edge (an outlined box's border, the others' padding as thick) and the lines between its sections; `none`
+ * draws neither, and the box is as tall as its size less both edges (a 16 tag inside a 16 field, which then stays 16
+ * pixels tall). Inline boxes have no edge either way.
+ */
+export const OUTLINE_AXIS: Axis = {
+  attribute: "data-outline",
+  values: {
+    index: { rest: { "box-outline-drawn": "1" } },
+    none: { rest: { "box-outline-drawn": "0" } },
+  },
+};
+
 /** Where every box value starts: a plain, centered flex box with nothing around it. */
 export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-display": "flex",
@@ -99,6 +113,9 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
   "box-section-padding": "0px",
   "box-border-thickness": "0px",
   "box-edge-thickness": "0px",
+  // Whether its outline is drawn (1, the default) or not (0): with none, its edge (border or padding) and the line
+  // between its sections go, and its size loses both edges.
+  "box-outline-drawn": "1",
   "box-line-limit": "10000px",
   "box-border-color": "transparent",
   "box-background": "transparent",
@@ -134,16 +151,17 @@ export const BOX_INITIAL_VALUES: AxisDeclarations = {
 /**
  * What every variant but inline sets, so one variant replaces another whole, at any breakpoint. The edge is the
  * line's thickness on every one: outlined draws it as a border, the others (without one) as padding, so all are
- * the same size.
+ * the same size. Without its outline (`--box-outline-drawn` 0) a box has no edge, and its size loses both.
  */
 const SIZED: AxisDeclarations = {
   "box-display": "flex",
   "box-inline": "0",
   "box-on-fill": "0",
   "box-section-padding": "var(--current-section-padding)",
-  "box-minimum-size": "var(--current-minimum-size)",
-  "box-edge-thickness": "var(--line-thickness)",
-  // A line of text fits inside the minimum size (less the edges), so the box is exactly 16, 32 or 48 pixels tall.
+  "box-edge-thickness": "calc(var(--box-outline-drawn) * var(--line-thickness))",
+  "box-minimum-size": "calc(var(--current-minimum-size) - 2 * (var(--line-thickness) - var(--box-edge-thickness)))",
+  // A line of text fits inside the minimum size (less the edges), so the box is exactly 16, 24, 32 or 48 pixels tall
+  // (or, without its outline, as tall less both edges).
   "box-line-limit": "calc(var(--current-minimum-size) - 2 * var(--line-thickness))",
 };
 /** Seen against the page: the color's glow, titles in the color's active color. */
@@ -192,7 +210,7 @@ const tinted = (bordered: boolean) => ({
   rest: {
     ...SIZED,
     ...SEE_THROUGH,
-    "box-border-thickness": bordered ? "var(--line-thickness)" : "0px",
+    "box-border-thickness": bordered ? "var(--box-edge-thickness)" : "0px",
     ...PAINTED_TEXT,
     ...(bordered
       ? {
@@ -201,7 +219,7 @@ const tinted = (bordered: boolean) => ({
           "box-border-gradient-weight": "var(--current-color-gradient-weight)",
           "box-ring-display": "var(--current-color-gradient-display)",
           // Its sections are parted like its edge: by its border.
-          "box-separator-thickness": "var(--line-thickness)",
+          "box-separator-thickness": "var(--box-edge-thickness)",
           "box-separator-color": "var(--current-border-color)",
           "box-separator-paint": "var(--current-transparent-color-gradient, none)",
           "box-separator-gradient-weight": "var(--current-color-gradient-weight)",
@@ -238,7 +256,7 @@ export const VARIANT_AXIS: Axis = {
         "box-icon-paint": "currentcolor",
         ...UNBORDERED,
         // A line in its text's color parts its sections, in place of the edge's padding there (no size added).
-        "box-separator-thickness": "var(--line-thickness)",
+        "box-separator-thickness": "var(--box-edge-thickness)",
         "box-separator-color": "var(--current-on-color)",
         "box-separator-paint": "none",
         "box-separator-gradient-weight": "0%",
@@ -400,17 +418,18 @@ export const indicatorAxes = (positions: Positions): Axis[] => [
 ];
 
 /**
- * Every axis of a box, in the order their rules are written: variant, background, direction, justify, align, text align, and the
+ * Every axis of a box, in the order their rules are written: variant, background, outline, direction, justify, align, text align, and the
  * gap and padding from the scale, where a glow rests along each axis and where an indicator sits (every position of the
  * interface).
  *
  * @example
- * boxAxes(DEFAULT_INTERFACE.scale).map((axis) => axis.attribute); // ["data-variant", "data-background", "data-direction", …]
+ * boxAxes(DEFAULT_INTERFACE.scale).map((axis) => axis.attribute); // ["data-variant", "data-background", "data-outline", "data-direction", …]
  */
 export function boxAxes(scale: readonly number[], positions: Positions = DEFAULT_INTERFACE.positions): Axis[] {
   return [
     VARIANT_AXIS,
     BACKGROUND_AXIS,
+    OUTLINE_AXIS,
     DIRECTION_AXIS,
     JUSTIFY_AXIS,
     ALIGN_AXIS,

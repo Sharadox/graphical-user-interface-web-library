@@ -64,11 +64,11 @@ test("a zone with its words and a real file input behind a choose button", () =>
   expect(click).toHaveBeenCalledOnce();
 });
 
-test("neutral: an outlined index medium zone, enabled, a column padded 24", () => {
+test("neutral: an outlined index 32 zone, enabled, a column padded 24", () => {
   render(<FileDrop label="Choose" onFiles={() => {}} />);
   expect(zone().getAttribute("data-variant")).toBe("outlined");
   expect(zone().getAttribute("data-color")).toBe("index");
-  expect(zone().getAttribute("data-size")).toBe("medium");
+  expect(zone().getAttribute("data-size")).toBe("32");
   expect(zone().getAttribute("data-state")).toBe("enabled");
   expect(zone().getAttribute("data-direction")).toBe("top-to-bottom");
   expect(zone().getAttribute("data-padding")).toBe("24");

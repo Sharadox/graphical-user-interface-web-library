@@ -36,7 +36,7 @@ test("a segmented group: named, side by side and stretched, no gap, each button 
 
 test("its look goes to every button, over a piece's around it, unless a button passes its own", () => {
   render(
-    <ButtonDefault.Provider value={{ variant: "transparent", size: "large" }}>
+    <ButtonDefault.Provider value={{ variant: "transparent", size: 48 }}>
       <ButtonGroup label="View" variant="filled" color="brand" corner="circle" background="none" backgroundColor="red">
         <Button>Grid</Button>
         <Button variant="outlined">List</Button>
@@ -49,7 +49,7 @@ test("its look goes to every button, over a piece's around it, unless a button p
   expect(grid!.getAttribute("data-style-corner")).toBe("circle");
   expect(grid!.getAttribute("data-background")).toBe("none");
   expect(grid!.getAttribute("data-background-color")).toBe("red");
-  expect(grid!.getAttribute("data-size")).toBe("large");
+  expect(grid!.getAttribute("data-size")).toBe("48");
   expect(list!.getAttribute("data-variant")).toBe("outlined");
   const group = screen.getByRole("group");
   // The group keeps its color, color style, corner, line and size as scopes, but draws nothing itself.

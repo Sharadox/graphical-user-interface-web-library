@@ -183,7 +183,7 @@ export function SearchField(properties: SearchFieldProperties) {
               field
               variant="outlined"
               color={color}
-              size="medium"
+              size={32}
               state={disabled ? "disabled" : undefined}
               // A search icon only shows what the field is: in the main section, at its start.
               icon="search"
@@ -197,7 +197,7 @@ export function SearchField(properties: SearchFieldProperties) {
                         variant="transparent"
                         background="none"
                         color={color}
-                        size="medium"
+                        size={32}
                         state="index"
                         square
                         icon="close"

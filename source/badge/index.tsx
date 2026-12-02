@@ -5,7 +5,7 @@ import styles from "./index.module.scss";
 
 /**
  * A badge: a short label (a status, a count, "New") sitting in running text. It builds on Box: every base property
- * works and wins over its defaults (a small, outlined index `span`).
+ * works and wins over its defaults (a 16, outlined index `span`).
  *
  * @example
  * <Badge color="success" variant="outlined">Online</Badge>
@@ -16,7 +16,7 @@ export function Badge({ className, ...box }: BadgeProperties) {
       as="span"
       variant="outlined"
       color="index"
-      size="small"
+      size={16}
       {...defined(box)}
       data-badge=""
       className={classNames(styles.badge, box.padding === undefined && styles.padded, className)}

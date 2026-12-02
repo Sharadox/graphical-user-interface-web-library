@@ -195,7 +195,7 @@ function TimeColumn({ label, options, chosen, onChoose, disabled, column, option
           key={each.value}
           variant="transparent"
           color="index"
-          size="medium"
+          size={32}
           {...(ownProperties(option, {
             role: "option",
             "aria-selected": each.value === chosen,
@@ -246,11 +246,11 @@ function TimeColumn({ label, options, chosen, onChoose, disabled, column, option
  * glass) and is active on the `background` color's see-through tint with opaque transparency (its alphas mirrored: 15% becomes 85%; `opaqueTransparency={false}` turns it off), like every floating panel (a `panel` state, background or
  * background color wins); inside a filled
  * one everything takes
- * the fill's text color. A large picker's calendar (its days, arrows, months and years) is medium below 640 pixels
- * wide, where the panel is a sheet across the screen, so a whole week fits; large from 640 (a size its parts give
+ * the fill's text color. A 48 picker's calendar (its days, arrows, months and years) is 32 below 640 pixels
+ * wide, where the panel is a sheet across the screen, so a whole week fits; 48 from 640 (a size its parts give
  * wins). Its parts, each taking the look of the box it sits in first: `panel`; `calendar`; `navigation`; `previousMonthButton` and `nextMonthButton` (transparent); `monthButton` and
  * `yearButton` (inline); `monthSelector` and `month`; `yearSelector` and `year`; `day` (transparent, the chosen one
- * active); `timeBox` (its columns and switch centered); `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a small
+ * active); `timeBox` (its columns and switch centered); `timeColumn`; `timeOption` (transparent); `hourCycleSwitch` (a 16
  * `Switch`, whatever the picker's size, unless its part says); and
  * `timeZoneCombobox` (a `Combobox`); and a range's `rangeBoundaryDay` (filled) and `rangeInsideDay` (tinted), the
  * day's look first.
@@ -276,7 +276,7 @@ function TimeColumn({ label, options, chosen, onChoose, disabled, column, option
  * any composition of the date, the time and the zone, never in the top layer and never closing (a day, an hour or a
  * zone chosen stays shown; Escape only leaves the months or the years). Its box is the main box: a `group` named by
  * the label (shown above it, like a field's) and described by the hint and the error, taking every base property
- * (outlined, index or the error color, enabled and medium by default, at rest in the page, as wide as its content and
+ * (outlined, index or the error color, enabled and 32 by default, at rest in the page, as wide as its content and
  * never wider than its container), then `panel`'s; disabled, nothing in it can be reached (`inert`). The keyboard
  * and ARIA are the calendar's (a grid with one day in the tab order); the focus follows the calendar only once it is
  * inside. `value`, `defaultValue`, `onChange` and `name` work the same.
@@ -409,10 +409,10 @@ export function DatePicker(properties: DatePickerProperties) {
       );
   const filled = isFilled(panel.variant);
   const inside: PartProperties = filled ? { ...panel, color: "inherit" } : panel;
-  // Large, a week of days doesn't fit across a phone's sheet (below 640 pixels wide): the calendar (its days, arrows,
-  // months and years) is medium there, large from 640. A size given to the calendar, or to any of its parts, wins.
+  // At 48, a week of days doesn't fit across a phone's sheet (below 640 pixels wide): the calendar (its days, arrows,
+  // months and years) is 32 there, 48 from 640. A size given to the calendar, or to any of its parts, wins.
   const calendar = partProperties(
-    inside.size === "large" ? { ...inside, size: { base: "medium", 640: "large" } } : inside,
+    inside.size === 48 ? { ...inside, size: { base: 32, 640: 48 } } : inside,
     calendarPart,
   );
   const navigation = partProperties(calendar, navigationPart);
@@ -879,7 +879,7 @@ export function DatePicker(properties: DatePickerProperties) {
                     square
                     variant="transparent"
                     color="index"
-                    size="medium"
+                    size={32}
                     icon="chevron-start"
                     {...(ownProperties(buttonPart(calendar, previousMonthButton), {
                       "aria-label": previousLabel,
@@ -893,7 +893,7 @@ export function DatePicker(properties: DatePickerProperties) {
                   <Button
                     variant="inline"
                     color="index"
-                    size="medium"
+                    size={32}
                     {...(ownProperties(buttonPart(calendar, monthButton), {
                       "data-view-button": "months",
                       "aria-expanded": view === "months",
@@ -907,7 +907,7 @@ export function DatePicker(properties: DatePickerProperties) {
                   <Button
                     variant="inline"
                     color="index"
-                    size="medium"
+                    size={32}
                     {...(ownProperties(buttonPart(calendar, yearButton), {
                       "data-view-button": "years",
                       "aria-expanded": view === "years",
@@ -927,7 +927,7 @@ export function DatePicker(properties: DatePickerProperties) {
                     square
                     variant="transparent"
                     color="index"
-                    size="medium"
+                    size={32}
                     icon="chevron-end"
                     {...(ownProperties(buttonPart(calendar, nextMonthButton), {
                       "aria-label": nextLabel,
@@ -980,7 +980,7 @@ export function DatePicker(properties: DatePickerProperties) {
                                 square
                                 variant="transparent"
                                 color="index"
-                                size="medium"
+                                size={32}
                                 // Disabled but still focusable, so the arrow keys can pass over it.
                                 state={allowed(day) ? undefined : "disabled"}
                                 {...(ownProperties(look, {
@@ -1042,7 +1042,7 @@ export function DatePicker(properties: DatePickerProperties) {
                             <Button
                               variant="transparent"
                               color="index"
-                              size="medium"
+                              size={32}
                               state={possible ? undefined : "disabled"}
                               {...(ownProperties(monthOptions, {
                                 chosen: month === shown.month && possible,
@@ -1088,7 +1088,7 @@ export function DatePicker(properties: DatePickerProperties) {
                           <Button
                             variant="transparent"
                             color="index"
-                            size="medium"
+                            size={32}
                             {...(ownProperties(yearOptions, {
                               chosen: year === shown.year,
                               "data-year": year,
@@ -1150,7 +1150,7 @@ export function DatePicker(properties: DatePickerProperties) {
               )}
               <Switch
                 label={twelveHourLabel}
-                {...ownProperties(partProperties({ ...time, size: "small" }, hourCycleSwitch as PartProperties), {
+                {...ownProperties(partProperties({ ...time, size: 16 }, hourCycleSwitch as PartProperties), {
                   checked: cycle === 12,
                   onChange: (twelve: boolean) => {
                     const next = twelve ? 12 : 24;
@@ -1240,7 +1240,7 @@ export function DatePicker(properties: DatePickerProperties) {
               <Box
                 variant="outlined"
                 color={marked ? "error" : "index"}
-                size="medium"
+                size={32}
                 direction="top-to-bottom"
                 align="stretch"
                 gap={12}
@@ -1291,7 +1291,7 @@ export function DatePicker(properties: DatePickerProperties) {
             field
             variant="outlined"
             color={marked ? "error" : "index"}
-            size="medium"
+            size={32}
             // Its calendar or clock only shows what it opens, so it sits in the content, at the end.
             justify="space-between"
             {...defined(base)}
@@ -1358,7 +1358,7 @@ export function DatePicker(properties: DatePickerProperties) {
             <Box
               variant="outlined"
               color="index"
-              size="medium"
+              size={32}
               state="active"
               direction="top-to-bottom"
               align="stretch"

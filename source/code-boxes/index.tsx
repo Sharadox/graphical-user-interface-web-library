@@ -24,7 +24,7 @@ const KEPT: Record<CodeCharacters, (typed: string) => string[]> = {
  * code (or the phone filling it in from a message) fills every box at once. The whole code is in one hidden field for
  * forms; `onComplete` fires once every box has its character. It builds on Box: every base property works on the group
  * (a row of its boxes spread over its width, `gap` 8) and wins over its defaults; its part `digit` (each digit's
- * box, exactly square at the size's 16, 32 or 48 pixels: a large outlined index field box by default; the group is large too) takes the group's color, color style, corner, line, size and glass, then its own. An
+ * box, exactly square at the size's 16, 24, 32 or 48 pixels: a 48 outlined index field box by default; the group is 48 too) takes the group's color, color style, corner, line, size and glass, then its own. An
  * invalid code's boxes are always in the error color.
  *
  * @example
@@ -46,8 +46,8 @@ export function CodeBoxes({
   className,
   ...base
 }: CodeBoxesProperties) {
-  // Large by default: the group and, through it, each digit.
-  const look = { size: "large", ...defined(base) };
+  // 48 by default: the group and, through it, each digit.
+  const look = { size: 48 as const, ...defined(base) };
   const part = insidePartProperties(look, digitBox);
   const [digits, setDigits] = useState<string[]>(() => Array.from({ length }, () => ""));
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
