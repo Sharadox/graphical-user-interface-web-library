@@ -36,12 +36,12 @@ function Inside({ pending, onActing, register, alert, children }: InsideProperti
 /** Whether a variant draws a surface (filled or outlined), which holds its content padded. */
 const isSurface = (variant: unknown) => variant === "filled" || variant === "outlined";
 
-/** The standard padding (24) wherever the form's variant draws a surface, for every width or per breakpoint. */
+/** The standard padding (16) wherever the form's variant draws a surface, for every width or per breakpoint. */
 function surfacePadding(variant: FormProperties["variant"]): Pick<FormProperties, "padding"> {
   if (variant === undefined) return {};
-  if (typeof variant !== "object") return isSurface(variant) ? { padding: 24 } : {};
+  if (typeof variant !== "object") return isSurface(variant) ? { padding: 16 } : {};
   return {
-    padding: Object.fromEntries(Object.entries(variant).map(([width, each]) => [width, isSurface(each) ? 24 : 0])),
+    padding: Object.fromEntries(Object.entries(variant).map(([width, each]) => [width, isSurface(each) ? 16 : 0])),
   };
 }
 
@@ -65,7 +65,7 @@ const pageOrder = (first: Element, second: Element) =>
  * once it is done. `onResult` then hears how it ended. A form-level `error` shows in an error alert before the fields.
  *
  * It builds on Box: every base property reaches the `form` (a column, its items stretched, 16 apart, text from the
- * start; padded 24 wherever its variant draws a surface, filled or outlined, and not when transparent or with none)
+ * start; padded 16 wherever its variant draws a surface, filled or outlined, and not when transparent or with none)
  * and wins. Its part, `errorBox` (an `Alert` in the error color), takes the form's color style, corner, line,
  * size and glass, then its own.
  *
@@ -75,7 +75,7 @@ const pageOrder = (first: Element, second: Element) =>
  *   <Button type="submit">Save</Button>
  * </Form>
  * <Form action={updateProfile}>…</Form> // a Next.js server action
- * <Form variant="outlined" onSubmit={send}><TextField label="Email" name="email" type="email" required /></Form> // padded 24
+ * <Form variant="outlined" onSubmit={send}><TextField label="Email" name="email" type="email" required /></Form> // padded 16
  */
 export function Form({ onSubmit, action, onResult, error, errorBox, children, ...base }: FormProperties) {
   // The fields registered now (one set for the form's life, changed in place).

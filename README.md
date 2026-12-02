@@ -542,7 +542,7 @@ new one joins it, and the list goes once nothing is wrong. A plain `form` isn't 
 `fieldErrors(value, rules)` (the same messages) before sending it, or use `Form`, which does. `useFieldCheck` gives a
 piece of your own the same check before it draws (pass it to `Field` as `check`).
 
-**Forms.** `Form` (a Box `form`, a column 16 apart, padded 24 wherever its variant draws a surface: filled or
+**Forms.** `Form` (a Box `form`, a column 16 apart, padded 16 wherever its variant draws a surface: filled or
 outlined, not transparent or none; a padding passed wins) checks its fields before sending. How fields register: every
 `Field` inside it (so every field above) registers itself through `FormContext` with its control's id, whether its
 value breaks one of its `rules` now (`broken`, from `useFieldCheck`; a passed `error` doesn't count: clear it
