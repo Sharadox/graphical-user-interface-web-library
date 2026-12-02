@@ -165,7 +165,7 @@ test("its skeleton takes the image's look (color, color style, corner, line, siz
       color="brand"
       colorStyle="black"
       corner="circle"
-      size="large"
+      size={48}
       skeleton={{ line: "dashed" }}
     />,
   );
@@ -173,7 +173,7 @@ test("its skeleton takes the image's look (color, color style, corner, line, siz
   expect(skeleton.getAttribute("data-color")).toBe("brand");
   expect(skeleton.getAttribute("data-style-color")).toBe("black");
   expect(skeleton.getAttribute("data-style-corner")).toBe("circle");
-  expect(skeleton.getAttribute("data-size")).toBe("large");
+  expect(skeleton.getAttribute("data-size")).toBe("48");
   expect(skeleton.getAttribute("data-style-line")).toBe("dashed");
   cleanup();
   // On a filled frame, the text on its fill, so it shows there.
