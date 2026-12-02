@@ -275,3 +275,23 @@
     block-size: 100%;
   }
 }
+
+// Each value shown sits in one cell with its room: every shape of text its range can show, stacked, unseen and
+// heard by no one, as wide as the widest, so the value never resizes what is beside it. Its digits are tabular (the
+// value's), so a shape is as wide whatever digits it holds.
+.reserve {
+  display: inline-grid;
+}
+
+.reserve > * {
+  grid-area: 1 / 1;
+}
+
+.reserve::after {
+  grid-area: 1 / 1;
+  content: attr(data-reserve);
+  block-size: 0;
+  overflow: hidden;
+  white-space: pre;
+  visibility: hidden;
+}

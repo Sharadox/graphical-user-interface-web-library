@@ -2,6 +2,7 @@
 import {
   Fragment,
   useId,
+  useMemo,
   useState,
   type CSSProperties,
   type KeyboardEvent,
@@ -18,7 +19,13 @@ import {
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
 import { fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
-import { keyboardValue, pointerValue, shareOf, snap } from "@sharadox/graphical-user-interface-web-library/track-value";
+import {
+  keyboardValue,
+  pointerValue,
+  shareOf,
+  snap,
+  widestTexts,
+} from "@sharadox/graphical-user-interface-web-library/track-value";
 import type { TrackProperties } from "@sharadox/graphical-user-interface-web-library/track/type";
 import { formatValue } from "@sharadox/graphical-user-interface-web-library/value-format";
 import styles from "./index.module.scss";
@@ -39,7 +46,9 @@ const readsRightToLeft = (element: Element) => getComputedStyle(element).directi
  * Like a field, its label shows above it (`hideLabel` hides it from sight only), in a row with the value at its end;
  * the label names the bar, its sliders (but those given `thumbLabels`) and the range's group. Inside, the value is
  * centered on the track and always whole (in the fill's text over the bar, the track's elsewhere); each
- * value shown is isolated (`<bdi>`), so two read first to last in either direction. The value shows once:
+ * value shown is isolated (`<bdi>`), so two read first to last in either direction, and keeps the room of the widest
+ * text its range can show (`widestTexts`, stacked unseen in its cell; tabular digits), so a value that grows (999 € to
+ * 1000 €) never resizes the bar or what is beside it. The value shows once:
  * in that row, or, with `showValue`, only where `valuePosition` puts it (beside the bar or inside it).
  *
  * @example
@@ -93,15 +102,24 @@ export function Track(properties: TrackProperties) {
   const valueFormat = { locale, currency, unit, unitDisplay, fractionDigits, format };
   const text = (each: number) => formatValue(each, valueFormat, shareOf(each, minimum, maximum));
   const shown = current.map(text).join(" – ");
+  // The room each value shown keeps: the widest text the range can show (its value read again only when the range or
+  // the format change), so a value growing (999 € to 1000 €) never resizes the bar beside it.
+  const room = useMemo(
+    () => widestTexts(range, text).join("\n"),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the text follows these alone.
+    [minimum, maximum, step, locale, currency, unit, unitDisplay, fractionDigits, format],
+  );
   // Shown, each value is isolated, so the values read from the first to the last in either direction (a range's low
-  // where its knob is: on the right in right-to-left text), whatever signs and digits they hold.
-  // One run of text (in a flex box, each piece alone would lose the spaces around the dash).
+  // where its knob is: on the right in right-to-left text), whatever signs and digits they hold; each sits in one cell
+  // with its room, unseen. One run of text (in a flex box, each piece alone would lose the spaces around the dash).
   const shownWords = (
     <span>
       {current.map((each, index) => (
         <Fragment key={index}>
           {index > 0 && " – "}
-          <bdi>{text(each)}</bdi>
+          <span data-reserve={room} className={styles.reserve}>
+            <bdi>{text(each)}</bdi>
+          </span>
         </Fragment>
       ))}
     </span>

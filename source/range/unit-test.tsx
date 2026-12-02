@@ -218,3 +218,32 @@ test("on a filled track, the value over the chosen area and the knobs is in the 
     /\.track\[data-variant=filled\] \.over \{[^}]*color: oklch\(from var\(--track-part-background\) clamp\(0, \(0\.6 - l\) \* 1000, 1\) 0 0\);[^}]*-webkit-text-fill-color: currentcolor;/,
   );
 });
+
+test("its value never resizes the bar: each value keeps the room of the widest one the range can show", () => {
+  const { container } = render(
+    <Range {...labels} showValue maximum={1000} format={(value) => `${value} €`} defaultValue={[0, 999]} />,
+  );
+  const value = container.querySelector("[data-value]")!;
+  const reserved = () => [...value.querySelectorAll("[data-reserve]")].map((each) => each.getAttribute("data-reserve"));
+  // Unseen, stacked with the value in one cell: every shape of text the range can show, the widest first.
+  expect(reserved()).toEqual(["1000 €\n100 €\n10 €\n0 €", "1000 €\n100 €\n10 €\n0 €"]);
+  expect(value.textContent).toBe("0 € – 999 €");
+  // 999 € becomes 1000 €: the same room.
+  fireEvent.keyDown(screen.getAllByRole("slider")[1]!, { key: "End" });
+  expect(value.textContent).toBe("0 € – 1000 €");
+  expect(reserved()).toEqual(["1000 €\n100 €\n10 €\n0 €", "1000 €\n100 €\n10 €\n0 €"]);
+  // In the label's row too.
+  cleanup();
+  const { container: header } = render(<Range {...labels} currency="EUR" maximum={500} />);
+  expect(header.querySelector("[data-header-value] [data-reserve]")!.getAttribute("data-reserve")).toBe(
+    "€100.00\n€10.00\n€0.00",
+  );
+  const sheet = compiledStyle("track");
+  // One cell for the value and its unseen room (tabular digits, so a shape is as wide whatever its digits).
+  expect(sheet).toMatch(/\.reserve \{[^}]*display: inline-grid;/);
+  expect(sheet).toMatch(/\.reserve > \* \{[^}]*grid-area: 1\/1;/);
+  expect(sheet).toMatch(
+    /\.reserve::after \{[^}]*grid-area: 1\/1;[^}]*content: attr\(data-reserve\);[^}]*block-size: 0;[^}]*overflow: hidden;[^}]*white-space: pre;[^}]*visibility: hidden;/,
+  );
+  expect(sheet).toMatch(/\.value \{[^}]*font-variant-numeric: tabular-nums;/);
+});
