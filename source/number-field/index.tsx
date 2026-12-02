@@ -32,6 +32,7 @@ export function NumberField(properties: NumberFieldProperties) {
     hint,
     error,
     rules,
+    validityMessages,
     value,
     defaultValue,
     onChange,
@@ -104,6 +105,7 @@ export function NumberField(properties: NumberFieldProperties) {
       hint={hint}
       error={error}
       rules={rules}
+      validityMessages={validityMessages}
       value={number}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}

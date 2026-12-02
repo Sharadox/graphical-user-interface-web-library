@@ -35,13 +35,14 @@ const Card = ({
 
 /**
  * Where data is still loading: soft shapes like what will come (lines, a card, a list of rows, a profile, a grid of
- * cards), in the foreground's transparent color, gently shimmering, so a page shows at once and fills in. Screen
+ * cards, or one block filling it, in its corners: a picture), in the foreground's transparent color, gently shimmering, so a page shows at once and fills in. Screen
  * readers hear `label` once. It builds on Box: every base property works and wins over its defaults (an index column
  * of shapes); its part `card` (each card it draws) takes the skeleton's color (on a filled one, the text on its fill),
  * color style, corner, line, size and glass, then its own.
  *
  * @example
  * <Suspense fallback={<Skeleton label="Loading devices…" shape="list" rows={3} />}><DeviceList /></Suspense>
+ * <Skeleton label="Loading picture" shape="block" corner="rounded" style={{ inlineSize: 320, blockSize: 200 }} />
  */
 export function Skeleton(properties: SkeletonProperties) {
   const { label, shape = "lines", lines = 3, rows = 3, height, card, className, ...base } = properties;
@@ -62,6 +63,8 @@ export function Skeleton(properties: SkeletonProperties) {
     >
       {height ? (
         <span {...SHAPE} className={classNames(styles.shape, styles.block)} style={{ height }} />
+      ) : shape === "block" ? (
+        <span data-part="block" {...SHAPE} className={classNames(styles.shape, styles.block, styles.fill)} />
       ) : shape === "lines" ? (
         text
       ) : shape === "card" ? (

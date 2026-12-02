@@ -65,3 +65,40 @@ export function pointerValue(position: number, length: number, thumb: number, ra
   const share = travel > 0 ? clamp((position - thumb / 2) / travel, 0, 1) : 0;
   return snap(range.minimum + share * (range.maximum - range.minimum), range);
 }
+
+/** How many steps a range may have for every value to be read; past it, it is sampled. */
+const READ_EVERY_VALUE = 1000;
+
+/**
+ * The texts that are as wide as any value of a range can be, whatever its format: one text per shape (its digits all
+ * taken as alike, as tabular digits are all as wide), the longest first, at most `limit`. Every value of the range is
+ * read (or, past a thousand steps, its ends, the four steps beside each and a thousand points across it). Shown
+ * stacked, unseen, where a value shows, they keep its room the same whatever the value: a value that grows from
+ * 999 € to 1000 € never moves what is beside it.
+ *
+ * @example
+ * widestTexts({ minimum: 0, maximum: 1000, step: 1 }, (value) => `${value} €`); // ["1000 €", "100 €", "10 €", "0 €"]
+ */
+export function widestTexts(range: TrackRange, text: (value: number) => string, limit = 16): string[] {
+  const { minimum, maximum, step } = range;
+  const steps = step > 0 && maximum > minimum ? Math.floor((maximum - minimum) / step) : 0;
+  const around = [1, 2, 3, 4].flatMap((count) => [minimum + count * step, maximum - count * step]);
+  const values =
+    steps <= READ_EVERY_VALUE
+      ? Array.from({ length: steps + 1 }, (_, index) => minimum + index * step)
+      : [
+          ...around,
+          ...Array.from(
+            { length: READ_EVERY_VALUE + 1 },
+            (_, index) => minimum + (index / READ_EVERY_VALUE) * (maximum - minimum),
+          ),
+        ];
+  const shapes = new Map<string, string>();
+  // Each value as a step puts it, and the ends as they are (a range starts at them, on a step or not).
+  for (const value of [...values.map((each) => (step > 0 ? snap(each, range) : each)), minimum, maximum]) {
+    const shown = text(value);
+    const shape = shown.replace(/\p{Nd}/gu, "0");
+    if (!shapes.has(shape)) shapes.set(shape, shown);
+  }
+  return [...shapes.values()].sort((first, second) => second.length - first.length).slice(0, limit);
+}

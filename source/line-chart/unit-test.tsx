@@ -109,8 +109,8 @@ test("a line per series through a point on each value, each series in its color"
   expect(container.querySelector("[data-area]")).toBeNull();
 });
 
-test("an area under each line on request; points only while hovered without them", () => {
-  const { container } = render(<LineChart label="Traffic" labels={labels} series={series} area points={false} />);
+test("an area under each line on request; points only while hovered with `never`", () => {
+  const { container } = render(<LineChart label="Traffic" labels={labels} series={series} area points="never" />);
   const area = container.querySelector("[data-area]")!;
   expect(area.getAttribute("d")!.match(/[MLZ]/g)).toEqual(["M", "L", "L", "L", "L", "Z"]);
   // An area is a mark: transparent, in its series' pressed tint, painted like any mark.
@@ -123,6 +123,49 @@ test("an area under each line on request; points only while hovered without them
   expect(points(container)).toHaveLength(0);
   pointTo(container, { x: 100, y: 100 });
   expect(container.querySelectorAll("[data-chart-overlay-item]")).toHaveLength(1);
+});
+
+const days = Array.from({ length: 300 }, (_, day) => `Day ${day + 1}`);
+const crowded = [{ label: "Visits", values: days.map((_, day) => day % 7) }];
+
+test("crowded points (neighbors closer than a dot's size) hide their dots; the one hovered or reached still shows", () => {
+  const { container } = render(<LineChart label="Traffic" labels={days} series={crowded} />);
+  expect(points(container)).toHaveLength(0);
+  fireEvent.keyDown(screen.getByRole("img"), { key: "End" });
+  expect(container.querySelectorAll("[data-chart-overlay-item]")).toHaveLength(1);
+  expect(screen.getByRole("tooltip").textContent).toBe("Day 300: 5");
+  pointTo(container, { x: 240, y: 100 });
+  expect(container.querySelectorAll("[data-chart-overlay-item]")).toHaveLength(1);
+});
+
+test("points `always` draws every dot however crowded; with room, `automatic` (the default) draws them all", () => {
+  const { container, rerender } = render(<LineChart label="Traffic" labels={days} series={crowded} points="always" />);
+  expect(points(container)).toHaveLength(300);
+  rerender(<LineChart label="Traffic" labels={labels} series={series} />);
+  expect(points(container)).toHaveLength(6);
+});
+
+test("right to left (the text's, or given), the values' axis sits at the right", () => {
+  const values = (container: HTMLElement) =>
+    [...container.querySelectorAll("[data-axis] text")].filter((text) => /^\d+$/.test(text.textContent!));
+  // Given: laid out with the values' words at the right of the plot.
+  const { container, unmount } = render(
+    <LineChart label="Traffic" labels={labels} series={series} direction="right-to-left" />,
+  );
+  const right = Number(container.querySelector("[data-baseline]")!.getAttribute("x2"));
+  expect(values(container).every((text) => Number(text.getAttribute("x")) > right)).toBe(true);
+  unmount();
+  // Following right-to-left text: laid out left to right (the values' words at the left), then mirrored whole by the
+  // style sheet, which puts them at the right; its words never read mirrored.
+  vi.stubGlobal(
+    "getComputedStyle",
+    () => ({ direction: "rtl", fontSize: "14px", getPropertyValue: () => "" }) as unknown as CSSStyleDeclaration,
+  );
+  const following = render(<LineChart label="Traffic" labels={labels} series={series} />).container;
+  const left = Number(following.querySelector("[data-baseline]")!.getAttribute("x1"));
+  expect(values(following).every((text) => Number(text.getAttribute("x")) < left)).toBe(true);
+  expect(following.querySelector("[data-flow]")!.classList).toContain("follows");
+  expect(compiledStyle("chart-frame")).toMatch(/\.plot:dir\(rtl\) \.follows \{[^}]*transform: scale\(-1, 1\)/);
 });
 
 test("tips name the category and the series; the table holds every value; a legend for several series", () => {

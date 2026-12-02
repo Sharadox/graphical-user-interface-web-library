@@ -1,6 +1,8 @@
 // What scrolls in a rounded box is cut by its corners, and so are its scrollbars, which stay square: no radius of their
 // own, only the box's corners clipping them. The browser draws a box's own scrollbars over its border and past its
-// corners, so each kind of scrolling box needs its own way.
+// corners, so each kind of scrolling box needs its own way. Each clips by the box's rounded shape, right at its edge,
+// which browsers hit-test by too: a click in a cut-off corner reaches what is behind, never a scrollbar's track, thumb
+// or button.
 
 // A box that scrolls inside its own line (a dialog's panel, a list): its line is drawn as an outline in its border's
 // place (the browser paints outlines above scrollbars), in the border's color and style (see-through where a gradient

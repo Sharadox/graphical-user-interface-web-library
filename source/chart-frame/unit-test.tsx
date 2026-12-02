@@ -4,8 +4,10 @@ import { BarChart } from "@sharadox/graphical-user-interface-web-library/bar-cha
 import { ChartFrame, markProperties, markVariant } from "@sharadox/graphical-user-interface-web-library/chart-frame";
 import { chartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
 import type { ChartDirection, ChartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction/type";
+import type { ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
 import type { ChartSize } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
 import { barChartModel } from "@sharadox/graphical-user-interface-web-library/bar-chart-model";
+import { renderToString } from "react-dom/server";
 import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
@@ -196,4 +198,70 @@ test("its grid and baseline show on a fill too: in the text on it, at the see-th
         `${selector.source} \\{[^}]*stroke: color-mix\\(in srgb, rgb\\(var\\(--current-on-color-rgb\\) ?/ ?var\\(--current-transparent-color-rgb-alpha\\)\\) calc\\(var\\(--box-on-fill, 0\\) \\* 100%\\)`,
       ),
     );
+});
+
+const pendingModel = () =>
+  vi.fn((size: ChartSize, flow: ChartFlow) =>
+    barChartModel({
+      ...size,
+      labels: ["Jan", "Feb"],
+      series: [{ label: "Shop", values: [10, 40] }],
+      colors: ["index"],
+      stacked: false,
+      direction: flow.direction,
+      axes: true,
+      grid: true,
+      valueText: String,
+    }),
+  );
+const pendingFrame = (model: ReturnType<typeof pendingModel>, direction?: ChartFrameProperties["direction"]) => (
+  <ChartFrame
+    label="Sales"
+    direction={direction}
+    tip={(item) => ["Jan: 10", "Feb: 40"][item]!}
+    table={() => ({ head: [], rows: [] })}
+    model={model}
+    flow={(now) => chartFlow(now, "left-to-right")}
+  />
+);
+const perWidth = { base: "top-to-bottom", 960: "left-to-right" } as const;
+
+test("a direction per breakpoint: the server draws its loading state (the skeleton's shimmer), never a direction", () => {
+  const model = pendingModel();
+  const host = document.createElement("div");
+  host.innerHTML = renderToString(pendingFrame(model, perWidth));
+  const figure = host.querySelector("[data-chart]")!;
+  expect(figure.getAttribute("aria-busy")).toBe("true");
+  expect(host.querySelector("[data-plot] [data-part='shimmer']")!.getAttribute("aria-hidden")).toBe("true");
+  // Nothing laid out: no marks, no axes, the model never asked.
+  expect(model).not.toHaveBeenCalled();
+  expect(host.querySelector("[data-chart-item]")).toBeNull();
+  expect(host.querySelector("[data-baseline]")).toBeNull();
+  // Still named for screen readers.
+  expect(host.querySelector("title")!.textContent).toBe("Sales");
+  const sheet = compiledStyle("chart-frame");
+  expect(sheet).toMatch(/\.shimmer \{[^}]*position: absolute;[^}]*inset: 0/);
+  expect(sheet).toMatch(/\.shimmer \{[^}]*animation: shimmer/);
+});
+
+test("a direction per breakpoint: once the client knows its width, it draws once, in the direction that applies", () => {
+  vi.stubGlobal("innerWidth", 1200);
+  const model = pendingModel();
+  const { container } = render(pendingFrame(model, perWidth));
+  expect(model.mock.calls.map(([, flow]) => flow.direction)).not.toContain("top-to-bottom");
+  expect(model).toHaveBeenCalled();
+  expect(container.querySelector("[data-part='shimmer']")).toBeNull();
+  expect(container.querySelector("[data-chart]")!.hasAttribute("aria-busy")).toBe(false);
+  expect(container.querySelectorAll("[data-chart-item]")).toHaveLength(2);
+  vi.unstubAllGlobals();
+});
+
+test("a single direction (or none) draws on the server as it is: no loading state", () => {
+  for (const direction of [undefined, "top-to-bottom"] as const) {
+    const host = document.createElement("div");
+    host.innerHTML = renderToString(pendingFrame(pendingModel(), direction));
+    expect(host.querySelector("[data-part='shimmer']")).toBeNull();
+    expect(host.querySelector("[data-chart]")!.hasAttribute("aria-busy")).toBe(false);
+    expect(host.querySelectorAll("[data-chart-item]")).toHaveLength(2);
+  }
 });

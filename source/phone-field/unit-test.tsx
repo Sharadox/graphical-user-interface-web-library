@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { PhoneField } from "@sharadox/graphical-user-interface-web-library/phone-field";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
+import { speaksValidityMessages } from "@sharadox/graphical-user-interface-web-library/test-fixture/speaks-validity-messages";
 
 afterEach(() => {
   cleanup();
@@ -370,4 +371,10 @@ test("its rules check its E.164 value once something was typed and it was left, 
   expect(screen.getByText("A mobile number.").tagName).toBe("LI");
   expect(box(input).getAttribute("data-color")).toBe("error");
   expect(countryButton().getAttribute("data-color")).toBe("error");
+});
+
+test("the browser's checks of its control in its own words (`validityMessages`)", async () => {
+  await speaksValidityMessages((validityMessages) => (
+    <PhoneField label="Phone" required validityMessages={validityMessages} />
+  ));
 });

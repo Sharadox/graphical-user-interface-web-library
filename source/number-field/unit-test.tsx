@@ -6,6 +6,7 @@ import { NumberField } from "@sharadox/graphical-user-interface-web-library/numb
 import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
+import { speaksValidityMessages } from "@sharadox/graphical-user-interface-web-library/test-fixture/speaks-validity-messages";
 
 afterEach(cleanup);
 
@@ -348,4 +349,17 @@ test("its rules show under it once a number was typed and it was left, live from
   expect(screen.queryByText("At most 3.")).toBeNull();
   fireEvent.change(input, { target: { value: "" } });
   expect(screen.getByText("At most 3.")).toBeTruthy();
+});
+
+test("the browser's checks of its control in its own words (`validityMessages`)", async () => {
+  await speaksValidityMessages((validityMessages) => (
+    <NumberField
+      label="Guests"
+      decreaseLabel="Fewer"
+      increaseLabel="More"
+      min={5}
+      defaultValue={2}
+      validityMessages={validityMessages}
+    />
+  ));
 });

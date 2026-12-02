@@ -26,8 +26,9 @@ export interface ChartLook extends ValueFormat {
    * upward) or down or up (`top-to-bottom`, `bottom-to-top`; the values from where the text starts); a pie turns
    * counterclockwise `right-to-left`. None (the default) follows the text's direction: laid out left to right and
    * mirrored whole by its style sheet where the text runs right to left (so it draws right on the server, with no
-   * flash), its words never mirrored. Given, it wins; per breakpoint, the viewport's width picks it once measured (the
-   * base until then, on the server).
+   * flash), its words never mirrored. Given, it wins, drawn on the server as it is; per breakpoint, the viewport's
+   * width picks it once the client has measured it: until then (on the server too) the chart shows its loading state
+   * (the skeleton's shimmer over its drawing, `aria-busy`), then draws once, never in a direction it throws away.
    */
   direction?: Responsive<ChartDirection>;
   /**

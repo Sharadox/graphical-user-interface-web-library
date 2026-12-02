@@ -4,6 +4,7 @@ import { TextField } from "@sharadox/graphical-user-interface-web-library/text-f
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { ICON_PATHS } from "@sharadox/icon-web-library/icon-path";
 import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
+import { speaksValidityMessages } from "@sharadox/graphical-user-interface-web-library/test-fixture/speaks-validity-messages";
 
 afterEach(cleanup);
 const box = (control: HTMLElement) => control.closest("[data-field]")!;
@@ -289,4 +290,10 @@ test("its rules show under it once something was typed and it was left, live fro
   fireEvent.change(screen.getByRole("textbox", { name: "Notes" }), { target: { value: "x" } });
   fireEvent.blur(screen.getByRole("textbox", { name: "Notes" }));
   expect(screen.getByText("Too short.")).toBeTruthy();
+});
+
+test("the browser's checks of its control in its own words (`validityMessages`)", async () => {
+  await speaksValidityMessages((validityMessages) => (
+    <TextField label="Name" required validityMessages={validityMessages} />
+  ));
 });

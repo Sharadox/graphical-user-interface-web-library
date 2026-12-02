@@ -10,7 +10,8 @@ import { formatValue } from "@sharadox/graphical-user-interface-web-library/valu
 
 /**
  * A line chart: a line per series through its value in each category (each in the middle of its band), with a point
- * on each value (only while hovered or reached without `points`) and, with `area`, the area down to the baseline. Its
+ * on each value (`points`: `automatic` by default, hiding every dot while neighboring points sit closer than a dot's
+ * own size; `always`; or `never`; the point hovered or reached always shows its dot) and, with `area`, the area down to the baseline. Its
  * `direction` (Box's words) says the way its categories run: across (`left-to-right`, `right-to-left`; the values
  * upward) or down or up (`top-to-bottom`, `bottom-to-top`; the values from where the text starts); none follows the
  * text's direction (mirrored where it runs right to left, with no flash). Each series in its own color or the
@@ -34,12 +35,13 @@ import { formatValue } from "@sharadox/graphical-user-interface-web-library/valu
  *
  * @example
  * <LineChart label="Visits" labels={["Mon", "Tue"]} series={[{ label: "Visits", values: [120, 180] }]} area />
+ * <LineChart label="Visits" labels={days} series={series} points="never" />
  */
 export function LineChart({
   labels,
   series,
   area = false,
-  points = true,
+  points = "automatic",
   direction,
   axes = true,
   grid = true,

@@ -27,7 +27,7 @@ export function chartFlow(direction: ChartDirection | undefined, fallback: Chart
 
 /**
  * A direction, or a direction per breakpoint, at a viewport's width: the widest breakpoint it reaches, else the base;
- * the base before the viewport is measured (on the server).
+ * the base without a width (a chart waits for its width instead, showing its loading state).
  *
  * @example
  * directionAt({ base: "left-to-right", 960: "top-to-bottom" }, 1200); // "top-to-bottom"

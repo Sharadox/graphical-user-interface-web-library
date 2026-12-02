@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Field, fieldErrors } from "@sharadox/graphical-user-interface-web-library/field";
 import type { FieldProperties, FieldRule } from "@sharadox/graphical-user-interface-web-library/field/type";
 import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
+import { InterfaceWords, defineInterfaceWords } from "@sharadox/graphical-user-interface-web-library/interface-words";
 import type { FormField } from "@sharadox/graphical-user-interface-web-library/form-context/type";
 import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
 import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
@@ -451,7 +452,7 @@ const Browser = () => (
   </form>
 );
 
-test("the browser's own checks are rules too: in the field's error list, with the rules' timing", async () => {
+test("the browser's own checks are rules too: in the field's error list, in the library's words, with the rules' timing", async () => {
   render(<Browser />);
   const email = screen.getByRole<HTMLInputElement>("textbox", { name: "Email" });
   // Focused and left untouched: nothing, though it is empty and required.
@@ -465,8 +466,7 @@ test("the browser's own checks are rules too: in the field's error list, with th
   expect(errorBox()).toBeNull();
   fireEvent.blur(email);
   await settle();
-  expect(listed()).toEqual([email.validationMessage]);
-  expect(email.validationMessage).not.toBe("");
+  expect(listed()).toEqual(["Enter an email address."]);
   expect(email.getAttribute("aria-invalid")).toBe("true");
   // From then on live: fixed, the list goes.
   fireEvent.input(email, { target: { value: "ana@example.com" } });
@@ -484,7 +484,28 @@ test("the browser's checks show on a submit attempt, even of a field never touch
   );
   fireEvent.submit(screen.getByRole("form"));
   await settle();
-  expect(listed()).toEqual([screen.getByRole<HTMLInputElement>("textbox").validationMessage, "Never."]);
+  expect(listed()).toEqual(["Fill in this field.", "Never."]);
+});
+
+test("the browser's checks in a site's words (the library's configuration), a field's own words winning", async () => {
+  const portuguese = defineInterfaceWords({
+    validity: { valueMissing: "Preencha este campo.", tooShort: "Use pelo menos {minimum} caracteres." },
+  });
+  render(
+    <InterfaceWords.Provider value={portuguese}>
+      <form aria-label="Sign Up" noValidate>
+        <Field label="Code">{(control) => <input {...control} required />}</Field>
+        <Field label="Name" validityMessages={{ tooShort: ({ minimum }) => `Pelo menos ${minimum}.` }}>
+          {(control) => <input {...control} minLength={3} defaultValue="ab" />}
+        </Field>
+        <Field label="Nickname">{(control) => <input {...control} minLength={3} defaultValue="ab" />}</Field>
+      </form>
+    </InterfaceWords.Provider>,
+  );
+  fireEvent.submit(screen.getByRole("form"));
+  await settle();
+  const lists = [...document.querySelectorAll('[id$="-error"]')].map((list) => list.textContent);
+  expect(lists).toEqual(["Preencha este campo.", "Pelo menos 3.", "Use pelo menos 3 caracteres."]);
 });
 
 test("in a form, a control the browser finds invalid counts as broken", async () => {

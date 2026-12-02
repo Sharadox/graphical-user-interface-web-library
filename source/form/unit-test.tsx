@@ -246,7 +246,8 @@ test("the browser's own checks become the fields' rules: the form doesn't valida
   await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
   expect(send).not.toHaveBeenCalled();
   const email = screen.getByRole("textbox", { name: "Email" });
-  expect(errors()).toEqual([(email as HTMLInputElement).validationMessage]);
+  // In the library's words, not the browser's.
+  expect(errors()).toEqual(["Fill in this field."]);
   expect(document.activeElement).toBe(email);
 });
 
@@ -266,7 +267,7 @@ test("a control the browser finds invalid outside any field: nothing is sent, an
   report.mockRestore();
 });
 
-test("on a surface (filled or outlined) it is padded 24 by default; transparent or with none, not; passed padding wins", () => {
+test("on a surface (filled or outlined) it is padded 16 by default; transparent or with none, not; passed padding wins", () => {
   const padding = (properties: Partial<FormProperties>) => {
     const { container } = render(<Form {...properties}>Inside</Form>);
     const form = container.querySelector("form")!;
@@ -276,11 +277,11 @@ test("on a surface (filled or outlined) it is padded 24 by default; transparent 
   };
   expect(padding({})).toEqual({});
   expect(padding({ variant: "transparent" })).toEqual({});
-  expect(padding({ variant: "outlined" })).toEqual({ "data-padding": "24" });
-  expect(padding({ variant: "filled" })).toEqual({ "data-padding": "24" });
+  expect(padding({ variant: "outlined" })).toEqual({ "data-padding": "16" });
+  expect(padding({ variant: "filled" })).toEqual({ "data-padding": "16" });
   expect(padding({ variant: { base: "transparent", 960: "outlined" } })).toEqual({
     "data-padding": "0",
-    "data-padding-960": "24",
+    "data-padding-960": "16",
   });
   expect(padding({ variant: "outlined", padding: 8 })).toEqual({ "data-padding": "8" });
 });

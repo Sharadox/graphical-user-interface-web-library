@@ -18,7 +18,7 @@ const own = (element: Element) => {
   );
 };
 
-test("a picture through next/image in an outlined index frame, in its own shape, shimmering until it loads", async () => {
+test("a picture through next/image in an outlined index frame, in its own shape, a skeleton until it loads", async () => {
   const { container } = render(<Image src="/garden.jpg" alt="The Garden" />);
   const frame = container.firstElementChild!;
   expect(frame.tagName).toBe("SPAN");
@@ -42,11 +42,17 @@ test("a picture through next/image in an outlined index frame, in its own shape,
   expect(picture.getAttribute("sizes")).toBe("100vw");
   expect(picture.style.position).not.toBe("absolute");
   expect(frame.hasAttribute("data-natural")).toBe(true);
-  const shimmer = frame.querySelector("[data-part='shimmer']")!;
-  expect(shimmer.getAttribute("aria-hidden")).toBe("true");
-  expect(shimmer.getAttribute("data-color")).toBe("inherit");
+  // The library's skeleton, one block filling the frame, in the frame's look; unheard (the frame is busy).
+  const skeleton = frame.querySelector("[data-part='skeleton']")!;
+  expect(skeleton.getAttribute("role")).toBe("status");
+  expect(skeleton.getAttribute("aria-hidden")).toBe("true");
+  expect(skeleton.getAttribute("data-color")).toBe("index");
+  expect(skeleton.querySelector("[data-part='block']")).not.toBeNull();
+  // Its shape unknown yet (an address), the frame is a square until the picture tells it.
+  expect(frame.hasAttribute("data-shape-unknown")).toBe(true);
   fireEvent.load(picture);
-  await waitFor(() => expect(frame.querySelector("[data-part='shimmer']")).toBeNull());
+  await waitFor(() => expect(frame.querySelector("[data-part='skeleton']")).toBeNull());
+  expect(frame.hasAttribute("data-shape-unknown")).toBe(false);
   expect(frame.hasAttribute("aria-busy")).toBe(false);
   expect(frame.hasAttribute("data-loaded")).toBe(true);
 });
@@ -56,7 +62,7 @@ test("failing, its fallback (the image icon) in its place, still named; a new pi
   const frame = container.firstElementChild!;
   fireEvent.error(frame.querySelector("img")!);
   expect(frame.querySelector("img")).toBeNull();
-  expect(frame.querySelector("[data-part='shimmer']")).toBeNull();
+  expect(frame.querySelector("[data-part='skeleton']")).toBeNull();
   expect(frame.getAttribute("role")).toBe("img");
   expect(frame.getAttribute("aria-label")).toBe("The Garden");
   expect(frame.hasAttribute("aria-busy")).toBe(false);
@@ -145,7 +151,34 @@ test("its style: the picture inside the border's corners, filling and cropped as
   expect(sheet).toContain("object-position: var(--image-position)");
   expect(sheet).toContain("--image-ratio: var(--image-ratio-base)");
   expect(sheet).toContain("max(0px, calc(var(--corner-radius) - var(--box-border-thickness)))");
-  expect(sheet).toContain("animation: shimmer");
+  // The skeleton covers the frame inside its border, in its corners there.
+  expect(sheet).toMatch(
+    /\.skeleton \{[^}]*position: absolute;[^}]*inset: 0;[^}]*border-radius: var\(--image-radius\);/,
+  );
+});
+
+test("its skeleton takes the image's look (color, color style, corner, line, size, glass), then its own part's", () => {
+  const { container } = render(
+    <Image
+      src="/garden.jpg"
+      alt="The Garden"
+      color="brand"
+      colorStyle="black"
+      corner="circle"
+      size={48}
+      skeleton={{ line: "dashed" }}
+    />,
+  );
+  const skeleton = container.querySelector("[data-part='skeleton']")!;
+  expect(skeleton.getAttribute("data-color")).toBe("brand");
+  expect(skeleton.getAttribute("data-style-color")).toBe("black");
+  expect(skeleton.getAttribute("data-style-corner")).toBe("circle");
+  expect(skeleton.getAttribute("data-size")).toBe("48");
+  expect(skeleton.getAttribute("data-style-line")).toBe("dashed");
+  cleanup();
+  // On a filled frame, the text on its fill, so it shows there.
+  const { container: filled } = render(<Image src="/garden.jpg" alt="The Garden" variant="filled" color="brand" />);
+  expect(filled.querySelector("[data-part='skeleton']")!.getAttribute("data-color")).toBe("inherit");
 });
 
 test("it builds on Box: every base property reaches its frame and wins", () => {
@@ -170,10 +203,23 @@ test("a static import shows in its own shape at once: its width and height", () 
   expect(picture.style.position).not.toBe("absolute");
 });
 
-test("its own shape: the picture in the frame's flow, as wide as it; a frame with nothing loaded yet keeps a height", () => {
+test("its own shape: the picture in the frame's flow, as wide as it; unknown yet, a square of 128 (or of its width)", () => {
   const sheet = compiledStyle("image");
   expect(sheet).toMatch(/\.image\[data-natural\]\) :where\(\.picture\) \{[^}]*inline-size: 100%;[^}]*block-size: auto/);
-  expect(sheet).toMatch(/\.image\[data-natural\]:not\(\[data-loaded\]\)\) \{[^}]*min-block-size: var\(--scale-128\)/);
+  expect(sheet).toMatch(/\.image\[data-shape-unknown\]\) \{[^}]*inline-size: var\(--scale-128\);[^}]*aspect-ratio: 1;/);
+  // A static import knows its shape at once; a given shape or height is known too.
+  const { container, rerender } = render(<Image src={{ src: "/garden.jpg", width: 640, height: 480 }} alt="Garden" />);
+  const frame = container.firstElementChild!;
+  expect(frame.hasAttribute("data-shape-unknown")).toBe(false);
+  rerender(<Image src="/garden.jpg" alt="Garden" ratio={1} />);
+  expect(frame.hasAttribute("data-shape-unknown")).toBe(false);
+  // A width alone: a square of that width (its own inline size wins over 128).
+  rerender(<Image src="/garden.jpg" alt="Garden" width={320} />);
+  expect(frame.hasAttribute("data-shape-unknown")).toBe(true);
+  expect((frame as HTMLElement).style.inlineSize).toBe("320px");
+  // Failing, the fallback shows in that square too.
+  fireEvent.error(frame.querySelector("img")!);
+  expect(frame.hasAttribute("data-shape-unknown")).toBe(true);
 });
 
 test("a static import loads and fails as its own picture, whether a module or its default", () => {

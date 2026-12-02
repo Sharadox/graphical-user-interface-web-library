@@ -7,7 +7,7 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
  * `slider`, named `lowLabel` and `highLabel`) at either end of the chosen area between them, in a group named by
  * `label`. Drawn like a `Switch`: an outlined index 16 track left to the pointer (hovered, and active while a knob
  * is dragged), each knob the switch's (a square of the track's inner height, a line inside its border, in the corner
- * style), the knobs and the chosen area (a line from each knob) filled and left to the pointer. It is
+ * style), the chosen area one filled bar from knob to knob, left to the pointer, its rounded ends the knobs. It is
  * an adjustable `Progress` with two thumbs, sharing all of it: a press on the track moves the nearest thumb there and
  * a drag follows it, the keyboard moves the focused one (arrows by `step`, Page Up and Page Down by a tenth, Home and
  * End), and neither passes the other. `value` or `defaultValue` (the whole range by default), `onChange`, and hidden

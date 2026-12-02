@@ -63,9 +63,11 @@
   // Its length along the line, and the room for a knob: a square as tall as the rail (as wide, vertical), or none.
   --rail-length: 100cqi;
   --thumb-room: calc(var(--track-thumb) * 100cqb);
-  // Where the fill starts and ends, from where the value starts: each value's share of the rail.
-  --fill-from: calc(var(--track-start) * var(--rail-length));
-  --fill-to: calc(var(--track-end) * var(--rail-length));
+  // Where the fill starts and ends, from where the value starts: each value's share of the rail. With knobs, each
+  // knob travels along what its room leaves of the rail, and the fill runs from the first knob's outer edge (the
+  // rail's start, with one) to the last one's: one bar whose ends are the knobs.
+  --fill-from: calc(var(--track-start) * (var(--rail-length) - var(--thumb-room)));
+  --fill-to: calc(var(--track-end) * (var(--rail-length) - var(--thumb-room)) + var(--thumb-room));
 }
 
 .track[data-orientation="vertical"] .rail {
@@ -73,20 +75,12 @@
   --thumb-room: calc(var(--track-thumb) * 100cqi);
 }
 
-// Adjustable, like a switch: the rail sits a line inside the track's border (the switch's inner gap), each knob a
-// square as tall as the rail, travelling along what the knob leaves of it. The chosen area (from the start, or
-// between the two knobs of a range) keeps a line from each knob.
+// Adjustable, like a switch: the rail sits a line inside the track's border (the switch's inner gap), in the corner
+// style, each knob a square as tall as the rail. The chosen area (from the start, or between the two knobs of a range)
+// takes the knobs in: as tall as they are, its ends rounded like them, so the knobs and it are one bar.
 .track[data-adjustable] .rail {
   inset: var(--line-thickness);
   border-radius: var(--corner-radius);
-  --fill-from: calc(
-    var(--track-between) *
-      (var(--track-start) * (var(--rail-length) - var(--thumb-room)) + var(--thumb-room) + var(--line-thickness))
-  );
-  --fill-to: max(
-    var(--fill-from),
-    calc(var(--track-end) * (var(--rail-length) - var(--thumb-room)) - var(--line-thickness))
-  );
 }
 
 .fill {
@@ -115,7 +109,8 @@
   block-size: calc(var(--fill-to) - var(--fill-from));
 }
 
-// A knob: the switch's, a square as tall as the rail, in the corner style, at its value's share, grabbed.
+// A knob: the switch's, a square as tall as the rail, in the corner style, at its value's share, grabbed. The fill
+// draws it (an end of the bar); it paints only a look given to it.
 .track[data-adjustable] .thumb {
   position: absolute;
   inset-block-start: 0;
@@ -126,8 +121,6 @@
   min-block-size: 0;
   padding: 0;
   border-radius: var(--corner-radius);
-  // What it holds (the value inside, over it) shows only on it.
-  overflow: hidden;
   cursor: grab;
   touch-action: none;
   transition:
@@ -153,7 +146,7 @@
 }
 
 // While a thumb is dragged the fill follows the pointer at once.
-.track[data-dragging] :is(.fill, .over, .thumb, .on-thumb) {
+.track[data-dragging] :is(.fill, .over, .thumb) {
   transition: none;
 }
 
@@ -202,39 +195,14 @@
   clip-path: inset(calc(100% - var(--fill-to)) 0 var(--fill-from) 0);
 }
 
-// On a knob, the value lines up with the rest of it: as long as the rail, its start where the rail's is (the knob's
-// own place taken back), moving back as the knob moves, so it stands still. A value too long for the chosen area
-// still reads whole, centered on the track: in the fill's text over the fill and the knobs, the track's elsewhere.
-.on-thumb {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(-1 * var(--thumb-share) * (var(--rail-length) - var(--thumb-room)));
-  inline-size: var(--rail-length);
-  min-inline-size: 0;
-  min-block-size: 0;
-  padding: 0;
-  pointer-events: none;
-  transition: inset-inline-start var(--duration) var(--easing);
-}
-
-.track[data-orientation="vertical"] .on-thumb {
-  inset-block: auto;
-  inset-inline: 0;
-  inset-block-end: calc(-1 * var(--thumb-share) * (var(--rail-length) - var(--thumb-room)));
-  inline-size: auto;
-  block-size: var(--rail-length);
-  transition: inset-block-end var(--duration) var(--easing);
-}
-
-// What the fill and each knob are filled with, for the words on them (a box's own values don't pass down).
-.fill,
-.thumb {
+// What the fill is filled with, for the words on it (a box's own values don't pass down).
+.fill {
   --track-part-background: var(--box-background);
 }
 
-// On a filled track, the fill and the knobs are filled in the text on the track: a fill with no color of its own, so
-// no text of its own to pair with. The words on them take white or black, whichever reads on that fill.
-.track[data-variant="filled"] :is(.over, .on-thumb) {
+// On a filled track, the fill is filled in the text on the track: a fill with no color of its own, so no text of its
+// own to pair with. The words on it take white or black, whichever reads on that fill.
+.track[data-variant="filled"] .over {
   color: oklch(from var(--track-part-background) clamp(0, (0.6 - l) * 1000, 1) 0 0);
   -webkit-text-fill-color: currentcolor;
   background-image: none;
@@ -292,8 +260,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fill,
   .over,
-  .thumb,
-  .on-thumb {
+  .thumb {
     transition: none;
   }
 
@@ -307,4 +274,24 @@
     inline-size: auto;
     block-size: 100%;
   }
+}
+
+// Each value shown sits in one cell with its room: every shape of text its range can show, stacked, unseen and
+// heard by no one, as wide as the widest, so the value never resizes what is beside it. Its digits are tabular (the
+// value's), so a shape is as wide whatever digits it holds.
+.reserve {
+  display: inline-grid;
+}
+
+.reserve > * {
+  grid-area: 1 / 1;
+}
+
+.reserve::after {
+  grid-area: 1 / 1;
+  content: attr(data-reserve);
+  block-size: 0;
+  overflow: hidden;
+  white-space: pre;
+  visibility: hidden;
 }

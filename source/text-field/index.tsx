@@ -114,6 +114,7 @@ export function TextField(properties: TextFieldProperties) {
     hint,
     error,
     rules,
+    validityMessages,
     id,
     multiline,
     container,
@@ -147,6 +148,7 @@ export function TextField(properties: TextFieldProperties) {
       hint={hint}
       error={error}
       rules={rules}
+      validityMessages={validityMessages}
       value={text}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}

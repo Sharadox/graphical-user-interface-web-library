@@ -62,3 +62,30 @@ test.each([
 ])("%s's %s clips what scrolls inside it at its corners", (piece, selector) => {
   expect(declarations(compiledStyle(piece), selector)).toContain("overflow: clip");
 });
+
+// The cut-off corners take no clicks either: browsers hit-test a box by its clip, so the clip is the box's own rounded
+// shape (its border box with its corners, never a rectangle that ignores them) and the clipping is right at its edge
+// (no margin past it). A click outside the curve reaches what is behind, never a scrollbar's track, thumb or button.
+// Checked in Chromium on every pixel of the corners (see the scrolling box's browser check).
+test.each([
+  ["dialog", ".panel"],
+  ["drawer", ".panel"],
+  ["menu", ".panel"],
+  ["listbox", ".list"],
+  ["notification-bell", ".panel"],
+  ["table", ".whole"],
+  ["popover", ".panel"],
+  ["date-picker", ".panel"],
+  ["navigation", ".menu"],
+  ["scroll-area", ":where(.area)"],
+  ["code", ":where(.figure)"],
+  ["side-menu", ".menu"],
+])("%s's %s clips its scrollbars by its rounded shape, so its cut-off corners take no clicks", (piece, selector) => {
+  const own = declarations(compiledStyle(piece), selector);
+  expect(own.some((declaration) => declaration === "clip-path: border-box" || declaration === "overflow: clip")).toBe(
+    true,
+  );
+  expect(own.filter((declaration) => /^(clip-path|overflow-clip-margin):/.test(declaration))).toEqual(
+    own.includes("clip-path: border-box") ? ["clip-path: border-box"] : [],
+  );
+});

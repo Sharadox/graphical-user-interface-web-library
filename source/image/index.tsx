@@ -3,7 +3,8 @@ import NextImage from "next/image";
 import { useState, type CSSProperties } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Skeleton } from "@sharadox/graphical-user-interface-web-library/skeleton";
 import { responsiveStyle } from "@sharadox/graphical-user-interface-web-library/responsive";
 import type { ImageProperties } from "@sharadox/graphical-user-interface-web-library/image/type";
 import styles from "./index.module.scss";
@@ -16,9 +17,12 @@ const key = (source: ImageProperties["src"]) =>
  * A picture through next/image (optimized, loaded at the width it shows at), in a frame: the frame's shape (the
  * picture's own by default, as wide as the frame; a `ratio` only when given, or its `width` over its `height`; a
  * `height` alone, that tall), how the picture fills it (`fit`, `cover` by default) and which
- * part shows (`position`), each for every width or per breakpoint. Until it loads, the frame shimmers like a skeleton
- * (and is marked busy; in the picture's own shape, at least 128 tall until it knows it, but a static import's at once); if it fails, its `fallback` (the image icon by default) shows in its place, still named by its
- * `alt`. `alt` is required, unless it is `decorative` (hidden from assistive technology).
+ * part shows (`position`), each for every width or per breakpoint. Until it loads, a `Skeleton` (one block) fills the
+ * frame inside its border, in the image's look (its color, color style, corner, line, size and glass; on a filled
+ * frame the text on its fill), then its `skeleton` part's, and the frame is marked busy; the frame keeps its given
+ * size and shape, and an address in its own shape, unknown until it loads, is a square 128 wide (or `width` wide)
+ * until then (a static import knows its shape at once). If it fails, its `fallback` (the image icon by default) shows
+ * in its place (in that square when its shape is unknown), still named by its `alt`. `alt` is required, unless it is `decorative` (hidden from assistive technology).
  *
  * The frame is as wide as its container (or `width` pixels) and builds on Box: every base property works and wins
  * (outlined and index by default, any corner style: the picture follows its corners inside its border); its sections
@@ -29,6 +33,7 @@ const key = (source: ImageProperties["src"]) =>
  * <Image src="/garden.jpg" alt="The Garden in Spring" />
  * <Image src="/garden.jpg" alt="The Garden in Spring" ratio={{ base: 1, 960: "16 / 9" }} corner="rounded" />
  * <Image src={portrait} alt="Ana" width={320} height={400} fit="cover" position="top" picture={{ preload: true }} />
+ * <Image src="/avatar.jpg" alt="Ana" width={96} height={96} corner="circle" skeleton={{ color: "brand" }} />
  */
 export function Image(properties: ImageProperties) {
   const {
@@ -44,6 +49,7 @@ export function Image(properties: ImageProperties) {
     fallback,
     picture,
     image: Picture = NextImage,
+    skeleton,
     className,
     style,
     ...base
@@ -56,6 +62,9 @@ export function Image(properties: ImageProperties) {
   // Given no shape (no ratio, no height), the frame takes the picture's own: the picture sits in its flow, as wide as
   // the frame and as tall as its own ratio makes it.
   const natural = ratio === undefined && height === undefined;
+  // An address in its own shape: unknown until it loads (a static import knows it at once).
+  const shapeUnknown = natural && typeof src === "string" && loaded !== source;
+  const look = { variant: "outlined" as const, color: "index", ...defined(base) };
   const values = responsiveStyle([
     ["image-ratio", ratio, width && height ? `${width} / ${height}` : "auto"],
     ["image-fit", fit, "cover"],
@@ -64,12 +73,11 @@ export function Image(properties: ImageProperties) {
   return (
     <Box
       as="span"
-      variant="outlined"
-      color="index"
-      {...defined(base)}
+      {...look}
       {...values.attributes}
       data-image=""
       {...(natural && { "data-natural": "" })}
+      {...(shapeUnknown && { "data-shape-unknown": "" })}
       {...(loaded === source && { "data-loaded": "" })}
       {...(loading && { "aria-busy": "true" })}
       // Failing, the frame stands for the picture, under its name; a decorative one says nothing.
@@ -101,7 +109,17 @@ export function Image(properties: ImageProperties) {
           onError={() => setFailed(source)}
         />
       )}
-      {loading && <span data-part="shimmer" data-color="inherit" aria-hidden="true" className={styles.shimmer} />}
+      {loading && (
+        // The frame is busy, which says it: the skeleton is only seen.
+        <Skeleton
+          label=""
+          shape="block"
+          {...insidePartProperties(look, skeleton)}
+          aria-hidden="true"
+          data-part="skeleton"
+          className={classNames(styles.skeleton, skeleton?.className)}
+        />
+      )}
     </Box>
   );
 }

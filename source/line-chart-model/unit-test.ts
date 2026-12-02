@@ -18,7 +18,7 @@ const options: LineChartModelOptions = {
   ],
   colors: ["index", "blue"],
   area: false,
-  points: true,
+  points: "automatic",
   direction: "left-to-right",
   axes: true,
   grid: true,
@@ -48,8 +48,8 @@ test("per series a line through a point on each value, in its color; the points 
   expect(line.points[0]!.x).toBeLessThan(line.points[1]!.x);
 });
 
-test("with areas, an area under each line, drawn first; without points, the points are quiet", () => {
-  const model = lineChartModel({ ...options, area: true, points: false });
+test("with areas, an area under each line, drawn first; points `never`, the points are quiet", () => {
+  const model = lineChartModel({ ...options, area: true, points: "never" });
   expect(model.marks.slice(0, 2).map((mark) => mark.role)).toEqual(["area", "line"]);
   const area = model.marks[0]!.shape as ChartArea;
   expect(area.baseline).toBe(model.layout!.baseline);
@@ -74,4 +74,29 @@ test("no categories: no line, no area, no point", () => {
   const model = lineChartModel({ ...options, labels: [], area: true });
   expect(model.marks).toEqual([]);
   expect(model.items).toEqual([]);
+});
+
+const quiet = (model: ReturnType<typeof lineChartModel>) =>
+  model.marks.filter((mark) => mark.role === "point").map((mark) => mark.quiet === true);
+const crowded = {
+  ...options,
+  labels: Array.from({ length: 400 }, (_, day) => `Day ${day + 1}`),
+  series: [{ label: "Flat", values: [] }],
+};
+
+test("automatic: dots with room show; crowded ones (neighbors closer than a dot's size) are quiet, in every direction", () => {
+  expect(new Set(quiet(lineChartModel(options)))).toEqual(new Set([false]));
+  for (const direction of ["left-to-right", "right-to-left", "top-to-bottom", "bottom-to-top"] as const) {
+    const model = lineChartModel({ ...crowded, direction });
+    expect(new Set(quiet(model))).toEqual(new Set([true]));
+    // Still every point an item: the one hovered or reached shows.
+    expect(model.items).toHaveLength(400);
+  }
+  // Wide enough, the same points have room again.
+  expect(new Set(quiet(lineChartModel({ ...crowded, width: 20_000 })))).toEqual(new Set([false]));
+});
+
+test("always shows the dots however crowded; never keeps them quiet however roomy", () => {
+  expect(new Set(quiet(lineChartModel({ ...crowded, points: "always" })))).toEqual(new Set([false]));
+  expect(new Set(quiet(lineChartModel({ ...options, points: "never" })))).toEqual(new Set([true]));
 });

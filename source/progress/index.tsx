@@ -5,7 +5,7 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
 /**
  * A progress bar: a track filled to any value between `minimum` and `maximum` (0 to 100 by default), role
  * `progressbar`, or sweeping while `indeterminate`. With `adjustable` it is a slider drawn like a `Switch` (16 by
- * default; the switch's knob at the value, the chosen area filled up to it): the knob drags it to either side (a press anywhere on the track moves it there), the keyboard moves it (arrows by `step`, Page Up
+ * default; the switch's knob at the value, the chosen area one filled bar up to it, the knob its end): the knob drags it to either side (a press anywhere on the track moves it there), the keyboard moves it (arrows by `step`, Page Up
  * and Page Down by a tenth, Home and End), and it works like an input: `value` or `defaultValue`, `onChange`, and a
  * hidden input with its `name` for forms. With `showValue` it shows its value (a percent by default, or a `currency`,
  * a `unit` or a `format` of your own, in the `locale`) at the `end`, `start`, `above`, `below` or `inside`. Horizontal
@@ -18,7 +18,7 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
  * goes to the progress bar or the slider. Its parts, each with every base property after the track's color, color
  * style, corner, line, size and glass: `column` (around everything), `header` (the label's row), `labelBox`,
  * `headerValueBox` (the value in that row), `container` (around the track and its value), `fill` (filled), `thumb` (the knob,
- * filled like the fill) and `valueBox`.
+ * drawn by the fill; it paints only a variant given to it) and `valueBox`.
  *
  * @example
  * <Progress label="Upload" value={uploaded} maximum={size} showValue />

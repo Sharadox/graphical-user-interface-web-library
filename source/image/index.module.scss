@@ -1,5 +1,3 @@
-@use "shimmer";
-
 // The frame: its shape from its ratio, as wide as its container unless given a width; the picture (and its shimmer)
 // fill it inside its border, following its corners there. Each value starts from its base (at no weight), which the
 // interface's style sheet replaces with a breakpoint's from its width.
@@ -20,25 +18,27 @@
   border-radius: var(--image-radius);
 }
 
-// Until the picture loads: the skeleton's shimmer over the whole frame, inside its border.
-:where(.shimmer) {
+// Until the picture loads: the skeleton over the whole frame, inside its border, in its corners there (a plain class,
+// over the box's own place and corners whichever style sheet loads last).
+.skeleton {
   position: absolute;
   inset: 0;
   border-radius: var(--image-radius);
   pointer-events: none;
-  @include shimmer.shimmer;
 }
 
 // The picture's own shape: in the frame's flow, as wide as it, as tall as its ratio makes it. Until it is known (an
-// address still loading, or failing), the frame keeps a height for its shimmer or its fallback.
+// address still loading, or failing), the frame is a square 128 wide (or as wide as its given width) for its skeleton
+// or its fallback.
 :where(.image[data-natural]) :where(.picture) {
   display: block;
   inline-size: 100%;
   block-size: auto;
 }
 
-:where(.image[data-natural]:not([data-loaded])) {
-  min-block-size: var(--scale-128);
+:where(.image[data-shape-unknown]) {
+  inline-size: var(--scale-128);
+  aspect-ratio: 1;
 }
 
 // What shows when it fails: centered in the frame, the size's text.

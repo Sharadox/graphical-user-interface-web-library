@@ -3,10 +3,8 @@ import { useEffect, useLayoutEffect } from "react";
 
 /** How many pieces hold the page still now (a dialog opened from the phone menu: both, for a moment). */
 let holders = 0;
-/** The page's own overflow before the first holder took it, given back when the last lets go. */
-let previousOverflow = "";
-/** Whether the page shows a scrollbar taking room, kept drawn while it is held. */
-let keptScrollbar = false;
+/** The stand-in drawing the scrollbar's line along the gutter, while the page's scrollbar takes room. */
+let line: HTMLElement | undefined;
 /** Where the page was scrolled to when it was taken. */
 let place = { top: 0, left: 0 };
 /** Where the last finger touching the page was. */
@@ -66,7 +64,7 @@ function onTouchMove(event: TouchEvent) {
   if (!takenInside(event.target, x, y)) refuse(event);
 }
 
-/** Anything else that moves the page (its scrollbar dragged, a key, a script) is undone at once. */
+/** A script moving the page anyway (its overflow hidden still lets one) is undone at once. */
 function onScroll() {
   if (scrollY !== place.top || scrollX !== place.left)
     scrollTo({ top: place.top, left: place.left, behavior: "instant" });
@@ -79,52 +77,94 @@ const listeners = [
   ["scroll", onScroll],
 ] as const;
 
+/** Whether a computed color is see-through (none set, in any of the ways a browser writes it). */
+const seeThrough = (color: string) => !color || color === "transparent" || /[,/]\s*0\s*\)$/.test(color);
+
+/**
+ * The page's own color, which the browser paints its gutter with: the root's background when it has one, else the
+ * body's (which the browser takes for the page's when the root has none), else the browser's own (`Canvas`).
+ */
+function canvasColor(): string {
+  for (const element of [document.documentElement, document.body]) {
+    const color = getComputedStyle(element).backgroundColor;
+    if (!seeThrough(color)) return color;
+  }
+  return "Canvas";
+}
+
+/** Whether the browser has the top layer's popovers. */
+const hasPopover = (element: HTMLElement) => typeof element.showPopover === "function";
+
+/**
+ * The stand-in drawing the scrollbar's line along the gutter: out of reach of the pointer, assistive technologies and
+ * the keyboard, in the top layer above what is open (in front of the rest of the page where there is none). It spans
+ * what's left of the screen beside the gutter until it finds the gutter's side (the right, or the left in Firefox's
+ * right-to-left pages), then draws its line along that edge.
+ */
+function standIn(): HTMLElement {
+  const element = document.createElement("div");
+  element.setAttribute("data-scroll-lock-line", "");
+  element.setAttribute("aria-hidden", "true");
+  element.setAttribute("inert", "");
+  element.setAttribute("popover", "manual");
+  document.body.append(element);
+  if (hasPopover(element)) element.showPopover();
+  element.setAttribute("data-scroll-lock-line", element.getBoundingClientRect().left > 0 ? "left" : "right");
+  return element;
+}
+
+/**
+ * The stand-in, shown again above whatever entered the top layer with the lock (a modal dialog and its backdrop, the
+ * phone menu), once their own effects have run.
+ */
+function raise() {
+  if (!line || !hasPopover(line)) return;
+  line.hidePopover();
+  line.showPopover();
+}
+
 /**
  * Holds the page still while `locked` (a modal dialog, the phone menu: anything over the whole screen), so nothing
- * behind moves, sideways either. A page whose scrollbar takes room keeps it, drawn as ever (its track, its line, its
- * thumb where it is), never an empty strip: its root is marked `data-scroll-locked="scrollbar"`, which the interface's
- * style sheet keeps scrolling whatever hides its overflow (the phone menu's own lock, `@sharadox/menu-web-library`),
- * and the page itself doesn't move: the wheel and a moving finger only scroll a box of their own that can still
- * scroll that way (a dialog's panel, a list), and anything else that moves it (its scrollbar dragged, a key, a
- * script) is undone at once. A page whose scrollbar takes no room (none, or one drawn over it) is simply held by its
- * overflow (`data-scroll-locked=""`). Measured before the page is held (a layout effect), given back after the other
- * effects let go (an effect), so another lock clearing the page's overflow first never lets the page move while one
- * still holds it. Several at once: the page moves again when the last lets go.
+ * behind moves, sideways either. Its root is marked `data-scroll-locked` (`"scrollbar"` when the page's scrollbar
+ * takes room, `""` when it takes none: none, or one drawn over the page), which the interface's style sheet holds by
+ * its overflow, hidden whatever else clears the root's own (the phone menu's own lock,
+ * `@sharadox/menu-web-library`), its gutter kept (`scrollbar-gutter: stable`) so nothing moves: no scrollbar to drag,
+ * no key or click scrolls it, nothing to undo. The gutter keeps the scrollbar's track look without its thumb: the
+ * root's background (the only thing a browser paints there) takes the track's color over the page's own (measured as
+ * it is taken, `--scroll-lock-canvas-color`), and a stand-in (`data-scroll-lock-line`, aria-hidden, inert, in the top
+ * layer) draws the scrollbar's line along it, just inside the screen (a browser paints nothing else in the gutter).
+ * The wheel and a moving finger only scroll a box of their own that can still scroll that way (a dialog's panel, a
+ * list), never the page (a phone's browser scrolls a page whose overflow is hidden, and a smooth scrolling moves it by
+ * script), and a script moving it anyway is undone at once. Measured before the page is held (a layout effect), given
+ * back after the other effects let go (an effect). Several at once: the page moves again when the last lets go.
  *
  * @example
  * useScrollLock(open || leaving);
  */
 export function useScrollLock(locked: boolean): void {
   useLayoutEffect(() => {
-    if (!locked) return;
+    if (!locked || holders++ > 0) return;
     const root = document.documentElement;
-    if (holders++ === 0) {
-      previousOverflow = root.style.overflow;
-      keptScrollbar = innerWidth > root.clientWidth;
-      root.setAttribute("data-scroll-locked", keptScrollbar ? "scrollbar" : "");
-      if (keptScrollbar) {
-        place = { top: scrollY, left: scrollX };
-        for (const [type, listener] of listeners)
-          addEventListener(type, listener as EventListener, { capture: true, passive: false });
-      }
-    }
-    if (!keptScrollbar) root.style.overflow = "hidden";
+    const gutter = innerWidth > root.clientWidth;
+    place = { top: scrollY, left: scrollX };
+    if (gutter) root.style.setProperty("--scroll-lock-canvas-color", canvasColor());
+    root.setAttribute("data-scroll-locked", gutter ? "scrollbar" : "");
+    if (gutter) line = standIn();
+    for (const [type, listener] of listeners)
+      addEventListener(type, listener as EventListener, { capture: true, passive: false });
   }, [locked]);
   useEffect(() => {
     if (!locked) return;
+    queueMicrotask(raise);
     return () => {
+      if (--holders > 0) return;
       const root = document.documentElement;
-      // Another holder still holds it: held again, whatever was cleared meanwhile.
-      if (--holders > 0) {
-        if (!keptScrollbar) root.style.overflow = "hidden";
-        return;
-      }
       root.removeAttribute("data-scroll-locked");
+      root.style.removeProperty("--scroll-lock-canvas-color");
+      line?.remove();
+      line = undefined;
       finger = undefined;
-      if (keptScrollbar)
-        for (const [type, listener] of listeners)
-          removeEventListener(type, listener as EventListener, { capture: true });
-      else root.style.overflow = previousOverflow;
+      for (const [type, listener] of listeners) removeEventListener(type, listener as EventListener, { capture: true });
     };
   }, [locked]);
 }

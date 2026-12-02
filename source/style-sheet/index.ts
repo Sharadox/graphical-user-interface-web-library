@@ -280,6 +280,13 @@ const SCROLLBAR_TRACK =
   "rgb(var(--background-background-color-rgb) / calc(100% - var(--background-transparent-active-color-rgb-alpha)))";
 
 /**
+ * A page held still (`useScrollLock`): its gutter's color, the scrollbars' background laid over the page's own color
+ * (`--scroll-lock-canvas-color`, measured by the lock), the only thing a browser paints in a gutter.
+ */
+const SCROLL_LOCK_GUTTER =
+  "color-mix(in srgb, rgb(var(--background-background-color-rgb)) calc(100% - var(--background-transparent-active-color-rgb-alpha)), var(--scroll-lock-canvas-color))";
+
+/**
  * The page's scrollbars and every scrolling box's, in one place, in the configuration's look (`defaultScrollbar`:
  * brand, transparent, active by default), in each scope's color style. Its background is a floating piece's: the
  * `background` color's pressed tint with opaque transparency (85%), glassed where the browser can; a straight line on
@@ -287,9 +294,11 @@ const SCROLLBAR_TRACK =
  * and state (filled: the color's fill; outlined: its outline; outlined and transparent on their state's tint: none at
  * rest, the see-through hover tint hovered, the pressed one active or loading), with the interface's corners (it is an
  * outline), turning filled when hovered and while grabbed (only the thumb; the track stays); disabled, faded and
- * still. The page always shows its scrollbar (its line too), even with nothing to scroll and while it is held still
- * (`data-scroll-locked="scrollbar"`, see `useScrollLock`), so its gutter is never empty: the line is the scrollbar's
- * own edge, which is always drawn, not its track's, which isn't when there is nothing to scroll. Chromium and Safari
+ * still. The page always shows its scrollbar (its line too), even with nothing to scroll: the line is the scrollbar's
+ * own edge, which is always drawn, not its track's, which isn't when there is nothing to scroll. Held still
+ * (`data-scroll-locked`, see `useScrollLock`), the page can't scroll at all (its overflow hidden, its gutter kept), and
+ * its gutter keeps the track's look without the thumb: the track's color over the page's, and the line drawn by the
+ * lock's stand-in (`data-scroll-lock-line`). Chromium and Safari
  * draw the WebKit scrollbar (which the standard properties would switch off in Chromium): the thumb 4px from the
  * line, the page's edge and the buttons, and a button at each end with a small triangle (in the fill when filled,
  * else in the border color), the line running past it. The others take the standard properties (thin, the thumb's
@@ -312,9 +321,28 @@ function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defau
     `@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:${thumb} ${SCROLLBAR_TRACK}}}`,
     // At no weight: a site's own overflow wins.
     block(":where(html)", ["overflow-y:scroll"]),
-    // Held still (`useScrollLock`), the page keeps its scrollbar drawn, never an empty gutter, whatever hides its
-    // overflow (the phone menu's own lock): the lock keeps the page from moving itself.
-    block(':root[data-scroll-locked="scrollbar"]', ["overflow-y:scroll !important"]),
+    // Held still (`useScrollLock`), the page can't scroll at all, whatever clears the root's own overflow (the phone
+    // menu's own lock), its gutter kept so nothing moves.
+    block(":root[data-scroll-locked]", ["overflow:hidden !important", "scrollbar-gutter:stable"]),
+    // The gutter keeps the track's look without its thumb: the root's background, all a browser paints there, is the
+    // track's color over the page's own (measured by the lock), and the lock's stand-in draws the line along it, just
+    // inside the screen (a browser paints nothing else in the gutter), where the scrollbar has one.
+    block(':root[data-scroll-locked="scrollbar"]', [`background-color:${SCROLL_LOCK_GUTTER}`]),
+    block("[data-scroll-lock-line]", [
+      "position:fixed",
+      "inset:0",
+      "z-index:2147483647",
+      "inline-size:auto",
+      "block-size:auto",
+      "margin:0",
+      "padding:0",
+      "border:0",
+      "background:none",
+      "overflow:visible",
+      "pointer-events:none",
+    ]),
+    // The line over the gutter's color, as the scrollbar's is over its track, whatever is open over the page under it.
+    `@supports selector(::-webkit-scrollbar){${block("[data-scroll-lock-line=right]", ["left:auto", `border-left:${line}`, `background:${SCROLL_LOCK_GUTTER}`])}${block("[data-scroll-lock-line=left]", ["right:auto", `border-right:${line}`, `background:${SCROLL_LOCK_GUTTER}`])}}`,
     block("::-webkit-scrollbar", [
       `width:${SCROLLBAR_THICKNESS}`,
       `height:${SCROLLBAR_THICKNESS}`,

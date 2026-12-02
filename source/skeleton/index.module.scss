@@ -24,6 +24,12 @@
   inline-size: 100%;
 }
 
+// A block filling the skeleton: as tall as it is made, in its corners.
+:where(.fill) {
+  flex: 1 1 auto;
+  border-radius: inherit;
+}
+
 .card {
   inline-size: 100%;
 }
