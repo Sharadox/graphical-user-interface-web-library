@@ -265,7 +265,7 @@ test("a gradient color paints its marks with its gradient, across the drawing as
 
 test("a line is stroked twice the line's thickness; quiet points are drawn only while hovered", () => {
   const { container } = render(
-    <LineChart label="Visits" labels={labels} series={[series[0]!]} points={false} area renderer="web-gl" />,
+    <LineChart label="Visits" labels={labels} series={[series[0]!]} points="never" area renderer="web-gl" />,
   );
   // An area, a line (its segments, then its round joins as points), no point.
   expect(gl.drawArrays.mock.calls.map(([mode]) => mode)).toEqual([gl.TRIANGLES, gl.TRIANGLES, gl.POINTS]);

@@ -55,6 +55,9 @@ const IMMEDIATE_ROWS = 200;
 /** The drawing's size before it is measured (and wherever it can't be): a 32 chart's. */
 const FALLBACK = { width: 480, height: 256, fontSize: 14, rightToLeft: false };
 
+/** A chart still waiting for its direction: nothing laid out, nothing to reach. */
+const PENDING: ChartModel = { kind: "bar", marks: [], items: [] };
+
 /**
  * A mark's variant on a chart of a variant (each breakpoint's), given its focus (`ChartFocus`: none, `self` while it or
  * its series is hovered or reached, `other` while another is): on a filled chart filled, unless another is focused
@@ -139,7 +142,10 @@ const statusProperties = (status: ChartMarkStatus) => ({
  * focused, and so is its series where its marks focus together (a line chart's); hovering a legend entry focuses its
  * series too. Each legend swatch is a mark of its series (`markProperties`). Its `direction` (one, or one per
  * breakpoint) is resolved by `flow`; following the text's direction, the drawing is mirrored by its style sheet where
- * the text runs right to left, never its words.
+ * the text runs right to left, never its words. A direction per breakpoint waits for the viewport's width: until the
+ * client has measured it (on the server too), the figure is busy (`aria-busy`) and its drawing shows the skeleton's
+ * shimmer, nothing laid out, then draws once in the direction that applies; one direction (or none) draws on the
+ * server as it is.
  *
  * It builds on Box: every base property goes to the figure and wins over its defaults. Its parts, each with every base
  * property after the figure's color, color style, corner, line, size and glass: `mark`, `legendBox`, `legendItem` and
@@ -207,9 +213,15 @@ export function ChartFrame(properties: ChartFrameProperties) {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [responsive]);
+  // Until then (on the server, and until the client has measured it) no direction applies yet: the chart shows its
+  // loading state rather than one it may throw away (no flash), and draws once.
+  const pending = responsive && viewport === undefined;
   const flow = flowOf(directionAt(direction, viewport));
   // Laid out once per size and direction (and chart): never again as the pointer or the keyboard moves.
-  const chart = useMemo(() => model(size, flow), [model, size, flow.direction, flow.follows]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chart = useMemo(
+    () => (pending ? PENDING : model(size, flow)),
+    [model, size, flow.direction, flow.follows, pending], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const drawWith = unavailable ? "svg" : chartRenderer(renderer, chart.marks.length);
   // Following right-to-left text, the drawing is mirrored by its style sheet: the pointer, the tip and the keyboard
   // turn with it.
@@ -334,6 +346,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
       {...(beside && { wrap: "wrap" as const })}
       align="stretch"
       {...defined(base)}
+      {...(pending && { "aria-busy": "true" })}
       data-chart=""
       className={classNames(styles.frame, beside && styles.beside, base.className)}
     >
@@ -396,6 +409,7 @@ export function ChartFrame(properties: ChartFrameProperties) {
             onUnavailable={() => setUnavailable(true)}
           />
         )}
+        {pending && <span data-part="shimmer" data-color="inherit" aria-hidden="true" className={styles.shimmer} />}
         {anchor && (
           <span className={styles.anchor} style={{ left: anchor.x, top: anchor.y }}>
             <Box

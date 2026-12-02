@@ -1,4 +1,5 @@
 import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { ChartPointDisplay } from "@sharadox/graphical-user-interface-web-library/chart-point-display/type";
 import type { ChartAxesLook, ChartLook } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
 
 /**
@@ -11,6 +12,10 @@ export interface LineChartProperties extends Omit<BaseProperties, "children" | "
    * focused).
    */
   area?: boolean;
-  /** A point on each value (on by default); without, a point shows only while hovered or reached by the keyboard. */
-  points?: boolean;
+  /**
+   * A dot on each value: `automatic` (the default: shown unless neighboring points would sit closer than a dot's own
+   * size, then none, in every direction and renderer), `always` or `never`. The point hovered or reached by the
+   * keyboard always shows its dot.
+   */
+  points?: ChartPointDisplay;
 }
