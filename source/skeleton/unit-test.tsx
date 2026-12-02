@@ -19,6 +19,17 @@ test("lines or a block, said once to screen readers", () => {
   expect(block.style.height).toBe("120px");
 });
 
+test("a block: one shape filling the skeleton, its corners the skeleton's (a picture of any size and shape)", () => {
+  const { container } = render(<Skeleton label="Loading picture" shape="block" corner="circle" />);
+  const block = container.querySelector("[data-part='block']")!;
+  expect(block.parentElement).toBe(screen.getByRole("status"));
+  expect(block.getAttribute("data-color")).toBe("inherit");
+  const sheet = compile(join(process.cwd(), "source/skeleton/index.module.scss"), {
+    loadPaths: [join(process.cwd(), "source")],
+  }).css;
+  expect(sheet).toMatch(/\.fill\) \{[^}]*flex: 1 1 auto;[^}]*border-radius: inherit;/);
+});
+
 test("shaped like what comes: a card, a list of rows, a profile, a grid of cards", () => {
   const { rerender, container } = render(<Skeleton label="Loading" shape="list" rows={3} />);
   expect(container.querySelectorAll("[data-part='row']")).toHaveLength(3);

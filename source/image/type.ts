@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import type { ImageProps } from "next/image";
 import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 
 /** How the picture fills its frame: `cover` (the default: all of the frame, cropped), `contain` (all of the picture)… */
 export type ImageFit = "cover" | "contain" | "fill" | "none" | "scale-down";
@@ -38,4 +38,9 @@ export type ImageProperties = Omit<BaseProperties, "children"> &
     picture?: Partial<ImageProps>;
     /** The image component (a site's own): next/image's `Image` by default. */
     image?: ComponentType<ImageProps>;
+    /**
+     * The skeleton shown until the picture loads (one block filling the frame): every base property, after the image's
+     * color, color style, corner, line, size and glass.
+     */
+    skeleton?: PartProperties;
   };

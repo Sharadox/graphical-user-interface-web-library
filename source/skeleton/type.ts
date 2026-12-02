@@ -9,9 +9,10 @@ export interface SkeletonProperties extends Omit<BaseProperties, "children"> {
   label: string;
   /**
    * What it stands for: `lines` of text (the default), a `card` of lines, a `list` of rows (an icon, two lines and a
-   * button each), a `profile` (a picture and a name), or a grid of `cards`.
+   * button each), a `profile` (a picture and a name), a grid of `cards`, or one `block` filling the skeleton (as big
+   * as it is made, in its corners: a picture).
    */
-  shape?: "lines" | "card" | "list" | "profile" | "cards";
+  shape?: "lines" | "card" | "list" | "profile" | "cards" | "block";
   /** How many lines of text (3 by default). */
   lines?: number;
   /** How many rows or cards (3 by default). */
