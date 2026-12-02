@@ -374,9 +374,10 @@ stay `<label>`s: their keyboard and click behavior depends on it. A piece's own 
   the text's direction), `left`, `right`, `top` or `bottom`; as long as that edge, reaching `extent` from it (`small`
   320, `medium` 400, `large` 560, `full`), never more than the screen; the corners against the edge are square. They
   slide in from their edge and back out (none under reduced motion), over a dialog's backdrop.
-- **Dialogs** lock the page's scroll while open (`…/scroll-lock`, `useScrollLock`, counted; a page whose scrollbar
-  takes room keeps it drawn, track, line and thumb, never an empty gutter, while the wheel, a finger and anything else
-  move only a box of their own that can still scroll), take their color down to their index-colored children (`data-index-inherits`), write running text in
+- **Dialogs** lock the page's scroll while open (`…/scroll-lock`, `useScrollLock`, counted: the root's overflow hidden
+  and its gutter kept, so nothing moves and nothing scrolls it, no flicker; the gutter keeps the scrollbar's track look
+  without its thumb, the track's color over the page's and a top-layer stand-in drawing its line just inside the
+  screen; the wheel and a finger move only a box of their own that can still scroll), take their color down to their index-colored children (`data-index-inherits`), write running text in
   middleground when index, sit over a backdrop like the bar's (the background's tint, mirrored to 85% with the panel's
   opaque transparency, and the glass blur) and leave as they came (only the panel and backdrop fade). The phone menu
   is part of the bar's own box: one surface (one background, one glass), its row fixed at the top, the menu under it

@@ -129,7 +129,7 @@ const ACTION_DEFAULT = { variant: "transparent" } as const;
  * wrapper): the brand at its start, the links, and the actions at its end. Below `collapse`
  * pixels wide the links and actions move into a phone menu, opened by a button: always the whole rest of the screen
  * under the bar, on any screen (a desktop whose bar is narrow too), it scrolls when they don't fit (a phone held sideways), keeps the page
- * behind still (its scrollbar still drawn, so nothing moves), and closes on Escape, on anything tapped in it, on a tap
+ * behind still (its gutter kept, so nothing moves), and closes on Escape, on anything tapped in it, on a tap
  * on the page outside it, and when the screen widens (`@sharadox/menu-web-library`). A link of the bar to the page
  * already shown (the brand on the home page) scrolls smoothly to the top instead (at once under reduced motion), the
  * keyboard going on from the page's start (its skip link, else its body). Links are transparent index buttons, like the
@@ -189,7 +189,7 @@ export function Navigation({
 }: NavigationProperties) {
   const id = useId();
   const menu = useMenu({ wide: `(min-width: ${collapse}px)`, id });
-  // The page behind the phone menu holds still, its scrollbar still drawn, so nothing moves sideways.
+  // The page behind the phone menu holds still, its gutter kept, so nothing moves sideways.
   useScrollLock(menu.open);
   const shown = usePresence(menu.open);
   const bar = useRef<HTMLElement>(null);

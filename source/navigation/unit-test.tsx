@@ -423,13 +423,13 @@ test("the bar is active by default without the hand cursor (a state, color or ba
   expect(own.getAttribute("data-background")).toBe("none");
 });
 
-test("opening the phone menu holds the page still, its scrollbar still drawn, so nothing behind it moves", () => {
+test("opening the phone menu holds the page still, its gutter kept, so nothing behind it moves", () => {
   const root = document.documentElement;
   const width = (inner: number, client: number) => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: inner });
     Object.defineProperty(root, "clientWidth", { configurable: true, value: client });
   };
-  // A page with a scrollbar: it stays drawn while the page is held still (see `useScrollLock`), whatever the menu's
+  // A page with a scrollbar: its gutter is kept while the page is held still (see `useScrollLock`), whatever the menu's
   // own lock does to the page's overflow, and the page scrolls again with the menu gone.
   width(1024, 1009);
   render(draw({}));

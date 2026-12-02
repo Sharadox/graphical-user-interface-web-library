@@ -31,9 +31,38 @@ test("scrollbars, the page's and every scrolling box's: a floating surface, the 
   );
   // The page always shows its scrollbar, with its line, even with nothing to scroll (at no weight: a scroll lock wins).
   expect(rule(sheet, ":where(html)")).toEqual(["overflow-y:scroll"]);
-  // Held still (`useScrollLock`), the page keeps its scrollbar drawn (its track, its line, its thumb), never an empty
-  // gutter, whatever hides its overflow (the phone menu's own lock): above anything but another important rule.
-  expect(rule(sheet, ':root[data-scroll-locked="scrollbar"]')).toEqual(["overflow-y:scroll !important"]);
+  // Held still (`useScrollLock`), the page can't scroll at all, whatever clears the root's own overflow (the phone
+  // menu's own lock): its overflow hidden above anything but another important rule, its gutter kept so nothing moves.
+  expect(rule(sheet, ":root[data-scroll-locked]")).toEqual(["overflow:hidden !important", "scrollbar-gutter:stable"]);
+  // The gutter keeps the track's look without its thumb: the root's background (all a browser paints there) is the
+  // track's color laid over the page's own color (measured by the lock).
+  expect(rule(sheet, ':root[data-scroll-locked="scrollbar"]')).toEqual([
+    "background-color:color-mix(in srgb, rgb(var(--background-background-color-rgb)) calc(100% - var(--background-transparent-active-color-rgb-alpha)), var(--scroll-lock-canvas-color))",
+  ]);
+  // The lock's stand-in draws the scrollbar's line along the gutter, just inside the screen: out of the pointer's way,
+  // over the whole height, nothing of the browser's popover look.
+  expect(rule(sheet, "[data-scroll-lock-line]")).toEqual([
+    "position:fixed",
+    "inset:0",
+    "z-index:2147483647",
+    "inline-size:auto",
+    "block-size:auto",
+    "margin:0",
+    "padding:0",
+    "border:0",
+    "background:none",
+    "overflow:visible",
+    "pointer-events:none",
+  ]);
+  // Only where the scrollbar has its line (the WebKit scrollbar), on the gutter's side, over the gutter's color (as
+  // the scrollbar's line is over its track), whatever is open over the page under it.
+  const gutter =
+    "background:color-mix(in srgb, rgb(var(--background-background-color-rgb)) calc(100% - var(--background-transparent-active-color-rgb-alpha)), var(--scroll-lock-canvas-color))";
+  expect(sheet).toContain(
+    "@supports selector(::-webkit-scrollbar){" +
+      `[data-scroll-lock-line=right]{left:auto;border-left:var(--line-thickness) var(--line-style) var(--brand-border-color);${gutter}}` +
+      `[data-scroll-lock-line=left]{right:auto;border-right:var(--line-thickness) var(--line-style) var(--brand-border-color);${gutter}}}`,
+  );
   // Room for the line, the thumb and a 4px gap on either side of it. Its background is a floating piece's: the
   // background color's pressed tint with opaque transparency (15% mirrored to 85%), glassed.
   expect(rule(sheet, "::-webkit-scrollbar")).toEqual([

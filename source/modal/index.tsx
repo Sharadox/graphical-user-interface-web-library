@@ -18,7 +18,7 @@ const LEAVING_MILLISECONDS = 300;
 
 /**
  * What every modal piece (a `Dialog` in the middle of the screen, a `Drawer` at an edge) is: the browser's own modal
- * dialog (focus stays inside, the page behind is inert, held still with its scrollbar still drawn, while it is open
+ * dialog (focus stays inside, the page behind is inert, held still, its gutter kept with the track's look, while it is open
  * and while it leaves), named by its title, closed by Escape, its close button or a click on the backdrop. It leaves
  * the way it came: marked `data-closing` while its style sheet runs its coming animation backwards, still on top of
  * the page, then it closes (at once under reduced motion, on a timer). Its backdrop is the one every piece with a
@@ -60,7 +60,7 @@ export function Modal({
     setWasOpen(open);
     setLeaving(!open);
   }
-  // The page behind holds still while it is open and while it leaves, its scrollbar still drawn.
+  // The page behind holds still while it is open and while it leaves, its gutter kept with the track's look.
   useScrollLock(open || leaving);
   const finish = () => {
     dialog.current!.close();
