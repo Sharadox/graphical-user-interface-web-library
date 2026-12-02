@@ -322,12 +322,17 @@ function scrollbarRules({ color, variant, state }: InterfaceConfiguration["defau
     // At no weight: a site's own overflow wins.
     block(":where(html)", ["overflow-y:scroll"]),
     // Held still (`useScrollLock`), the page can't scroll at all, whatever clears the root's own overflow (the phone
-    // menu's own lock), its gutter kept so nothing moves.
-    block(":root[data-scroll-locked]", ["overflow:hidden !important", "scrollbar-gutter:stable"]),
+    // menu's own lock).
+    block(":root[data-scroll-locked]", ["overflow:hidden !important"]),
+    // Its gutter kept so nothing moves, only where the scrollbar takes room: where scrollbars float over the page a kept
+    // gutter would be an empty strip pushing the page and every fixed piece (a drawer) aside.
     // The gutter keeps the track's look without its thumb: the root's background, all a browser paints there, is the
     // track's color over the page's own (measured by the lock), and the lock's stand-in draws the line along it, just
     // inside the screen (a browser paints nothing else in the gutter), where the scrollbar has one.
-    block(':root[data-scroll-locked="scrollbar"]', [`background-color:${SCROLL_LOCK_GUTTER}`]),
+    block(':root[data-scroll-locked="scrollbar"]', [
+      "scrollbar-gutter:stable",
+      `background-color:${SCROLL_LOCK_GUTTER}`,
+    ]),
     block("[data-scroll-lock-line]", [
       "position:fixed",
       "inset:0",
