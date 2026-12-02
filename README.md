@@ -931,14 +931,16 @@ sweeping while `indeterminate` (resting over the whole track, half seen, under r
 slider drawn like a `Switch`: the track 16 by default and left to the pointer (hover, and active while a knob is
 dragged); a knob the switch's (a square of the track's inner height, a line inside its border, in the corner style) at
 the value's share (role `slider`, aria value, minimum, maximum, value text and orientation); the chosen area from the
-start, a line from the knob; the knob and the chosen area filled, state index (hover and pressed looks). The
+start takes the knob in: one filled bar (state index), as tall as the knob, its end the knob, rounded like it, with no
+gap and no inner corners in any corner style, size, orientation and direction (the fill draws the knob, which paints
+only a variant given to its `thumb` part). The
 pointer drags it (a press anywhere on the track moves it there) and the keyboard moves (arrows by `step`, Page Up and Page
 Down by a tenth, Home and End; right to left, the left arrow raises it), with `value`/`defaultValue`/`onChange` and a
 hidden input named `name`. `showValue` shows the value, a percent of the range by default, or a `currency`, a `unit`
 (any `Intl.NumberFormat` unit) or a `format` of your own, in the `locale`; at the `end` (default horizontal), `start`,
 `above`, `below` (default vertical) or `inside` (centered on the track and always whole: in the track's color over
-the track, and in the fill's text over the fill and over each knob, so a value wider than the chosen area still reads;
-on a filled track, whose fill and knobs are filled in its text, white or black, whichever reads on them).
+the track, and in the fill's text over the bar, knobs included, so a value wider than the chosen area still reads;
+on a filled track, whose fill is filled in its text, white or black, whichever reads on it).
 Each value shown is isolated (`<bdi>`), so a range reads from its first value to its last in either direction (in
 right-to-left text, the low value on the right, where its knob is).
 `orientation="vertical"` fills upward; horizontal fills from where the text starts. Like a field, it shows its `label`
@@ -947,7 +949,7 @@ value shows once, where `showValue` puts it): the label names the progress bar,
 the slider or the range's group (`aria-labelledby`), and `hideLabel` hides the row from sight only. The column around
 everything (`column`), the row (`header`), the label (`labelBox`, the track's look first, like a field's label) and
 the value in it (`headerValueBox`) are parts. **Range** is the same with two
-knobs, the chosen area between them (a line from each), neither passing the other. `prefix`, `suffix` and `icon` go to the `container` part (the
+knobs, the chosen area one bar from knob to knob (its ends the knobs), neither passing the other. `prefix`, `suffix` and `icon` go to the `container` part (the
 track holds only its fill); every `aria-*` goes to the progress bar or the sliders.
 
 **Charts** are an engine of four layers, with no chart dependency. The **model** (pure functions, no React or DOM:

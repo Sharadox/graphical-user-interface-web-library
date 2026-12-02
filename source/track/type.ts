@@ -47,7 +47,10 @@ export interface TrackLook extends ValueFormat {
   container?: PartProperties;
   /** The fill (adjustable, the chosen area): filled in the bar's color by default. */
   fill?: PartProperties;
-  /** Each knob (adjustable): the switch's, filled like the fill, left to the pointer (active while dragged). */
+  /**
+   * Each knob (adjustable): the switch's, an end of the fill, which draws it; it paints only a variant given here
+   * (active while dragged).
+   */
   thumb?: PartProperties;
   /** The value's box beside the bar (or the value's words inside it). */
   valueBox?: PartProperties;

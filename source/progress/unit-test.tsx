@@ -80,7 +80,8 @@ test("the parts take the track's look; the knob, beside the fill on the rail, it
   expect(fill(container).getAttribute("data-size")).toBe("48");
   const thumb = container.querySelector("[data-thumb]")!;
   expect(thumb.getAttribute("data-color")).toBe("brand");
-  expect(thumb.getAttribute("data-variant")).toBe("filled");
+  // The fill draws it (the bar's end): nothing painted of its own.
+  expect(thumb.hasAttribute("data-variant")).toBe(false);
   expect(thumb.getAttribute("data-size")).toBe("48");
   expect(thumb.parentElement!.hasAttribute("data-rail")).toBe(true);
 });
@@ -319,7 +320,7 @@ test("a state passed stays on the track", () => {
 test("its style: logical sides, sized by its size, a percent fill and thumb from the rail, motion it can do without", () => {
   const sheet = compiledStyle("track");
   expect(sheet).toMatch(/container-type: size/);
-  expect(sheet).toMatch(/--fill-from: calc\(var\(--track-start\) \* var\(--rail-length\)\)/);
+  expect(sheet).toMatch(/--fill-from: calc\(var\(--track-start\) \* \(var\(--rail-length\) - var\(--thumb-room\)\)\)/);
   expect(sheet).toMatch(/inset-inline-start: var\(--fill-from\)/);
   expect(sheet).toMatch(/inset-block-end: var\(--fill-from\)/);
   expect(sheet).toMatch(/:dir\(rtl\)/);

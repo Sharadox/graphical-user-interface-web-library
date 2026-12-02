@@ -31,13 +31,14 @@ const readsRightToLeft = (element: Element) => getComputedStyle(element).directi
  * `Range`. The track is the main box (outlined index 32 by default); the fill is a part, filled in its color, that
  * reaches each value's share of the range; with `adjustable` it is drawn like a `Switch` (the track 16 and left to
  * the pointer, active while dragged), each value has a knob, the switch's, at its share (role `slider`), and the fill
- * (the chosen area, from the start or between two knobs, a line from each; filled like the knobs, left to the
- * pointer) reaches it; the pointer drags a knob (a press anywhere on the track moves the nearest one there) and the keyboard moves (arrows,
+ * (the chosen area, from the start or from knob to knob; left to the pointer) takes the knobs in: as tall as they are,
+ * its ends rounded like them, so the knobs and the chosen area are one bar whose ends are the knobs (the fill draws
+ * them; a knob paints only a variant given to it); the pointer drags a knob (a press anywhere on the track moves the nearest one there) and the keyboard moves (arrows,
  * Page Up and Page Down, Home and End, by `step`), never past its neighbor. Logical: a horizontal track fills from the
  * end the text starts at, a vertical one from the bottom. The value can show beside it, above, below or inside it.
  * Like a field, its label shows above it (`hideLabel` hides it from sight only), in a row with the value at its end;
  * the label names the bar, its sliders (but those given `thumbLabels`) and the range's group. Inside, the value is
- * centered on the track and always whole (in the fill's text over the fill and each knob, the track's elsewhere); each
+ * centered on the track and always whole (in the fill's text over the bar, the track's elsewhere); each
  * value shown is isolated (`<bdi>`), so two read first to last in either direction. The value shows once:
  * in that row, or, with `showValue`, only where `valuePosition` puts it (beside the bar or inside it).
  *
@@ -154,14 +155,13 @@ export function Track(properties: TrackProperties) {
   // drawn on the fill (the thumbs, the value over it), the text on the fill.
   const trackLook: PartProperties = { variant: "outlined", ...base };
   const fillLook: PartProperties = { variant: "filled", ...insidePartProperties(trackLook, fill) };
-  // Each knob is drawn like the chosen area, beside it on the rail: filled, in what the track hands what is inside it.
-  const thumbLook: PartProperties = { variant: "filled", ...insidePartProperties(trackLook, thumb) };
+  // Each knob is an end of the chosen area, which draws it: it takes what the track hands what is inside it, and paints
+  // only a variant given to it (a second fill over the bar would show its own corners, and darken a see-through one).
+  const thumbLook: PartProperties = insidePartProperties(trackLook, thumb);
   const places = {
     beside: { look: partProperties(base, valueBox), className: undefined },
     under: { look: insidePartProperties(trackLook, valueBox), className: styles.under },
     over: { look: insidePartProperties(fillLook, valueBox), className: styles.over },
-    // On each knob (filled like the fill): the same words in the same text, so the value reads whole over a knob.
-    thumb: { look: insidePartProperties(thumbLook, valueBox), className: styles["on-thumb"] },
   };
   const valueWords = (place: keyof typeof places) => (
     <Box
@@ -170,7 +170,6 @@ export function Track(properties: TrackProperties) {
       aria-hidden="true"
       data-value=""
       {...(place === "over" && { "data-over-fill": "" })}
-      {...(place === "thumb" && { "data-over-thumb": "" })}
       className={classNames(styles.value, places[place].className, valueBox?.className)}
     >
       {shownWords}
@@ -216,7 +215,6 @@ export function Track(properties: TrackProperties) {
           "--track-start": String(start),
           "--track-end": String(end),
           "--track-thumb": adjustable ? "1" : "0",
-          "--track-between": between ? "1" : "0",
         } as CSSProperties,
         className: classNames(styles.track, base.className),
       })}
@@ -271,9 +269,7 @@ export function Track(properties: TrackProperties) {
               data-thumb=""
               data-thumb-at={index === 0 && current.length > 1 ? "start" : "end"}
               className={classNames(styles.thumb, thumb?.className)}
-            >
-              {insideValue && valueWords("thumb")}
-            </Box>
+            />
           ))}
       </span>
     </Box>

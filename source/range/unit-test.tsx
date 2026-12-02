@@ -115,7 +115,7 @@ test("its visible label names the group; the value at the end of its row reads l
   expect(container.querySelector("[data-header-value]")!.textContent).toBe("€20.00 – €60.00");
 });
 
-test("like a switch: an outlined index 16 track left to the pointer; the knobs and the chosen area filled", () => {
+test("like a switch: an outlined index 16 track left to the pointer; the chosen area one filled bar, its ends the knobs", () => {
   const { container } = render(<Range {...labels} defaultValue={[20, 60]} />);
   const bar = track(container);
   expect(bar.getAttribute("data-variant")).toBe("outlined");
@@ -126,15 +126,23 @@ test("like a switch: an outlined index 16 track left to the pointer; the knobs a
   expect(fill.getAttribute("data-variant")).toBe("filled");
   expect(fill.getAttribute("data-state")).toBe("index");
   for (const knob of screen.getAllByRole("slider")) {
-    expect(knob.getAttribute("data-variant")).toBe("filled");
+    // The fill draws the knobs (its ends): a knob paints nothing of its own over it, so there is no second fill, no
+    // corner of its own and no seam, in any color style (see-through, a gradient).
+    expect(knob.hasAttribute("data-variant")).toBe(false);
     expect(knob.getAttribute("data-state")).toBe("index");
-    // In the knob's own color, like the chosen area: beside it on the rail, not drawn on it.
     expect(knob.getAttribute("data-color")).toBe(fill.getAttribute("data-color"));
     expect(knob.parentElement!.hasAttribute("data-rail")).toBe(true);
   }
   const [low, high] = screen.getAllByRole("slider");
   expect(low!.style.getPropertyValue("--thumb-share")).toBe("0.2");
   expect(high!.style.getPropertyValue("--thumb-share")).toBe("0.6");
+  cleanup();
+  // A knob given a look of its own wears it.
+  render(<Range {...labels} thumb={{ variant: "filled", color: "brand" }} />);
+  for (const knob of screen.getAllByRole("slider")) {
+    expect(knob.getAttribute("data-variant")).toBe("filled");
+    expect(knob.getAttribute("data-color")).toBe("brand");
+  }
 });
 
 test("pressed: the track is active while a knob is dragged, then left to the pointer again; a state passed stays", () => {
@@ -162,29 +170,32 @@ test("its knobs' look: the switch's knob, a square of the track's inner height a
   // A knob as tall as the rail, square, rounded like the switch's knob, placed by its own share.
   expect(sheet).toMatch(/\.track\[data-adjustable\] \.thumb \{[^}]*border-radius: var\(--corner-radius\)/);
   expect(sheet).toMatch(/\.track\[data-adjustable\] \.thumb \{[^}]*inset-inline-start: calc\(var\(--thumb-share\)/);
-  // The chosen area keeps a line from each knob.
-  expect(sheet).toMatch(/--fill-to: max\([^;]*var\(--line-thickness\)/);
 });
 
-test("inside, the value reads whole: each knob holds it too, in the fill's text, placed so it lines up with the rest", () => {
-  const { container } = render(<Range {...labels} defaultValue={[20, 60]} showValue valuePosition="inside" />);
-  const fillWords = container.querySelector("[data-over-fill]")!;
-  for (const knob of screen.getAllByRole("slider")) {
-    const words = knob.querySelector("[data-over-thumb]")!;
-    expect(words.textContent).toBe("20% – 60%");
-    expect(words.getAttribute("aria-hidden")).toBe("true");
-    expect(words.getAttribute("data-color")).toBe(fillWords.getAttribute("data-color"));
-  }
+test("one bar: the chosen area runs from the first knob's outer edge to the last's, as tall as they are, in their corners", () => {
   const sheet = compiledStyle("track");
-  // Clipped to the knob, lined up with the rail: the knob's own place taken back.
-  expect(sheet).toMatch(/\.track\[data-adjustable\] \.thumb \{[^}]*overflow: hidden/);
+  // From the low knob's start (the track's start with one knob) to the high knob's end: the knobs are its ends.
   expect(sheet).toMatch(
-    /\.on-thumb \{[^}]*inset-inline-start: calc\(-1 \* var\(--thumb-share\) \* \(var\(--rail-length\) - var\(--thumb-room\)\)\)/,
+    /\.rail \{[^}]*--fill-from: calc\(var\(--track-start\) \* \(var\(--rail-length\) - var\(--thumb-room\)\)\);/,
   );
-  // Without the value inside, the knobs hold nothing.
-  cleanup();
-  render(<Range {...labels} showValue />);
+  expect(sheet).toMatch(
+    /\.rail \{[^}]*--fill-to: calc\(var\(--track-end\) \* \(var\(--rail-length\) - var\(--thumb-room\)\) \+ var\(--thumb-room\)\);/,
+  );
+  // No gap: nothing moves its ends back from the knobs.
+  expect(sheet).not.toMatch(/--fill-(from|to):[^;]*--line-thickness/);
+  // As tall as the rail (the knobs' height), its ends rounded like the knobs (the rail's corners, the corner style).
+  expect(sheet).toMatch(/\.fill \{[^}]*inset-block: 0;[^}]*border-radius: inherit;/);
+  expect(sheet).toMatch(/\.track\[data-adjustable\] \.rail \{[^}]*border-radius: var\(--corner-radius\)/);
+});
+
+test("inside, the value reads whole: in the fill's text over the whole bar, its knobs too; the knobs hold nothing", () => {
+  const { container } = render(<Range {...labels} defaultValue={[20, 60]} showValue valuePosition="inside" />);
+  expect(container.querySelector("[data-over-fill]")!.textContent).toContain("20%");
   expect(screen.getAllByRole("slider").map((knob) => knob.childElementCount)).toEqual([0, 0]);
+  const sheet = compiledStyle("track");
+  // Clipped to the bar, which holds the knobs.
+  expect(sheet).toMatch(/\.over \{[^}]*clip-path: inset\(0 calc\(100% - var\(--fill-to\)\) 0 var\(--fill-from\)\)/);
+  expect(sheet).not.toContain("on-thumb");
 });
 
 test("each value is isolated (bdi), so the two read from start to end in either direction", () => {
@@ -199,11 +210,11 @@ test("each value is isolated (bdi), so the two read from start to end in either 
 
 test("on a filled track, the value over the chosen area and the knobs is in the contrast of their own fill", () => {
   const sheet = compiledStyle("track");
-  // The fill and each knob say what they are filled with, for the words on them.
-  expect(sheet).toMatch(/\.fill,\s*\.thumb \{\s*--track-part-background: var\(--box-background\);/);
+  // The fill says what it is filled with, for the words on it.
+  expect(sheet).toMatch(/\.fill \{\s*--track-part-background: var\(--box-background\);/);
   // There they are filled in the text on the track (no color of their own, so no text of their own to pair with):
   // the words take white or black, whichever reads on that fill.
   expect(sheet).toMatch(
-    /\.track\[data-variant=filled\] :is\(\.over, \.on-thumb\) \{[^}]*color: oklch\(from var\(--track-part-background\) clamp\(0, \(0\.6 - l\) \* 1000, 1\) 0 0\);[^}]*-webkit-text-fill-color: currentcolor;/,
+    /\.track\[data-variant=filled\] \.over \{[^}]*color: oklch\(from var\(--track-part-background\) clamp\(0, \(0\.6 - l\) \* 1000, 1\) 0 0\);[^}]*-webkit-text-fill-color: currentcolor;/,
   );
 });
