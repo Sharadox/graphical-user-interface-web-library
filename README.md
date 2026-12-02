@@ -398,7 +398,8 @@ state } })`: the color's pressed tint), and turns filled (the color's fill) when
 "scrolling-box"`): a box that scrolls inside its own line draws that line as an outline over its scrollbars and clips
   itself to its shape (`own-line`: dialog and drawer panels, menus, lists, the bell's panel, tables), one with lines
   only along some edges clips itself (`corners`: the phone menu, a side bar), and one whose content scrolls inside it
-  clips that content (`clipping`: scroll areas, code, a side menu).
+  clips that content (`clipping`: scroll areas, code, a side menu). Each clips by the box's rounded shape, which
+  browsers hit-test by too: a click in a cut-off corner never reaches the scrollbar's track, thumb or buttons.
 - **Corners are real.** A click just outside a rounded corner misses the piece: a box's content and sections leave the
   pointer to the box, whose hit area follows its corners, and only the controls inside them (inset from the edge)
   take it themselves.
