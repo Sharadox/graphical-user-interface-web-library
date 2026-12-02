@@ -2,6 +2,16 @@
 
 ## 0.2.0
 
+- Sizes are named by their height and written as numbers: `16`, `24` (new), `32` (the default) and `48` (were small,
+  medium and large), per breakpoint too; text and icons 10, 12, 14 and 16px; CSS values `--size-<height>-<value>`.
+  Tags inside a tag field are one size down (a 16 field holds 16 tags without their outline). Box takes
+  `outline="none"`. The range's knobs and chosen area are one bar, its rounded ends the knobs, and a shown value keeps
+  the room of the widest it can show. Image shows the library's skeleton in its own look until the picture loads. A
+  form with a surface pads 16. Fields show the library's own words for the browser's checks, translatable once
+  (`InterfaceWords`) or per field (`validityMessages`). While a dialog is open the page can't scroll at all, its
+  scrollbar's place kept with the track's look (only where scrollbars take room). Line charts take
+  `points="automatic" | "always" | "never"` (automatic hides crowded dots); a chart with a direction per screen width
+  shimmers until it knows which applies.
 - Charts are one drawing-independent engine: a model (data, scales, layout and every mark's shape, in any `direction`: left-to-right, right-to-left, top-to-bottom, bottom-to-top, following the page's direction by default), an SVG renderer, a WebGL renderer chosen past `CHART_WEB_GL_THRESHOLD` marks (or by `renderer`), and shared interaction (a spatial index, the keyboard, HTML tooltips and legend) and accessibility (labels, announcements, the hidden table). Bars round their corners clamped to half their smaller side (never an oval); lines follow the marks' rule (pale at rest, full when focused).
 - Surfaces. `opaqueTransparency` flips only see-through backgrounds (gradients too), never borders or text; one shared backdrop. The phone menu always fills the screen. Scrollbars are cut by their box's corners, and the page keeps its scrollbar drawn while it is locked. Code's copy button floats over its top end corner. The focus ring is magenta. A drawer's content starts at the top.
 - Pieces. The range is drawn like the switch (an outlined track, filled knobs and chosen area; small by default). Grid stretches its items by default. Image takes the picture's own shape unless given a ratio. Form turns off the browser's pop-ups and lists its checks in each field's errors, padded when it has a surface. An inline button group keeps its gap. On one day, a date range's end time is never before its start. A popover's trigger looks pressed while it is open. Pagination, breadcrumb, menu and date picker use the icons' relative names, so their arrows follow the reading direction.
