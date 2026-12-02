@@ -14,6 +14,9 @@ import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined, insideLook, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
 import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
+import { InterfaceWords } from "@sharadox/graphical-user-interface-web-library/interface-words";
+import { validityMessage } from "@sharadox/graphical-user-interface-web-library/validity-message";
+import type { ValidityMessages } from "@sharadox/graphical-user-interface-web-library/validity-message/type";
 import type {
   FieldCheck,
   FieldControl,
@@ -87,18 +90,20 @@ function useAnnouncement(messages: readonly ReactNode[], value: unknown): string
   return announcement;
 }
 
-/** What the browser's own checks (`required`, `type="email"`, `min`, `pattern`…) say of a control: its message, or none. */
-function browserMessage(id: string | undefined): string {
+/**
+ * What the browser's own checks (`required`, `type="email"`, `min`, `pattern`…) find wrong with a control, in the
+ * library's words: its message, or none.
+ */
+function browserMessage(id: string | undefined, messages: ValidityMessages): string {
   const control = id === undefined ? null : document.getElementById(id);
   if (!control || !("validity" in control)) return "";
-  const checked = control as HTMLInputElement;
-  return checked.willValidate && !checked.validity.valid ? checked.validationMessage : "";
+  return validityMessage(control as HTMLInputElement, messages);
 }
 
 /**
  * When a field's rules show, and what its error list holds: the `error` passed (always), then, once checking, what
- * the browser's own checks say of its control (given its `id`: `required`, `type="email"`, `min`, `maxLength`,
- * `pattern`…, in the browser's words), then the message of every rule the `value` breaks. Checking starts once the
+ * the browser's own checks find wrong with its control (given its `id`: `required`, `type="email"`, `min`, `maxLength`,
+ * `pattern`…, in the library's words: `validityMessages` over the site's `InterfaceWords`, English by default), then the message of every rule the `value` breaks. Checking starts once the
  * value has changed (or something was typed) and the field is left (`leave`, with the focus going outside the field's
  * box), or on `reveal` (a submit attempt); from then on every change is checked. `Field` uses it itself; a piece that
  * needs to know before drawing its field whether it is invalid (to color more than the field box) calls it and passes
@@ -114,7 +119,15 @@ export function useFieldCheck<Value>({
   rules,
   value,
   id,
-}: Pick<FieldProperties<Value>, "error" | "rules" | "value" | "id">): FieldCheck {
+  validityMessages,
+}: Pick<FieldProperties<Value>, "error" | "rules" | "value" | "id" | "validityMessages">): FieldCheck {
+  // The library's words for the browser's checks: the field's own over the site's (English by default).
+  const words = useContext(InterfaceWords).validity;
+  const validityWords = { ...words, ...validityMessages };
+  // What the words say, to know when they change (a function by its source).
+  const validityKey = JSON.stringify(validityWords, (_, each: unknown) =>
+    typeof each === "function" ? String(each) : each,
+  );
   const [first] = useState(value);
   const [changed, setChanged] = useState(false);
   if (!changed && !Object.is(value, first)) setChanged(true);
@@ -129,11 +142,12 @@ export function useFieldCheck<Value>({
   // and again.
   const said = useRef("");
   const measure = useCallback(() => {
-    const message = browserMessage(id);
+    const message = browserMessage(id, validityWords);
     if (message === said.current) return;
     said.current = message;
     setBrowser(message);
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the messages change only when their words do.
+  }, [id, validityKey]);
   useEffect(measure);
   const reveal = useCallback(() => {
     measure();
@@ -167,8 +181,9 @@ export function useFieldCheck<Value>({
  *
  * While it has errors the whole field (its box, label, hint and error list) is in the error color, over any color
  * passed, which comes back once nothing is wrong. The error list (a `ul`, an item per thing wrong) holds the `error` passed, which always shows,
- * then what the browser's own checks say of the control (`required`, `type="email"`, `min`, `max`, `minLength`,
- * `maxLength`, `pattern`…, in the browser's words: a `Form` leaves them to its fields), then the message of every `rule` the `value` breaks. The rules are checked once the value has changed and the field
+ * then what the browser's own checks find wrong with the control (`required`, `type="email"`, `min`, `max`, `minLength`,
+ * `maxLength`, `pattern`, `step`…, in the library's words: `validityMessages` over the site's `InterfaceWords`, English
+ * by default; a `Form` leaves them to its fields), then the message of every `rule` the `value` breaks. The rules are checked once the value has changed and the field
  * was left (focused and left untouched, nothing shows), or once its form is submitted or the browser finds a control
  * in it invalid; from then on on every change, so the list follows what is still wrong, and goes once nothing is.
  * Inside a `Form`, it registers itself (its control's id, whether its rules break, what reveals them): the form reveals
@@ -182,6 +197,7 @@ export function useFieldCheck<Value>({
  *
  * @example
  * <Field label="Email" hint="We never share it." error={error}>{(control) => <input {...control} type="email" />}</Field>
+ * <Field label="Code" validityMessages={{ tooShort: "Use pelo menos {minimum} caracteres." }}>{(control) => <input {...control} minLength={6} />}</Field>
  * <Field label="Password" value={password} rules={[{ test: (value) => value.length >= 8, message: "At least 8 characters." }]}>
  *   {(control) => <input {...control} value={password} onChange={(event) => setPassword(event.target.value)} />}
  * </Field>
@@ -192,6 +208,7 @@ export function Field<Value = string>({
   hint,
   error,
   rules,
+  validityMessages,
   value,
   check,
   id,
@@ -205,7 +222,7 @@ export function Field<Value = string>({
   const controlId = id ?? made;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
-  const own = useFieldCheck({ error, rules, value, id: controlId });
+  const own = useFieldCheck({ error, rules, value, id: controlId, validityMessages });
   const { messages, invalid, broken, reveal, leave, typed } = check ?? own;
   const announcement = useAnnouncement(messages, value);
   // In a Form, it registers itself, so the form checks its rules before sending and focuses it when they break.

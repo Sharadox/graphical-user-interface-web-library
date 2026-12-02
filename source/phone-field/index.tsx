@@ -92,6 +92,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
     hint,
     error,
     rules,
+    validityMessages,
     id,
     value,
     defaultValue,
@@ -200,6 +201,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
       hint={hint}
       error={error}
       rules={rules}
+      validityMessages={validityMessages}
       value={e164}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}

@@ -55,7 +55,7 @@ const pageOrder = (first: Element, second: Element) =>
  * reveals every field's errors, even of fields never touched, and while any field's `rules` break it sends nothing: it
  * focuses the first broken field (in the page's order) instead. The browser's own checks (`required`, `type="email"`,
  * `min`, `max`, `minLength`, `maxLength`, `pattern`…) don't stop it with the browser's bubble (`noValidate`): they are
- * rules of each field, shown in its own error list with the same timing; a control outside any field that they find
+ * rules of each field, shown in its own error list with the same timing, in the library's words (see `Field`); a control outside any field that they find
  * invalid blocks the sending too, and the browser says why (its bubble, on that control).
  *
  * Nothing broken, it sends: through `onSubmit` (given the form's data; the page stays), through a function `action`

@@ -45,6 +45,7 @@ export function SearchField(properties: SearchFieldProperties) {
     hint,
     error,
     rules,
+    validityMessages,
     id,
     value,
     defaultValue,
@@ -167,6 +168,7 @@ export function SearchField(properties: SearchFieldProperties) {
       hint={hint}
       error={error}
       rules={rules}
+      validityMessages={validityMessages}
       value={text}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}

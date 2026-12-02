@@ -246,7 +246,8 @@ test("the browser's own checks become the fields' rules: the form doesn't valida
   await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
   expect(send).not.toHaveBeenCalled();
   const email = screen.getByRole("textbox", { name: "Email" });
-  expect(errors()).toEqual([(email as HTMLInputElement).validationMessage]);
+  // In the library's words, not the browser's.
+  expect(errors()).toEqual(["Fill in this field."]);
   expect(document.activeElement).toBe(email);
 });
 

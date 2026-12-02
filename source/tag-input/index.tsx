@@ -66,6 +66,7 @@ export function TagInput(properties: TagInputProperties) {
     hint,
     error,
     rules,
+    validityMessages,
     id,
     value,
     defaultValue,
@@ -234,6 +235,7 @@ export function TagInput(properties: TagInputProperties) {
       hint={hint}
       error={error}
       rules={rules}
+      validityMessages={validityMessages}
       value={tags}
       id={id}
       {...fieldParts(base, { labelBox, hintBox, errorBox })}

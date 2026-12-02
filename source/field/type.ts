@@ -1,5 +1,6 @@
 import type { FocusEvent, ReactNode } from "react";
 import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { ValidityMessages } from "@sharadox/graphical-user-interface-web-library/validity-message/type";
 
 /** What the control inside a field takes, so the label names it and the hint and error describe it. */
 export interface FieldControl {
@@ -42,6 +43,12 @@ export interface FieldParts<Value = string> {
    * it invalid); from then on on every change, the list following what is still wrong and going once nothing is.
    */
   rules?: ReadonlyArray<FieldRule<Value>>;
+  /**
+   * This field's words for the browser's checks of its control (`required`, `minLength`, `type="email"`…), over the
+   * site's (`InterfaceWords`) and the English ones: a sentence, its limits' names in braces filled in
+   * (`{ tooShort: "Use pelo menos {minimum} caracteres." }`), or a function of them.
+   */
+  validityMessages?: Partial<ValidityMessages>;
   /** The control's id; one is made otherwise. */
   id?: string;
   /** The label's box (a `<label>`, whatever its `as`): every base property, after the field's look. */
