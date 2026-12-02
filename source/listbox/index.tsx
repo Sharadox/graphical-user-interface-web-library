@@ -54,7 +54,7 @@ export function Listbox({
       as="ul"
       variant="outlined"
       color="index"
-      size="medium"
+      size={32}
       state="active"
       direction="top-to-bottom"
       align="stretch"
@@ -85,7 +85,7 @@ export function Listbox({
           as="li"
           variant="transparent"
           color="index"
-          size="medium"
+          size={32}
           justify="space-between"
           gap={8}
           {...ownProperties(option, {

@@ -41,7 +41,7 @@ test("a press on its chevron opens and closes it, like a press on its words", ()
   expect(select.getAttribute("aria-expanded")).toBe("false");
 });
 
-test("by default its field box and list are outlined, its options transparent, index and medium, in the interface's corner and line", () => {
+test("by default its field box and list are outlined, its options transparent, index and 32, in the interface's corner and line", () => {
   render(<Select label="Month" options={MONTHS} defaultValue="2" />);
   const select = screen.getByRole("combobox", { name: "Month" });
   expect(select.closest("[data-field]")!.getAttribute("data-state")).toBe("index");
@@ -49,7 +49,7 @@ test("by default its field box and list are outlined, its options transparent, i
   for (const box of [select.closest("[data-field]")!, screen.getByRole("listbox"), ...screen.getAllByRole("option")]) {
     expect(box.getAttribute("data-variant")).toBe(box.getAttribute("role") === "option" ? "transparent" : "outlined");
     expect(box.getAttribute("data-color")).toBe("index");
-    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.getAttribute("data-size")).toBe("32");
     expect(box.hasAttribute("data-style-corner")).toBe(false);
     expect(box.hasAttribute("data-style-line")).toBe(false);
   }

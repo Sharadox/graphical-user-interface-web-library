@@ -65,7 +65,7 @@ export const TEXT_KINDS: Record<TextKind, TextKindDefinition> = {
  * `blockquote`, `keyboard` a `kbd`…) with that kind's look; `as` picks another element. It builds on Box: every base
  * property works and wins over its defaults. Text sits in the inline variant (no border, no padding, no minimum
  * size), keeps its flow (a block, or inline in running text) and follows its container's text alignment until a
- * `textAlign` is given. Text on its own is index and medium; titles and headings are in the title color (the
+ * `textAlign` is given. Text on its own is index and 32; titles and headings are in the title color (the
  * color's active color, the text on a fill when filled), the rest in the color itself (middleground on index). Running
  * text (`emphasis`, `code`…) takes the color and the size of the text around it (`inherit`) until given its own.
  *
@@ -83,7 +83,7 @@ export function Text({ kind = "paragraph", level = 2, className, ...box }: TextP
       as={element}
       variant="inline"
       color={inlineFlow ? "inherit" : "index"}
-      {...(!inlineFlow && { size: "medium" })}
+      {...(!inlineFlow && { size: 32 })}
       {...defined(box)}
       data-text-kind={own}
       data-flow={definition.flow}

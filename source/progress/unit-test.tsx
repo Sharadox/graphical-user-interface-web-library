@@ -17,7 +17,7 @@ function placeRail(container: HTMLElement, { width = 200, height = 20 } = {}) {
     ({ left: 0, top: 0, right: width, bottom: height, width, height, x: 0, y: 0 }) as DOMRect;
 }
 
-test("a progress bar: an outlined index medium track, filled to its share in the filled index fill", () => {
+test("a progress bar: an outlined index 32 track, filled to its share in the filled index fill", () => {
   const { container } = render(<Progress label="Upload" value={40} />);
   const bar = screen.getByRole("progressbar", { name: "Upload" });
   expect(bar).toBe(track(container));
@@ -27,7 +27,7 @@ test("a progress bar: an outlined index medium track, filled to its share in the
   expect(bar.getAttribute("aria-valuetext")).toBe("40%");
   expect(bar.getAttribute("data-variant")).toBe("outlined");
   expect(bar.getAttribute("data-color")).toBe("index");
-  expect(bar.getAttribute("data-size")).toBe("medium");
+  expect(bar.getAttribute("data-size")).toBe("32");
   expect(bar.getAttribute("data-state")).toBe("enabled");
   expect(bar.getAttribute("data-orientation")).toBe("horizontal");
   expect((bar as HTMLElement).style.getPropertyValue("--track-start")).toBe("0");
@@ -72,16 +72,16 @@ test("each part builds on Box: the container, the fill, the thumb and the value'
 
 test("the parts take the track's look; the knob, beside the fill on the rail, its look", () => {
   const { container } = render(
-    <Progress label="Volume" adjustable showValue value={40} color="brand" corner="square" size="large" />,
+    <Progress label="Volume" adjustable showValue value={40} color="brand" corner="square" size={48} />,
   );
   for (const part of ["[data-progress]", "[data-fill]", "[data-value]"])
     expect(container.querySelector(part)!.getAttribute("data-color")).toBe("brand");
   expect(fill(container).getAttribute("data-style-corner")).toBe("square");
-  expect(fill(container).getAttribute("data-size")).toBe("large");
+  expect(fill(container).getAttribute("data-size")).toBe("48");
   const thumb = container.querySelector("[data-thumb]")!;
   expect(thumb.getAttribute("data-color")).toBe("brand");
   expect(thumb.getAttribute("data-variant")).toBe("filled");
-  expect(thumb.getAttribute("data-size")).toBe("large");
+  expect(thumb.getAttribute("data-size")).toBe("48");
   expect(thumb.parentElement!.hasAttribute("data-rail")).toBe(true);
 });
 
@@ -190,8 +190,8 @@ test("adjustable: a slider thumb on the fill, moved by the keyboard, telling its
   expect(track(container).hasAttribute("role")).toBe(false);
   expect(track(container).getAttribute("data-state")).toBe("index");
   expect(track(container).getAttribute("data-adjustable")).toBe("");
-  // Like a switch, a slider is small by default.
-  expect(track(container).getAttribute("data-size")).toBe("small");
+  // Like a switch, a slider is 16 by default.
+  expect(track(container).getAttribute("data-size")).toBe("16");
   expect((track(container) as HTMLElement).style.getPropertyValue("--track-thumb")).toBe("1");
   const input = container.querySelector<HTMLInputElement>('input[type="hidden"]')!;
   expect(input.name).toBe("volume");
@@ -395,11 +395,11 @@ test("its label's row, the label and the value in it, and the column are parts, 
 
 test("its label and value take the track's color, corner and size first, then their own", () => {
   const { container } = render(
-    <Progress label="Upload" value={40} color="brand" size="large" labelBox={{ color: "blue" }} />,
+    <Progress label="Upload" value={40} color="brand" size={48} labelBox={{ color: "blue" }} />,
   );
   const label = header(container).querySelector("[data-label]")!;
   expect(label.getAttribute("data-color")).toBe("blue");
-  expect(label.getAttribute("data-size")).toBe("large");
+  expect(label.getAttribute("data-size")).toBe("48");
   const value = header(container).querySelector("[data-header-value]")!;
   expect(value.getAttribute("data-color")).toBe("brand");
 });

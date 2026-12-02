@@ -67,7 +67,7 @@ test("controlled, disabled, an error, its color and its checkboxes' looks, which
       disabled
       error="Choose one."
       color="blue"
-      size="medium"
+      size={32}
       checkbox={{ state: "hover" }}
     >
       <Checkbox value="email" label="Email" />

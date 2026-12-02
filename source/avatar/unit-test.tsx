@@ -47,10 +47,10 @@ test("a name without a picture shows its one initial, named by the name", () => 
   render(<Avatar name="ana Silva" />);
   const box = screen.getByRole("img", { name: "ana Silva" });
   expect(box.textContent).toBe("a");
-  // The neutral defaults: outlined, medium, the interface's corner, index.
+  // The neutral defaults: outlined, 32, the interface's corner, index.
   expect(box.getAttribute("data-variant")).toBe("outlined");
   expect(box.hasAttribute("data-style-corner")).toBe(false);
-  expect(box.getAttribute("data-size")).toBe("medium");
+  expect(box.getAttribute("data-size")).toBe("32");
   expect(box.getAttribute("data-color")).toBe("index");
 });
 

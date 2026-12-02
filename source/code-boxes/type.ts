@@ -5,7 +5,7 @@ export type CodeCharacters = "any" | "numbers";
 
 /**
  * Code boxes build on Box: every base property for the group (a row of its boxes), its own, and its digit boxes'
- * (each an exactly square, large outlined index field box by default, taking the group's color, color style, corner, line, size and
+ * (each an exactly square, 48 outlined index field box by default, taking the group's color, color style, corner, line, size and
  * glass).
  */
 export interface CodeBoxesProperties extends Omit<BaseProperties, "children"> {

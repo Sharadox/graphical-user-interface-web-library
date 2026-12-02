@@ -34,10 +34,10 @@ test("each of its parts builds on Box, taking the whole accordion's look first",
     (contentBox) => <Accordion items={ITEMS} contentBox={contentBox} />,
     (container) => container.querySelector('[id$="-0-region"] > * > *')!,
   );
-  render(<Accordion items={ITEMS} color="red" summary={{ size: "large" }} />);
+  render(<Accordion items={ITEMS} color="red" summary={{ size: 48 }} />);
   const summary = screen.getAllByRole("button")[0]!;
   expect(summary.getAttribute("data-color")).toBe("red");
-  expect(summary.getAttribute("data-size")).toBe("large");
+  expect(summary.getAttribute("data-size")).toBe("48");
 });
 const ITEMS = [
   { value: "one", title: "What is it?", content: <p>An answer.</p> },
@@ -67,7 +67,7 @@ test("each title is a button that opens its region, one at a time by default", (
   expect(change).toHaveBeenLastCalledWith([]);
 });
 
-test("by default each item is outlined, index and medium; its summary fills it, with no variant of its own", () => {
+test("by default each item is outlined, index and 32; its summary fills it, with no variant of its own", () => {
   const { container } = render(<Accordion items={ITEMS} />);
   const item = container.firstElementChild!.firstElementChild!;
   // The summary fills its item to the item's edge (a 32 pixel item, not a 32 pixel summary inside it).
@@ -75,7 +75,7 @@ test("by default each item is outlined, index and medium; its summary fills it, 
   for (const box of [item]) {
     expect(box.getAttribute("data-variant")).toBe("outlined");
     expect(box.getAttribute("data-color")).toBe("index");
-    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.getAttribute("data-size")).toBe("32");
     expect(box.hasAttribute("data-style-corner")).toBe(false);
     expect(box.hasAttribute("data-style-line")).toBe(false);
   }
@@ -127,7 +127,7 @@ test("takes every look for its items: size, color style, glass and glow too", ()
       colorStyle="black"
       corner="circle"
       line="dashed"
-      size="large"
+      size={48}
       glass={false}
       item={{ glow: true }}
     />,
@@ -139,7 +139,7 @@ test("takes every look for its items: size, color style, glass and glow too", ()
       "data-style-color": "black",
       "data-style-corner": "circle",
       "data-style-line": "dashed",
-      "data-size": "large",
+      "data-size": "48",
       "data-glass": "false",
     }),
   );
@@ -203,8 +203,8 @@ test("a closed item is exactly its size (16, 32 or 48): its summary is the size 
     /\.button\) \{[^}]*min-block-size: calc\(var\(--current-minimum-size\) - 2 \* var\(--line-thickness\)\);/,
   );
   expect(sheet).toMatch(/\.button\) \{[^}]*padding: 0 var\(--current-section-padding\);/);
-  expect(sheet).not.toMatch(/--large-minimum-size/);
-  // Its line of text fits inside it, so a small item is 16 too.
+  expect(sheet).not.toMatch(/--size-48-minimum-size/);
+  // Its line of text fits inside it, so a 16 item is 16 pixels tall too.
   expect(sheet).toMatch(
     /\.button\) \{[^}]*--box-line-limit: calc\(var\(--current-minimum-size\) - 2 \* var\(--line-thickness\)\);/,
   );

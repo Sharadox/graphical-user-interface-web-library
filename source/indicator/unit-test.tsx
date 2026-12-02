@@ -6,7 +6,7 @@ import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/te
 
 const find = (container: HTMLElement) => container.querySelector("[data-indicator]")!;
 
-test("by default a small filled dot in its host's color, active, at the end of the end (the bottom of the end side)", () => {
+test("by default a 16 filled dot in its host's color, active, at the end of the end (the bottom of the end side)", () => {
   const { container } = render(<Indicator />);
   const indicator = find(container);
   expect(indicator.tagName).toBe("SPAN");
@@ -14,7 +14,7 @@ test("by default a small filled dot in its host's color, active, at the end of t
   // Its host's color: what its host hands down (its color, or the text on its fill), so it always shows.
   expect(indicator.getAttribute("data-color")).toBe("inherit");
   expect(indicator.getAttribute("data-state")).toBe("active");
-  expect(indicator.getAttribute("data-size")).toBe("small");
+  expect(indicator.getAttribute("data-size")).toBe("16");
   expect(indicator.getAttribute("data-indicator-horizontal")).toBe("end");
   expect(indicator.getAttribute("data-indicator-vertical")).toBe("end");
   // With nothing inside, it is a dot, heard as nothing.
@@ -89,11 +89,11 @@ test("it builds on Box: every base property reaches it and wins over its default
     // An indicator holds no indicator of its own.
     { without: ["indicator"] },
   );
-  const { container } = render(<Indicator state="enabled" variant="outlined" color="red" size="large" />);
+  const { container } = render(<Indicator state="enabled" variant="outlined" color="red" size={48} />);
   expect(find(container).getAttribute("data-state")).toBe("enabled");
   expect(find(container).getAttribute("data-variant")).toBe("outlined");
   expect(find(container).getAttribute("data-color")).toBe("red");
-  expect(find(container).getAttribute("data-size")).toBe("large");
+  expect(find(container).getAttribute("data-size")).toBe("48");
 });
 
 test("a property passed as undefined keeps its default", () => {

@@ -14,7 +14,7 @@ import { defined } from "@sharadox/graphical-user-interface-web-library/box";
  * browser's top layer while focused (after the bar, which lives there, so above it, and above floating panels,
  * notifications and the rest of the page) and leaves it on blur; where the browser has no Popover API, its stacking
  * order keeps it above the page. Put it first in the body. It builds on its button (and so on Box): filled, brand and
- * medium by default (with opaque transparency, like what floats over the page), every button property works and wins
+ * 32 by default (with opaque transparency, like what floats over the page), every button property works and wins
  * over its defaults; its own `onFocus` and `onBlur` still run.
  *
  * @example
@@ -36,7 +36,7 @@ export function SkipLink({
     <Button
       variant="filled"
       color="brand"
-      size="medium"
+      size={32}
       opaqueTransparency
       {...defined(base)}
       href={href}

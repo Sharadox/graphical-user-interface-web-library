@@ -6,10 +6,10 @@
 // The summary: a box (its layout, alignment, border and fill are its own properties), as wide as its item.
 :where(.button) {
   inline-size: 100%;
-  // Its item's size less the item's edge, so a closed item is exactly 16, 32 or 48 pixels tall.
+  // Its item's size less the item's edge, so a closed item is exactly 16, 24, 32 or 48 pixels tall.
   min-block-size: calc(var(--current-minimum-size) - 2 * var(--line-thickness));
   padding: 0 var(--current-section-padding);
-  // Its line of text fits inside it (the box's own line limit), so a small item is 16 too.
+  // Its line of text fits inside it (the box's own line limit), so a 16 item is 16 pixels tall too.
   --box-line-limit: calc(var(--current-minimum-size) - 2 * var(--line-thickness));
   // A title, in its color's active color.
   color: var(--title-color, var(--current-active-color));

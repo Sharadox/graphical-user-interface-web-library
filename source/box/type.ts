@@ -15,7 +15,17 @@ export type BoxJustify = "start" | "center" | "end" | "left" | "right" | "space-
 export type BoxAlign = "start" | "center" | "end" | "stretch" | "baseline";
 export type BoxTextAlign = "start" | "center" | "end" | "left" | "right";
 /** A step of the scale, in pixels. */
-export type ScaleStep = 0 | 4 | 8 | 12 | 14 | 16 | 24 | 32 | 64 | 128;
+export type ScaleStep = 0 | 4 | 8 | 10 | 12 | 14 | 16 | 24 | 32 | 64 | 128;
+/**
+ * An interactive size, named by its height in pixels: `16`, `24`, `32` (every piece's default) or `48`. Its font and
+ * icons are 10, 12, 14 and 16 pixels.
+ */
+export type BoxSize = 16 | 24 | 32 | 48;
+/**
+ * Whether a box draws its outline: `index` (its variant's edge, and the lines between its sections) or `none` (neither:
+ * the box is its size less both edges, so a 16 box fits inside a 16 field).
+ */
+export type BoxOutline = "index" | "none";
 /**
  * A box's state. `index` (the default on a pressable box) leaves it to the pointer: it turns when hovered and pressed.
  * Any other is set and stays: `enabled` at rest (the default on a box nothing presses), `hover` hovered, `active` pressed (keeping the hand), `loading` pressed (with the default
@@ -92,8 +102,13 @@ export interface BoxLook {
   corner?: Responsive<string>;
   /** A line style (`line`, `dotted`, `dashed`). */
   line?: Responsive<string>;
-  /** An interactive size (`small`, `medium`, `large`). */
-  size?: Responsive<string>;
+  /**
+   * Whether it draws its outline: `index` (the default: its variant's edge and the lines between its sections) or
+   * `none` (neither, and it is as tall as its size less both edges: a tag inside a 16 field).
+   */
+  outline?: Responsive<BoxOutline>;
+  /** An interactive size, named by its height in pixels: `16`, `24`, `32` (the default) or `48`; `{ base: 16, 960: 48 }`. */
+  size?: Responsive<BoxSize>;
   direction?: Responsive<BoxDirection>;
   justify?: Responsive<BoxJustify>;
   align?: Responsive<BoxAlign>;
@@ -116,7 +131,7 @@ export interface Sections {
    * A little mark over a corner or an edge of the box (an unread count, an online dot): `indicator` alone is a dot at
    * the end of the end; its own settings place it anywhere and give it a count, content, a label for screen readers
    * and any look (see `Indicator`). It takes the box's color style, corner, line and glass, then its own defaults
-   * (small, filled, active, in the box's color: `inherit`) and settings; a count of 0 hides it unless `showZero`. `false` draws none; a void element (an `hr`, an `img`) holds none.
+   * (16, filled, active, in the box's color: `inherit`) and settings; a count of 0 hides it unless `showZero`. `false` draws none; a void element (an `hr`, an `img`) holds none.
    */
   indicator?: boolean | IndicatorProperties;
 }

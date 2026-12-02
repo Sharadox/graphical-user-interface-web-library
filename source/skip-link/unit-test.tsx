@@ -15,20 +15,20 @@ test("a link to the main content, first in the tab order, named by its label", (
   expect(link.tabIndex).toBe(0);
 });
 
-test("filled, brand and medium by default, over the top start corner; passed looks and positions win", () => {
+test("filled, brand and 32 by default, over the top start corner; passed looks and positions win", () => {
   const { rerender } = render(<SkipLink label="Skip" />);
   const link = screen.getByRole("link", { name: "Skip" });
   expect(
     ["data-variant", "data-color", "data-size", "data-horizontal", "data-vertical"].map((name) =>
       link.getAttribute(name),
     ),
-  ).toEqual(["filled", "brand", "medium", "start", "start"]);
-  rerender(<SkipLink label="Skip" variant="outlined" color="red" size="large" horizontal="center" vertical="end" />);
+  ).toEqual(["filled", "brand", "32", "start", "start"]);
+  rerender(<SkipLink label="Skip" variant="outlined" color="red" size={48} horizontal="center" vertical="end" />);
   expect(
     ["data-variant", "data-color", "data-size", "data-horizontal", "data-vertical"].map((name) =>
       link.getAttribute(name),
     ),
-  ).toEqual(["outlined", "red", "large", "center", "end"]);
+  ).toEqual(["outlined", "red", "48", "center", "end"]);
 });
 
 test("16 pixels from the page's edges, at any position: vertical start, center or end by horizontal start, center or end", () => {

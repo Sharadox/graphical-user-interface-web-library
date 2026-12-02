@@ -89,7 +89,7 @@ const carriesFiles = (event: DragEvent) => [...(event.dataTransfer?.types ?? [])
  * files out: no uploading. Dragging files over it shows its active state; the keyboard reaches its button. With
  * `showFiles` it lists the files it took last, each with its size.
  *
- * It builds on Box: every base property reaches the zone and wins over its defaults (an outlined index medium column,
+ * It builds on Box: every base property reaches the zone and wins over its defaults (an outlined index 32 column,
  * padded 24, enabled; active while files are over it, disabled with `disabled`). Its parts, `button` (always a
  * button), `fileList` and `errorBox`, take the zone's color (on a filled zone, the text on its fill), color style,
  * corner, line, size and glass, then their own.
@@ -151,7 +151,7 @@ export function FileDrop({
     <Box
       variant="outlined"
       color="index"
-      size="medium"
+      size={32}
       direction="top-to-bottom"
       gap={8}
       padding={24}

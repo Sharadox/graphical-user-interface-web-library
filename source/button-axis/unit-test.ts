@@ -5,5 +5,5 @@ test("lists every value the design system shows a button in", () => {
   expect(BUTTON_AXES.variant).toEqual(["filled", "outlined", "transparent", "inline"]);
   expect(BUTTON_AXES.background).toEqual(["index", "none"]);
   expect(BUTTON_AXES.state).toEqual(["index", "enabled", "hover", "active", "loading", "disabled"]);
-  expect(BUTTON_AXES.size).toEqual(["small", "medium", "large"]);
+  expect(BUTTON_AXES.size).toEqual([16, 24, 32, 48]);
 });

@@ -125,7 +125,7 @@ test("takes every look, an icon, and places its tip anywhere along each axis (ab
       colorStyle="black"
       corner="circle"
       line="dashed"
-      size="large"
+      size={48}
       glass={false}
       glow
     />,
@@ -138,7 +138,7 @@ test("takes every look, an icon, and places its tip anywhere along each axis (ab
       "data-style-color": "black",
       "data-style-corner": "circle",
       "data-style-line": "dashed",
-      "data-size": "large",
+      "data-size": "48",
       "data-glass": "false",
     }),
   );
@@ -342,13 +342,13 @@ test("its bubble has no background of its own: an outlined active one wears ever
   expect(screen.getByRole("tooltip", { hidden: true }).className).not.toMatch("frosted");
 });
 
-test("outlined and index by default, like every piece, and small (the owner's default): its button and its bubble", () => {
+test("outlined and index by default, like every piece, and 16 (the owner's default): its button and its bubble", () => {
   render(<Tip text="More about it." label="What's this?" />);
   const button = screen.getByRole("button", { name: "What's this?" });
   expect(button.getAttribute("data-variant")).toBe("outlined");
   expect(button.getAttribute("data-color")).toBe("index");
-  expect(button.getAttribute("data-size")).toBe("small");
-  expect(document.querySelector("[role=tooltip]")!.getAttribute("data-size")).toBe("small");
+  expect(button.getAttribute("data-size")).toBe("16");
+  expect(document.querySelector("[role=tooltip]")!.getAttribute("data-size")).toBe("16");
 });
 
 test("the pointer can go from its button to its bubble: leaving waits a moment, coming back (to either) keeps it", () => {

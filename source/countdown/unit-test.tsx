@@ -126,12 +126,12 @@ test("hidden, it stops redrawing every second, still ending on time; shown again
   expect(onEnd).toHaveBeenCalledOnce();
 });
 
-test("an outlined index medium box by default, the locale's digits", () => {
+test("an outlined index 32 box by default, the locale's digits", () => {
   render(<Countdown to={START + 65_000} locale="ar-EG" />);
   expect(time().textContent).toBe("٠١:٠٥");
   expect(time().getAttribute("data-variant")).toBe("outlined");
   expect(time().getAttribute("data-color")).toBe("index");
-  expect(time().getAttribute("data-size")).toBe("medium");
+  expect(time().getAttribute("data-size")).toBe("32");
 });
 
 test("its one line fits inside its size (the box's line limit), so it is exactly 16, 32 or 48 tall", () => {

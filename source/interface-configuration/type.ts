@@ -115,9 +115,13 @@ export interface InterfaceConfiguration {
   scale: readonly number[];
   /** Widths where a per-breakpoint value starts to apply (mobile first), in pixels. */
   breakpoints: readonly number[];
-  /** The interactive sizes (`small`, `medium`, `large`) and their values. */
-  sizes: Readonly<Record<string, SizeDefinition>>;
-  defaultSize: string;
+  /**
+   * The interactive sizes, each named by its height in pixels (`16`, `24`, `32`, `48`), and their values; on the root
+   * as `--size-<height>-<value>` (`--size-24-font-size`).
+   */
+  sizes: Readonly<Record<number, SizeDefinition>>;
+  /** The size every piece takes unless given one (`32`). */
+  defaultSize: number;
   /**
    * Every place something can sit on a box (a glow, a notification), along each axis apart: logical (`start`, `end`)
    * and physical (`left`, `top`), and a brand's own.
@@ -143,8 +147,8 @@ export interface InterfaceOverrides {
   defaultLineStyle?: string;
   scale?: readonly number[];
   breakpoints?: readonly number[];
-  sizes?: Readonly<Record<string, SizeDefinition>>;
-  defaultSize?: string;
+  sizes?: Readonly<Record<number, SizeDefinition>>;
+  defaultSize?: number;
   positions?: Partial<Positions>;
   defaultGlowPosition?: Partial<PositionName>;
   defaultScrollbar?: Partial<ScrollbarLook>;

@@ -183,6 +183,7 @@ test("shared values, the scale, sizes, corners and lines sit once on the root", 
   expect(root).toEqual(
     expect.arrayContaining([
       "--scale-0:0px",
+      "--scale-10:10px",
       "--scale-14:14px",
       "--scale-128:128px",
       "--breakpoint-640:640px",
@@ -199,12 +200,18 @@ test("shared values, the scale, sizes, corners and lines sit once on the root", 
       "--element-gap:var(--scale-8)",
       "--inline-element-gap:var(--scale-4)",
       "--dashed-line-style:dashed",
-      "--small-minimum-size:var(--scale-16)",
-      "--large-minimum-size:48px",
+      // Each size's values, named by the size's height in pixels.
+      "--size-16-minimum-size:var(--scale-16)",
+      "--size-16-font-size:var(--scale-10)",
+      "--size-24-minimum-size:var(--scale-24)",
+      "--size-24-font-size:var(--scale-12)",
+      "--size-32-font-size:var(--scale-14)",
+      "--size-48-minimum-size:48px",
+      "--size-48-font-size:var(--scale-16)",
       "--corner-radius:var(--rounded-corner-radius)",
       "--line-style:var(--line-line-style)",
-      "--current-minimum-size:var(--medium-minimum-size)",
-      "--current-font-size:var(--medium-font-size)",
+      "--current-minimum-size:var(--size-32-minimum-size)",
+      "--current-font-size:var(--size-32-font-size)",
     ]),
   );
 });
@@ -391,12 +398,14 @@ test("gradients, corners, lines and sizes switch only their sources, at every br
     "--line-style:var(--dashed-line-style)",
     "--line-solid:var(--dashed-line-solid)",
   ]);
-  expect(rule(sheet, '[data-size="small"]')).toEqual(
-    expect.arrayContaining([
-      "--current-minimum-size:var(--small-minimum-size)",
-      "--current-font-size:var(--small-font-size)",
-    ]),
-  );
+  for (const size of [16, 24, 32, 48])
+    expect(rule(sheet, `[data-size="${size}"]`)).toEqual(
+      expect.arrayContaining([
+        `--current-minimum-size:var(--size-${size}-minimum-size)`,
+        `--current-font-size:var(--size-${size}-font-size)`,
+        `--current-section-padding:var(--size-${size}-section-padding)`,
+      ]),
+    );
   expect(inBreakpoint(640, '[data-style-color-640="black"]{color-scheme:dark;')).toBe(true);
   expect(inBreakpoint(960, '[data-color-960="red"]{--current-color-rgb:var(--red-color-rgb);')).toBe(true);
   expect(
@@ -405,8 +414,8 @@ test("gradients, corners, lines and sizes switch only their sources, at every br
       '[data-style-corner-1280="square"]{--corner-radius:var(--square-corner-radius);--icon-corner-square:inline;--icon-corner-rounded:none;--icon-corner-circle:none}',
     ),
   ).toBe(true);
-  expect(inBreakpoint(640, '[data-size-640="large"]{--current-minimum-size:var(--large-minimum-size);')).toBe(true);
-  expect(inBreakpoint(640, '[data-size-960="large"]')).toBe(false);
+  expect(inBreakpoint(640, '[data-size-640="48"]{--current-minimum-size:var(--size-48-minimum-size);')).toBe(true);
+  expect(inBreakpoint(640, '[data-size-960="48"]')).toBe(false);
 });
 
 test("a style scope without its own color wears index, derived again inside it", () => {
@@ -434,7 +443,7 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-text-clip:border-box",
       // No border at all: its width is padding instead, so it is as big as an outlined box.
       "--box-border-thickness:0px",
-      "--box-edge-thickness:var(--line-thickness)",
+      "--box-edge-thickness:calc(var(--box-outline-drawn) * var(--line-thickness))",
       "--box-ring-display:none",
       // Its inner glow is in the text's color.
       "--box-glow-paint:linear-gradient(var(--current-on-color), var(--current-on-color))",
@@ -457,8 +466,8 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-background:var(--box-tint-rest-color)",
       "--box-background-image:var(--box-tint-rest-image)",
       "--box-text-color:var(--current-color)",
-      "--box-border-thickness:var(--line-thickness)",
-      "--box-edge-thickness:var(--line-thickness)",
+      "--box-border-thickness:var(--box-edge-thickness)",
+      "--box-edge-thickness:calc(var(--box-outline-drawn) * var(--line-thickness))",
       "--box-border-color:var(--current-border-color)",
       // Glassed only where the background axis gives it a background at rest.
       "--box-backdrop:var(--box-tint-rest-backdrop)",
@@ -506,7 +515,7 @@ test("each variant sets the box's values at rest, on hover and while pressed, fo
       "--box-text-color:var(--current-active-color)",
       "--box-backdrop:var(--box-tint-active-backdrop)",
       "--box-border-thickness:0px",
-      "--box-edge-thickness:var(--line-thickness)",
+      "--box-edge-thickness:calc(var(--box-outline-drawn) * var(--line-thickness))",
       "--box-border-paint:none",
     ]),
   );
@@ -670,7 +679,7 @@ test("a box's background color: its background (tints and fill) in another color
 test("the line between sections: outlined in its border's look, filled in its fill's text color, none on the others", () => {
   expect(rule(sheet, '[data-variant="outlined"]')).toEqual(
     expect.arrayContaining([
-      "--box-separator-thickness:var(--line-thickness)",
+      "--box-separator-thickness:var(--box-edge-thickness)",
       "--box-separator-color:var(--current-border-color)",
       "--box-separator-paint:var(--current-transparent-color-gradient, none)",
       "--box-separator-gradient-weight:var(--current-color-gradient-weight)",
@@ -678,7 +687,7 @@ test("the line between sections: outlined in its border's look, filled in its fi
   );
   expect(rule(sheet, '[data-variant="filled"]')).toEqual(
     expect.arrayContaining([
-      "--box-separator-thickness:var(--line-thickness)",
+      "--box-separator-thickness:var(--box-edge-thickness)",
       "--box-separator-color:var(--current-on-color)",
       "--box-separator-paint:none",
       "--box-separator-gradient-weight:0%",
@@ -690,6 +699,30 @@ test("the line between sections: outlined in its border's look, filled in its fi
     );
   expect(sheet).toContain('@property --box-separator-thickness{syntax:"*";inherits:false;initial-value:0px}');
   expect(sheet).toContain('@property --box-separator-color{syntax:"*";inherits:false;initial-value:transparent}');
+});
+
+test("a box drawn without its outline: no border, no edge, no line between its sections, both edges off its size", () => {
+  // Every variant but inline draws its edge as much as `--box-outline-drawn` says (1, or 0 without its outline).
+  for (const variant of ["filled", "outlined", "transparent"])
+    expect(rule(sheet, `[data-variant="${variant}"]`)).toEqual(
+      expect.arrayContaining([
+        "--box-edge-thickness:calc(var(--box-outline-drawn) * var(--line-thickness))",
+        "--box-minimum-size:calc(var(--current-minimum-size) - 2 * (var(--line-thickness) - var(--box-edge-thickness)))",
+        // Its text still fits inside its size less both edges, so a 16 box without its outline is 14 pixels tall.
+        "--box-line-limit:calc(var(--current-minimum-size) - 2 * var(--line-thickness))",
+      ]),
+    );
+  expect(rule(sheet, '[data-variant="outlined"]')).toEqual(
+    expect.arrayContaining([
+      "--box-border-thickness:var(--box-edge-thickness)",
+      "--box-separator-thickness:var(--box-edge-thickness)",
+    ]),
+  );
+  expect(rule(sheet, '[data-variant="filled"]')).toContain("--box-separator-thickness:var(--box-edge-thickness)");
+  expect(rule(sheet, '[data-outline="index"]')).toEqual(["--box-outline-drawn:1"]);
+  expect(rule(sheet, '[data-outline="none"]')).toEqual(["--box-outline-drawn:0"]);
+  expect(inBreakpoint(960, '[data-outline-960="none"]{--box-outline-drawn:0}')).toBe(true);
+  expect(sheet).toContain('@property --box-outline-drawn{syntax:"*";inherits:false;initial-value:1}');
 });
 
 test("direction, alignment, gap and padding are values of the box too", () => {

@@ -39,7 +39,7 @@ test("options with ids for the field, the chosen one selected, the active one li
   expect(choose).toHaveBeenLastCalledWith(1);
 });
 
-test("by default the list is outlined and its options transparent, index and medium, in the interface's corner and line", () => {
+test("by default the list is outlined and its options transparent, index and 32, in the interface's corner and line", () => {
   render(
     <Listbox
       open
@@ -56,7 +56,7 @@ test("by default the list is outlined and its options transparent, index and med
   for (const option of screen.getAllByRole("option")) expect(option.getAttribute("data-variant")).toBe("transparent");
   for (const box of [screen.getByRole("listbox"), ...screen.getAllByRole("option")]) {
     expect(box.getAttribute("data-color")).toBe("index");
-    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.getAttribute("data-size")).toBe("32");
     expect(box.hasAttribute("data-style-corner")).toBe(false);
     expect(box.hasAttribute("data-style-line")).toBe(false);
   }

@@ -90,8 +90,10 @@ everything below it: on the page, in one part of it, or on one piece.
   for it and everything inside.
 - **A piece's color** (`data-color="red"`) points its `--current-*` values at red; they are derived on the piece, so
   changing an alpha on one piece changes only that piece.
-- **Shared values** sit once on the root: the scale (`--scale-0` … `--scale-128`: 0 4 8 12 14 16 24 32 64 128), the
-  breakpoints (640, 960, 1280), sizes, corners, lines, timings (`--quick-duration` 0.1s, `--duration` 0.25s), the
+- **Shared values** sit once on the root: the scale (`--scale-0` … `--scale-128`: 0 4 8 10 12 14 16 24 32 64 128), the
+  breakpoints (640, 960, 1280), sizes (each named by its height in pixels: `--size-<height>-<value>`, such as
+  `--size-16-minimum-size` 16 and `--size-16-font-size` 10; `16`, `24`, `32` the default and `48`, with 10, 12, 14 and
+  16 pixel text and icons; `data-size="24"` points a box's `--current-*` values at them), corners, lines, timings (`--quick-duration` 0.1s, `--duration` 0.25s), the
   glass blur, font weights, the wrapper (1280 wide with its 16 a side and 32 above and below inside, `--wrapper-block-padding`), the focus ring (`--focus-thickness` twice
   the line, `--focus-offset` 4px outside), the glow (`--glow-range` 128, `--glow-overflow` 8, `--glow-size` 60% of the
   box's width plus 60% of its height, at least 64, `--glow-opacity` 50%, `--glow-breathe-duration` 4s,
@@ -113,12 +115,13 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/interface-gradient`      | `interfaceGradientId(name)`, `gradientLine(angle)`, `interfaceGradients(configuration)`                                                                                                                                                  | Each gradient color's paint server: its id, the line a CSS angle draws across a box, its colors                                                                                                                                                                                                                                                                                                                                                                                           |
 | `…/responsive`              | `responsiveAttributes(name, value, fallback?)`, `responsiveMap(value, each)`, `responsiveProperties(name, value, fallback, convert?)`, `responsiveStyle(values)`, `cssLength(length)`                                                    | `data-*` attributes for a value or a value per breakpoint; a value (or each per breakpoint) turned into another; a free value (a track list, a length) as custom properties per breakpoint                                                                                                                                                                                                                                                                                                |
 | `…/responsive-property`     | `RESPONSIVE_PROPERTIES`                                                                                                                                                                                                                  | Every custom property a piece sets per breakpoint, which the style sheet switches from each width                                                                                                                                                                                                                                                                                                                                                                                         |
-| `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES`                                                                                                                | The ways a box varies, and each value's look                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `…/box-axis`                | `boxAxes(scale)`, `VARIANT_AXIS`, `OUTLINE_AXIS`, `DIRECTION_AXIS`, `JUSTIFY_AXIS`, `ALIGN_AXIS`, `TEXT_ALIGN_AXIS`, `BOX_INITIAL_VALUES`                                                                                                | The ways a box varies, and each value's look                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `…/box`                     | `Box(properties)`, `lookAttributes(look)`, `partProperties(piece, part)`, `ownProperties(caller, own)`, `defined(properties)`                                                                                                            | The base of every piece, and the look a piece's parts take from it                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `…/glow-layer`              | `GlowLayer({ attributes, boundary? })`                                                                                                                                                                                                   | The glow modification's layer, outside its box or inside it                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `…/spinner`                 | `Spinner({ color?, size?, className? })`                                                                                                                                                                                                 | The icon library's `spinner` drawn inline, its eight bars lit one after another clockwise, leaving a trail                                                                                                                                                                                                                                                                                                                                                                                |
 | `…/button`                  | `Button(properties)`                                                                                                                                                                                                                     | A button, or with `href` a link that looks the same (a client component)                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `…/button-axis`             | `BUTTON_AXES`                                                                                                                                                                                                                            | Every value a button is shown in (readable on the server)                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `…/size`                    | `SIZES`, `sizeDown(size)`                                                                                                                                                                                                                | The interactive sizes by height (`[16, 24, 32, 48]`), and one size down (48 → 32 → 24 → 16, 16 at the least)                                                                                                                                                                                                                                                                                                                                                                              |
 | `…/choice`                  | `Choice({ label, options (value, label, icon?), value, onChange, …look })`                                                                                                                                                               | A segmented choice: a radio group, one tab stop, arrow keys                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `…/button-group`            | `ButtonGroup({ label, toolbar?, orientation?, …look })`                                                                                                                                                                                  | Buttons joined into one: a segmented group, or a toolbar (one tab stop, arrow keys); its look goes to its buttons                                                                                                                                                                                                                                                                                                                                                                         |
 | `…/interface-styles`        | `interfaceStyles(configuration)`                                                                                                                                                                                                         | The color, corner and line styles as remembered `style-web-library` groups                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -146,7 +149,7 @@ everything below it: on the page, in one part of it, or on one piece.
 | `…/search-field`            | `SearchField({ label, value?, defaultValue?, onChange?, onDebouncedChange?, debounceDelay?, onSearch?, suggestions? })`                                                                                                                  | A search input in a search landmark: a clear button, Escape clears, Enter searches, optional suggestions                                                                                                                                                                                                                                                                                                                                                                                  |
 | `…/phone-field`             | `PhoneField({ label, value? (E.164), defaultValue?, onChange?(value, parts), fallbackCountry?, countries?, locale?, name? })`                                                                                                            | A national number and a country button (flag and code) opening a searchable country list; E.164 value                                                                                                                                                                                                                                                                                                                                                                                     |
 | `…/phone-number`            | `DIAL_CODES`, `internationalPhoneNumber(country, national)`, `readPhoneNumber(text, preferred?)`                                                                                                                                         | Every country's calling code (a compact table), E.164 numbers, and reading international ones                                                                                                                                                                                                                                                                                                                                                                                             |
-| `…/tag-input`               | `TagInput({ label, value?, defaultValue?, onChange?, name?, maxTags?, allowDuplicates?, validate?, onReject?, suggestions? })`                                                                                                           | Tags as small badges before an input: Enter or a comma adds, Backspace removes, paste splits, the arrows move                                                                                                                                                                                                                                                                                                                                                                             |
+| `…/tag-input`               | `TagInput({ label, value?, defaultValue?, onChange?, name?, maxTags?, allowDuplicates?, validate?, onReject?, suggestions? })`                                                                                                           | Tags as badges one size down before an input: Enter or a comma adds, Backspace removes, paste splits, the arrows move                                                                                                                                                                                                                                                                                                                                                                     |
 | `…/dialog`                  | `Dialog({ open, onClose, title, closeLabel, children, …look })`                                                                                                                                                                          | A modal in the middle of the screen that leaves the way it came                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `…/modal`                   | `Modal({ …Dialog's, classes, attributes? })`                                                                                                                                                                                             | What Dialog and Drawer are: the browser's modal dialog, its panel, header, close button and leaving                                                                                                                                                                                                                                                                                                                                                                                       |
 | `…/drawer`                  | `Drawer({ open, onClose, title, closeLabel, edge?, extent?, children, …look })`                                                                                                                                                          | A modal side sheet sliding in from any edge (start, end, left, right, top, bottom), its content starting at the top (`justify`)                                                                                                                                                                                                                                                                                                                                                           |
@@ -185,7 +188,8 @@ everything below it: on the page, in one part of it, or on one piece.
   colorStyle="black" // this box and everything inside
   corner="circle"
   line="dashed"
-  size="large" // small (16, 12px) | medium (32, 14px) | large (48, 16px)
+  size={48} // its height in pixels, its font and icons: 16 (10px) | 24 (12px) | 32 (14px, the default) | 48 (16px)
+  outline="none" // index (default: its variant's edge) | none (no edge, no section lines: its size less both edges)
   direction={{ base: "top-to-bottom", 960: "left-to-right" }}
   justify="start" // start | center (default) | end | left | right | space-between
   align="stretch" // start | center (default) | end | stretch | baseline
@@ -245,9 +249,9 @@ off screen (`followPointerPosition` from `@sharadox/pointer-web-library`) and ke
 dot, `{ count }` a number (shown up to its `maximum`, 99 by default, then "99+"), `{ children }` any short content.
 It sits centered on its place, any `horizontal` and `vertical` position of the interface (logical ones follow the
 reading direction; per breakpoint too), `end` and `end` by default (the bottom corner at the end of the line). It is a
-box itself: small, filled and active by default, in its host's color (`inherit`: the host's color, or the text on its
+box itself: 16, filled and active by default, in its host's color (`inherit`: the host's color, or the text on its
 fill, so it always shows), with a count of 0 hidden unless `showZero`, taking the host's color style, corner, line and glass, and any
-look you give it. A dot is half its size's height (8 when small). It pops in (not for reduced motion). Its drawn
+look you give it. A dot is half its size's height (8 at 16). It pops in (not for reduced motion). Its drawn
 content is never heard: give it a `label` ("3 unread"), visually hidden inside the host, so a host named by its
 content announces it; a host named by `aria-label` says it there instead. A void element (`hr`, `img`) holds none, and
 a host that clips its overflow clips it. `Indicator` (`…/indicator`) is the same piece on its own, for any positioned
@@ -313,11 +317,11 @@ switch that is on only moves its knob. An error stays in the error color. Button
 stay `<label>`s: their keyboard and click behavior depends on it. A piece's own event handlers join the caller's
 (`ownProperties`): the caller's runs first, then the piece's, unless the caller prevented the event's default.
 
-- **Neutral defaults.** Every piece starts the same: outlined, index, medium, the interface's corner and line, glass
-  on, no glow; only defaults the owner set differ: code boxes large (any character, `characters="numbers"` for digits
-  only); full-width lines square; switches and badges small; notifications active, in the color they're given (any color; index without one), padded 8, 8 apart, 16 from the
+- **Neutral defaults.** Every piece starts the same: outlined, index, 32, the interface's corner and line, glass
+  on, no glow; only defaults the owner set differ: code boxes 48 (any character, `characters="numbers"` for digits
+  only); full-width lines square; switches and badges 16; notifications active, in the color they're given (any color; index without one), padded 8, 8 apart, 16 from the
   page's edges and the bar, one stack per position whatever the provider, their close button transparent; tabs, list options and navigation buttons transparent; the controls in a field's sections (number fields' minus and plus, square; the password's eye) transparent with no
-  background, index; tips small, their bubbles active; a checked mark, a chosen tab, option or day active (no check mark in lists); lists exactly their
+  background, index; tips 16, their bubbles active; a checked mark, a chosen tab, option or day active (no check mark in lists); lists exactly their
   field's width, options 4px apart, wrapping. Sections (prefix, suffix) hold only real action buttons; an icon that only
   shows what a piece does sits in its main section (a select's chevron at the end, space-between; a copy button's icon
   beside its words). Every combination of
@@ -490,7 +494,7 @@ outlined in index by default. A disabled link loses its address.
 <SkipLink label="Skip to the Content" /> // first in the body; <main id="main">
 ```
 
-The skip link goes straight to the main content and shows only when the keyboard reaches it: filled, brand and medium
+The skip link goes straight to the main content and shows only when the keyboard reaches it: filled, brand and 32
 by default, 16 pixels from the page's edges at its `vertical` and `horizontal` position (`start`, `center` or `end`
 each, logical; the top start corner by default).
 
@@ -518,7 +522,7 @@ each, logical; the top start corner by default).
 A date picker is a field opening a panel (a calendar, time columns, a time zone list, any of them). With `standalone`
 it shows that panel's content by itself in the page instead: no field and nothing to press, never in the top layer,
 never closing (what is chosen stays shown; Escape only leaves the months or the years). Its box is the main box, a
-`group` named by the label and described by the hint and error, outlined, index, enabled and medium by default, and
+`group` named by the label and described by the hint and error, outlined, index, enabled and 32 by default, and
 takes every base property, then `panel`'s; `value`, `defaultValue`, `onChange` and `name` (hidden fields) work the
 same. The calendar's previous and next month buttons show `chevron-start` and `chevron-end`, pointing along the reading
 direction.
@@ -619,11 +623,12 @@ guess. No phone library: `…/phone-number` is a compact
 table of the 245 calling codes. Parts: `container`, `labelBox`, `hintBox`, `errorBox`, `countryButton`, `countryPanel`,
 `countryCombobox`.
 
-A **tag input** shows its tags as outlined `Badge`s in a list (a size under the field's, small at the least, per
-breakpoint), then an input, wrapping in its field box's main section, padded like every field's and spaced by the
+A **tag input** shows its tags as outlined `Badge`s in a list, one size down from the field's per breakpoint (`sizeDown`:
+48 holds 32, 32 holds 24, 24 holds 16; a 16 field holds 16 tags drawn without their outline, `outline="none"`, so the
+field stays exactly 16 pixels tall), then an input, wrapping in its field box's main section, padded like every field's and spaced by the
 section's element gap (the field's `gap` when given). Enter
 or a comma adds the typed words (trimmed), a paste with commas, semicolons, tabs or lines adds each piece, Backspace in
-the empty input removes the last tag. Each tag's remove button (the tag's size) sits in its suffix, each its own tab
+the empty input removes the last tag. Each tag's remove button (the tag's size and outline) sits in its suffix, each its own tab
 stop; from the start
 of the input the arrow toward the start (or Up) reaches the last tag; the arrows (following the reading direction),
 Home and End move between tags and back; Backspace or Delete removes the focused one. Duplicates (ignoring case and
@@ -683,7 +688,7 @@ property overrides it.
 
 Text is the inline variant (no border, no padding, no minimum size), keeps its flow (a block, or inline in running
 text: a flex box would break running text apart) and follows its container's alignment until `textAlign` is given.
-Text on its own is index and medium; running text inherits the color and size around it until given its own.
+Text on its own is index and 32; running text inherits the color and size around it until given its own.
 
 **Code.** Highlighted on the server with highlight.js (core and 13 languages: TypeScript and TSX, JavaScript and JSX,
 JSON, HTML and XML, CSS, SCSS, Bash, shell sessions, SQL, Markdown, YAML, Python, diffs; about 31 kB gzipped in all),
@@ -832,17 +837,17 @@ uploading.
   onReadAll={markAllRead} readAllLabel="Mark All as Read" onClear={clear} clearLabel="Clear" />
 ```
 
-- **Alert:** outlined, index, medium, padded 8, enabled; the role colors (`success`, `information`, `warn`,
+- **Alert:** outlined, index, 32, padded 8, enabled; the role colors (`success`, `information`, `warn`,
   `error`) show their icon (`success`, `information`, `warning`, `error`) at the text's size, any other color none.
   Warn and error are `role="alert"`, every other color `role="status"`. Its `contentBox` holds the body and the
   actions, which sit after the text while it keeps 256 beside them and wrap under it otherwise. Its close button (with
   `onClose`) is transparent, square, in the alert's color, at the end. `banner` spans its container with square
   corners unless given others.
-- **Countdown:** outlined, index, medium, exactly the size's height, padded along its line like every box of its size
-  (the size's section padding, 8 at medium, and the edge) until given a padding; tabular digits in the locale's numbering. It redraws on each second's boundary,
+- **Countdown:** outlined, index, 32, exactly the size's height, padded along its line like every box of its size
+  (the size's section padding, 8 at every size, and the edge) until given a padding; tabular digits in the locale's numbering. It redraws on each second's boundary,
   only its end while the page is hidden; `onEnd` runs once. Its polite live region speaks at each whole minute, at 30
   and 10 seconds (`Intl.DurationFormat`, or `announce(seconds)`), and says `endLabel` at the end.
-- **FileDrop:** outlined, index, medium, padded 24, a column 8 apart, enabled; active while files are dragged over it
+- **FileDrop:** outlined, index, 32, padded 24, a column 8 apart, enabled; active while files are dragged over it
   (text and links change nothing), disabled with `disabled`. One file unless `multiple` (`maxFiles` 1). The input is
   out of sight and out of the tab order: the button is what the keyboard reaches. Messages (one per reason, passed in)
   show in an `alert` in the error color and describe the button.
@@ -865,9 +870,9 @@ uploading.
   Choosing glides there (or jumps for reduced motion), marks it at once and keeps it marked (where it lands, the
   section before may still show above it) until the person scrolls themselves (wheel, touch, keys, pointer), writes the address's hash and moves the focus to the section (`tabindex="-1"` when
   it has none). Give the sections a `scroll-margin-top` that clears the bar.
-- **NotificationBell:** a square icon button like any other (outlined, index, medium, following the pointer, any look;
+- **NotificationBell:** a square icon button like any other (outlined, index, 32, following the pointer, any look;
   active while open; not square with a prefix or a suffix). While any is unread, its `indicator` holds the count (99+)
-  over its corner (an `Indicator`: small, filled, in the bell's color, active, at the end of the end; its `indicator` part takes any
+  over its corner (an `Indicator`: 16, filled, in the bell's color, active, at the end of the end; its `indicator` part takes any
   place, maximum and look); the bell's name says the count, so the drawn one isn't heard. Its panel is a non-modal `dialog` in the top layer below it, at its end, 16 clear of the screen's edge, in the
   bell's variant (outlined for an inline one), active, on the background's tint; it takes the focus as it opens.
   Escape closes it and gives the focus back to the bell; a press outside or the focus leaving both closes it. When an
@@ -919,10 +924,10 @@ uploading.
 | `…/chart-axis`                                                                    | `ChartAxis({ layout })`: a layout's grid, baseline and words in SVG                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `…/chart-series`                                                                  | `seriesValue`, `seriesTip`, `seriesTable`                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
-**Progress** fills its track (the main box: outlined index medium) with a fill (a part, filled in the track's color; on
+**Progress** fills its track (the main box: outlined index 32) with a fill (a part, filled in the track's color; on
 a filled track, in the text on its fill) up to the value's share of `minimum`–`maximum`. It is a `progressbar`, or
 sweeping while `indeterminate` (resting over the whole track, half seen, under reduced motion). `adjustable` makes it a
-slider drawn like a `Switch`: the track small by default and left to the pointer (hover, and active while a knob is
+slider drawn like a `Switch`: the track 16 by default and left to the pointer (hover, and active while a knob is
 dragged); a knob the switch's (a square of the track's inner height, a line inside its border, in the corner style) at
 the value's share (role `slider`, aria value, minimum, maximum, value text and orientation); the chosen area from the
 start, a line from the knob; the knob and the chosen area filled, state index (hover and pressed looks). The
@@ -971,7 +976,7 @@ text's direction: the drawing is laid out left to right and mirrored whole by it
 right to left (`:dir(rtl)`, so it is right from the server's first paint), its words never mirrored, the pointer, the
 tip and the arrows turning with it. A direction per breakpoint follows the viewport's width once measured.
 
-The figure is outlined index medium, padded 16, with every base property but `direction`, measured so the chart draws
+The figure is outlined index 32, padded 16, with every base property but `direction`, measured so the chart draws
 in real pixels at any width; its height is eight times the size's (128, 256, 384) unless `height` is given, and its
 text the size's. Each series or slice takes its own `color`, else the palette in `CHART_PALETTE`'s order starting
 from the chart's color (or the `mark` part's), which takes index's place (index, as neutral as a black or a brand,

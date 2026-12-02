@@ -1,7 +1,7 @@
 :where(.avatar) {
   inline-size: var(--current-minimum-size);
   block-size: var(--current-minimum-size);
-  // Its initial and its icon are the size's text, like every piece's (12, 14 or 16 pixels).
+  // Its initial and its icon are the size's text, like every piece's (10, 12, 14 or 16 pixels).
   font-size: var(--current-font-size);
   font-weight: 600;
   line-height: 1;

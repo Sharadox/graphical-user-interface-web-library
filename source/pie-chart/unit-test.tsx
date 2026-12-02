@@ -40,7 +40,7 @@ test("a figure whose drawing is an image named by its label and described, one s
   expect(figure.tagName).toBe("FIGURE");
   expect(figure.getAttribute("data-variant")).toBe("outlined");
   expect(figure.getAttribute("data-color")).toBe("index");
-  expect(figure.getAttribute("data-size")).toBe("medium");
+  expect(figure.getAttribute("data-size")).toBe("32");
   expect(slices(container)).toHaveLength(3);
   expect(slices(container).map((slice) => slice.tagName.toLowerCase())).toEqual(["path", "path", "path"]);
   // Colors in the palette's order from the piece's own, unless a slice has its own.

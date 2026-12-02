@@ -219,7 +219,7 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
     <Box
       as="ul"
       color="index"
-      size="medium"
+      size={32}
       state="active"
       direction="top-to-bottom"
       align="stretch"

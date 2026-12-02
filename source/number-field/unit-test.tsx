@@ -40,7 +40,7 @@ test("a number input between a minus and a plus button, each its own section", (
   expect(input.value).toBe("3");
 });
 
-test("by default the field box is outlined and its buttons transparent with no background and square, all index, medium and in the index state, in the interface's line", () => {
+test("by default the field box is outlined and its buttons transparent with no background and square, all index, 32 and in the index state, in the interface's line", () => {
   render(<NumberField label="Guests" decreaseLabel="Fewer" increaseLabel="More" />);
   const field = screen.getByRole("spinbutton", { name: "Guests" }).closest("[data-field]")!;
   for (const box of [
@@ -51,7 +51,7 @@ test("by default the field box is outlined and its buttons transparent with no b
     expect(box.getAttribute("data-variant")).toBe(box === field ? "outlined" : "transparent");
     expect(box.getAttribute("data-background")).toBe(box === field ? null : "none");
     expect(box.getAttribute("data-color")).toBe("index");
-    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.getAttribute("data-size")).toBe("32");
     expect(box.getAttribute("data-state")).toBe("index");
     expect(box.getAttribute("data-style-corner")).toBe(box === field ? null : "square");
     expect(box.hasAttribute("data-style-line")).toBe(false);
@@ -106,7 +106,7 @@ test("controlled, unlimited, disabled and any look", () => {
       onChange={change}
       disabled
       color="green"
-      size="large"
+      size={48}
       decreaseLabel="Less"
       increaseLabel="More"
     />,

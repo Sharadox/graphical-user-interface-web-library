@@ -32,12 +32,12 @@ test("one radio per choice in the style library's order, the current one checked
 });
 
 test("choosing applies the style to the page and remembers it", async () => {
-  render(<StyleSwitch configuration={STYLES} group="color" label="Color" labels={LABELS} size="small" />);
+  render(<StyleSwitch configuration={STYLES} group="color" label="Color" labels={LABELS} size={16} />);
   fireEvent.click(screen.getByRole("radio", { name: "Black" }));
   expect(document.documentElement.getAttribute("data-style-color")).toBe("black");
   expect(localStorage.getItem("style-color")).toBe("black");
   await waitFor(() => expect(screen.getByRole("radio", { name: "Black" }).getAttribute("aria-checked")).toBe("true"));
-  expect(screen.getByRole("radio", { name: "Black" }).getAttribute("data-size")).toBe("small");
+  expect(screen.getByRole("radio", { name: "Black" }).getAttribute("data-size")).toBe("16");
 });
 
 test("a choice without a label shows its name", () => {
@@ -53,11 +53,11 @@ test("it builds on its choice: every base property reaches it, winning over its 
   );
 });
 
-test("it is medium by default, as in a header beside the bar's other buttons, unless a size is passed", () => {
+test("it is 32 by default, as in a header beside the bar's other buttons, unless a size is passed", () => {
   render(<StyleSwitch configuration={STYLES} group="color" label="Color" />);
-  expect(screen.getByRole("radiogroup").getAttribute("data-size")).toBe("medium");
-  for (const radio of screen.getAllByRole("radio")) expect(radio.getAttribute("data-size")).toBe("medium");
+  expect(screen.getByRole("radiogroup").getAttribute("data-size")).toBe("32");
+  for (const radio of screen.getAllByRole("radio")) expect(radio.getAttribute("data-size")).toBe("32");
   cleanup();
-  render(<StyleSwitch configuration={STYLES} group="color" label="Color" size="large" />);
-  for (const radio of screen.getAllByRole("radio")) expect(radio.getAttribute("data-size")).toBe("large");
+  render(<StyleSwitch configuration={STYLES} group="color" label="Color" size={48} />);
+  for (const radio of screen.getAllByRole("radio")) expect(radio.getAttribute("data-size")).toBe("48");
 });

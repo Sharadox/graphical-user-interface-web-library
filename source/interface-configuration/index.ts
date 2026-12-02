@@ -39,7 +39,8 @@ const interactiveSize = (minimum: string, font: string) => ({
  * The generic interface: white and black color styles (and `inherit`), the constant colors with their RGB channels,
  * the colors that refer to them (index, every component's color; focus, the keyboard's focus ring, magenta; the
  * rainbow, painted with the six hues), three corner
- * styles, three line styles, the scale, the breakpoints, three interactive sizes, every position, the scrollbars' look
+ * styles, three line styles, the scale, the breakpoints, four interactive sizes (16, 24, 32 and 48 pixels tall, named
+ * by their height), every position, the scrollbars' look
  * (brand, outlined, enabled) and every shared value, each pointing to its source.
  */
 export const DEFAULT_INTERFACE: InterfaceConfiguration = {
@@ -80,14 +81,16 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
   defaultCornerStyle: "rounded",
   lineStyles: { line: "solid", dotted: "dotted", dashed: "dashed" },
   defaultLineStyle: "line",
-  scale: [0, 4, 8, 12, 14, 16, 24, 32, 64, 128],
+  scale: [0, 4, 8, 10, 12, 14, 16, 24, 32, 64, 128],
   breakpoints: [640, 960, 1280],
+  // Each size is named by its height in pixels; its font (and its icons) grow with it.
   sizes: {
-    small: interactiveSize("var(--scale-16)", "var(--scale-12)"),
-    medium: interactiveSize("var(--scale-32)", "var(--scale-14)"),
-    large: interactiveSize("48px", "var(--scale-16)"),
+    16: interactiveSize("var(--scale-16)", "var(--scale-10)"),
+    24: interactiveSize("var(--scale-24)", "var(--scale-12)"),
+    32: interactiveSize("var(--scale-32)", "var(--scale-14)"),
+    48: interactiveSize("48px", "var(--scale-16)"),
   },
-  defaultSize: "medium",
+  defaultSize: 32,
   positions: POSITIONS,
   defaultGlowPosition: { horizontal: "center", vertical: "end" },
   defaultScrollbar: { color: "brand", variant: "transparent", state: "active" },
@@ -231,7 +234,8 @@ function check(configuration: InterfaceConfiguration): InterfaceConfiguration {
 export function defineInterface(overrides: InterfaceOverrides = {}): InterfaceConfiguration {
   const base = DEFAULT_INTERFACE;
   const sizes = { ...base.sizes };
-  for (const [name, size] of Object.entries(overrides.sizes ?? {})) sizes[name] = { ...sizes[name], ...size };
+  for (const [name, size] of Object.entries(overrides.sizes ?? {}))
+    sizes[Number(name)] = { ...sizes[Number(name)], ...size };
   return check({
     ...base,
     ...overrides,

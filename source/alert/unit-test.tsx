@@ -13,7 +13,7 @@ test("an outlined index message in the page, polite, with no icon by default", (
   expect(alert.textContent).toBe("Your changes are saved.");
   expect(alert.getAttribute("data-variant")).toBe("outlined");
   expect(alert.getAttribute("data-color")).toBe("index");
-  expect(alert.getAttribute("data-size")).toBe("medium");
+  expect(alert.getAttribute("data-size")).toBe("32");
   expect(alert.getAttribute("data-state")).toBe("enabled");
   expect(alert.getAttribute("data-padding")).toBe("8");
   expect(alert.getAttribute("data-gap")).toBe("8");

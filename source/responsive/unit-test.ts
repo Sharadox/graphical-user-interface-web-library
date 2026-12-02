@@ -14,25 +14,25 @@ test("a value, or each value per breakpoint, turned into another", () => {
 });
 
 test("one value is the base attribute", () => {
-  expect(responsiveAttributes("data-size", "small")).toEqual({ "data-size": "small" });
+  expect(responsiveAttributes("data-size", 16)).toEqual({ "data-size": "16" });
   expect(responsiveAttributes("data-gap", 8)).toEqual({ "data-gap": "8" });
 });
 
 test("values per breakpoint become one attribute per breakpoint", () => {
-  expect(responsiveAttributes("data-size", { base: "small", 960: "large", 640: "medium" })).toEqual({
-    "data-size": "small",
-    "data-size-640": "medium",
-    "data-size-960": "large",
+  expect(responsiveAttributes("data-size", { base: 16, 960: 48, 640: 32 })).toEqual({
+    "data-size": "16",
+    "data-size-640": "32",
+    "data-size-960": "48",
   });
 });
 
 test("nothing given, or only a fallback, gives the fallback alone", () => {
   expect(responsiveAttributes("data-size", undefined)).toEqual({});
-  expect(responsiveAttributes("data-size", undefined, "medium")).toEqual({ "data-size": "medium" });
-  expect(responsiveAttributes("data-size", { 640: "large" })).toEqual({ "data-size-640": "large" });
-  expect(responsiveAttributes("data-size", { 640: "large" }, "medium")).toEqual({
-    "data-size": "medium",
-    "data-size-640": "large",
+  expect(responsiveAttributes("data-size", undefined, 32)).toEqual({ "data-size": "32" });
+  expect(responsiveAttributes("data-size", { 640: 48 })).toEqual({ "data-size-640": "48" });
+  expect(responsiveAttributes("data-size", { 640: 48 }, 32)).toEqual({
+    "data-size": "32",
+    "data-size-640": "48",
   });
 });
 

@@ -19,6 +19,7 @@ const LOOK_ATTRIBUTES: ReadonlyArray<[keyof BoxLook, string]> = [
   ["colorStyle", "data-style-color"],
   ["corner", "data-style-corner"],
   ["line", "data-style-line"],
+  ["outline", "data-outline"],
   ["size", "data-size"],
   ["direction", "data-direction"],
   ["justify", "data-justify"],

@@ -100,17 +100,17 @@ test("its label, hint and error are parts, each with every base property", () =>
 
 test("its parts take the field's color, corner and size, then their own, which win", () => {
   render(
-    <Field label="Name" hint="Help." color="red" corner="circle" size="large" hintBox={{ color: "blue" }}>
+    <Field label="Name" hint="Help." color="red" corner="circle" size={48} hintBox={{ color: "blue" }}>
       {(control) => <input {...control} />}
     </Field>,
   );
   const label = screen.getByText("Name").closest("label")!;
   expect(label.getAttribute("data-color")).toBe("red");
   expect(label.getAttribute("data-style-corner")).toBe("circle");
-  expect(label.getAttribute("data-size")).toBe("large");
+  expect(label.getAttribute("data-size")).toBe("48");
   const hint = screen.getByText("Help.").closest('[id$="-hint"]')!;
   expect(hint.getAttribute("data-color")).toBe("blue");
-  expect(hint.getAttribute("data-size")).toBe("large");
+  expect(hint.getAttribute("data-size")).toBe("48");
 });
 
 test("while it has errors, the error color wins over any color passed, to the field or its parts; fixed, they come back", () => {

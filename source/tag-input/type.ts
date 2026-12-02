@@ -39,9 +39,12 @@ export interface TagInputProperties
   removeLabel?: (tag: string) => string;
   /** The box around the label, the field box and the messages (the field's column). */
   container?: PartProperties;
-  /** Every tag (a small outlined `Badge`): the field box's look first (the text on its fill when filled), then these. */
+  /**
+   * Every tag (an outlined `Badge` one size down from the field's: 48 holds 32, 32 holds 24, 24 holds 16, 16 holds 16
+   * without their outline): the field box's look first (the text on its fill when filled), then these.
+   */
   tagBox?: PartProperties;
-  /** Every tag's remove button (a small square transparent `Button` with no background): its tag's look first. */
+  /** Every tag's remove button (a square transparent `Button` with no background): its tag's look, size and outline first. */
   removeButton?: Partial<ButtonProperties>;
   /** The suggestions list's own properties: the field box's look first, then these. */
   listbox?: Partial<ListboxProperties>;

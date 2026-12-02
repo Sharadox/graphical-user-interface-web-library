@@ -20,7 +20,7 @@ const share = (modules: number, side: number) => `${(modules / side) * 100}%`;
  * them), whose outside corners only the corner style rounds: square, rounded by a quarter of a module, or circle (by
  * half a module: round line ends, a lone module a dot); inside corners stay sharp. A `center` (a logo, an icon) sits over a hole left in the
  * middle, and raises the error correction to `high` unless one is given. One image to screen readers, named by its
- * `label`. It builds on Box: every base property works and wins over its defaults (an outlined index medium box, eight
+ * `label`. It builds on Box: every base property works and wins over its defaults (an outlined index 32 box, eight
  * times its size's height wide: 128, 256 or 384 pixels); its `centerBox` takes its look (on a fill, its text's color),
  * then its own.
  *
@@ -47,7 +47,7 @@ export function QrCode({
     <Box
       variant="outlined"
       color="index"
-      size="medium"
+      size={32}
       {...defined(base)}
       role="img"
       aria-label={label}

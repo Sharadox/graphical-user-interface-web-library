@@ -5,7 +5,7 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
 /**
  * A range: a low and a high value between `minimum` and `maximum` (0 to 100 by default), each with a knob (role
  * `slider`, named `lowLabel` and `highLabel`) at either end of the chosen area between them, in a group named by
- * `label`. Drawn like a `Switch`: an outlined index small track left to the pointer (hovered, and active while a knob
+ * `label`. Drawn like a `Switch`: an outlined index 16 track left to the pointer (hovered, and active while a knob
  * is dragged), each knob the switch's (a square of the track's inner height, a line inside its border, in the corner
  * style), the knobs and the chosen area (a line from each knob) filled and left to the pointer. It is
  * an adjustable `Progress` with two thumbs, sharing all of it: a press on the track moves the nearest thumb there and

@@ -64,7 +64,7 @@ test("unreadCount: those not read", () => {
   expect(unreadCount([])).toBe(0);
 });
 
-test("a square icon button (outlined, index, medium, following the pointer) with the unread count in its indicator, named with it; closed at first", () => {
+test("a square icon button (outlined, index, 32, following the pointer) with the unread count in its indicator, named with it; closed at first", () => {
   render(<Bell />);
   const button = screen.getByRole("button", { name: "Notifications, 2 unread" });
   expect(button).toBe(bell());
@@ -73,8 +73,8 @@ test("a square icon button (outlined, index, medium, following the pointer) with
   expect(indicator.textContent).toBe("2");
   // Heard in the bell's name, never twice.
   expect(indicator.getAttribute("aria-hidden")).toBe("true");
-  // The indicator's own defaults: small, filled, its host's color, active, at the end of the end.
-  expect(indicator.getAttribute("data-size")).toBe("small");
+  // The indicator's own defaults: 16, filled, its host's color, active, at the end of the end.
+  expect(indicator.getAttribute("data-size")).toBe("16");
   expect(indicator.getAttribute("data-variant")).toBe("filled");
   expect(indicator.getAttribute("data-color")).toBe("inherit");
   expect(indicator.getAttribute("data-indicator-horizontal")).toBe("end");
@@ -84,7 +84,7 @@ test("a square icon button (outlined, index, medium, following the pointer) with
   expect(button.getAttribute("aria-controls")).toBe(panel().id);
   expect(button.getAttribute("data-variant")).toBe("outlined");
   expect(button.getAttribute("data-color")).toBe("index");
-  expect(button.getAttribute("data-size")).toBe("medium");
+  expect(button.getAttribute("data-size")).toBe("32");
   expect(button.getAttribute("data-state")).toBe("index");
   // Always a square icon button, whatever the count: the count sits over its corner, not beside the icon.
   expect(button.hasAttribute("data-square")).toBe(true);
@@ -107,10 +107,10 @@ test("nothing unread: no indicator, named alone; over 99, 99+; with a section, n
 });
 
 test("every look of a button: any variant, color, size and state passed wins", () => {
-  render(<Bell variant="filled" color="red" size="large" state="enabled" />);
+  render(<Bell variant="filled" color="red" size={48} state="enabled" />);
   expect(bell().getAttribute("data-variant")).toBe("filled");
   expect(bell().getAttribute("data-color")).toBe("red");
-  expect(bell().getAttribute("data-size")).toBe("large");
+  expect(bell().getAttribute("data-size")).toBe("48");
   expect(bell().getAttribute("data-state")).toBe("enabled");
 });
 
@@ -279,13 +279,13 @@ test("its panel sits below, at the bell's end, flipping where there is no room, 
   expect(compiledStyle("notification-bell")).toMatch(/\.panel \{[^}]*margin-inline-start: var\(--scale-16\)/);
 });
 
-test("its indicator stays small whatever the bell's size, anywhere and in any look (its own part)", () => {
-  const { rerender } = render(<Bell size="large" />);
-  expect(bell().getAttribute("data-size")).toBe("large");
-  expect(bell().querySelector("[data-indicator]")!.getAttribute("data-size")).toBe("small");
-  rerender(<Bell indicator={{ size: "medium", color: "red", horizontal: "start", vertical: "start" }} />);
+test("its indicator stays 16 whatever the bell's size, anywhere and in any look (its own part)", () => {
+  const { rerender } = render(<Bell size={48} />);
+  expect(bell().getAttribute("data-size")).toBe("48");
+  expect(bell().querySelector("[data-indicator]")!.getAttribute("data-size")).toBe("16");
+  rerender(<Bell indicator={{ size: 32, color: "red", horizontal: "start", vertical: "start" }} />);
   const indicator = bell().querySelector("[data-indicator]")!;
-  expect(indicator.getAttribute("data-size")).toBe("medium");
+  expect(indicator.getAttribute("data-size")).toBe("32");
   expect(indicator.getAttribute("data-color")).toBe("red");
   expect(indicator.getAttribute("data-indicator-horizontal")).toBe("start");
   expect(indicator.getAttribute("data-indicator-vertical")).toBe("start");

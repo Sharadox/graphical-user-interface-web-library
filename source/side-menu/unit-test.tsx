@@ -279,9 +279,9 @@ test("its parts build on Box", () => {
 });
 
 test("its parts take the menu's color, color style, corner, line, size and glass; their own win", () => {
-  render(<SideMenu label="On This Page" items={ITEMS} color="red" size="large" item={{ color: "blue" }} />);
+  render(<SideMenu label="On This Page" items={ITEMS} color="red" size={48} item={{ color: "blue" }} />);
   expect(link("Email").getAttribute("data-color")).toBe("blue");
-  expect(link("Email").getAttribute("data-size")).toBe("large");
+  expect(link("Email").getAttribute("data-size")).toBe("48");
 });
 
 test("a property passed as undefined keeps its default", () => {

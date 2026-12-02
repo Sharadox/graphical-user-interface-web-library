@@ -29,7 +29,7 @@ test("a phone input (tel), its country's flag and calling code in a button in it
   const field = box(input);
   expect(field.getAttribute("data-variant")).toBe("outlined");
   expect(field.getAttribute("data-color")).toBe("index");
-  expect(field.getAttribute("data-size")).toBe("medium");
+  expect(field.getAttribute("data-size")).toBe("32");
   const button = countryButton();
   expect(button.getAttribute("aria-label")).toBe("Country: Portugal (+351)");
   expect(button.getAttribute("aria-haspopup")).toBe("dialog");
@@ -251,14 +251,14 @@ test("its parts take the field's look, then their own; on a filled field, its bu
     <PhoneField
       label="Phone"
       color="green"
-      size="large"
+      size={48}
       countryButton={{ corner: "square" }}
       countryPanel={{ "data-kind": "panel" }}
       countryCombobox={{ empty: "Nada." }}
     />,
   );
   expect(countryButton().getAttribute("data-color")).toBe("green");
-  expect(countryButton().getAttribute("data-size")).toBe("large");
+  expect(countryButton().getAttribute("data-size")).toBe("48");
   expect(countryButton().getAttribute("data-style-corner")).toBe("square");
   fireEvent.click(countryButton());
   expect(screen.getByRole("dialog").getAttribute("data-kind")).toBe("panel");

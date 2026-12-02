@@ -74,7 +74,7 @@ export function Tabs({ label, tabs, value, defaultValue, onChange, list, tab, pa
             key={each.value}
             variant="transparent"
             color="index"
-            size="medium"
+            size={32}
             {...ownProperties(tabProperties, {
               // The chosen tab keeps the others' variant and shows the active state, still taking clicks.
               chosen: at === index,

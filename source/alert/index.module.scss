@@ -7,7 +7,7 @@
   max-inline-size: 100%;
 }
 
-// Its icon is its text's size (12, 14 or 16), whatever the text beside it.
+// Its icon is its text's size (10, 12, 14 or 16), whatever the text beside it.
 :where(.icon) {
   display: flex;
   flex: none;

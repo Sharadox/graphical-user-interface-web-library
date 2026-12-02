@@ -50,7 +50,7 @@ export interface NotificationBellProperties extends Omit<
   header?: PartProperties;
   /**
    * The unread count's indicator, shown while any is unread: every setting of an `Indicator` (its place, its maximum,
-   * any look; small, filled, brand, active at the end of the end by default) but the count, which is the bell's, and a
+   * any look; 16, filled, brand, active at the end of the end by default) but the count, which is the bell's, and a
    * label (the bell's name says the count).
    */
   indicator?: Omit<IndicatorProperties, "count" | "label">;

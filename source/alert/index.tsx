@@ -48,7 +48,7 @@ export function Alert(properties: AlertProperties) {
     <Box
       variant="outlined"
       color="index"
-      size="medium"
+      size={32}
       padding={8}
       gap={8}
       justify="start"

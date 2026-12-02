@@ -9,7 +9,7 @@ import {
   ownProperties,
   partProperties,
 } from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxOutline, BoxSize, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
 import { Button } from "@sharadox/graphical-user-interface-web-library/button";
 import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
 import { matches } from "@sharadox/graphical-user-interface-web-library/combobox";
@@ -18,11 +18,15 @@ import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-librar
 import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
 import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
 import { responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
+import { SIZES, sizeDown } from "@sharadox/graphical-user-interface-web-library/size";
 import type { TagInputProperties } from "@sharadox/graphical-user-interface-web-library/tag-input/type";
 import styles from "./index.module.scss";
 
-/** The size a tag takes in a field of a size: the one under it, small at the least. */
-const smaller = (size: string) => (size === "large" ? "medium" : "small");
+/**
+ * Whether a tag draws its outline in a field of a size: not in the smallest, where it is the field's size (16) and
+ * fits inside the field's border only without its own, so the field stays 16 pixels tall.
+ */
+const tagOutline = (size: BoxSize): BoxOutline => (size === SIZES[0] ? "none" : "index");
 
 /** What parts the tags of a paste: commas, semicolons, tabs and lines. */
 const PASTE_SEPARATOR = /[,;\t\r\n]/;
@@ -45,9 +49,11 @@ const same = (first: string, second: string) => first.localeCompare(second, unde
  *
  * It builds on Box: every base property goes to its outlined index field box and wins over its defaults; every
  * `aria-*` goes to the input. Its parts, each with every base property after the field box's color, color style,
- * corner, line, size and glass: `container`, `labelBox`, `hintBox`, `errorBox`, `tagBox` (every tag: outlined, a size under
- * the field's, small at the least, per breakpoint; on a filled field the text on its fill), `removeButton` (its tag's
- * look first, its size too: square, transparent with no background, in the index state), `listbox` and `option`.
+ * corner, line, size and glass: `container`, `labelBox`, `hintBox`, `errorBox`, `tagBox` (every tag: outlined, one
+ * size down from the field's per breakpoint, 48 holding 32, 32 holding 24, 24 holding 16, and 16 holding 16 drawn
+ * without their outline, so the field stays 16 pixels tall; on a filled field the text on its fill), `removeButton`
+ * (its tag's look first, its size and outline too: square, transparent with no background, in the index state),
+ * `listbox` and `option`.
  *
  * @example
  * <TagInput label="Skills" name="skill" maxTags={5} suggestions={skills} onReject={(tag, reason) => say(reason)} />
@@ -238,10 +244,13 @@ export function TagInput(properties: TagInputProperties) {
         const color = invalid ? "error" : "index";
         // While it has errors, the error color over any color passed; fixed, the passed one comes back.
         const look = invalid ? { ...base, color: "error" } : base;
-        // Each tag is outlined, a size under the field's (small at the least); on a filled field, the text on its fill.
+        // Each tag is outlined, a size down from the field's (16 at the least, then without its outline, so it fits
+        // inside the field's border); on a filled field, the text on its fill. Its remove button goes without its
+        // outline with it.
+        const fieldSize = base.size ?? 32;
         const tagLook = insidePartProperties(
-          { color, ...defined(look), size: responsiveMap(base.size ?? "medium", smaller) },
-          tagBox,
+          { color, ...defined(look), size: responsiveMap(fieldSize, sizeDown) },
+          { outline: responsiveMap(fieldSize, tagOutline), ...defined(tagBox ?? {}) },
         );
         return (
           <div ref={root} className={styles.anchor}>
@@ -250,7 +259,7 @@ export function TagInput(properties: TagInputProperties) {
               field
               variant="outlined"
               color={color}
-              size="medium"
+              size={32}
               state={disabled ? "disabled" : undefined}
               {...ownProperties(defined(look), {
                 // A press anywhere but on a tag or a button goes to the input (the tags' list isn't a control).
@@ -276,16 +285,22 @@ export function TagInput(properties: TagInputProperties) {
                           state="index"
                           square
                           icon="close"
-                          {...(ownProperties(insidePartProperties(tagLook, removeButton as PartProperties), {
-                            "aria-label": removeLabel(tag),
-                            disabled: Boolean(disabled || removeButton?.disabled),
-                            "data-remove": "",
-                            onClick: () => {
-                              focusNext.current = tags.length - 1;
-                              remove(index);
+                          {...(ownProperties(
+                            insidePartProperties(tagLook, {
+                              outline: tagLook.outline,
+                              ...defined((removeButton ?? {}) as PartProperties),
+                            }),
+                            {
+                              "aria-label": removeLabel(tag),
+                              disabled: Boolean(disabled || removeButton?.disabled),
+                              "data-remove": "",
+                              onClick: () => {
+                                focusNext.current = tags.length - 1;
+                                remove(index);
+                              },
+                              onKeyDown: (event: KeyboardEvent<HTMLElement>) => tagKey(event, index),
                             },
-                            onKeyDown: (event: KeyboardEvent<HTMLElement>) => tagKey(event, index),
-                          }) as Partial<ButtonProperties>)}
+                          ) as Partial<ButtonProperties>)}
                         />
                       ),
                     })}

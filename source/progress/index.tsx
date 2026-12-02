@@ -4,7 +4,7 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
 
 /**
  * A progress bar: a track filled to any value between `minimum` and `maximum` (0 to 100 by default), role
- * `progressbar`, or sweeping while `indeterminate`. With `adjustable` it is a slider drawn like a `Switch` (small by
+ * `progressbar`, or sweeping while `indeterminate`. With `adjustable` it is a slider drawn like a `Switch` (16 by
  * default; the switch's knob at the value, the chosen area filled up to it): the knob drags it to either side (a press anywhere on the track moves it there), the keyboard moves it (arrows by `step`, Page Up
  * and Page Down by a tenth, Home and End), and it works like an input: `value` or `defaultValue`, `onChange`, and a
  * hidden input with its `name` for forms. With `showValue` it shows its value (a percent by default, or a `currency`,
@@ -13,7 +13,7 @@ import { Track } from "@sharadox/graphical-user-interface-web-library/track";
  * like a field's, the formatted value at the end of its row (`hideLabel` hides that row from sight; the label still
  * names the bar). The value shows once: with `showValue`, only where `valuePosition` puts it, and not in that row.
  *
- * It builds on Box: every base property goes to the track (outlined index medium and enabled, or small and left to the pointer when
+ * It builds on Box: every base property goes to the track (outlined index 32 and enabled, or 16 and left to the pointer when
  * adjustable) and wins over its defaults, but `prefix`, `suffix` and `icon` (it holds only its fill); every `aria-*`
  * goes to the progress bar or the slider. Its parts, each with every base property after the track's color, color
  * style, corner, line, size and glass: `column` (around everything), `header` (the label's row), `labelBox`,

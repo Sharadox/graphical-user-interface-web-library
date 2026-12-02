@@ -63,7 +63,7 @@ export function Accordion({
             key={item.value}
             variant="outlined"
             color="index"
-            size="medium"
+            size={32}
             direction="top-to-bottom"
             align="stretch"
             {...insidePartProperties(base, itemBox)}

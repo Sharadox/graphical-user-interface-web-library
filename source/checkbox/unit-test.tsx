@@ -14,7 +14,7 @@ test("a native checkbox named by its label, drawn outlined, checked or not: only
   expect(input.getAttribute("name")).toBe("remember");
   expect(mark(input).getAttribute("data-variant")).toBe("outlined");
   expect(mark(input).getAttribute("data-color")).toBe("index");
-  expect(mark(input).getAttribute("data-size")).toBe("small");
+  expect(mark(input).getAttribute("data-size")).toBe("16");
   // A drawn control: it follows the pointer, in the interface's corner and line.
   expect(mark(input).getAttribute("data-state")).toBe("index");
   expect(mark(input).hasAttribute("data-style-corner")).toBe(false);
@@ -36,7 +36,7 @@ test("controlled: shows what it is given and asks to change", () => {
 });
 
 test("starts checked when told, and disabled or any forced state shows on the mark", () => {
-  render(<Checkbox label="A" defaultChecked disabled color="red" size="large" corner="circle" />);
+  render(<Checkbox label="A" defaultChecked disabled color="red" size={48} corner="circle" />);
   const input = screen.getByRole("checkbox", { name: "A" }) as HTMLInputElement;
   expect(input.checked).toBe(true);
   expect(input.disabled).toBe(true);

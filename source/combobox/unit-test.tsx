@@ -37,7 +37,7 @@ test("its chevron only shows what it does: in the content, at the end (space-bet
   expect(input.getAttribute("aria-expanded")).toBe("true");
 });
 
-test("by default its field box and list are outlined, its options transparent, index and medium, in the interface's corner and line", () => {
+test("by default its field box and list are outlined, its options transparent, index and 32, in the interface's corner and line", () => {
   render(<Combobox label="City" options={CITIES} defaultValue="faro" />);
   const input = screen.getByRole("combobox", { name: "City" });
   expect(input.closest("[data-field]")!.getAttribute("data-state")).toBe("index");
@@ -45,7 +45,7 @@ test("by default its field box and list are outlined, its options transparent, i
   for (const box of [input.closest("[data-field]")!, screen.getByRole("listbox"), ...screen.getAllByRole("option")]) {
     expect(box.getAttribute("data-variant")).toBe(box.getAttribute("role") === "option" ? "transparent" : "outlined");
     expect(box.getAttribute("data-color")).toBe("index");
-    expect(box.getAttribute("data-size")).toBe("medium");
+    expect(box.getAttribute("data-size")).toBe("32");
     expect(box.hasAttribute("data-style-corner")).toBe(false);
     expect(box.hasAttribute("data-style-line")).toBe(false);
   }

@@ -485,7 +485,7 @@ function attributeRules(configuration: InterfaceConfiguration, breakpoint?: numb
     rules.push(
       block(
         select("data-size", name, breakpoint),
-        Object.keys(size).map((key) => `--current-${key}:var(--${name}-${key})`),
+        Object.keys(size).map((key) => `--current-${key}:var(--size-${name}-${key})`),
       ),
     );
   for (const axis of boxAxes(configuration.scale, configuration.positions)) rules.push(...axisRules(axis, breakpoint));
@@ -498,7 +498,8 @@ function attributeRules(configuration: InterfaceConfiguration, breakpoint?: numb
 
 /**
  * The whole interface as CSS, from its configuration alone. Each value has one source:
- * - the root holds the shared values, the scale, the breakpoints, every size, corner and line, and the defaults;
+ * - the root holds the shared values, the scale, the breakpoints, every size (`--size-32-font-size`: each value of a
+ *   size, named by its height), corner and line, and the defaults;
  * - each color style (`[data-style-color="black"]`, also on any element, and `inherit`, which follows the device) holds
  *   only its sources: the constant colors' channels and the colors it chooses;
  * - every scope derives every value of every color from them (`--red-color`, `--red-transparent-color`,
@@ -527,14 +528,14 @@ export function interfaceStyleSheet(configuration: InterfaceConfiguration): stri
       `--${name}-line-solid:${style === "solid" ? 1 : 0}`,
     ]),
     ...Object.entries(configuration.sizes).flatMap(([name, size]) =>
-      Object.entries(size).map(([key, value]) => `--${name}-${key}:${value}`),
+      Object.entries(size).map(([key, value]) => `--size-${name}-${key}:${value}`),
     ),
     `--corner-radius:var(--${configuration.defaultCornerStyle}-corner-radius)`,
     ...iconCorner(configuration.defaultCornerStyle),
     `--line-style:var(--${configuration.defaultLineStyle}-line-style)`,
     `--line-solid:var(--${configuration.defaultLineStyle}-line-solid)`,
     ...Object.keys(configuration.sizes[configuration.defaultSize]!).map(
-      (key) => `--current-${key}:var(--${configuration.defaultSize}-${key})`,
+      (key) => `--current-${key}:var(--size-${configuration.defaultSize}-${key})`,
     ),
   ];
   const inherit = defaultColorStyle === INHERIT_COLOR_STYLE;

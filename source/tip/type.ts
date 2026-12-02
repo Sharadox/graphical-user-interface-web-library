@@ -19,7 +19,7 @@ export interface TipProperties extends BaseProperties {
   /** Where it sits down the button: `start` (above) by default, `center` beside it, `end` (below). */
   vertical?: VerticalPositionName;
   /**
-   * The bubble's box (its button's variant, outlined for an inline button, active, in index, small,
+   * The bubble's box (its button's variant, outlined for an inline button, active, in index, 16,
    * by default).
    */
   bubble?: PartProperties;

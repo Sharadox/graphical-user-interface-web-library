@@ -58,9 +58,9 @@ test("each bar lights up in turn clockwise and fades, leaving a trail; slower un
 });
 
 test("takes a color and a size", () => {
-  const { container } = render(<Spinner color="red" size="large" />);
+  const { container } = render(<Spinner color="red" size={48} />);
   expect(container.firstElementChild!.getAttribute("data-color")).toBe("red");
-  expect(container.firstElementChild!.getAttribute("data-size")).toBe("large");
+  expect(container.firstElementChild!.getAttribute("data-size")).toBe("48");
 });
 
 test("fades in wherever it shows (a loading button, a busy switch)", () => {

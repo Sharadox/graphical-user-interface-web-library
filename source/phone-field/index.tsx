@@ -225,7 +225,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
               field
               variant="outlined"
               color={color}
-              size="medium"
+              size={32}
               state={disabled ? "disabled" : undefined}
               {...defined(look)}
               prefix={
@@ -233,7 +233,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
                   variant="transparent"
                   background="none"
                   color={color}
-                  size="medium"
+                  size={32}
                   state="index"
                   gap={4}
                   {...(ownProperties(insidePartProperties(look, countryButton as PartProperties), {
@@ -284,7 +284,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
               <Box
                 variant="outlined"
                 color="index"
-                size="medium"
+                size={32}
                 state="active"
                 direction="top-to-bottom"
                 align="stretch"

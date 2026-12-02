@@ -12,7 +12,7 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, A
  * group does.
  *
  * It builds on Box: every base property goes to the group's box (a wrapping row) and wins over its defaults. Its
- * part: `option`, every option's `Button` (transparent, index and medium by default), after the group's color, color style,
+ * part: `option`, every option's `Button` (transparent, index and 32 by default), after the group's color, color style,
  * corner, line, size and glass; a chosen option keeps the others' variant and is active
  * (whatever state they have), and an option's own icon wins.
  *
@@ -50,7 +50,7 @@ export function Choice({ label, options, value, onChange, option: part, ...base 
           key={option.value}
           variant="transparent"
           color="index"
-          size="medium"
+          size={32}
           {...ownProperties(button, {
             // The chosen option keeps the others' variant and shows the active state, still taking clicks.
             chosen: option.value === value,

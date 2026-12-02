@@ -49,7 +49,8 @@ test("every look is an attribute, per breakpoint where given", () => {
       colorStyle="black"
       corner={{ base: "square", 640: "circle" }}
       line="dashed"
-      size="large"
+      outline={{ base: "none", 640: "index" }}
+      size={48}
       direction="top-to-bottom"
       justify="start"
       align="stretch"
@@ -83,7 +84,9 @@ test("every look is an attribute, per breakpoint where given", () => {
     "data-style-corner": "square",
     "data-style-corner-640": "circle",
     "data-style-line": "dashed",
-    "data-size": "large",
+    "data-outline": "none",
+    "data-outline-640": "index",
+    "data-size": "48",
     "data-direction": "top-to-bottom",
     "data-justify": "start",
     "data-align": "stretch",
@@ -291,7 +294,7 @@ test("a glow inside the box is its first child, under its sections; at the curso
 
 test("an indicator is the box's last child, a dot by default, in its own defaults with the box's corner, line, color style and glass", () => {
   const { container, rerender } = render(
-    <Box as="button" color="red" size="large" corner="square" line="dashed" colorStyle="black" glass={false} indicator>
+    <Box as="button" color="red" size={48} corner="square" line="dashed" colorStyle="black" glass={false} indicator>
       Inbox
     </Box>,
   );
@@ -299,10 +302,10 @@ test("an indicator is the box's last child, a dot by default, in its own default
   const indicator = box.lastElementChild!;
   expect(indicator.getAttribute("data-indicator")).toBe("");
   expect(indicator.hasAttribute("data-dot")).toBe(true);
-  // Its host's color (inherit: what the box hands down), its own size (small); the box's corner, line, color style
+  // Its host's color (inherit: what the box hands down), its own size (16); the box's corner, line, color style
   // and glass.
   expect(indicator.getAttribute("data-color")).toBe("inherit");
-  expect(indicator.getAttribute("data-size")).toBe("small");
+  expect(indicator.getAttribute("data-size")).toBe("16");
   expect(indicator.getAttribute("data-style-corner")).toBe("square");
   expect(indicator.getAttribute("data-style-line")).toBe("dashed");
   expect(indicator.getAttribute("data-style-color")).toBe("black");
@@ -755,7 +758,7 @@ test("a part takes its piece's look (color, color style, corner, line, size, gla
         colorStyle: "black",
         corner: "circle",
         line: "dashed",
-        size: "large",
+        size: 48,
         glass: false,
         gap: 8,
       },
@@ -766,7 +769,7 @@ test("a part takes its piece's look (color, color style, corner, line, size, gla
     colorStyle: "black",
     corner: "circle",
     line: "dashed",
-    size: "large",
+    size: 48,
     glass: false,
     padding: 4,
   });
@@ -786,9 +789,9 @@ test("a variant is filled for every width or at any breakpoint", () => {
 
 test("a part drawn on its piece takes the text on a filled piece's fill (color inherit), else the piece's color", () => {
   // On a filled piece (at any breakpoint: inherit follows the piece's look at each), the text on its fill.
-  expect(insidePartProperties({ variant: "filled", color: "red", size: "large" }, { padding: 4 })).toEqual({
+  expect(insidePartProperties({ variant: "filled", color: "red", size: 48 }, { padding: 4 })).toEqual({
     color: "inherit",
-    size: "large",
+    size: 48,
     padding: 4,
   });
   expect(insidePartProperties({ variant: { base: "outlined", 960: "filled" } }, undefined)).toEqual({
@@ -876,10 +879,10 @@ test("an undefined property keeps a box's default where the caller's props are s
 });
 
 test("an undefined part property doesn't wipe what the part inherits", () => {
-  expect(partProperties({ color: "blue", corner: "circle" }, { color: undefined, size: "large" })).toEqual({
+  expect(partProperties({ color: "blue", corner: "circle" }, { color: undefined, size: 48 })).toEqual({
     color: "blue",
     corner: "circle",
-    size: "large",
+    size: 48,
   });
   expect("color" in partProperties({}, { color: undefined })).toBe(false);
 });

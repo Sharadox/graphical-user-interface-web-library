@@ -161,7 +161,7 @@ export function TextField(properties: TextFieldProperties) {
             field
             variant="outlined"
             color={color}
-            size="medium"
+            size={32}
             state={control.disabled ? "disabled" : undefined}
             {...defined(look)}
             {...(password && {
@@ -172,7 +172,7 @@ export function TextField(properties: TextFieldProperties) {
                     variant="transparent"
                     background="none"
                     color={color}
-                    size="medium"
+                    size={32}
                     state="index"
                     square
                     icon={shown ? "eye-off" : "eye"}

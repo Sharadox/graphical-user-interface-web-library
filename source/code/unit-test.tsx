@@ -10,13 +10,13 @@ afterEach(cleanup);
 
 const SOURCE = "const answer = 42;\n// done\n";
 
-test("a block of code by default: an outlined index medium figure, its lines in pre > code, highlighted", () => {
+test("a block of code by default: an outlined index 32 figure, its lines in pre > code, highlighted", () => {
   const { container } = render(<Code language="ts">{SOURCE}</Code>);
   const figure = container.firstElementChild!;
   expect(figure.tagName).toBe("FIGURE");
   expect(figure.getAttribute("data-variant")).toBe("outlined");
   expect(figure.getAttribute("data-color")).toBe("index");
-  expect(figure.getAttribute("data-size")).toBe("medium");
+  expect(figure.getAttribute("data-size")).toBe("32");
   expect(figure.getAttribute("data-direction")).toBe("top-to-bottom");
   const pre = figure.querySelector("pre")!;
   expect(pre.getAttribute("data-text-align")).toBe("start");
@@ -140,7 +140,7 @@ test("long lines scroll sideways, or wrap when asked (then nothing scrolls, so n
   expect(pre.hasAttribute("tabindex")).toBe(false);
 });
 
-test("inline: code in running text, highlighted, with a small copy button after it when copyable", async () => {
+test("inline: code in running text, highlighted, with a 16 copy button after it when copyable", async () => {
   const writeText = vi.fn(async () => {});
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
   const { container, rerender } = render(
@@ -165,7 +165,7 @@ test("inline: code in running text, highlighted, with a small copy button after 
   );
   const button = screen.getByRole("button", { name: "Copy" });
   expect(button.closest('[data-section="suffix"]')).not.toBeNull();
-  expect(button.getAttribute("data-size")).toBe("small");
+  expect(button.getAttribute("data-size")).toBe("16");
   expect(button.getAttribute("data-variant")).toBe("transparent");
   expect(container.querySelector('[data-section="content"]')!.textContent).toBe("a\nb");
   await act(async () => fireEvent.click(button));
@@ -218,7 +218,7 @@ test("a property passed as undefined keeps its default", () => {
   const figure = container.firstElementChild!;
   expect(figure.getAttribute("data-variant")).toBe("outlined");
   expect(figure.getAttribute("data-color")).toBe("index");
-  expect(figure.getAttribute("data-size")).toBe("medium");
+  expect(figure.getAttribute("data-size")).toBe("32");
 });
 
 test("its parts wear its look; on a fill, its text's color", () => {

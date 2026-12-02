@@ -115,12 +115,12 @@ test("its visible label names the group; the value at the end of its row reads l
   expect(container.querySelector("[data-header-value]")!.textContent).toBe("€20.00 – €60.00");
 });
 
-test("like a switch: an outlined index small track left to the pointer; the knobs and the chosen area filled", () => {
+test("like a switch: an outlined index 16 track left to the pointer; the knobs and the chosen area filled", () => {
   const { container } = render(<Range {...labels} defaultValue={[20, 60]} />);
   const bar = track(container);
   expect(bar.getAttribute("data-variant")).toBe("outlined");
   expect(bar.getAttribute("data-color")).toBe("index");
-  expect(bar.getAttribute("data-size")).toBe("small");
+  expect(bar.getAttribute("data-size")).toBe("16");
   expect(bar.getAttribute("data-state")).toBe("index");
   const fill = container.querySelector("[data-fill]")!;
   expect(fill.getAttribute("data-variant")).toBe("filled");
