@@ -128,7 +128,7 @@ function raise() {
  * behind moves, sideways either. Its root is marked `data-scroll-locked` (`"scrollbar"` when the page's scrollbar
  * takes room, `""` when it takes none: none, or one drawn over the page), which the interface's style sheet holds by
  * its overflow, hidden whatever else clears the root's own (the phone menu's own lock,
- * `@sharadox/menu-web-library`), its gutter kept (`scrollbar-gutter: stable`) so nothing moves: no scrollbar to drag,
+ * `@sharadox/menu-web-library`), its gutter kept (`scrollbar-gutter: stable`, only where the scrollbar takes room: overlay scrollbars get no empty strip) so nothing moves: no scrollbar to drag,
  * no key or click scrolls it, nothing to undo. The gutter keeps the scrollbar's track look without its thumb: the
  * root's background (the only thing a browser paints there) takes the track's color over the page's own (measured as
  * it is taken, `--scroll-lock-canvas-color`), and a stand-in (`data-scroll-lock-line`, aria-hidden, inert, in the top

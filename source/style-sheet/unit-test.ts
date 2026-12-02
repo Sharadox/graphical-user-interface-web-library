@@ -33,10 +33,13 @@ test("scrollbars, the page's and every scrolling box's: a floating surface, the 
   expect(rule(sheet, ":where(html)")).toEqual(["overflow-y:scroll"]);
   // Held still (`useScrollLock`), the page can't scroll at all, whatever clears the root's own overflow (the phone
   // menu's own lock): its overflow hidden above anything but another important rule, its gutter kept so nothing moves.
-  expect(rule(sheet, ":root[data-scroll-locked]")).toEqual(["overflow:hidden !important", "scrollbar-gutter:stable"]);
+  expect(rule(sheet, ":root[data-scroll-locked]")).toEqual(["overflow:hidden !important"]);
+  // Only a scrollbar that takes room keeps its gutter: where scrollbars float over the page (phones, overlay
+  // scrollbars) a kept gutter would be an empty strip that pushes the page and every fixed piece (a drawer) aside.
   // The gutter keeps the track's look without its thumb: the root's background (all a browser paints there) is the
   // track's color laid over the page's own color (measured by the lock).
   expect(rule(sheet, ':root[data-scroll-locked="scrollbar"]')).toEqual([
+    "scrollbar-gutter:stable",
     "background-color:color-mix(in srgb, rgb(var(--background-background-color-rgb)) calc(100% - var(--background-transparent-active-color-rgb-alpha)), var(--scroll-lock-canvas-color))",
   ]);
   // The lock's stand-in draws the scrollbar's line along the gutter, just inside the screen: out of the pointer's way,
