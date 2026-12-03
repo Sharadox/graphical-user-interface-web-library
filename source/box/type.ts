@@ -1,7 +1,7 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type { IndicatorProperties } from "@sharadox/graphical-user-interface-web-library/indicator/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import type { IndicatorProperties } from "@sharadox/sharadox-design-web-library/indicator/type";
 
 /** Filled, outlined, transparent, or inline (sitting in running text, like a link). */
 export type BoxVariant = "filled" | "outlined" | "transparent" | "inline";

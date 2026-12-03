@@ -1,5 +1,5 @@
 import type { StyleConfiguration } from "@sharadox/style-web-library/definition/type";
-import type { ChoiceProperties } from "@sharadox/graphical-user-interface-web-library/choice/type";
+import type { ChoiceProperties } from "@sharadox/sharadox-design-web-library/choice/type";
 
 /**
  * A style switch builds on its choice (and so on Box): every choice property but what the style library decides (its

@@ -1,4 +1,4 @@
-import type { DialogProperties } from "@sharadox/graphical-user-interface-web-library/dialog/type";
+import type { DialogProperties } from "@sharadox/sharadox-design-web-library/dialog/type";
 
 /**
  * The edge a drawer slides in from: `start` and `end` follow the text's direction, `left`, `right`, `top` and `bottom`

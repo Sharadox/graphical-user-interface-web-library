@@ -2,8 +2,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import type { AvatarProperties } from "@sharadox/graphical-user-interface-web-library/avatar/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import type { AvatarProperties } from "@sharadox/sharadox-design-web-library/avatar/type";
 import styles from "./index.module.scss";
 
 /** Splits text into the characters a person sees (an accented letter, a flag, a family emoji is one each). */

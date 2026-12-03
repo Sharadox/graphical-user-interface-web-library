@@ -7,12 +7,12 @@ import {
   qrModules,
   qrOutlinePath,
   qrOutlines,
-} from "@sharadox/graphical-user-interface-web-library/qr-code-matrix";
+} from "@sharadox/sharadox-design-web-library/qr-code-matrix";
 import {
   insidePolygons,
   pathPolygons,
   rasterizePath,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/path-raster";
+} from "@sharadox/sharadox-design-web-library/test-fixture/path-raster";
 
 /** A matrix as a camera would see it: dark on light, 4 pixels a module, inside a 4-module quiet zone; then read. */
 function decode(matrix: boolean[][]): string | undefined {

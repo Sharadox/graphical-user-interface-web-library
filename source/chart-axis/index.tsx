@@ -1,4 +1,4 @@
-import type { ChartAxisProperties } from "@sharadox/graphical-user-interface-web-library/chart-axis/type";
+import type { ChartAxisProperties } from "@sharadox/sharadox-design-web-library/chart-axis/type";
 import styles from "./index.module.scss";
 
 /**

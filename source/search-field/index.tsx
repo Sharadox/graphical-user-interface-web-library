@@ -7,15 +7,15 @@ import {
   insidePartProperties,
   ownProperties,
   partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
-import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
-import type { SearchFieldProperties } from "@sharadox/graphical-user-interface-web-library/search-field/type";
+} from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import { controlAria, splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { Field, fieldParts } from "@sharadox/sharadox-design-web-library/field";
+import { floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { Listbox } from "@sharadox/sharadox-design-web-library/listbox";
+import type { SearchFieldProperties } from "@sharadox/sharadox-design-web-library/search-field/type";
 import styles from "./index.module.scss";
 
 /**

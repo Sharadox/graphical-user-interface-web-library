@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { CrossFade } from "@sharadox/graphical-user-interface-web-library/cross-fade";
+import { CrossFade } from "@sharadox/sharadox-design-web-library/cross-fade";
 
 afterEach(cleanup);
 

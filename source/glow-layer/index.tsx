@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef } from "react";
 import { followPointerPosition } from "@sharadox/pointer-web-library/pointer-position";
-import type { GlowLayerProperties } from "@sharadox/graphical-user-interface-web-library/glow-layer/type";
+import type { GlowLayerProperties } from "@sharadox/sharadox-design-web-library/glow-layer/type";
 import styles from "./index.module.scss";
 
 /** A number from a computed value (`"128px"`), or the fallback when it has none. */

@@ -1,10 +1,10 @@
 import { renderToString } from "react-dom/server";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { PhoneField } from "@sharadox/graphical-user-interface-web-library/phone-field";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
-import { speaksValidityMessages } from "@sharadox/graphical-user-interface-web-library/test-fixture/speaks-validity-messages";
+import { PhoneField } from "@sharadox/sharadox-design-web-library/phone-field";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { checksRules } from "@sharadox/sharadox-design-web-library/test-fixture/checks-rules";
+import { speaksValidityMessages } from "@sharadox/sharadox-design-web-library/test-fixture/speaks-validity-messages";
 
 afterEach(() => {
   cleanup();
@@ -31,6 +31,8 @@ test("a phone input (tel), its country's flag and calling code in a button in it
   expect(field.getAttribute("data-variant")).toBe("outlined");
   expect(field.getAttribute("data-color")).toBe("index");
   expect(field.getAttribute("data-size")).toBe("32");
+  // Its country button keeps no room for an edge it doesn't draw, so the field is exactly its size (a 16 one too).
+  expect(field.querySelector("button")!.getAttribute("data-outline")).toBe("none");
   const button = countryButton();
   expect(button.getAttribute("aria-label")).toBe("Country: Portugal (+351)");
   expect(button.getAttribute("aria-haspopup")).toBe("dialog");

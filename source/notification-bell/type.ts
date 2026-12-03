@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import type { IndicatorProperties } from "@sharadox/graphical-user-interface-web-library/indicator/type";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import type { IndicatorProperties } from "@sharadox/sharadox-design-web-library/indicator/type";
 
 /** One of the latest notifications, as the bell keeps it (data only: where it comes from is the site's). */
 export interface BellNotification {

@@ -1,13 +1,13 @@
 "use client";
 import { useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
 import type {
   FileDropProperties,
   FileRejection,
   FileRejectionReason,
-} from "@sharadox/graphical-user-interface-web-library/file-drop/type";
+} from "@sharadox/sharadox-design-web-library/file-drop/type";
 import styles from "./index.module.scss";
 
 /**

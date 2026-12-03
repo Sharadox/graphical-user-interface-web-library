@@ -3,12 +3,12 @@ import { compile } from "sass";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import { DatePicker } from "@sharadox/graphical-user-interface-web-library/date-picker";
-import type { DateTimeParts } from "@sharadox/graphical-user-interface-web-library/date-time/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
-import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
+import { DatePicker } from "@sharadox/sharadox-design-web-library/date-picker";
+import type { DateTimeParts } from "@sharadox/sharadox-design-web-library/date-time/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
+import { checksRules } from "@sharadox/sharadox-design-web-library/test-fixture/checks-rules";
 
 afterEach(() => {
   cleanup();

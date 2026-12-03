@@ -1,8 +1,5 @@
 import { expect, test } from "vitest";
-import {
-  floatingBackgroundColor,
-  floatingVariant,
-} from "@sharadox/graphical-user-interface-web-library/floating-variant";
+import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
 
 test("a floating panel's background is the background color's see-through tint, a filled one its own fill", () => {
   expect(floatingBackgroundColor({})).toBe("background");

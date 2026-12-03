@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fillChartTable } from "@sharadox/graphical-user-interface-web-library/chart-data-table";
+import { fillChartTable } from "@sharadox/sharadox-design-web-library/chart-data-table";
 
 test("fills a table with its caption, its column headings and its rows, each led by its row heading, as text", () => {
   const table = document.createElement("table");

@@ -1,8 +1,8 @@
 "use client";
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { interfaceGradients } from "@sharadox/graphical-user-interface-web-library/interface-gradient";
-import type { InterfaceGradientsProperties } from "@sharadox/graphical-user-interface-web-library/interface-gradients/type";
+import { interfaceGradients } from "@sharadox/sharadox-design-web-library/interface-gradient";
+import type { InterfaceGradientsProperties } from "@sharadox/sharadox-design-web-library/interface-gradients/type";
 
 const unsubscribed = () => () => {};
 

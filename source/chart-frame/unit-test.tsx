@@ -1,14 +1,14 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { BarChart } from "@sharadox/graphical-user-interface-web-library/bar-chart";
-import { ChartFrame, markProperties, markVariant } from "@sharadox/graphical-user-interface-web-library/chart-frame";
-import { chartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
-import type { ChartDirection, ChartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction/type";
-import type { ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
-import type { ChartSize } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import { barChartModel } from "@sharadox/graphical-user-interface-web-library/bar-chart-model";
+import { BarChart } from "@sharadox/sharadox-design-web-library/bar-chart";
+import { ChartFrame, markProperties, markVariant } from "@sharadox/sharadox-design-web-library/chart-frame";
+import { chartFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
+import type { ChartDirection, ChartFlow } from "@sharadox/sharadox-design-web-library/chart-direction/type";
+import type { ChartFrameProperties } from "@sharadox/sharadox-design-web-library/chart-frame/type";
+import type { ChartSize } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import { barChartModel } from "@sharadox/sharadox-design-web-library/bar-chart-model";
 import { renderToString } from "react-dom/server";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
 

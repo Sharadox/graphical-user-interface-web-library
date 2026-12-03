@@ -1,8 +1,8 @@
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { defineInterface } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import { InterfaceStyle } from "@sharadox/graphical-user-interface-web-library/interface-style";
-import { interfaceStyleSheet } from "@sharadox/graphical-user-interface-web-library/style-sheet";
+import { defineInterface } from "@sharadox/sharadox-design-web-library/interface-configuration";
+import { InterfaceStyle } from "@sharadox/sharadox-design-web-library/interface-style";
+import { interfaceStyleSheet } from "@sharadox/sharadox-design-web-library/style-sheet";
 
 test("writes the interface's whole style sheet into one style element", () => {
   const configuration = defineInterface({ colors: { brand: { of: "blue" } } });

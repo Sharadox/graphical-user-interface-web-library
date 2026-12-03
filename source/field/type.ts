@@ -1,6 +1,6 @@
 import type { FocusEvent, ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ValidityMessages } from "@sharadox/graphical-user-interface-web-library/validity-message/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ValidityMessages } from "@sharadox/sharadox-design-web-library/validity-message/type";
 
 /** What the control inside a field takes, so the label names it and the hint and error describe it. */
 export interface FieldControl {

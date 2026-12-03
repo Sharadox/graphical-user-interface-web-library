@@ -1,6 +1,6 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { CardProperties } from "@sharadox/graphical-user-interface-web-library/card/type";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { CardProperties } from "@sharadox/sharadox-design-web-library/card/type";
 import styles from "./index.module.scss";
 
 /**

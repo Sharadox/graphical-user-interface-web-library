@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
-import type { ListboxOption, ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { FieldParts } from "@sharadox/sharadox-design-web-library/field/type";
+import type { ListboxOption, ListboxProperties } from "@sharadox/sharadox-design-web-library/listbox/type";
 
 /**
  * A select. It builds on Box: every base property reaches its field box and wins over its defaults; its parts, the

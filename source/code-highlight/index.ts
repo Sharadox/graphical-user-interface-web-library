@@ -16,7 +16,7 @@ import type {
   CodeToken,
   HighlightOptions,
   HighlightedCode,
-} from "@sharadox/graphical-user-interface-web-library/code-highlight/type";
+} from "@sharadox/sharadox-design-web-library/code-highlight/type";
 
 /** The languages it knows (each with its own aliases: ts, tsx, jsx, html, svg, sh, yml, md, py, patch…). */
 const LANGUAGES = { bash, css, diff, javascript, json, markdown, python, scss, shell, sql, typescript, xml, yaml };

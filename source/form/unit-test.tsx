@@ -3,11 +3,11 @@ import { compile } from "sass";
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { Form } from "@sharadox/graphical-user-interface-web-library/form";
-import type { FormProperties } from "@sharadox/graphical-user-interface-web-library/form/type";
-import { TextField } from "@sharadox/graphical-user-interface-web-library/text-field";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { Form } from "@sharadox/sharadox-design-web-library/form";
+import type { FormProperties } from "@sharadox/sharadox-design-web-library/form/type";
+import { TextField } from "@sharadox/sharadox-design-web-library/text-field";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 

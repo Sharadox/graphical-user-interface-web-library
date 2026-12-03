@@ -1,14 +1,14 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Choice } from "@sharadox/graphical-user-interface-web-library/choice";
-import { defineInterface } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import { interfaceStyles } from "@sharadox/graphical-user-interface-web-library/interface-styles";
-import { StyleSwitch } from "@sharadox/graphical-user-interface-web-library/style-switch";
-import { BASE_PROPERTIES } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { Choice } from "@sharadox/sharadox-design-web-library/choice";
+import { defineInterface } from "@sharadox/sharadox-design-web-library/interface-configuration";
+import { interfaceStyles } from "@sharadox/sharadox-design-web-library/interface-styles";
+import { StyleSwitch } from "@sharadox/sharadox-design-web-library/style-switch";
+import { BASE_PROPERTIES } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 
 // The real choice, watched: what the switch passes it.
-vi.mock("@sharadox/graphical-user-interface-web-library/choice", async (original) => {
-  const module = await original<typeof import("@sharadox/graphical-user-interface-web-library/choice")>();
+vi.mock("@sharadox/sharadox-design-web-library/choice", async (original) => {
+  const module = await original<typeof import("@sharadox/sharadox-design-web-library/choice")>();
   return { Choice: vi.fn(module.Choice) };
 });
 

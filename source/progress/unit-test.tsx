@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Progress } from "@sharadox/graphical-user-interface-web-library/progress";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { Progress } from "@sharadox/sharadox-design-web-library/progress";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
 

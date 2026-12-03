@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 export interface Tab {
   value: string;

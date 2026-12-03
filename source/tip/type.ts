@@ -3,7 +3,7 @@ import type {
   HorizontalPositionName,
   PartProperties,
   VerticalPositionName,
-} from "@sharadox/graphical-user-interface-web-library/box/type";
+} from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * A tip: it builds on Box, so every base property reaches its trigger (a button) and wins; its `bubble` takes its

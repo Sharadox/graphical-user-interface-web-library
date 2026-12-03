@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { RESPONSIVE_PROPERTIES } from "@sharadox/graphical-user-interface-web-library/responsive-property";
+import { RESPONSIVE_PROPERTIES } from "@sharadox/sharadox-design-web-library/responsive-property";
 
 test("every custom property a piece sets per breakpoint, each named once", () => {
   expect(RESPONSIVE_PROPERTIES).toContain("grid-columns");

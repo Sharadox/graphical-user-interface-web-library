@@ -1,12 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { highlightCode } from "@sharadox/graphical-user-interface-web-library/code-highlight";
-import type { CodeToken } from "@sharadox/graphical-user-interface-web-library/code-highlight/type";
-import { CopyButton } from "@sharadox/graphical-user-interface-web-library/copy-button";
-import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { Text } from "@sharadox/graphical-user-interface-web-library/text";
-import type { CodeProperties } from "@sharadox/graphical-user-interface-web-library/code/type";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import { highlightCode } from "@sharadox/sharadox-design-web-library/code-highlight";
+import type { CodeToken } from "@sharadox/sharadox-design-web-library/code-highlight/type";
+import { CopyButton } from "@sharadox/sharadox-design-web-library/copy-button";
+import { floatingBackgroundColor } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { Text } from "@sharadox/sharadox-design-web-library/text";
+import type { CodeProperties } from "@sharadox/sharadox-design-web-library/code/type";
 import styles from "./index.module.scss";
 
 /** Tokens as elements: each a span naming its token (`data-token`), which the style sheet colors. */

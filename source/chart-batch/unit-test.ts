@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { chartBatches } from "@sharadox/graphical-user-interface-web-library/chart-batch";
-import type { ChartMark, ChartMarkRole } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { chartBatches } from "@sharadox/sharadox-design-web-library/chart-batch";
+import type { ChartMark, ChartMarkRole } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 const mark = (role: ChartMarkRole, color: string): ChartMark => ({
   role,

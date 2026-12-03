@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { CropRectangle } from "@sharadox/graphical-user-interface-web-library/crop-rectangle/type";
-import type { FileDropErrors } from "@sharadox/graphical-user-interface-web-library/file-drop/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { CropRectangle } from "@sharadox/sharadox-design-web-library/crop-rectangle/type";
+import type { FileDropErrors } from "@sharadox/sharadox-design-web-library/file-drop/type";
 
 /** What a picture picker hands out once cropped. */
 export interface CroppedPicture {

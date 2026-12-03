@@ -1,16 +1,13 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { BAR_SURFACE } from "@sharadox/graphical-user-interface-web-library/bar-surface";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { responsiveAttributes, responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { BoxDirection } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type {
-  SideMenuOrientation,
-  SideMenuProperties,
-} from "@sharadox/graphical-user-interface-web-library/side-menu/type";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { BAR_SURFACE } from "@sharadox/sharadox-design-web-library/bar-surface";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { responsiveAttributes, responsiveMap } from "@sharadox/sharadox-design-web-library/responsive";
+import type { BoxDirection } from "@sharadox/sharadox-design-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import type { SideMenuOrientation, SideMenuProperties } from "@sharadox/sharadox-design-web-library/side-menu/type";
 import styles from "./index.module.scss";
 
 /** A row on phones, a column from 640. */

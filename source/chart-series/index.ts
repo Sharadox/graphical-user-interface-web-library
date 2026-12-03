@@ -1,4 +1,4 @@
-import type { ChartSeries, ChartTable } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import type { ChartSeries, ChartTable } from "@sharadox/sharadox-design-web-library/chart-frame/type";
 
 /**
  * A series' value in a category: a missing one counts as 0.

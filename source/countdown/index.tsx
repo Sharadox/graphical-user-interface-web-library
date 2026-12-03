@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import type { CountdownProperties } from "@sharadox/graphical-user-interface-web-library/countdown/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import type { CountdownProperties } from "@sharadox/sharadox-design-web-library/countdown/type";
 import styles from "./index.module.scss";
 
 /** A number of seconds as hours, minutes and seconds. */

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { useEffect } from "react";
-import { useScrollLock } from "@sharadox/graphical-user-interface-web-library/scroll-lock";
+import { useScrollLock } from "@sharadox/sharadox-design-web-library/scroll-lock";
 
 const root = document.documentElement;
 const locked = () => root.getAttribute("data-scroll-locked");

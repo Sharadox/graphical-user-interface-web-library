@@ -11,19 +11,19 @@ import {
   type ReactNode,
 } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insideLook, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
-import { InterfaceWords } from "@sharadox/graphical-user-interface-web-library/interface-words";
-import { validityMessage } from "@sharadox/graphical-user-interface-web-library/validity-message";
-import type { ValidityMessages } from "@sharadox/graphical-user-interface-web-library/validity-message/type";
+import { Box, defined, insideLook, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { FormContext } from "@sharadox/sharadox-design-web-library/form-context";
+import { InterfaceWords } from "@sharadox/sharadox-design-web-library/interface-words";
+import { validityMessage } from "@sharadox/sharadox-design-web-library/validity-message";
+import type { ValidityMessages } from "@sharadox/sharadox-design-web-library/validity-message/type";
 import type {
   FieldCheck,
   FieldControl,
   FieldParts,
   FieldProperties,
   FieldRule,
-} from "@sharadox/graphical-user-interface-web-library/field/type";
+} from "@sharadox/sharadox-design-web-library/field/type";
 import styles from "./index.module.scss";
 
 /**

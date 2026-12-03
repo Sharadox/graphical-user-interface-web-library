@@ -1,8 +1,8 @@
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { Indicator, indicatorText } from "@sharadox/graphical-user-interface-web-library/indicator";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { Indicator, indicatorText } from "@sharadox/sharadox-design-web-library/indicator";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 const find = (container: HTMLElement) => container.querySelector("[data-indicator]")!;
 

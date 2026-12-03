@@ -1,8 +1,5 @@
-import type { ChartMark } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import type {
-  ChartInteraction,
-  ChartMarkStatus,
-} from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
+import type { ChartMark } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import type { ChartInteraction, ChartMarkStatus } from "@sharadox/sharadox-design-web-library/chart-interaction/type";
 
 /** Marks that focus their whole series with their item: a line chart's. */
 const BY_SERIES = new Set(["point", "line", "area"]);

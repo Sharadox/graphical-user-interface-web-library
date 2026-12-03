@@ -1,6 +1,6 @@
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { GridItemsAlignment } from "@sharadox/graphical-user-interface-web-library/grid/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { GridItemsAlignment } from "@sharadox/sharadox-design-web-library/grid/type";
 
 /** A grid line: its number (`1` the first, `-1` the last), or a name (an area's, or a named line's). */
 export type GridLine = number | (string & {});

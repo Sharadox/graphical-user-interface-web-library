@@ -2,9 +2,9 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { Drawer } from "@sharadox/graphical-user-interface-web-library/drawer";
-import type { DrawerProperties } from "@sharadox/graphical-user-interface-web-library/drawer/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { Drawer } from "@sharadox/sharadox-design-web-library/drawer";
+import type { DrawerProperties } from "@sharadox/sharadox-design-web-library/drawer/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 
 afterEach(() => {
   cleanup();

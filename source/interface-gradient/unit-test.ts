@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
-import { defineInterface } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
+import { defineInterface } from "@sharadox/sharadox-design-web-library/interface-configuration";
 import {
   gradientLine,
   interfaceGradientId,
   interfaceGradients,
-} from "@sharadox/graphical-user-interface-web-library/interface-gradient";
+} from "@sharadox/sharadox-design-web-library/interface-gradient";
 
 test("a gradient color's paint server has one id per color", () => {
   expect(interfaceGradientId("rainbow")).toBe("interface-gradient-rainbow");

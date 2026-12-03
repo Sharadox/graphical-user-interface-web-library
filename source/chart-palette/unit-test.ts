@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { CHART_PALETTE, chartColors } from "@sharadox/graphical-user-interface-web-library/chart-palette";
+import { CHART_PALETTE, chartColors } from "@sharadox/sharadox-design-web-library/chart-palette";
 
 test("the palette's fixed order", () => {
   expect(CHART_PALETTE).toEqual(["index", "blue", "green", "yellow", "red", "magenta", "cyan"]);

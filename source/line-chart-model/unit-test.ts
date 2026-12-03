@@ -1,11 +1,7 @@
 import { expect, test } from "vitest";
-import { lineChartModel } from "@sharadox/graphical-user-interface-web-library/line-chart-model";
-import type { LineChartModelOptions } from "@sharadox/graphical-user-interface-web-library/line-chart-model/type";
-import type {
-  ChartArea,
-  ChartCircle,
-  ChartPolyline,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { lineChartModel } from "@sharadox/sharadox-design-web-library/line-chart-model";
+import type { LineChartModelOptions } from "@sharadox/sharadox-design-web-library/line-chart-model/type";
+import type { ChartArea, ChartCircle, ChartPolyline } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 const options: LineChartModelOptions = {
   width: 480,

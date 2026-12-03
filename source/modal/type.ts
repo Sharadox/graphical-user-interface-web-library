@@ -1,4 +1,4 @@
-import type { DialogProperties } from "@sharadox/graphical-user-interface-web-library/dialog/type";
+import type { DialogProperties } from "@sharadox/sharadox-design-web-library/dialog/type";
 
 /** The class names a modal's own style sheet gives its pieces: the `dialog` element, its `panel` and its `title`. */
 export interface ModalClassNames {

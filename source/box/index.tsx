@@ -1,13 +1,13 @@
 import type { FocusEvent, MouseEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { focusedByPointer } from "@sharadox/graphical-user-interface-web-library/focus-source";
-import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
-import { GlowLayer } from "@sharadox/graphical-user-interface-web-library/glow-layer";
-import { Indicator } from "@sharadox/graphical-user-interface-web-library/indicator";
-import type { BoxLook, BoxProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import { focusedByPointer } from "@sharadox/sharadox-design-web-library/focus-source";
+import { responsiveAttributes } from "@sharadox/sharadox-design-web-library/responsive";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import { Spinner } from "@sharadox/sharadox-design-web-library/spinner";
+import { GlowLayer } from "@sharadox/sharadox-design-web-library/glow-layer";
+import { Indicator } from "@sharadox/sharadox-design-web-library/indicator";
+import type { BoxLook, BoxProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 import styles from "./index.module.scss";
 
 /** Each look and the attribute that carries it to the interface's style sheet. */

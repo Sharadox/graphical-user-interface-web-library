@@ -1,4 +1,4 @@
-import type { ChartSharedWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-context/type";
+import type { ChartSharedWebGl } from "@sharadox/sharadox-design-web-library/chart-web-gl-context/type";
 
 /** The shared context: none made yet (undefined), none possible (null), or made. */
 let shared: ChartSharedWebGl | null | undefined;

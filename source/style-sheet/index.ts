@@ -2,7 +2,7 @@ import {
   INHERIT_COLOR,
   INHERIT_COLOR_STYLE,
   isReference,
-} from "@sharadox/graphical-user-interface-web-library/interface-configuration";
+} from "@sharadox/sharadox-design-web-library/interface-configuration";
 import {
   BACKGROUND_AXIS,
   BOX_INITIAL_VALUES,
@@ -11,14 +11,14 @@ import {
   glowHorizontal,
   glowVertical,
   tintOf,
-} from "@sharadox/graphical-user-interface-web-library/box-axis";
-import { RESPONSIVE_PROPERTIES } from "@sharadox/graphical-user-interface-web-library/responsive-property";
-import { interfaceGradientId } from "@sharadox/graphical-user-interface-web-library/interface-gradient";
-import type { Axis, AxisDeclarations } from "@sharadox/graphical-user-interface-web-library/box-axis/type";
+} from "@sharadox/sharadox-design-web-library/box-axis";
+import { RESPONSIVE_PROPERTIES } from "@sharadox/sharadox-design-web-library/responsive-property";
+import { interfaceGradientId } from "@sharadox/sharadox-design-web-library/interface-gradient";
+import type { Axis, AxisDeclarations } from "@sharadox/sharadox-design-web-library/box-axis/type";
 import type {
   ColorDefinition,
   InterfaceConfiguration,
-} from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
+} from "@sharadox/sharadox-design-web-library/interface-configuration/type";
 
 /**
  * The parts of a color: its text on a fill, its text hovered and pressed, its fill (and tint), its border, its

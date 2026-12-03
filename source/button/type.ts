@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentType, ReactNode } from "react";
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** What a link component receives to draw a button-looking link (next/link's `Link` by default). */
 export interface ButtonLinkProperties extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {

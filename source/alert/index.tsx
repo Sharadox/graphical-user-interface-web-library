@@ -1,10 +1,10 @@
 "use client";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { colorIcon, colorRole } from "@sharadox/graphical-user-interface-web-library/color-icon";
-import type { AlertProperties } from "@sharadox/graphical-user-interface-web-library/alert/type";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { colorIcon, colorRole } from "@sharadox/sharadox-design-web-library/color-icon";
+import type { AlertProperties } from "@sharadox/sharadox-design-web-library/alert/type";
 import styles from "./index.module.scss";
 
 /**

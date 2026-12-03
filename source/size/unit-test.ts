@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { SIZES, sizeDown } from "@sharadox/graphical-user-interface-web-library/size";
+import { SIZES, sizeDown } from "@sharadox/sharadox-design-web-library/size";
 
 test("the interactive sizes, named by their height in pixels, smallest first", () => {
   expect(SIZES).toEqual([16, 24, 32, 48]);

@@ -1,4 +1,4 @@
-import type { ChartRenderer } from "@sharadox/graphical-user-interface-web-library/chart-renderer/type";
+import type { ChartRenderer } from "@sharadox/sharadox-design-web-library/chart-renderer/type";
 
 /**
  * How many marks a chart draws in SVG at most when its renderer is `automatic`: past it, the graphics card (WebGL)

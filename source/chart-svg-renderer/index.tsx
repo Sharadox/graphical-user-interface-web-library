@@ -1,12 +1,12 @@
 import { useMemo, type CSSProperties, type ReactElement } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
-import { chartBatches } from "@sharadox/graphical-user-interface-web-library/chart-batch";
-import { isHorizontalFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
-import { shapePath, short } from "@sharadox/graphical-user-interface-web-library/chart-geometry";
-import type { ChartMark } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import type { ChartMarkStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
-import type { ChartSvgRendererProperties } from "@sharadox/graphical-user-interface-web-library/chart-svg-renderer/type";
+import { Box } from "@sharadox/sharadox-design-web-library/box";
+import { chartBatches } from "@sharadox/sharadox-design-web-library/chart-batch";
+import { isHorizontalFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
+import { shapePath, short } from "@sharadox/sharadox-design-web-library/chart-geometry";
+import type { ChartMark } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import type { ChartMarkStatus } from "@sharadox/sharadox-design-web-library/chart-interaction/type";
+import type { ChartSvgRendererProperties } from "@sharadox/sharadox-design-web-library/chart-svg-renderer/type";
 import styles from "./index.module.scss";
 
 /** A whole turn, in radians. */

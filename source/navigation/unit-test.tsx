@@ -3,12 +3,12 @@ import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useEffect } from "react";
-import { BAR_SURFACE } from "@sharadox/graphical-user-interface-web-library/bar-surface";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { Navigation } from "@sharadox/graphical-user-interface-web-library/navigation";
-import type { NavigationProperties } from "@sharadox/graphical-user-interface-web-library/navigation/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { BAR_SURFACE } from "@sharadox/sharadox-design-web-library/bar-surface";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { Navigation } from "@sharadox/sharadox-design-web-library/navigation";
+import type { NavigationProperties } from "@sharadox/sharadox-design-web-library/navigation/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).

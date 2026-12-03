@@ -2,23 +2,15 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import {
-  Box,
-  insidePartProperties,
-  ownProperties,
-  partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import {
-  floatingBackgroundColor,
-  floatingVariant,
-} from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { Separator } from "@sharadox/graphical-user-interface-web-library/separator";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
-import type { TopLayerPlacement } from "@sharadox/graphical-user-interface-web-library/top-layer-position/type";
-import type { MenuEntry, MenuProperties } from "@sharadox/graphical-user-interface-web-library/menu/type";
+import { Box, insidePartProperties, ownProperties, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { Separator } from "@sharadox/sharadox-design-web-library/separator";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import type { TopLayerPlacement } from "@sharadox/sharadox-design-web-library/top-layer-position/type";
+import type { MenuEntry, MenuProperties } from "@sharadox/sharadox-design-web-library/menu/type";
 import styles from "./index.module.scss";
 
 /** What a menu's items are, whatever their kind. */

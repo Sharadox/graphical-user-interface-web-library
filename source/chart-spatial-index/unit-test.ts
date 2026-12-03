@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { chartSpatialIndex } from "@sharadox/graphical-user-interface-web-library/chart-spatial-index";
-import type { ChartItem } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { chartSpatialIndex } from "@sharadox/sharadox-design-web-library/chart-spatial-index";
+import type { ChartItem } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 const bar = (x: number, y: number, width: number, height: number): ChartItem => ({
   anchor: { x, y },

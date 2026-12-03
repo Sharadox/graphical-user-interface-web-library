@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { cropRectangle, roundRectangle } from "@sharadox/graphical-user-interface-web-library/crop-rectangle";
-import { FileDrop } from "@sharadox/graphical-user-interface-web-library/file-drop";
-import { Progress } from "@sharadox/graphical-user-interface-web-library/progress";
-import type { CropPoint, PictureSize } from "@sharadox/graphical-user-interface-web-library/crop-rectangle/type";
-import type { ProgressProperties } from "@sharadox/graphical-user-interface-web-library/progress/type";
-import type { PicturePickerProperties } from "@sharadox/graphical-user-interface-web-library/picture-picker/type";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { cropRectangle, roundRectangle } from "@sharadox/sharadox-design-web-library/crop-rectangle";
+import { FileDrop } from "@sharadox/sharadox-design-web-library/file-drop";
+import { Progress } from "@sharadox/sharadox-design-web-library/progress";
+import type { CropPoint, PictureSize } from "@sharadox/sharadox-design-web-library/crop-rectangle/type";
+import type { ProgressProperties } from "@sharadox/sharadox-design-web-library/progress/type";
+import type { PicturePickerProperties } from "@sharadox/sharadox-design-web-library/picture-picker/type";
 import styles from "./index.module.scss";
 
 /**

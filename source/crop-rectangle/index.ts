@@ -1,8 +1,4 @@
-import type {
-  CropPoint,
-  CropRectangle,
-  PictureSize,
-} from "@sharadox/graphical-user-interface-web-library/crop-rectangle/type";
+import type { CropPoint, CropRectangle, PictureSize } from "@sharadox/sharadox-design-web-library/crop-rectangle/type";
 
 const clamp = (value: number, least: number, most: number) => Math.min(Math.max(value, least), most);
 

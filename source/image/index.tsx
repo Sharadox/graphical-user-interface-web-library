@@ -3,10 +3,10 @@ import NextImage from "next/image";
 import { useState, type CSSProperties } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Skeleton } from "@sharadox/graphical-user-interface-web-library/skeleton";
-import { responsiveStyle } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { ImageProperties } from "@sharadox/graphical-user-interface-web-library/image/type";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Skeleton } from "@sharadox/sharadox-design-web-library/skeleton";
+import { responsiveStyle } from "@sharadox/sharadox-design-web-library/responsive";
+import type { ImageProperties } from "@sharadox/sharadox-design-web-library/image/type";
 import styles from "./index.module.scss";
 
 /** A source's key, to know which one loaded or failed (an address, or a static import's). */

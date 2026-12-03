@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonLinkProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import type { MenuProperties } from "@sharadox/graphical-user-interface-web-library/menu/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonLinkProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import type { MenuProperties } from "@sharadox/sharadox-design-web-library/menu/type";
 
 /** One page on the way: its name, where it is, and an icon before its name. */
 export interface BreadcrumbItem {

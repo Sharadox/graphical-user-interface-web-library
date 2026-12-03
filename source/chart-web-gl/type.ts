@@ -1,5 +1,5 @@
-import type { ChartColor } from "@sharadox/graphical-user-interface-web-library/chart-color/type";
-import type { ChartPoint } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import type { ChartColor } from "@sharadox/sharadox-design-web-library/chart-color/type";
+import type { ChartPoint } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 /** One color of a gradient, at its place along it (0 to 1). */
 export interface ChartWebGlStop {

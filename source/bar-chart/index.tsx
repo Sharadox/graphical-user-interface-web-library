@@ -1,12 +1,12 @@
 "use client";
-import { isFilled } from "@sharadox/graphical-user-interface-web-library/box";
-import { barChartModel } from "@sharadox/graphical-user-interface-web-library/bar-chart-model";
-import type { BarChartProperties } from "@sharadox/graphical-user-interface-web-library/bar-chart/type";
-import { chartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
-import { ChartFrame } from "@sharadox/graphical-user-interface-web-library/chart-frame";
-import { chartColors } from "@sharadox/graphical-user-interface-web-library/chart-palette";
-import { seriesTable, seriesTip } from "@sharadox/graphical-user-interface-web-library/chart-series";
-import { formatValue } from "@sharadox/graphical-user-interface-web-library/value-format";
+import { isFilled } from "@sharadox/sharadox-design-web-library/box";
+import { barChartModel } from "@sharadox/sharadox-design-web-library/bar-chart-model";
+import type { BarChartProperties } from "@sharadox/sharadox-design-web-library/bar-chart/type";
+import { chartFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
+import { ChartFrame } from "@sharadox/sharadox-design-web-library/chart-frame";
+import { chartColors } from "@sharadox/sharadox-design-web-library/chart-palette";
+import { seriesTable, seriesTip } from "@sharadox/sharadox-design-web-library/chart-series";
+import { formatValue } from "@sharadox/sharadox-design-web-library/value-format";
 
 /**
  * A bar chart: a bar per category and series, standing up from the baseline (`vertical`, the default) or lying from

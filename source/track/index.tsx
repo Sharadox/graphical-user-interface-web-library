@@ -10,24 +10,19 @@ import {
 } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { clamp } from "@sharadox/web-library/math/clamp";
-import {
-  Box,
-  insidePartProperties,
-  ownProperties,
-  partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
+import { Box, insidePartProperties, ownProperties, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { fieldParts } from "@sharadox/sharadox-design-web-library/field";
 import {
   keyboardValue,
   pointerValue,
   shareOf,
   snap,
   widestTexts,
-} from "@sharadox/graphical-user-interface-web-library/track-value";
-import type { TrackProperties } from "@sharadox/graphical-user-interface-web-library/track/type";
-import { formatValue } from "@sharadox/graphical-user-interface-web-library/value-format";
+} from "@sharadox/sharadox-design-web-library/track-value";
+import type { TrackProperties } from "@sharadox/sharadox-design-web-library/track/type";
+import { formatValue } from "@sharadox/sharadox-design-web-library/value-format";
 import styles from "./index.module.scss";
 
 /** Whether an element reads right to left. */

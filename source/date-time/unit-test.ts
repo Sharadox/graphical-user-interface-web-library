@@ -35,7 +35,7 @@ import {
   toZonedDateTime,
   utcOffset,
   utcOffsetAt,
-} from "@sharadox/graphical-user-interface-web-library/date-time";
+} from "@sharadox/sharadox-design-web-library/date-time";
 
 afterEach(() => vi.restoreAllMocks());
 

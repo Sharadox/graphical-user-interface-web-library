@@ -1,25 +1,25 @@
 "use client";
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
+import { Badge } from "@sharadox/sharadox-design-web-library/badge";
 import {
   Box,
   defined,
   insidePartProperties,
   ownProperties,
   partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import type { BoxOutline, BoxSize, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import { matches } from "@sharadox/graphical-user-interface-web-library/combobox";
-import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
-import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
-import { responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
-import { SIZES, sizeDown } from "@sharadox/graphical-user-interface-web-library/size";
-import type { TagInputProperties } from "@sharadox/graphical-user-interface-web-library/tag-input/type";
+} from "@sharadox/sharadox-design-web-library/box";
+import type { BoxOutline, BoxSize, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import { matches } from "@sharadox/sharadox-design-web-library/combobox";
+import { controlAria, splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { Field, fieldParts } from "@sharadox/sharadox-design-web-library/field";
+import { floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { Listbox } from "@sharadox/sharadox-design-web-library/listbox";
+import { responsiveMap } from "@sharadox/sharadox-design-web-library/responsive";
+import { SIZES, sizeDown } from "@sharadox/sharadox-design-web-library/size";
+import type { TagInputProperties } from "@sharadox/sharadox-design-web-library/tag-input/type";
 import styles from "./index.module.scss";
 
 /**

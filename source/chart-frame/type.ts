@@ -1,11 +1,11 @@
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ChartDirection, ChartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction/type";
-import type { ChartModel, ChartSize } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import type { ChartRenderer } from "@sharadox/graphical-user-interface-web-library/chart-renderer/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type { ValueFormat } from "@sharadox/graphical-user-interface-web-library/value-format/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ChartDirection, ChartFlow } from "@sharadox/sharadox-design-web-library/chart-direction/type";
+import type { ChartModel, ChartSize } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import type { ChartRenderer } from "@sharadox/sharadox-design-web-library/chart-renderer/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import type { ValueFormat } from "@sharadox/sharadox-design-web-library/value-format/type";
 
-export type { ChartPoint } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+export type { ChartPoint } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 /** Where a chart's legend sits: `below` (the default) or `above` the drawing, or at its `start` or `end`. */
 export type ChartLegendPosition = "start" | "end" | "above" | "below";

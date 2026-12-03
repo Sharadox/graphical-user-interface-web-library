@@ -1,6 +1,6 @@
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import type { FieldParts } from "@sharadox/sharadox-design-web-library/field/type";
 
 /**
  * A number field. It builds on Box: every base property goes to its field box (but `prefix` and `suffix`: its

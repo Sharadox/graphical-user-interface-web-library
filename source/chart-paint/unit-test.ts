@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
+import { gradientLine, parseGradient } from "@sharadox/sharadox-design-web-library/chart-paint";
 
 const RAINBOW = "linear-gradient(90deg, rgb(220 38 38 / 100%), rgb(202 138 4 / 100%), rgb(37 99 235 / 50%))";
 

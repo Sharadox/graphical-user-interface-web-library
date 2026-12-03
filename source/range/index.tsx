@@ -1,6 +1,6 @@
 "use client";
-import type { RangeProperties } from "@sharadox/graphical-user-interface-web-library/range/type";
-import { Track } from "@sharadox/graphical-user-interface-web-library/track";
+import type { RangeProperties } from "@sharadox/sharadox-design-web-library/range/type";
+import { Track } from "@sharadox/sharadox-design-web-library/track";
 
 /**
  * A range: a low and a high value between `minimum` and `maximum` (0 to 100 by default), each with a knob (role

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { formatShare, formatValue } from "@sharadox/graphical-user-interface-web-library/value-format";
+import { formatShare, formatValue } from "@sharadox/sharadox-design-web-library/value-format";
 
 test("a share of a range reads as a percent by default; elsewhere a plain number", () => {
   expect(formatValue(42, {}, 0.42)).toBe("42%");

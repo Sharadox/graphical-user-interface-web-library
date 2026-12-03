@@ -1,8 +1,8 @@
 "use client";
 import { useId, useLayoutEffect, type RefObject } from "react";
-import { topLayerPosition } from "@sharadox/graphical-user-interface-web-library/top-layer-position";
-import type { TopLayerPlacement } from "@sharadox/graphical-user-interface-web-library/top-layer-position/type";
-import type { TopLayerOptions } from "@sharadox/graphical-user-interface-web-library/top-layer/type";
+import { topLayerPosition } from "@sharadox/sharadox-design-web-library/top-layer-position";
+import type { TopLayerPlacement } from "@sharadox/sharadox-design-web-library/top-layer-position/type";
+import type { TopLayerOptions } from "@sharadox/sharadox-design-web-library/top-layer/type";
 
 const ALIGNED_BELOW: TopLayerPlacement = { horizontal: "aligned", vertical: "end" };
 

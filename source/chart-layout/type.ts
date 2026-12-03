@@ -1,4 +1,4 @@
-import type { ChartDirection } from "@sharadox/graphical-user-interface-web-library/chart-direction/type";
+import type { ChartDirection } from "@sharadox/sharadox-design-web-library/chart-direction/type";
 
 /** How a chart's axes are laid out in its drawing. */
 export interface ChartLayoutOptions {

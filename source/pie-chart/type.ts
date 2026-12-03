@@ -1,5 +1,5 @@
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ChartLook } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ChartLook } from "@sharadox/sharadox-design-web-library/chart-frame/type";
 
 /** A slice: its words, its value (only a positive one is drawn) and, if it has one, its own color. */
 export interface PieSlice {

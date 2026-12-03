@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 /** The declarations of every rule (outside media queries too) whose selector list is exactly `selector`. */
 const declarations = (sheet: string, selector: string) =>

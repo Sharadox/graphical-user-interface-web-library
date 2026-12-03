@@ -8,19 +8,16 @@ import {
   insidePartProperties,
   ownProperties,
   partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { colorIcon } from "@sharadox/graphical-user-interface-web-library/color-icon";
-import {
-  floatingBackgroundColor,
-  floatingVariant,
-} from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+} from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { colorIcon } from "@sharadox/sharadox-design-web-library/color-icon";
+import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 import type {
   BellNotification,
   NotificationBellProperties,
-} from "@sharadox/graphical-user-interface-web-library/notification-bell/type";
+} from "@sharadox/sharadox-design-web-library/notification-bell/type";
 import styles from "./index.module.scss";
 
 /** Each unit's length in seconds, from the largest down. */

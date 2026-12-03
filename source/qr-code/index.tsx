@@ -1,5 +1,5 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
 import {
   centerHole,
   QR_CORNER_RADII,
@@ -7,8 +7,8 @@ import {
   qrModules,
   qrOutlinePath,
   qrOutlines,
-} from "@sharadox/graphical-user-interface-web-library/qr-code-matrix";
-import type { QrCodeProperties } from "@sharadox/graphical-user-interface-web-library/qr-code/type";
+} from "@sharadox/sharadox-design-web-library/qr-code-matrix";
+import type { QrCodeProperties } from "@sharadox/sharadox-design-web-library/qr-code/type";
 import styles from "./index.module.scss";
 
 /** A share of the code's side, as a percentage. */

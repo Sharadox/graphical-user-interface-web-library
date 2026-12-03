@@ -10,8 +10,8 @@ import {
   isFilled,
   ownProperties,
   partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import type { AccordionProperties } from "@sharadox/graphical-user-interface-web-library/accordion/type";
+} from "@sharadox/sharadox-design-web-library/box";
+import type { AccordionProperties } from "@sharadox/sharadox-design-web-library/accordion/type";
 import styles from "./index.module.scss";
 
 /**

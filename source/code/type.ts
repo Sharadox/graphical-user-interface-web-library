@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { CodeLanguage } from "@sharadox/graphical-user-interface-web-library/code-highlight/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { CodeLanguage } from "@sharadox/sharadox-design-web-library/code-highlight/type";
 
 /** Code's own properties, beside every base property (its content is the code, its title a caption). */
 export interface CodeOwnProperties extends Omit<BaseProperties, "children" | "title"> {

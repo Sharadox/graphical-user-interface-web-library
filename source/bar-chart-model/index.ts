@@ -1,14 +1,14 @@
-import type { BarChartModelOptions } from "@sharadox/graphical-user-interface-web-library/bar-chart-model/type";
-import { isHorizontalFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
+import type { BarChartModelOptions } from "@sharadox/sharadox-design-web-library/bar-chart-model/type";
+import { isHorizontalFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
 import type {
   ChartGrowth,
   ChartItem,
   ChartMark,
   ChartModel,
   ChartRectangle,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import { chartLayout } from "@sharadox/graphical-user-interface-web-library/chart-layout";
-import { seriesValue } from "@sharadox/graphical-user-interface-web-library/chart-series";
+} from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import { chartLayout } from "@sharadox/sharadox-design-web-library/chart-layout";
+import { seriesValue } from "@sharadox/sharadox-design-web-library/chart-series";
 
 /**
  * A bar chart laid out, independent of any drawing: a bar per category and series, category by category and series by

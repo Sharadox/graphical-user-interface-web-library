@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from "react";
-import type { AlertProperties } from "@sharadox/graphical-user-interface-web-library/alert/type";
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { AlertProperties } from "@sharadox/sharadox-design-web-library/alert/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** How sending a form ended: what `onSubmit` or the action gave back, or what it threw. */
 export type FormResult = { status: "success"; value: unknown } | { status: "error"; error: unknown };

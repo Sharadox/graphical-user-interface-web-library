@@ -1,12 +1,9 @@
 "use client";
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
 import styles from "./index.module.scss";
-import type {
-  CodeBoxesProperties,
-  CodeCharacters,
-} from "@sharadox/graphical-user-interface-web-library/code-boxes/type";
+import type { CodeBoxesProperties, CodeCharacters } from "@sharadox/sharadox-design-web-library/code-boxes/type";
 
 /** What a code keeps of what was typed or pasted, one character (a code point, so an emoji too) per box. */
 const KEPT: Record<CodeCharacters, (typed: string) => string[]> = {

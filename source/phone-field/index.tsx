@@ -11,27 +11,24 @@ import {
   isFilled,
   ownProperties,
   partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import { Combobox } from "@sharadox/graphical-user-interface-web-library/combobox";
-import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
-import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
-import {
-  floatingBackgroundColor,
-  floatingVariant,
-} from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import type { ListboxOption } from "@sharadox/graphical-user-interface-web-library/listbox/type";
+} from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import { Combobox } from "@sharadox/sharadox-design-web-library/combobox";
+import type { ComboboxProperties } from "@sharadox/sharadox-design-web-library/combobox/type";
+import { controlAria, splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { Field, fieldParts } from "@sharadox/sharadox-design-web-library/field";
+import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import type { ListboxOption } from "@sharadox/sharadox-design-web-library/listbox/type";
 import {
   DIAL_CODES,
   internationalPhoneNumber,
   readPhoneNumber,
-} from "@sharadox/graphical-user-interface-web-library/phone-number";
-import type { PhoneFieldProperties } from "@sharadox/graphical-user-interface-web-library/phone-field/type";
-import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
+} from "@sharadox/sharadox-design-web-library/phone-number";
+import type { PhoneFieldProperties } from "@sharadox/sharadox-design-web-library/phone-field/type";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
 import styles from "./index.module.scss";
 
 const EVERY_COUNTRY = Object.keys(DIAL_CODES) as FlagCountry[];
@@ -234,6 +231,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
                 <Button
                   variant="transparent"
                   background="none"
+                  outline="none"
                   color={color}
                   size={32}
                   state="index"

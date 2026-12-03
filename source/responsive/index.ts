@@ -1,4 +1,4 @@
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
 
 /**
  * The attributes that carry a value, or a value per breakpoint, to the interface's style sheet: `data-size` for every

@@ -1,5 +1,5 @@
-import type { ChartPoint } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import type { ChartPointDisplay } from "@sharadox/graphical-user-interface-web-library/chart-point-display/type";
+import type { ChartPoint } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import type { ChartPointDisplay } from "@sharadox/sharadox-design-web-library/chart-point-display/type";
 
 /**
  * Whether a chart's dots show at rest, from their laid-out places (so the same in every renderer and every

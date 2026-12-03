@@ -1,5 +1,5 @@
-import type { ChartDirection, ChartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import type { ChartDirection, ChartFlow } from "@sharadox/sharadox-design-web-library/chart-direction/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
 
 /**
  * Whether a direction runs across (left to right or right to left) rather than down or up.

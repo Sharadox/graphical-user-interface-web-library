@@ -1,12 +1,12 @@
 "use client";
-import { isFilled } from "@sharadox/graphical-user-interface-web-library/box";
-import { chartFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
-import { ChartFrame } from "@sharadox/graphical-user-interface-web-library/chart-frame";
-import { chartColors } from "@sharadox/graphical-user-interface-web-library/chart-palette";
-import { seriesTable, seriesTip } from "@sharadox/graphical-user-interface-web-library/chart-series";
-import { lineChartModel } from "@sharadox/graphical-user-interface-web-library/line-chart-model";
-import type { LineChartProperties } from "@sharadox/graphical-user-interface-web-library/line-chart/type";
-import { formatValue } from "@sharadox/graphical-user-interface-web-library/value-format";
+import { isFilled } from "@sharadox/sharadox-design-web-library/box";
+import { chartFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
+import { ChartFrame } from "@sharadox/sharadox-design-web-library/chart-frame";
+import { chartColors } from "@sharadox/sharadox-design-web-library/chart-palette";
+import { seriesTable, seriesTip } from "@sharadox/sharadox-design-web-library/chart-series";
+import { lineChartModel } from "@sharadox/sharadox-design-web-library/line-chart-model";
+import type { LineChartProperties } from "@sharadox/sharadox-design-web-library/line-chart/type";
+import { formatValue } from "@sharadox/sharadox-design-web-library/value-format";
 
 /**
  * A line chart: a line per series through its value in each category (each in the middle of its band), with a point

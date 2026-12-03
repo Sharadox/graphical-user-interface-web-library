@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
-import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
-import type { DateTimeParts, DateTimeRange } from "@sharadox/graphical-user-interface-web-library/date-time/type";
-import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-library/switch/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import type { ComboboxProperties } from "@sharadox/sharadox-design-web-library/combobox/type";
+import type { FieldParts } from "@sharadox/sharadox-design-web-library/field/type";
+import type { DateTimeParts, DateTimeRange } from "@sharadox/sharadox-design-web-library/date-time/type";
+import type { SwitchProperties } from "@sharadox/sharadox-design-web-library/switch/type";
 
 /** A button of the picker (a month arrow, a day, a month, a year, a time option): a `Button`'s properties. */
 export type DatePickerButtonProperties = Partial<ButtonProperties>;

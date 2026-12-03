@@ -2,16 +2,12 @@
 import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { Checkbox } from "@sharadox/graphical-user-interface-web-library/checkbox";
-import { SkeletonValue } from "@sharadox/graphical-user-interface-web-library/skeleton-value";
-import type {
-  TableColumn,
-  TableProperties,
-  TableSort,
-} from "@sharadox/graphical-user-interface-web-library/table/type";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { Checkbox } from "@sharadox/sharadox-design-web-library/checkbox";
+import { SkeletonValue } from "@sharadox/sharadox-design-web-library/skeleton-value";
+import type { TableColumn, TableProperties, TableSort } from "@sharadox/sharadox-design-web-library/table/type";
 import styles from "./index.module.scss";
 
 /** Whether a value is missing, so it sorts last. */

@@ -1,4 +1,4 @@
-import type { BoxDirection } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxDirection } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * The way a chart's categories run, in Box's words: across (`left-to-right`, `right-to-left`; the values upward) or

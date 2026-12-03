@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { pieChartModel } from "@sharadox/graphical-user-interface-web-library/pie-chart-model";
-import type { ChartSector } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { pieChartModel } from "@sharadox/sharadox-design-web-library/pie-chart-model";
+import type { ChartSector } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 const slices = [
   { value: 50, color: "index" },

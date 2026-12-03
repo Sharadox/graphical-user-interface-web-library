@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Spinner } from "@sharadox/graphical-user-interface-web-library/spinner";
-import type { SwitchProperties } from "@sharadox/graphical-user-interface-web-library/switch/type";
+import { Box, defined, ownProperties, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import { splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { Spinner } from "@sharadox/sharadox-design-web-library/spinner";
+import type { SwitchProperties } from "@sharadox/sharadox-design-web-library/switch/type";
 import styles from "./index.module.scss";
 
 /**

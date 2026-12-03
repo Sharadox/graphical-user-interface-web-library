@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
-import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { controlAria, splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { Field, fieldParts } from "@sharadox/sharadox-design-web-library/field";
+import type { NumberFieldProperties } from "@sharadox/sharadox-design-web-library/number-field/type";
 import styles from "./index.module.scss";
 
 /** How many decimals a step has, so 0.1 + 0.2 shows 0.3. */

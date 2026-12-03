@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { chartKeySteps } from "@sharadox/graphical-user-interface-web-library/chart-keyboard";
+import { chartKeySteps } from "@sharadox/sharadox-design-web-library/chart-keyboard";
 
 test("across, the arrow pointing the way the categories run goes to the next mark; down goes on, up goes back", () => {
   expect(chartKeySteps("left-to-right", false)).toEqual({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 });

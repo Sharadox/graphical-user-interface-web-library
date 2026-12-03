@@ -1,6 +1,6 @@
-import type { ChartDirection } from "@sharadox/graphical-user-interface-web-library/chart-direction/type";
-import type { ChartSeries } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
-import type { ChartSize } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import type { ChartDirection } from "@sharadox/sharadox-design-web-library/chart-direction/type";
+import type { ChartSeries } from "@sharadox/sharadox-design-web-library/chart-frame/type";
+import type { ChartSize } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 /** What a bar chart's model lays out: its size, its data, its colors and its axes. */
 export interface BarChartModelOptions extends ChartSize {

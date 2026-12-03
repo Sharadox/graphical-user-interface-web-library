@@ -4,7 +4,7 @@ import type {
   ChartPoint,
   ChartSector,
   ChartShape,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+} from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 /** A whole turn, in radians. */
 const TURN = 2 * Math.PI;

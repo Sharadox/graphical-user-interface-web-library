@@ -1,8 +1,8 @@
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { ChartSvgRenderer } from "@sharadox/graphical-user-interface-web-library/chart-svg-renderer";
-import type { ChartMarkStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
-import type { ChartMark, ChartModel } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { ChartSvgRenderer } from "@sharadox/sharadox-design-web-library/chart-svg-renderer";
+import type { ChartMarkStatus } from "@sharadox/sharadox-design-web-library/chart-interaction/type";
+import type { ChartMark, ChartModel } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 const model: ChartModel = {
   kind: "line",

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { expect } from "vitest";
-import type { BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 export interface FollowsThePointerOptions {
   /** Whether a click on it does something, so it shows the hand cursor (`false` by default). */

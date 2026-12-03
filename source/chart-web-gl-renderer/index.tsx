@@ -1,20 +1,17 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
-import { parseColor } from "@sharadox/graphical-user-interface-web-library/chart-color";
-import type { ChartColor } from "@sharadox/graphical-user-interface-web-library/chart-color/type";
-import type { ChartMark, ChartMarkRole } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import type { ChartMarkStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
-import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
-import { drawWebGl, releaseWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl";
-import { sharedWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-context";
-import type { ChartWebGlGradient } from "@sharadox/graphical-user-interface-web-library/chart-web-gl/type";
-import { chartWebGlScene } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene";
-import type {
-  ChartMarkPaint,
-  ChartMarkTriangles,
-} from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene/type";
-import type { ChartWebGlRendererProperties } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-renderer/type";
+import { Box } from "@sharadox/sharadox-design-web-library/box";
+import { parseColor } from "@sharadox/sharadox-design-web-library/chart-color";
+import type { ChartColor } from "@sharadox/sharadox-design-web-library/chart-color/type";
+import type { ChartMark, ChartMarkRole } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import type { ChartMarkStatus } from "@sharadox/sharadox-design-web-library/chart-interaction/type";
+import { gradientLine, parseGradient } from "@sharadox/sharadox-design-web-library/chart-paint";
+import { drawWebGl, releaseWebGl } from "@sharadox/sharadox-design-web-library/chart-web-gl";
+import { sharedWebGl } from "@sharadox/sharadox-design-web-library/chart-web-gl-context";
+import type { ChartWebGlGradient } from "@sharadox/sharadox-design-web-library/chart-web-gl/type";
+import { chartWebGlScene } from "@sharadox/sharadox-design-web-library/chart-web-gl-scene";
+import type { ChartMarkPaint, ChartMarkTriangles } from "@sharadox/sharadox-design-web-library/chart-web-gl-scene/type";
+import type { ChartWebGlRendererProperties } from "@sharadox/sharadox-design-web-library/chart-web-gl-renderer/type";
 import styles from "./index.module.scss";
 
 /** Every status a mark can take: a probe is drawn for each. */

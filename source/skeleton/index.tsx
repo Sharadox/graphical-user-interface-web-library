@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { BoxLook, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { SkeletonProperties } from "@sharadox/graphical-user-interface-web-library/skeleton/type";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { BoxLook, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { SkeletonProperties } from "@sharadox/sharadox-design-web-library/skeleton/type";
 import styles from "./index.module.scss";
 
 /** Every shape wears the color of the box it sits in (on a fill, the text on it), so it shows there. */

@@ -1,6 +1,6 @@
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ChartPointDisplay } from "@sharadox/graphical-user-interface-web-library/chart-point-display/type";
-import type { ChartAxesLook, ChartLook } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ChartPointDisplay } from "@sharadox/sharadox-design-web-library/chart-point-display/type";
+import type { ChartAxesLook, ChartLook } from "@sharadox/sharadox-design-web-library/chart-frame/type";
 
 /**
  * A line chart: a line per series through its value in each category. It builds on Box: every base property goes to

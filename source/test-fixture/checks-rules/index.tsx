@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { expect } from "vitest";
-import type { FieldRule } from "@sharadox/graphical-user-interface-web-library/field/type";
+import type { FieldRule } from "@sharadox/sharadox-design-web-library/field/type";
 
 /** The rule every check uses: a value is right when `right` says so. */
 export interface ChecksRulesOptions<Value> {

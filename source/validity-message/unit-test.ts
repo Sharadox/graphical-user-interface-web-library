@@ -3,8 +3,8 @@ import {
   DEFAULT_VALIDITY_MESSAGES,
   fillMessage,
   validityMessage,
-} from "@sharadox/graphical-user-interface-web-library/validity-message";
-import type { ValidityControl } from "@sharadox/graphical-user-interface-web-library/validity-message/type";
+} from "@sharadox/sharadox-design-web-library/validity-message";
+import type { ValidityControl } from "@sharadox/sharadox-design-web-library/validity-message/type";
 
 /** A control from its markup. */
 const control = (html: string) => {

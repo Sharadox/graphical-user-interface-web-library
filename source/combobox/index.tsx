@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Field } from "@sharadox/graphical-user-interface-web-library/field";
-import { floatingVariant } from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { Listbox } from "@sharadox/graphical-user-interface-web-library/listbox";
-import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
+import { Box, defined, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import { controlAria, splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { Field } from "@sharadox/sharadox-design-web-library/field";
+import { floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { Listbox } from "@sharadox/sharadox-design-web-library/listbox";
+import type { ComboboxProperties } from "@sharadox/sharadox-design-web-library/combobox/type";
 import styles from "./index.module.scss";
 
 /** Lower case without accents, so "Loulé" is found by "loule". */

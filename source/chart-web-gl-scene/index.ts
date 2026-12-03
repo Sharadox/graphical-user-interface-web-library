@@ -3,17 +3,17 @@ import {
   segmentTriangles,
   shapeOutline,
   strokeTriangles,
-} from "@sharadox/graphical-user-interface-web-library/chart-tessellation";
+} from "@sharadox/sharadox-design-web-library/chart-tessellation";
 import type {
   ChartWebGlMode,
   ChartWebGlPaint,
   ChartWebGlScene,
   ChartWebGlStroke,
-} from "@sharadox/graphical-user-interface-web-library/chart-web-gl/type";
+} from "@sharadox/sharadox-design-web-library/chart-web-gl/type";
 import type {
   ChartMarkPaint,
   ChartWebGlSceneOptions,
-} from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene/type";
+} from "@sharadox/sharadox-design-web-library/chart-web-gl-scene/type";
 
 /** The largest point most graphics cards draw, in device pixels: a larger circle is made of triangles. */
 const LARGEST_POINT = 64;

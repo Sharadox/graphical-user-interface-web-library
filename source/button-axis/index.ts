@@ -1,4 +1,4 @@
-import { SIZES } from "@sharadox/graphical-user-interface-web-library/size";
+import { SIZES } from "@sharadox/sharadox-design-web-library/size";
 
 /**
  * Every value the design system shows a button in. It sits apart from the (client) button, so server code can read

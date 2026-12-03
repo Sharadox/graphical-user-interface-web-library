@@ -1,11 +1,11 @@
 "use client";
-import { isFilled } from "@sharadox/graphical-user-interface-web-library/box";
-import { chartFlow, isHorizontalFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
-import { ChartFrame } from "@sharadox/graphical-user-interface-web-library/chart-frame";
-import { chartColors } from "@sharadox/graphical-user-interface-web-library/chart-palette";
-import { pieChartModel } from "@sharadox/graphical-user-interface-web-library/pie-chart-model";
-import type { PieChartProperties } from "@sharadox/graphical-user-interface-web-library/pie-chart/type";
-import { formatShare, formatValue } from "@sharadox/graphical-user-interface-web-library/value-format";
+import { isFilled } from "@sharadox/sharadox-design-web-library/box";
+import { chartFlow, isHorizontalFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
+import { ChartFrame } from "@sharadox/sharadox-design-web-library/chart-frame";
+import { chartColors } from "@sharadox/sharadox-design-web-library/chart-palette";
+import { pieChartModel } from "@sharadox/sharadox-design-web-library/pie-chart-model";
+import type { PieChartProperties } from "@sharadox/sharadox-design-web-library/pie-chart/type";
+import { formatShare, formatValue } from "@sharadox/sharadox-design-web-library/value-format";
 
 /** The share of the radius a donut's hole takes by default. */
 const DONUT = 0.6;

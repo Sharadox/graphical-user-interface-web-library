@@ -1,6 +1,6 @@
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
 
 export interface ChoiceOption {
   value: string;

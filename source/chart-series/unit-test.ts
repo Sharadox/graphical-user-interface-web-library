@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { seriesTable, seriesTip, seriesValue } from "@sharadox/graphical-user-interface-web-library/chart-series";
+import { seriesTable, seriesTip, seriesValue } from "@sharadox/sharadox-design-web-library/chart-series";
 
 const labels = ["Jan", "Feb"];
 const series = [

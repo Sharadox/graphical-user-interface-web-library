@@ -1,10 +1,10 @@
 "use client";
 import { createContext } from "react";
-import { DEFAULT_VALIDITY_MESSAGES } from "@sharadox/graphical-user-interface-web-library/validity-message";
+import { DEFAULT_VALIDITY_MESSAGES } from "@sharadox/sharadox-design-web-library/validity-message";
 import type {
   InterfaceWordsConfiguration,
   InterfaceWordsOverrides,
-} from "@sharadox/graphical-user-interface-web-library/interface-words/type";
+} from "@sharadox/sharadox-design-web-library/interface-words/type";
 
 /**
  * The library's own words in English: what fields say of the browser's checks.

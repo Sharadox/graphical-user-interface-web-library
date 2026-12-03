@@ -1,4 +1,4 @@
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
 
 /** A skip link builds on its button (and so on Box): every button property, its words, and where it goes. */
 export interface SkipLinkProperties extends Omit<ButtonProperties, "children"> {

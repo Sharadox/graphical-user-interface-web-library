@@ -8,16 +8,13 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import {
-  floatingBackgroundColor,
-  floatingVariant,
-} from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { focusedByPointer } from "@sharadox/graphical-user-interface-web-library/focus-source";
-import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
-import type { TipProperties } from "@sharadox/graphical-user-interface-web-library/tip/type";
+import { Box, ownProperties, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { focusedByPointer } from "@sharadox/sharadox-design-web-library/focus-source";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import type { TipProperties } from "@sharadox/sharadox-design-web-library/tip/type";
 import styles from "./index.module.scss";
 
 /** How long the tip waits after the pointer leaves its button or bubble, so the pointer can cross between them. */

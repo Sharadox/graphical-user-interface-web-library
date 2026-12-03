@@ -2,8 +2,8 @@ import type {
   BaseProperties,
   HorizontalPositionName,
   VerticalPositionName,
-} from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+} from "@sharadox/sharadox-design-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
 
 /**
  * An indicator builds on Box: every base property (but an indicator of its own) and its own: where it sits, a count

@@ -1,6 +1,6 @@
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
 
 /** One section of the page the side menu leads to. */
 export interface SideMenuItem {

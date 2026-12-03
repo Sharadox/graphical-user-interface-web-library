@@ -1,4 +1,4 @@
-import type { BoxSize } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxSize } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * Every interactive size, named by its height in pixels, smallest first: what a piece's `size` takes, and what the

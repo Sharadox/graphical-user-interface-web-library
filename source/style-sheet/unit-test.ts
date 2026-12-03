@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { defineInterface } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import { interfaceStyleSheet } from "@sharadox/graphical-user-interface-web-library/style-sheet";
+import { defineInterface } from "@sharadox/sharadox-design-web-library/interface-configuration";
+import { interfaceStyleSheet } from "@sharadox/sharadox-design-web-library/style-sheet";
 
 const sheet = interfaceStyleSheet(defineInterface());
 /** The declarations of the first rule whose selector is exactly `selector`, as `name:value` strings. */

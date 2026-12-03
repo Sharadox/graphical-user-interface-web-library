@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { SelectProperties } from "@sharadox/graphical-user-interface-web-library/select/type";
+import type { SelectProperties } from "@sharadox/sharadox-design-web-library/select/type";
 
 /**
  * A combobox. It builds on Box, as a select does: every base property reaches its field box and wins over its

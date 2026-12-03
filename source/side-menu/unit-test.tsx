@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { SideMenu } from "@sharadox/graphical-user-interface-web-library/side-menu";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { BAR_SURFACE } from "@sharadox/graphical-user-interface-web-library/bar-surface";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { SideMenu } from "@sharadox/sharadox-design-web-library/side-menu";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { BAR_SURFACE } from "@sharadox/sharadox-design-web-library/bar-surface";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 /** The observers made, each with what it watches, to say which sections are on screen. */
 const observers: Array<{

@@ -1,4 +1,4 @@
-import type { ToggleMarkProperties } from "@sharadox/graphical-user-interface-web-library/toggle-mark/type";
+import type { ToggleMarkProperties } from "@sharadox/sharadox-design-web-library/toggle-mark/type";
 
 /**
  * A checkbox. It builds on Box through `ToggleMark`: every base property goes to its mark and wins over its defaults;

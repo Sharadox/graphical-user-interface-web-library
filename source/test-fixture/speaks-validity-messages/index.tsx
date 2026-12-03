@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { expect } from "vitest";
-import { DEFAULT_VALIDITY_MESSAGES } from "@sharadox/graphical-user-interface-web-library/validity-message";
-import type { ValidityMessages } from "@sharadox/graphical-user-interface-web-library/validity-message/type";
+import { DEFAULT_VALIDITY_MESSAGES } from "@sharadox/sharadox-design-web-library/validity-message";
+import type { ValidityMessages } from "@sharadox/sharadox-design-web-library/validity-message/type";
 
 /**
  * Checks that a piece built on Field passes its `validityMessages` on: drawn (by `draw`, given the messages) with a

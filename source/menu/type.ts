@@ -5,8 +5,8 @@ import type {
   HorizontalPositionName,
   PartProperties,
   VerticalPositionName,
-} from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonLinkProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
+} from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonLinkProperties } from "@sharadox/sharadox-design-web-library/button/type";
 
 /**
  * One item of a menu: an action (`onSelect`), a link (`href`), a checkable item (`checked`), or a submenu (`items`).

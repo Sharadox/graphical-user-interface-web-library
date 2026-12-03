@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import { cssLength, responsiveStyle } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { GridProperties, GridTracks } from "@sharadox/graphical-user-interface-web-library/grid/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import { cssLength, responsiveStyle } from "@sharadox/sharadox-design-web-library/responsive";
+import type { GridProperties, GridTracks } from "@sharadox/sharadox-design-web-library/grid/type";
 import styles from "./index.module.scss";
 
 /** A step of the scale in CSS. */

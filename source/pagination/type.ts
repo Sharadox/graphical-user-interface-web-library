@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonLinkProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonLinkProperties } from "@sharadox/sharadox-design-web-library/button/type";
 
 /** What the range shows: a page's number, or an ellipsis for the pages between. */
 export type PaginationItem = number | "ellipsis";

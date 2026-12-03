@@ -1,5 +1,5 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import type { CrossFadeProperties } from "@sharadox/graphical-user-interface-web-library/cross-fade/type";
+import type { CrossFadeProperties } from "@sharadox/sharadox-design-web-library/cross-fade/type";
 import styles from "./index.module.scss";
 
 /**

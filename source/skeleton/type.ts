@@ -1,4 +1,4 @@
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * A skeleton builds on Box: every base property (its shapes in its color's transparent color, index's by default),

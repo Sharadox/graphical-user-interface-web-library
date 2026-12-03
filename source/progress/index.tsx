@@ -1,6 +1,6 @@
 "use client";
-import type { ProgressProperties } from "@sharadox/graphical-user-interface-web-library/progress/type";
-import { Track } from "@sharadox/graphical-user-interface-web-library/track";
+import type { ProgressProperties } from "@sharadox/sharadox-design-web-library/progress/type";
+import { Track } from "@sharadox/sharadox-design-web-library/track";
 
 /**
  * A progress bar: a track filled to any value between `minimum` and `maximum` (0 to 100 by default), role

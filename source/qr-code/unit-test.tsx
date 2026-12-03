@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { QrCode } from "@sharadox/graphical-user-interface-web-library/qr-code";
+import { QrCode } from "@sharadox/sharadox-design-web-library/qr-code";
 import {
   centerHole,
   QR_CORNER_RADII,
@@ -8,11 +8,11 @@ import {
   qrModules,
   qrOutlinePath,
   qrOutlines,
-} from "@sharadox/graphical-user-interface-web-library/qr-code-matrix";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
-import { insidePolygons, pathPolygons } from "@sharadox/graphical-user-interface-web-library/test-fixture/path-raster";
+} from "@sharadox/sharadox-design-web-library/qr-code-matrix";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
+import { insidePolygons, pathPolygons } from "@sharadox/sharadox-design-web-library/test-fixture/path-raster";
 
 afterEach(cleanup);
 

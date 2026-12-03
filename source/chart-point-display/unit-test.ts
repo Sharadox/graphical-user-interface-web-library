@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { pointsShown } from "@sharadox/graphical-user-interface-web-library/chart-point-display";
+import { pointsShown } from "@sharadox/sharadox-design-web-library/chart-point-display";
 
 const row = (gap: number, count = 4) => Array.from({ length: count }, (_, index) => ({ x: index * gap, y: 0 }));
 const column = (gap: number) => row(gap).map(({ x, y }) => ({ x: y, y: -x }));

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { groupStatus, markStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction";
-import type { ChartMark } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { groupStatus, markStatus } from "@sharadox/sharadox-design-web-library/chart-interaction";
+import type { ChartMark } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 const shape = { kind: "circle", x: 0, y: 0, radius: 1 } as const;
 const bar = (item: number, group: number): ChartMark => ({ role: "bar", shape, color: "index", group, item });

@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { SearchField } from "@sharadox/graphical-user-interface-web-library/search-field";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { SearchField } from "@sharadox/sharadox-design-web-library/search-field";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 import { ICON_PATHS } from "@sharadox/icon-web-library/icon-path";
-import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
+import { checksRules } from "@sharadox/sharadox-design-web-library/test-fixture/checks-rules";
 
 afterEach(() => {
   cleanup();

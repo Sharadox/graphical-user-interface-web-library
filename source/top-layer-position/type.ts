@@ -1,7 +1,4 @@
-import type {
-  HorizontalPositionName,
-  VerticalPositionName,
-} from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { HorizontalPositionName, VerticalPositionName } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** A box on the screen: where it starts, from the viewport's top left, and its size, in pixels. */
 export interface Rectangle {

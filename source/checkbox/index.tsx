@@ -1,9 +1,9 @@
 "use client";
 import { useContext, useState } from "react";
-import { ToggleMark } from "@sharadox/graphical-user-interface-web-library/toggle-mark";
-import { RadioGroupContext } from "@sharadox/graphical-user-interface-web-library/radio-group-context";
-import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
-import { defined } from "@sharadox/graphical-user-interface-web-library/box";
+import { ToggleMark } from "@sharadox/sharadox-design-web-library/toggle-mark";
+import { RadioGroupContext } from "@sharadox/sharadox-design-web-library/radio-group-context";
+import type { CheckboxProperties } from "@sharadox/sharadox-design-web-library/checkbox/type";
+import { defined } from "@sharadox/sharadox-design-web-library/box";
 
 /**
  * A checkbox drawn like the buttons: outlined (or any variant), checked or not, with a check growing in once checked. A native

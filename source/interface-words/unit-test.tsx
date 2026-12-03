@@ -5,8 +5,8 @@ import {
   DEFAULT_INTERFACE_WORDS,
   InterfaceWords,
   defineInterfaceWords,
-} from "@sharadox/graphical-user-interface-web-library/interface-words";
-import { DEFAULT_VALIDITY_MESSAGES } from "@sharadox/graphical-user-interface-web-library/validity-message";
+} from "@sharadox/sharadox-design-web-library/interface-words";
+import { DEFAULT_VALIDITY_MESSAGES } from "@sharadox/sharadox-design-web-library/validity-message";
 
 test("the library's own words: English by default, a site's translation merged over them", () => {
   expect(DEFAULT_INTERFACE_WORDS.validity).toBe(DEFAULT_VALIDITY_MESSAGES);

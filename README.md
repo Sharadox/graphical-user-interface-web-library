@@ -1,23 +1,21 @@
-# @sharadox/graphical-user-interface-web-library
+# @sharadox/sharadox-design-web-library
 
-One generic, accessible, fully configurable component library: every interface piece in every variant, color, corner,
-line, size and state, styled from a single source of truth that each brand configures.
+Sharadox's design system: accessible React components, styled from a single source of truth.
 
-Every piece is made here first, generically. A brand writes its own configuration (colors, gradients, defaults) once,
-in its own library, and its sites use the pieces as they are. A new variant or option is added here, so every site
-can use it. Every piece is shown in every combination on the design system's site, design.sharadox.com.
+It is open source. Any website can use it as it is, configure it (colors, gradients, defaults), copy single components,
+or fork it and make it its own. Its pieces are shown on design.sharadox.com.
 
 ## Install
 
 ```sh
-pnpm add @sharadox/graphical-user-interface-web-library
+pnpm add @sharadox/sharadox-design-web-library
 ```
 
 ## Set up
 
 ```tsx
 // <brand>-web-library: the brand's interface, once
-import { defineInterface } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
+import { defineInterface } from "@sharadox/sharadox-design-web-library/interface-configuration";
 
 export const INTERFACE = defineInterface({
   colors: { gold: { rgb: { white: "180 140 60", black: "212 175 90" } }, brand: { of: "gold" } },
@@ -27,7 +25,7 @@ export const INTERFACE = defineInterface({
 
 ```tsx
 // The site's root layout: the whole interface's style sheet, once
-import { InterfaceStyle } from "@sharadox/graphical-user-interface-web-library/interface-style";
+import { InterfaceStyle } from "@sharadox/sharadox-design-web-library/interface-style";
 
 <html data-style-color="white">
   <head>

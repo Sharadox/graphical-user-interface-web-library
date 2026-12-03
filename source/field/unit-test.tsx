@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { Field, fieldErrors } from "@sharadox/graphical-user-interface-web-library/field";
-import type { FieldProperties, FieldRule } from "@sharadox/graphical-user-interface-web-library/field/type";
-import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
-import { InterfaceWords, defineInterfaceWords } from "@sharadox/graphical-user-interface-web-library/interface-words";
-import type { FormField } from "@sharadox/graphical-user-interface-web-library/form-context/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { Field, fieldErrors } from "@sharadox/sharadox-design-web-library/field";
+import type { FieldProperties, FieldRule } from "@sharadox/sharadox-design-web-library/field/type";
+import { FormContext } from "@sharadox/sharadox-design-web-library/form-context";
+import { InterfaceWords, defineInterfaceWords } from "@sharadox/sharadox-design-web-library/interface-words";
+import type { FormField } from "@sharadox/sharadox-design-web-library/form-context/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 

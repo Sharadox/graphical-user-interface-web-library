@@ -1,8 +1,8 @@
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { ChartAxis } from "@sharadox/graphical-user-interface-web-library/chart-axis";
-import { chartLayout } from "@sharadox/graphical-user-interface-web-library/chart-layout";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { ChartAxis } from "@sharadox/sharadox-design-web-library/chart-axis";
+import { chartLayout } from "@sharadox/sharadox-design-web-library/chart-layout";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 test("its grid lines and axis line are straight to their ends, never rounded: only outlines follow the corner style", () => {
   const sheet = compiledStyle("chart-axis");

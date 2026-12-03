@@ -3,10 +3,10 @@ import { compile } from "sass";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import { Menu } from "@sharadox/graphical-user-interface-web-library/menu";
-import type { MenuEntry, MenuProperties } from "@sharadox/graphical-user-interface-web-library/menu/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { Menu } from "@sharadox/sharadox-design-web-library/menu";
+import type { MenuEntry, MenuProperties } from "@sharadox/sharadox-design-web-library/menu/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 afterEach(() => {
   cleanup();

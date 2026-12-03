@@ -1,8 +1,8 @@
 "use client";
 import type { KeyboardEvent } from "react";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import type { ChoiceProperties } from "@sharadox/graphical-user-interface-web-library/choice/type";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import type { ChoiceProperties } from "@sharadox/sharadox-design-web-library/choice/type";
 
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 

@@ -3,7 +3,7 @@ import {
   DEFAULT_INTERFACE,
   defineInterface,
   isReference,
-} from "@sharadox/graphical-user-interface-web-library/interface-configuration";
+} from "@sharadox/sharadox-design-web-library/interface-configuration";
 
 test("the defaults hold the owner's colors, styles, scale and breakpoints", () => {
   expect(Object.keys(DEFAULT_INTERFACE.colorStyles)).toEqual(["white", "black"]);
