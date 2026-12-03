@@ -31,6 +31,8 @@ test("a phone input (tel), its country's flag and calling code in a button in it
   expect(field.getAttribute("data-variant")).toBe("outlined");
   expect(field.getAttribute("data-color")).toBe("index");
   expect(field.getAttribute("data-size")).toBe("32");
+  // Its country button keeps no room for an edge it doesn't draw, so the field is exactly its size (a 16 one too).
+  expect(field.querySelector("button")!.getAttribute("data-outline")).toBe("none");
   const button = countryButton();
   expect(button.getAttribute("aria-label")).toBe("Country: Portugal (+351)");
   expect(button.getAttribute("aria-haspopup")).toBe("dialog");

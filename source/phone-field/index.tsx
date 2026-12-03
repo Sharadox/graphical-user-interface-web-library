@@ -231,6 +231,7 @@ export function PhoneField(properties: PhoneFieldProperties) {
                 <Button
                   variant="transparent"
                   background="none"
+                  outline="none"
                   color={color}
                   size={32}
                   state="index"
