@@ -7,11 +7,11 @@ import {
   insidePartProperties,
   lookAttributes,
   ownProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { useScrollLock } from "@sharadox/graphical-user-interface-web-library/scroll-lock";
-import type { ModalProperties } from "@sharadox/graphical-user-interface-web-library/modal/type";
+} from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { floatingBackgroundColor } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { useScrollLock } from "@sharadox/sharadox-design-web-library/scroll-lock";
+import type { ModalProperties } from "@sharadox/sharadox-design-web-library/modal/type";
 
 /** The longest a leaving animation may take before the modal closes anyway (reduced motion runs none). */
 const LEAVING_MILLISECONDS = 300;

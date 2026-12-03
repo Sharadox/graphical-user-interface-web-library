@@ -1,6 +1,6 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
-import type { SeparatorProperties } from "@sharadox/graphical-user-interface-web-library/separator/type";
+import { Box } from "@sharadox/sharadox-design-web-library/box";
+import type { SeparatorProperties } from "@sharadox/sharadox-design-web-library/separator/type";
 import styles from "./index.module.scss";
 
 /**

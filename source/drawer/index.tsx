@@ -1,7 +1,7 @@
 "use client";
-import { Modal } from "@sharadox/graphical-user-interface-web-library/modal";
-import type { ModalClassNames } from "@sharadox/graphical-user-interface-web-library/modal/type";
-import type { DrawerProperties } from "@sharadox/graphical-user-interface-web-library/drawer/type";
+import { Modal } from "@sharadox/sharadox-design-web-library/modal";
+import type { ModalClassNames } from "@sharadox/sharadox-design-web-library/modal/type";
+import type { DrawerProperties } from "@sharadox/sharadox-design-web-library/drawer/type";
 import styles from "./index.module.scss";
 
 /**

@@ -3,9 +3,9 @@ import type {
   ChartMark,
   ChartModel,
   ChartSector,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import { pointAt } from "@sharadox/graphical-user-interface-web-library/chart-geometry";
-import type { PieChartModelOptions } from "@sharadox/graphical-user-interface-web-library/pie-chart-model/type";
+} from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import { pointAt } from "@sharadox/sharadox-design-web-library/chart-geometry";
+import type { PieChartModelOptions } from "@sharadox/sharadox-design-web-library/pie-chart-model/type";
 
 /**
  * A pie laid out, independent of any drawing: in the middle of the drawing, as large as its smaller side allows, a

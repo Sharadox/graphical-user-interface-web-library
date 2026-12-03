@@ -1,5 +1,5 @@
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * Buttons joined into one: every base property of a box (the group's look goes to its buttons, its layout to the group

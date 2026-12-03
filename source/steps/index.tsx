@@ -1,16 +1,12 @@
 "use client";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { BoxDirection, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { responsiveAttributes, responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type {
-  StepStatus,
-  StepsOrientation,
-  StepsProperties,
-} from "@sharadox/graphical-user-interface-web-library/steps/type";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { BoxDirection, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { responsiveAttributes, responsiveMap } from "@sharadox/sharadox-design-web-library/responsive";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import type { StepStatus, StepsOrientation, StepsProperties } from "@sharadox/sharadox-design-web-library/steps/type";
 import styles from "./index.module.scss";
 
 /** A column on phones (each step on its own line, top to bottom), a row from 640 pixels wide. */

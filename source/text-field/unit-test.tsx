@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { TextField } from "@sharadox/graphical-user-interface-web-library/text-field";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { TextField } from "@sharadox/sharadox-design-web-library/text-field";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 import { ICON_PATHS } from "@sharadox/icon-web-library/icon-path";
-import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
-import { speaksValidityMessages } from "@sharadox/graphical-user-interface-web-library/test-fixture/speaks-validity-messages";
+import { checksRules } from "@sharadox/sharadox-design-web-library/test-fixture/checks-rules";
+import { speaksValidityMessages } from "@sharadox/sharadox-design-web-library/test-fixture/speaks-validity-messages";
 
 afterEach(cleanup);
 const box = (control: HTMLElement) => control.closest("[data-field]")!;

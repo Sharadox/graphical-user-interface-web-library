@@ -1,4 +1,4 @@
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** Which way it scrolls: down (`vertical`, the default), across (`horizontal`) or `both`. */
 export type ScrollOrientation = "vertical" | "horizontal" | "both";

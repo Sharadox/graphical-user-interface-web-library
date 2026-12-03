@@ -4,7 +4,7 @@ import {
   segmentTriangles,
   shapeOutline,
   strokeTriangles,
-} from "@sharadox/graphical-user-interface-web-library/chart-tessellation";
+} from "@sharadox/sharadox-design-web-library/chart-tessellation";
 
 /** The area the triangles cover (each counted once, whichever way round). */
 const area = (triangles: readonly number[]) => {

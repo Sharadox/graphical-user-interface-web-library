@@ -1,17 +1,13 @@
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import {
-  NotificationBell,
-  relativeTime,
-  unreadCount,
-} from "@sharadox/graphical-user-interface-web-library/notification-bell";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { NotificationBell, relativeTime, unreadCount } from "@sharadox/sharadox-design-web-library/notification-bell";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 import type {
   BellNotification,
   NotificationBellProperties,
-} from "@sharadox/graphical-user-interface-web-library/notification-bell/type";
+} from "@sharadox/sharadox-design-web-library/notification-bell/type";
 
 const NOW = new Date("2026-11-30T12:00:00.000Z").getTime();
 

@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Switch } from "@sharadox/graphical-user-interface-web-library/switch";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { Switch } from "@sharadox/sharadox-design-web-library/switch";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
 const track = (control: HTMLElement) => control.querySelector("[data-variant]")!;

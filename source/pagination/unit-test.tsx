@@ -4,11 +4,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
-import { Pagination, paginationRange } from "@sharadox/graphical-user-interface-web-library/pagination";
-import type { PaginationProperties } from "@sharadox/graphical-user-interface-web-library/pagination/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { Pagination, paginationRange } from "@sharadox/sharadox-design-web-library/pagination";
+import type { PaginationProperties } from "@sharadox/sharadox-design-web-library/pagination/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 

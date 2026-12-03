@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { chartLayout } from "@sharadox/graphical-user-interface-web-library/chart-layout";
-import type { ChartLayoutOptions } from "@sharadox/graphical-user-interface-web-library/chart-layout/type";
+import { chartLayout } from "@sharadox/sharadox-design-web-library/chart-layout";
+import type { ChartLayoutOptions } from "@sharadox/sharadox-design-web-library/chart-layout/type";
 
 const options: ChartLayoutOptions = {
   width: 400,

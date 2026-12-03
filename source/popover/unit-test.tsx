@@ -3,10 +3,10 @@ import { compile } from "sass";
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { Popover } from "@sharadox/graphical-user-interface-web-library/popover";
-import type { PopoverProperties } from "@sharadox/graphical-user-interface-web-library/popover/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { Popover } from "@sharadox/sharadox-design-web-library/popover";
+import type { PopoverProperties } from "@sharadox/sharadox-design-web-library/popover/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 
 afterEach(() => {
   cleanup();

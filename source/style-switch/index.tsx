@@ -1,8 +1,8 @@
 "use client";
 import { useStyle } from "@sharadox/style-web-library/use-style";
-import { Choice } from "@sharadox/graphical-user-interface-web-library/choice";
-import type { StyleSwitchProperties } from "@sharadox/graphical-user-interface-web-library/style-switch/type";
-import { defined } from "@sharadox/graphical-user-interface-web-library/box";
+import { Choice } from "@sharadox/sharadox-design-web-library/choice";
+import type { StyleSwitchProperties } from "@sharadox/sharadox-design-web-library/style-switch/type";
+import { defined } from "@sharadox/sharadox-design-web-library/box";
 
 /**
  * A switch for one style group (color, corner, line…): a `Choice` of its options, the chosen one active. The choice

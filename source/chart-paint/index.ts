@@ -1,4 +1,4 @@
-import type { ChartGradient, ChartGradientLine } from "@sharadox/graphical-user-interface-web-library/chart-paint/type";
+import type { ChartGradient, ChartGradientLine } from "@sharadox/sharadox-design-web-library/chart-paint/type";
 
 /** Each side a `to …` direction names, as the angle it points to. */
 const SIDES: Record<string, [number, number]> = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };

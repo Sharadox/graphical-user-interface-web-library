@@ -1,4 +1,4 @@
-import type { ChartLayout } from "@sharadox/graphical-user-interface-web-library/chart-layout/type";
+import type { ChartLayout } from "@sharadox/sharadox-design-web-library/chart-layout/type";
 
 /** A point of the drawing, in pixels from its top left. */
 export interface ChartPoint {

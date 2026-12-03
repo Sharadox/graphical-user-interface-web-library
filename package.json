@@ -1,7 +1,7 @@
 {
-  "name": "@sharadox/graphical-user-interface-web-library",
+  "name": "@sharadox/sharadox-design-web-library",
   "version": "0.2.0",
-  "description": "One generic, accessible, fully configurable component library: every interface piece in every variant, color, corner, line, size and state, styled from a single source of truth that each brand configures.",
+  "description": "Sharadox's design system: accessible React components, styled from a single source of truth, open source and free for any website to use or adapt.",
   "private": false,
   "license": "SEE LICENSE IN LICENCA.md",
   "author": "Sharadox <contact@sharadox.com>",
@@ -104,7 +104,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sharadox/graphical-user-interface-web-library.git"
+    "url": "git+https://github.com/Sharadox/sharadox-design-web-library.git"
   },
-  "homepage": "https://github.com/Sharadox/graphical-user-interface-web-library#readme"
+  "homepage": "https://github.com/Sharadox/sharadox-design-web-library#readme"
 }

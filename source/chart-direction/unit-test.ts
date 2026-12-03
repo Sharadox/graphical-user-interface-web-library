@@ -1,9 +1,5 @@
 import { expect, test } from "vitest";
-import {
-  chartFlow,
-  directionAt,
-  isHorizontalFlow,
-} from "@sharadox/graphical-user-interface-web-library/chart-direction";
+import { chartFlow, directionAt, isHorizontalFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
 
 test("a direction given is the chart's own; none follows the fallback and the reading direction", () => {
   expect(chartFlow("right-to-left", "left-to-right")).toEqual({ direction: "right-to-left", follows: false });

@@ -1,4 +1,4 @@
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
 
 /**
  * A copy button builds on its button (and so on Box): every button property but its content and icon (its words and

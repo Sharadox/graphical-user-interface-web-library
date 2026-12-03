@@ -1,6 +1,6 @@
-import { InterfaceGradients } from "@sharadox/graphical-user-interface-web-library/interface-gradients";
-import { interfaceStyleSheet } from "@sharadox/graphical-user-interface-web-library/style-sheet";
-import type { InterfaceStyleProperties } from "@sharadox/graphical-user-interface-web-library/interface-style/type";
+import { InterfaceGradients } from "@sharadox/sharadox-design-web-library/interface-gradients";
+import { interfaceStyleSheet } from "@sharadox/sharadox-design-web-library/style-sheet";
+import type { InterfaceStyleProperties } from "@sharadox/sharadox-design-web-library/interface-style/type";
 
 /**
  * The interface's style sheet, written once into the page (in the root layout's `<head>`): every value, color style,

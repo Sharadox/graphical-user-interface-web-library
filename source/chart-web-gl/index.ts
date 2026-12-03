@@ -2,7 +2,7 @@ import type {
   ChartWebGlBatch,
   ChartWebGlScene,
   ChartWebGlTarget,
-} from "@sharadox/graphical-user-interface-web-library/chart-web-gl/type";
+} from "@sharadox/sharadox-design-web-library/chart-web-gl/type";
 
 /** The most colors a gradient drawn by the graphics card holds (the first ones, past it). */
 export const MAXIMUM_GRADIENT_STOPS = 8;

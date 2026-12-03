@@ -14,22 +14,22 @@ import {
 import { createPortal } from "react-dom";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { colorIcon } from "@sharadox/graphical-user-interface-web-library/color-icon";
-import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { colorIcon } from "@sharadox/sharadox-design-web-library/color-icon";
+import { floatingBackgroundColor } from "@sharadox/sharadox-design-web-library/floating-variant";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
 import type {
   Notification,
   NotificationContextValue,
   NotificationProviderProperties,
-} from "@sharadox/graphical-user-interface-web-library/notification/type";
+} from "@sharadox/sharadox-design-web-library/notification/type";
 import styles from "./index.module.scss";
 
 const NotificationContext = createContext<NotificationContextValue>({ notify: () => {} });
 /** How many providers use each stack, kept on the stack itself, so every copy of this module counts the same. */
-const USERS = Symbol.for("@sharadox/graphical-user-interface-web-library/notification/users");
+const USERS = Symbol.for("@sharadox/sharadox-design-web-library/notification/users");
 type Stack = HTMLElement & { [USERS]?: number };
 
 /** The most notifications a stack shows at once, whatever their colors and providers. */
@@ -51,7 +51,7 @@ interface Store {
   /** The notifications under the pointer or holding the keyboard's focus: while any is, none on the page leaves. */
   held: Set<object>;
 }
-const STORE = Symbol.for("@sharadox/graphical-user-interface-web-library/notification/store");
+const STORE = Symbol.for("@sharadox/sharadox-design-web-library/notification/store");
 const store: Store = ((globalThis as { [STORE]?: Store })[STORE] ??= {
   sequence: 0,
   shown: [],

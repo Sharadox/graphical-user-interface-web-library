@@ -1,9 +1,9 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { GridItem } from "@sharadox/graphical-user-interface-web-library/grid-item";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { GridItem } from "@sharadox/sharadox-design-web-library/grid-item";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 afterEach(cleanup);
 

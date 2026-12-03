@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { colorIcon, colorRole } from "@sharadox/graphical-user-interface-web-library/color-icon";
+import { colorIcon, colorRole } from "@sharadox/sharadox-design-web-library/color-icon";
 
 test("the role colors have their icons; any other color, and none, has none", () => {
   expect(colorIcon("success")).toBe("success");

@@ -3,7 +3,7 @@ import type {
   Size,
   TopLayerCoordinates,
   TopLayerPlacement,
-} from "@sharadox/graphical-user-interface-web-library/top-layer-position/type";
+} from "@sharadox/sharadox-design-web-library/top-layer-position/type";
 
 /**
  * Where a panel in the top layer goes beside its anchor, for browsers without CSS anchor positioning: the same

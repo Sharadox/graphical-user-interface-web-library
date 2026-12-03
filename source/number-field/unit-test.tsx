@@ -2,11 +2,11 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { NumberField } from "@sharadox/graphical-user-interface-web-library/number-field";
-import type { NumberFieldProperties } from "@sharadox/graphical-user-interface-web-library/number-field/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
-import { speaksValidityMessages } from "@sharadox/graphical-user-interface-web-library/test-fixture/speaks-validity-messages";
+import { NumberField } from "@sharadox/sharadox-design-web-library/number-field";
+import type { NumberFieldProperties } from "@sharadox/sharadox-design-web-library/number-field/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { checksRules } from "@sharadox/sharadox-design-web-library/test-fixture/checks-rules";
+import { speaksValidityMessages } from "@sharadox/sharadox-design-web-library/test-fixture/speaks-validity-messages";
 
 afterEach(cleanup);
 

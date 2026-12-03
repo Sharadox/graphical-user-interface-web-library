@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { chartWebGlScene } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene";
-import type { ChartMarkPaint } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-scene/type";
-import type { ChartMark } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { chartWebGlScene } from "@sharadox/sharadox-design-web-library/chart-web-gl-scene";
+import type { ChartMarkPaint } from "@sharadox/sharadox-design-web-library/chart-web-gl-scene/type";
+import type { ChartMark } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 const bar = (x: number, color: string, group: number): ChartMark => ({
   role: "bar",

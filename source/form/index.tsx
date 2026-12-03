@@ -1,12 +1,12 @@
 "use client";
 import { useFormStatus } from "react-dom";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Alert } from "@sharadox/graphical-user-interface-web-library/alert";
-import { Box, insideLook, ownProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { FormField } from "@sharadox/graphical-user-interface-web-library/form-context/type";
-import type { FormProperties, FormResult } from "@sharadox/graphical-user-interface-web-library/form/type";
+import { Alert } from "@sharadox/sharadox-design-web-library/alert";
+import { Box, insideLook, ownProperties, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import { FormContext } from "@sharadox/sharadox-design-web-library/form-context";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { FormField } from "@sharadox/sharadox-design-web-library/form-context/type";
+import type { FormProperties, FormResult } from "@sharadox/sharadox-design-web-library/form/type";
 import styles from "./index.module.scss";
 
 interface InsideProperties {

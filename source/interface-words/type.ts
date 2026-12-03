@@ -1,4 +1,4 @@
-import type { ValidityMessages } from "@sharadox/graphical-user-interface-web-library/validity-message/type";
+import type { ValidityMessages } from "@sharadox/sharadox-design-web-library/validity-message/type";
 
 /** Every word the library says itself (not given by a piece's properties): its validity messages. */
 export interface InterfaceWordsConfiguration {

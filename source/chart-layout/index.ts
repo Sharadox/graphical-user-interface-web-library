@@ -1,11 +1,11 @@
-import { isHorizontalFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
+import { isHorizontalFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
 import type {
   ChartLabel,
   ChartLayout,
   ChartLayoutOptions,
   ChartSegment,
-} from "@sharadox/graphical-user-interface-web-library/chart-layout/type";
-import { niceTicks, scale } from "@sharadox/graphical-user-interface-web-library/chart-scale";
+} from "@sharadox/sharadox-design-web-library/chart-layout/type";
+import { niceTicks, scale } from "@sharadox/sharadox-design-web-library/chart-scale";
 
 /** About how wide a character is, as a share of the text's size, to make room for words. */
 const CHARACTER = 0.6;

@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import type { ImageProps } from "next/image";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** How the picture fills its frame: `cover` (the default: all of the frame, cropped), `contain` (all of the picture)… */
 export type ImageFit = "cover" | "contain" | "fill" | "none" | "scale-down";

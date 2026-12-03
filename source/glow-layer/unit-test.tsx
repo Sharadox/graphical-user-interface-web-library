@@ -12,7 +12,7 @@ vi.mock("@sharadox/pointer-web-library/pointer-position", () => ({
     return stop;
   },
 }));
-const { GlowLayer } = await import("@sharadox/graphical-user-interface-web-library/glow-layer");
+const { GlowLayer } = await import("@sharadox/sharadox-design-web-library/glow-layer");
 
 afterEach(() => {
   cleanup();

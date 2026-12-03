@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { flushSync } from "react-dom";
 import { afterEach, expect, test, vi } from "vitest";
-import { Combobox, matches } from "@sharadox/graphical-user-interface-web-library/combobox";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
+import { Combobox, matches } from "@sharadox/sharadox-design-web-library/combobox";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { checksRules } from "@sharadox/sharadox-design-web-library/test-fixture/checks-rules";
 
 afterEach(cleanup);
 // Closed: gone, or leaving the way it came (it goes when its animation ends).

@@ -1,6 +1,6 @@
-import type { ChartColor } from "@sharadox/graphical-user-interface-web-library/chart-color/type";
-import type { ChartMark } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import type { ChartWebGlPaint } from "@sharadox/graphical-user-interface-web-library/chart-web-gl/type";
+import type { ChartColor } from "@sharadox/sharadox-design-web-library/chart-color/type";
+import type { ChartMark } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import type { ChartWebGlPaint } from "@sharadox/sharadox-design-web-library/chart-web-gl/type";
 
 /**
  * How a mark is painted, as the browser resolved its look: its fill (a line's stroke), its outline if it has one, and

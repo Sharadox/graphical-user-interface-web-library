@@ -16,37 +16,27 @@ import {
   insidePartProperties,
   ownProperties,
   partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import type { BoxVariant, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import { ChartAxis } from "@sharadox/graphical-user-interface-web-library/chart-axis";
-import { fillChartTable } from "@sharadox/graphical-user-interface-web-library/chart-data-table";
-import { directionAt } from "@sharadox/graphical-user-interface-web-library/chart-direction";
-import type { ChartFocus, ChartFrameProperties } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
-import type {
-  ChartMark,
-  ChartMarkRole,
-  ChartModel,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import { groupStatus, markStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction";
-import type {
-  ChartInteraction,
-  ChartMarkStatus,
-} from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
-import { chartKeySteps } from "@sharadox/graphical-user-interface-web-library/chart-keyboard";
-import { gradientLine, parseGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint";
-import type { ChartGradient } from "@sharadox/graphical-user-interface-web-library/chart-paint/type";
-import { chartRenderer } from "@sharadox/graphical-user-interface-web-library/chart-renderer";
-import { chartSpatialIndex } from "@sharadox/graphical-user-interface-web-library/chart-spatial-index";
-import type { ChartSpatialIndex } from "@sharadox/graphical-user-interface-web-library/chart-spatial-index/type";
-import { ChartSvgRenderer } from "@sharadox/graphical-user-interface-web-library/chart-svg-renderer";
-import { ChartWebGlRenderer } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-renderer";
-import {
-  floatingBackgroundColor,
-  floatingVariant,
-} from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { focusedByPointer } from "@sharadox/graphical-user-interface-web-library/focus-source";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
+} from "@sharadox/sharadox-design-web-library/box";
+import type { BoxVariant, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import { ChartAxis } from "@sharadox/sharadox-design-web-library/chart-axis";
+import { fillChartTable } from "@sharadox/sharadox-design-web-library/chart-data-table";
+import { directionAt } from "@sharadox/sharadox-design-web-library/chart-direction";
+import type { ChartFocus, ChartFrameProperties } from "@sharadox/sharadox-design-web-library/chart-frame/type";
+import type { ChartMark, ChartMarkRole, ChartModel } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import { groupStatus, markStatus } from "@sharadox/sharadox-design-web-library/chart-interaction";
+import type { ChartInteraction, ChartMarkStatus } from "@sharadox/sharadox-design-web-library/chart-interaction/type";
+import { chartKeySteps } from "@sharadox/sharadox-design-web-library/chart-keyboard";
+import { gradientLine, parseGradient } from "@sharadox/sharadox-design-web-library/chart-paint";
+import type { ChartGradient } from "@sharadox/sharadox-design-web-library/chart-paint/type";
+import { chartRenderer } from "@sharadox/sharadox-design-web-library/chart-renderer";
+import { chartSpatialIndex } from "@sharadox/sharadox-design-web-library/chart-spatial-index";
+import type { ChartSpatialIndex } from "@sharadox/sharadox-design-web-library/chart-spatial-index/type";
+import { ChartSvgRenderer } from "@sharadox/sharadox-design-web-library/chart-svg-renderer";
+import { ChartWebGlRenderer } from "@sharadox/sharadox-design-web-library/chart-web-gl-renderer";
+import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { focusedByPointer } from "@sharadox/sharadox-design-web-library/focus-source";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
 import styles from "./index.module.scss";
 
 /** The most rows a chart's table is filled with at once; a larger one waits until the page is idle. */

@@ -1,6 +1,6 @@
 "use client";
 import { createContext } from "react";
-import type { FormContextValue } from "@sharadox/graphical-user-interface-web-library/form-context/type";
+import type { FormContextValue } from "@sharadox/sharadox-design-web-library/form-context/type";
 
 /**
  * What a `Form` hands everything inside it: whether it is sending (`Button` reads it: a submit button busy, any other

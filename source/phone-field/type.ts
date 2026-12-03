@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { FlagCountry } from "@sharadox/icon-web-library/flag-svg";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
-import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import type { ComboboxProperties } from "@sharadox/sharadox-design-web-library/combobox/type";
+import type { FieldParts } from "@sharadox/sharadox-design-web-library/field/type";
 
 /** A phone number's parts: its country, that country's calling code (digits) and the national number as typed. */
 export interface PhoneNumberParts {

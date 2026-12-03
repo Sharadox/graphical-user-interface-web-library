@@ -1,7 +1,7 @@
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { EmptyStateProperties } from "@sharadox/graphical-user-interface-web-library/empty-state/type";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { EmptyStateProperties } from "@sharadox/sharadox-design-web-library/empty-state/type";
 import styles from "./index.module.scss";
 
 /**

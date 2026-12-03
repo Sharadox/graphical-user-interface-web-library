@@ -3,8 +3,8 @@ import { compileString } from "sass";
 import { useRef } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
-import type { TopLayerOptions } from "@sharadox/graphical-user-interface-web-library/top-layer/type";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import type { TopLayerOptions } from "@sharadox/sharadox-design-web-library/top-layer/type";
 
 afterEach(() => {
   cleanup();

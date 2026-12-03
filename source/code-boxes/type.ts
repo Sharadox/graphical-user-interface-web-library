@@ -1,4 +1,4 @@
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** The characters a code is made of: any (letters, digits, symbols), or numbers only. */
 export type CodeCharacters = "any" | "numbers";

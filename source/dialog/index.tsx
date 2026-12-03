@@ -1,6 +1,6 @@
 "use client";
-import { Modal } from "@sharadox/graphical-user-interface-web-library/modal";
-import type { DialogProperties } from "@sharadox/graphical-user-interface-web-library/dialog/type";
+import { Modal } from "@sharadox/sharadox-design-web-library/modal";
+import type { DialogProperties } from "@sharadox/sharadox-design-web-library/dialog/type";
 import styles from "./index.module.scss";
 
 /**

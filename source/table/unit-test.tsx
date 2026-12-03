@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Table, compareValues } from "@sharadox/graphical-user-interface-web-library/table";
-import type { TableColumn, TableProperties } from "@sharadox/graphical-user-interface-web-library/table/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { Table, compareValues } from "@sharadox/sharadox-design-web-library/table";
+import type { TableColumn, TableProperties } from "@sharadox/sharadox-design-web-library/table/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
-import type { ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import type { FieldParts } from "@sharadox/sharadox-design-web-library/field/type";
+import type { ListboxProperties } from "@sharadox/sharadox-design-web-library/listbox/type";
 
 /** Why a tag wasn't added: the same as one it has, refused by `validate`, or one more than `maxTags`. */
 export type TagRejection = "duplicate" | "invalid" | "maximum";

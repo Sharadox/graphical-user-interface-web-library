@@ -1,4 +1,4 @@
-import type { ChartColor } from "@sharadox/graphical-user-interface-web-library/chart-color/type";
+import type { ChartColor } from "@sharadox/sharadox-design-web-library/chart-color/type";
 
 /** A channel's number: a percentage of its whole, or the number itself. */
 const channel = (part: string, whole: number) =>

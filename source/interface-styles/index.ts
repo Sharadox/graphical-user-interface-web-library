@@ -1,7 +1,7 @@
 import { defineStyles } from "@sharadox/style-web-library/definition";
 import type { StyleConfiguration, StyleGroup } from "@sharadox/style-web-library/definition/type";
-import { INHERIT_COLOR_STYLE } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import type { InterfaceConfiguration } from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
+import { INHERIT_COLOR_STYLE } from "@sharadox/sharadox-design-web-library/interface-configuration";
+import type { InterfaceConfiguration } from "@sharadox/sharadox-design-web-library/interface-configuration/type";
 
 const plain = (names: string[]) => names.map((name) => ({ name, palette: {} }));
 

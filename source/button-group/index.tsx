@@ -1,11 +1,11 @@
 "use client";
 import { useContext, useEffect, useRef, type FocusEvent, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
-import { responsiveMap } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { BoxLook } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonGroupProperties } from "@sharadox/graphical-user-interface-web-library/button-group/type";
+import { Box, defined, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
+import { responsiveMap } from "@sharadox/sharadox-design-web-library/responsive";
+import type { BoxLook } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonGroupProperties } from "@sharadox/sharadox-design-web-library/button-group/type";
 import styles from "./index.module.scss";
 
 /** What a toolbar's keyboard moves among. */

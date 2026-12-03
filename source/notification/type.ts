@@ -3,7 +3,7 @@ import type {
   HorizontalPositionName,
   PartProperties,
   VerticalPositionName,
-} from "@sharadox/graphical-user-interface-web-library/box/type";
+} from "@sharadox/sharadox-design-web-library/box/type";
 import type { ReactNode } from "react";
 
 /**

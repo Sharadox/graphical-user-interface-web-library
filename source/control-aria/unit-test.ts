@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
+import { controlAria, splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
 
 test("a piece's aria attributes are set apart from everything else", () => {
   const { aria, rest } = splitAria({ "aria-label": "Name", "aria-describedby": "note", color: "red", role: "group" });

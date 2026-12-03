@@ -3,9 +3,9 @@ import { compile } from "sass";
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Tip } from "@sharadox/graphical-user-interface-web-library/tip";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { Tip } from "@sharadox/sharadox-design-web-library/tip";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 

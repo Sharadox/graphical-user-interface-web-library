@@ -1,14 +1,11 @@
 import type { ReactNode } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type {
-  BreadcrumbItem,
-  BreadcrumbProperties,
-} from "@sharadox/graphical-user-interface-web-library/breadcrumb/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { Menu } from "@sharadox/graphical-user-interface-web-library/menu";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { BreadcrumbItem, BreadcrumbProperties } from "@sharadox/sharadox-design-web-library/breadcrumb/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { Menu } from "@sharadox/sharadox-design-web-library/menu";
 import styles from "./index.module.scss";
 
 /**

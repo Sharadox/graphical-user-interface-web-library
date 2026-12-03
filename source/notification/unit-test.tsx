@@ -5,10 +5,10 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { StrictMode, useEffect } from "react";
 import { renderToString } from "react-dom/server";
-import { NotificationProvider, useNotification } from "@sharadox/graphical-user-interface-web-library/notification";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { NotificationProvider, useNotification } from "@sharadox/sharadox-design-web-library/notification";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 

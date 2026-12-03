@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { CheckboxProperties } from "@sharadox/sharadox-design-web-library/checkbox/type";
 
 /**
  * A group of checkboxes that become radios: one choice among them. It builds on Box: every base property goes to

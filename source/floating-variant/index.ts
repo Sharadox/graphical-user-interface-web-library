@@ -1,5 +1,5 @@
-import type { BoxVariant } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import type { BoxVariant } from "@sharadox/sharadox-design-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
 
 /** The variants that draw no box at all: a panel in one of them would float as bare text. */
 const BOXLESS: ReadonlySet<unknown> = new Set(["inline"]);

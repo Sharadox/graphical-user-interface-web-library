@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import type { FieldParts } from "@sharadox/graphical-user-interface-web-library/field/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import type { FieldParts } from "@sharadox/sharadox-design-web-library/field/type";
 
 /**
  * What an element's attributes and the control's share, given to the control: its value at first, its focus and

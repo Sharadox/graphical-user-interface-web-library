@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { releaseSharedWebGl, sharedWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-context";
-import { fakeWebGlContext } from "@sharadox/graphical-user-interface-web-library/test-fixture/web-gl-context";
+import { releaseSharedWebGl, sharedWebGl } from "@sharadox/sharadox-design-web-library/chart-web-gl-context";
+import { fakeWebGlContext } from "@sharadox/sharadox-design-web-library/test-fixture/web-gl-context";
 
 afterEach(() => {
   releaseSharedWebGl();

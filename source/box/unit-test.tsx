@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
 afterEach(cleanup);
-import { Box } from "@sharadox/graphical-user-interface-web-library/box";
+import { Box } from "@sharadox/sharadox-design-web-library/box";
 
 test("a box is a div with nothing set: it takes its looks from where it sits, enabled (nothing to press)", () => {
   const { container } = render(<Box>Content</Box>);
@@ -739,8 +739,8 @@ test("loading fades the content out (the spinner fades in), and back the same wa
   expect(css()).toMatch(/\.content\)[^{]*\{[^}]*transition: opacity var\(--quick-duration\) var\(--easing\)/);
 });
 
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { partProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { partProperties } from "@sharadox/sharadox-design-web-library/box";
 
 test("the box is the base every piece builds on: every base property reaches it", () => {
   buildsOnBox(
@@ -776,7 +776,7 @@ test("a part takes its piece's look (color, color style, corner, line, size, gla
   expect(partProperties({}, undefined)).toEqual({});
 });
 
-import { insideLook, insidePartProperties, isFilled } from "@sharadox/graphical-user-interface-web-library/box";
+import { insideLook, insidePartProperties, isFilled } from "@sharadox/sharadox-design-web-library/box";
 
 test("a variant is filled for every width or at any breakpoint", () => {
   expect(isFilled("filled")).toBe(true);
@@ -822,7 +822,7 @@ test("a click outside a rounded corner misses the box: its content and sections 
   );
 });
 
-import { ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
+import { ownProperties } from "@sharadox/sharadox-design-web-library/box";
 
 test("a piece's own handlers join the caller's: the caller's runs first, and the piece's unless it was prevented", () => {
   const calls: string[] = [];
@@ -861,7 +861,7 @@ test("a void element can't hold its glow: it glows outside, behind it", () => {
   expect(container.querySelector("hr + [data-glow]")).not.toBeNull();
 });
 
-import { defined } from "@sharadox/graphical-user-interface-web-library/box";
+import { defined } from "@sharadox/sharadox-design-web-library/box";
 
 test("defined copies the properties without the ones set to undefined", () => {
   const properties = { color: undefined, corner: "circle", size: 0, glass: false, title: null };

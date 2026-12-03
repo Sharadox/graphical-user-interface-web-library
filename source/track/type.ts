@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { TrackOrientation } from "@sharadox/graphical-user-interface-web-library/track-value/type";
-import type { ValueFormat } from "@sharadox/graphical-user-interface-web-library/value-format/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { TrackOrientation } from "@sharadox/sharadox-design-web-library/track-value/type";
+import type { ValueFormat } from "@sharadox/sharadox-design-web-library/value-format/type";
 
 /**
  * Where a track's value shows: `start` or `end` beside it along the line (following the reading direction), `above`

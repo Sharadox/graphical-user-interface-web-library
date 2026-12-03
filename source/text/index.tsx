@@ -1,10 +1,6 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import type {
-  TextKind,
-  TextKindDefinition,
-  TextProperties,
-} from "@sharadox/graphical-user-interface-web-library/text/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import type { TextKind, TextKindDefinition, TextProperties } from "@sharadox/sharadox-design-web-library/text/type";
 import styles from "./index.module.scss";
 
 const block = (element: TextKindDefinition["element"]): TextKindDefinition => ({ element, flow: "block" });

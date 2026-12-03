@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ErrorCorrection } from "@sharadox/graphical-user-interface-web-library/qr-code-matrix/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ErrorCorrection } from "@sharadox/sharadox-design-web-library/qr-code-matrix/type";
 
 /** A QR code builds on Box: every base property but content (it draws its own), and what it encodes. */
 export interface QrCodeProperties extends Omit<BaseProperties, "children"> {

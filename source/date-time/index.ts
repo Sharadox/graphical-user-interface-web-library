@@ -2,7 +2,7 @@ import type {
   DateTimeParts,
   DisplayStyle,
   FormatPartsOptions,
-} from "@sharadox/graphical-user-interface-web-library/date-time/type";
+} from "@sharadox/sharadox-design-web-library/date-time/type";
 
 const pad = (number: number, length = 2) => String(number).padStart(length, "0");
 const whole = (number: number | undefined, from: number, to: number): number is number =>

@@ -1,8 +1,8 @@
 import { cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test } from "vitest";
-import { defineInterface } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import { InterfaceGradients } from "@sharadox/graphical-user-interface-web-library/interface-gradients";
+import { defineInterface } from "@sharadox/sharadox-design-web-library/interface-configuration";
+import { InterfaceGradients } from "@sharadox/sharadox-design-web-library/interface-gradients";
 
 afterEach(cleanup);
 

@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { PicturePicker } from "@sharadox/graphical-user-interface-web-library/picture-picker";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
-import type { PicturePickerProperties } from "@sharadox/graphical-user-interface-web-library/picture-picker/type";
+import { PicturePicker } from "@sharadox/sharadox-design-web-library/picture-picker";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
+import type { PicturePickerProperties } from "@sharadox/sharadox-design-web-library/picture-picker/type";
 
 const revoked: string[] = [];
 let made = 0;

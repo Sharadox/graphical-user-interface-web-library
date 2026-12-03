@@ -1,5 +1,5 @@
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { TrackLook } from "@sharadox/graphical-user-interface-web-library/track/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { TrackLook } from "@sharadox/sharadox-design-web-library/track/type";
 
 /**
  * A progress bar, or with `adjustable` a slider. It builds on Box: every base property goes to its track (but `prefix`,

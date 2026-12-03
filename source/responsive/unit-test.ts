@@ -5,7 +5,7 @@ import {
   responsiveProperties,
   responsiveStyle,
   cssLength,
-} from "@sharadox/graphical-user-interface-web-library/responsive";
+} from "@sharadox/sharadox-design-web-library/responsive";
 
 test("a value, or each value per breakpoint, turned into another", () => {
   const twice = (each: number) => each * 2;

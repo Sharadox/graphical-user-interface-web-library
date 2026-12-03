@@ -1,4 +1,4 @@
-import type { ChartTable } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import type { ChartTable } from "@sharadox/sharadox-design-web-library/chart-frame/type";
 
 /** An element holding a text. */
 function cell(name: "th" | "td" | "caption", text: string, scope?: "col" | "row"): HTMLElement {

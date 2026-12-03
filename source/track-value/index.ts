@@ -1,5 +1,5 @@
 import { clamp } from "@sharadox/web-library/math/clamp";
-import type { TrackKeys, TrackRange } from "@sharadox/graphical-user-interface-web-library/track-value/type";
+import type { TrackKeys, TrackRange } from "@sharadox/sharadox-design-web-library/track-value/type";
 
 /** How many decimals a number has, so a value built from steps of 0.1 shows 0.3, not 0.30000000000000004. */
 const decimals = (number: number) => (String(number).split(".")[1] ?? "").length;

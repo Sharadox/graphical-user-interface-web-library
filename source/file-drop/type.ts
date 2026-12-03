@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** Why a file was turned away: not of an accepted type, too large, or one too many. */
 export type FileRejectionReason = "type" | "size" | "count";

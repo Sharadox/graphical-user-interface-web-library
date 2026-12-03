@@ -2,18 +2,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, type MouseEvent, type RefObject } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
-import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { useScrollLock } from "@sharadox/graphical-user-interface-web-library/scroll-lock";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { BAR_SURFACE } from "@sharadox/graphical-user-interface-web-library/bar-surface";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
-import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
-import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import type {
-  NavigationPosition,
-  NavigationProperties,
-} from "@sharadox/graphical-user-interface-web-library/navigation/type";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { useScrollLock } from "@sharadox/sharadox-design-web-library/scroll-lock";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { BAR_SURFACE } from "@sharadox/sharadox-design-web-library/bar-surface";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
+import { Wrapper } from "@sharadox/sharadox-design-web-library/wrapper";
+import { floatingBackgroundColor } from "@sharadox/sharadox-design-web-library/floating-variant";
+import type { NavigationPosition, NavigationProperties } from "@sharadox/sharadox-design-web-library/navigation/type";
 import styles from "./index.module.scss";
 
 /** The bar's background look, the surface of its row and its phone menu: outlined foreground, active. */

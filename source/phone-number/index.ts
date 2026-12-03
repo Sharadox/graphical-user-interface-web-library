@@ -1,5 +1,5 @@
 import type { FlagCountry } from "@sharadox/icon-web-library/flag-svg";
-import type { ReadPhoneNumber } from "@sharadox/graphical-user-interface-web-library/phone-number/type";
+import type { ReadPhoneNumber } from "@sharadox/sharadox-design-web-library/phone-number/type";
 
 /**
  * Every country with a flag and its calling code, as one compact line (a country's two letters, then its code), so the

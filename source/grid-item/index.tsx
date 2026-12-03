@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import { responsiveStyle } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { GridItemProperties } from "@sharadox/graphical-user-interface-web-library/grid-item/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import { responsiveStyle } from "@sharadox/sharadox-design-web-library/responsive";
+import type { GridItemProperties } from "@sharadox/sharadox-design-web-library/grid-item/type";
 import styles from "./index.module.scss";
 
 /** A span in CSS. */

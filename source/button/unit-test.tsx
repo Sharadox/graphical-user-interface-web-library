@@ -2,11 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
 afterEach(cleanup);
-import type { ButtonLinkProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
-import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import type { ButtonLinkProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
+import { FormContext } from "@sharadox/sharadox-design-web-library/form-context";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 
 test("without href it is a button: outlined, index, 32, left to the pointer (state index)", () => {
   const click = vi.fn();

@@ -1,6 +1,6 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import type { BadgeProperties } from "@sharadox/graphical-user-interface-web-library/badge/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import type { BadgeProperties } from "@sharadox/sharadox-design-web-library/badge/type";
 import styles from "./index.module.scss";
 
 /**

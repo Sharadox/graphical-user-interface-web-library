@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Checkbox } from "@sharadox/graphical-user-interface-web-library/checkbox";
-import { RadioGroup } from "@sharadox/graphical-user-interface-web-library/radio-group";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { Checkbox } from "@sharadox/sharadox-design-web-library/checkbox";
+import { RadioGroup } from "@sharadox/sharadox-design-web-library/radio-group";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 const mark = (input: HTMLElement) => input.parentElement!.querySelector("[data-square]")!;

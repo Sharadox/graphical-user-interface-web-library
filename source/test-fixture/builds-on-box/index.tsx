@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { expect } from "vitest";
-import type { BoxProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** Every base property a box takes, each set to something no component uses by default. */
 export const BASE_PROPERTIES = {

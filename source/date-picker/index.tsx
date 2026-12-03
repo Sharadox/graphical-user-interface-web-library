@@ -2,27 +2,18 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import {
-  Box,
-  defined,
-  isFilled,
-  ownProperties,
-  partProperties,
-} from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import {
-  floatingBackgroundColor,
-  floatingVariant,
-} from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { Combobox } from "@sharadox/graphical-user-interface-web-library/combobox";
-import type { ComboboxProperties } from "@sharadox/graphical-user-interface-web-library/combobox/type";
-import { controlAria, splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Field, useFieldCheck } from "@sharadox/graphical-user-interface-web-library/field";
-import type { FieldRule } from "@sharadox/graphical-user-interface-web-library/field/type";
-import { Switch } from "@sharadox/graphical-user-interface-web-library/switch";
+import { Box, defined, isFilled, ownProperties, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { Combobox } from "@sharadox/sharadox-design-web-library/combobox";
+import type { ComboboxProperties } from "@sharadox/sharadox-design-web-library/combobox/type";
+import { controlAria, splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { Field, useFieldCheck } from "@sharadox/sharadox-design-web-library/field";
+import type { FieldRule } from "@sharadox/sharadox-design-web-library/field/type";
+import { Switch } from "@sharadox/sharadox-design-web-library/switch";
 import {
   addDays,
   addMonths,
@@ -48,12 +39,12 @@ import {
   toZonedDateTime,
   utcOffset,
   utcOffsetAt,
-} from "@sharadox/graphical-user-interface-web-library/date-time";
-import type { DateTimeParts, DateTimeRange } from "@sharadox/graphical-user-interface-web-library/date-time/type";
+} from "@sharadox/sharadox-design-web-library/date-time";
+import type { DateTimeParts, DateTimeRange } from "@sharadox/sharadox-design-web-library/date-time/type";
 import type {
   DatePickerButtonProperties,
   DatePickerProperties,
-} from "@sharadox/graphical-user-interface-web-library/date-picker/type";
+} from "@sharadox/sharadox-design-web-library/date-picker/type";
 import styles from "./index.module.scss";
 
 const pad = (number: number) => String(number).padStart(2, "0");

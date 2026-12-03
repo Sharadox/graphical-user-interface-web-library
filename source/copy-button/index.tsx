@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Icon } from "@sharadox/icon-web-library/icon";
-import { ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { CrossFade } from "@sharadox/graphical-user-interface-web-library/cross-fade";
-import type { CopyButtonProperties } from "@sharadox/graphical-user-interface-web-library/copy-button/type";
+import { ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { CrossFade } from "@sharadox/sharadox-design-web-library/cross-fade";
+import type { CopyButtonProperties } from "@sharadox/sharadox-design-web-library/copy-button/type";
 import styles from "./index.module.scss";
 
 /**

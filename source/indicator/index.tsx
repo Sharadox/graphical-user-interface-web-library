@@ -1,7 +1,7 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import { responsiveAttributes } from "@sharadox/graphical-user-interface-web-library/responsive";
-import type { IndicatorProperties } from "@sharadox/graphical-user-interface-web-library/indicator/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import { responsiveAttributes } from "@sharadox/sharadox-design-web-library/responsive";
+import type { IndicatorProperties } from "@sharadox/sharadox-design-web-library/indicator/type";
 import styles from "./index.module.scss";
 
 /** The most a count shows by default before it says "99+". */

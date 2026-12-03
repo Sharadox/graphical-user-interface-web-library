@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { parseColor } from "@sharadox/graphical-user-interface-web-library/chart-color";
+import { parseColor } from "@sharadox/sharadox-design-web-library/chart-color";
 
 afterEach(() => vi.restoreAllMocks());
 

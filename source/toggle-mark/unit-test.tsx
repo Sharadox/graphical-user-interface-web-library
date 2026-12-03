@@ -2,8 +2,8 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { ToggleMark } from "@sharadox/graphical-user-interface-web-library/toggle-mark";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
+import { ToggleMark } from "@sharadox/sharadox-design-web-library/toggle-mark";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 
 afterEach(cleanup);
 

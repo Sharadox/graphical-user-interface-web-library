@@ -10,18 +10,12 @@ import {
   type ReactElement,
 } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import {
-  floatingBackgroundColor,
-  floatingVariant,
-} from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { focusableElements } from "@sharadox/graphical-user-interface-web-library/focusable";
-import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
-import type {
-  PopoverProperties,
-  PopoverTriggerAttributes,
-} from "@sharadox/graphical-user-interface-web-library/popover/type";
+import { Box, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { focusableElements } from "@sharadox/sharadox-design-web-library/focusable";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import type { PopoverProperties, PopoverTriggerAttributes } from "@sharadox/sharadox-design-web-library/popover/type";
 import styles from "./index.module.scss";
 
 /**

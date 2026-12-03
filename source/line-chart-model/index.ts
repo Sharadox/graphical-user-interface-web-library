@@ -1,15 +1,15 @@
-import { isHorizontalFlow } from "@sharadox/graphical-user-interface-web-library/chart-direction";
-import { short } from "@sharadox/graphical-user-interface-web-library/chart-geometry";
+import { isHorizontalFlow } from "@sharadox/sharadox-design-web-library/chart-direction";
+import { short } from "@sharadox/sharadox-design-web-library/chart-geometry";
 import type {
   ChartCircle,
   ChartItem,
   ChartMark,
   ChartModel,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import { chartLayout } from "@sharadox/graphical-user-interface-web-library/chart-layout";
-import { pointsShown } from "@sharadox/graphical-user-interface-web-library/chart-point-display";
-import { seriesValue } from "@sharadox/graphical-user-interface-web-library/chart-series";
-import type { LineChartModelOptions } from "@sharadox/graphical-user-interface-web-library/line-chart-model/type";
+} from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import { chartLayout } from "@sharadox/sharadox-design-web-library/chart-layout";
+import { pointsShown } from "@sharadox/sharadox-design-web-library/chart-point-display";
+import { seriesValue } from "@sharadox/sharadox-design-web-library/chart-series";
+import type { LineChartModelOptions } from "@sharadox/sharadox-design-web-library/line-chart-model/type";
 
 /**
  * A line chart laid out, independent of any drawing: per series (in order) the area down to the baseline with

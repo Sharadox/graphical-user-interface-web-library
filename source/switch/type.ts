@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * An on/off switch. It builds on Box: every base property goes to its track and wins over its defaults.

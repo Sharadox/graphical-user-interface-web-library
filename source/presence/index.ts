@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type AnimationEvent } from "react";
-import type { Presence } from "@sharadox/graphical-user-interface-web-library/presence/type";
+import type { Presence } from "@sharadox/sharadox-design-web-library/presence/type";
 
 /** The longest a leaving animation may take before the piece goes anyway (reduced motion runs none). */
 const LEAVING_MILLISECONDS = 400;

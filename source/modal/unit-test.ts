@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 /** Every piece with a backdrop: each builds on the modal and takes its backdrop. */
 const PIECES = ["dialog", "drawer"];

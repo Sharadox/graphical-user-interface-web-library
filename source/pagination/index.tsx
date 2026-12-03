@@ -2,14 +2,14 @@
 import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import { useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
 import type {
   PaginationItem,
   PaginationProperties,
   PaginationRangeOptions,
-} from "@sharadox/graphical-user-interface-web-library/pagination/type";
+} from "@sharadox/sharadox-design-web-library/pagination/type";
 import styles from "./index.module.scss";
 
 /**

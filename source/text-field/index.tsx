@@ -7,16 +7,16 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { BoxProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
-import { controlAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import { Field, fieldParts } from "@sharadox/graphical-user-interface-web-library/field";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { BoxProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import { controlAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import { Field, fieldParts } from "@sharadox/sharadox-design-web-library/field";
 import type {
   SharedControlAttribute,
   TextFieldProperties,
-} from "@sharadox/graphical-user-interface-web-library/text-field/type";
+} from "@sharadox/sharadox-design-web-library/text-field/type";
 import styles from "./index.module.scss";
 
 type ControlAttribute =

@@ -1,10 +1,10 @@
 import { useEffect, useRef, type PointerEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { floatingBackgroundColor } from "@sharadox/graphical-user-interface-web-library/floating-variant";
-import { usePresence } from "@sharadox/graphical-user-interface-web-library/presence";
-import { useTopLayer } from "@sharadox/graphical-user-interface-web-library/top-layer";
-import type { ListboxProperties } from "@sharadox/graphical-user-interface-web-library/listbox/type";
+import { Box, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { floatingBackgroundColor } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import type { ListboxProperties } from "@sharadox/sharadox-design-web-library/listbox/type";
 import styles from "./index.module.scss";
 
 /**

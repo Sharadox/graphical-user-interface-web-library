@@ -1,10 +1,6 @@
 import { expect, test } from "vitest";
-import {
-  drawWebGl,
-  MAXIMUM_GRADIENT_STOPS,
-  releaseWebGl,
-} from "@sharadox/graphical-user-interface-web-library/chart-web-gl";
-import { fakeWebGlContext } from "@sharadox/graphical-user-interface-web-library/test-fixture/web-gl-context";
+import { drawWebGl, MAXIMUM_GRADIENT_STOPS, releaseWebGl } from "@sharadox/sharadox-design-web-library/chart-web-gl";
+import { fakeWebGlContext } from "@sharadox/sharadox-design-web-library/test-fixture/web-gl-context";
 
 const context = () => fakeWebGlContext() as unknown as WebGLRenderingContext & ReturnType<typeof fakeWebGlContext>;
 

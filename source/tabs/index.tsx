@@ -1,9 +1,9 @@
 "use client";
 import { useId, useState, type KeyboardEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import type { TabsProperties } from "@sharadox/graphical-user-interface-web-library/tabs/type";
+import { Box, defined, insidePartProperties, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import type { TabsProperties } from "@sharadox/sharadox-design-web-library/tabs/type";
 import styles from "./index.module.scss";
 
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 };

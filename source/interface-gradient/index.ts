@@ -1,8 +1,5 @@
-import type { InterfaceConfiguration } from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
-import type {
-  GradientLine,
-  InterfaceGradient,
-} from "@sharadox/graphical-user-interface-web-library/interface-gradient/type";
+import type { InterfaceConfiguration } from "@sharadox/sharadox-design-web-library/interface-configuration/type";
+import type { GradientLine, InterfaceGradient } from "@sharadox/sharadox-design-web-library/interface-gradient/type";
 
 /** The turns in one unit of each CSS angle. */
 const TURNS: Readonly<Record<string, number>> = { deg: 1 / 360, grad: 1 / 400, rad: 1 / (2 * Math.PI), turn: 1 };

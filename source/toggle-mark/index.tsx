@@ -1,8 +1,8 @@
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import { splitAria } from "@sharadox/graphical-user-interface-web-library/control-aria";
-import type { ToggleMarkProperties } from "@sharadox/graphical-user-interface-web-library/toggle-mark/type";
+import { Box, defined, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import { splitAria } from "@sharadox/sharadox-design-web-library/control-aria";
+import type { ToggleMarkProperties } from "@sharadox/sharadox-design-web-library/toggle-mark/type";
 import styles from "./index.module.scss";
 
 /**

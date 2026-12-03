@@ -1,6 +1,6 @@
-import { shapeBounds, shapeContains } from "@sharadox/graphical-user-interface-web-library/chart-geometry";
-import type { ChartItem, ChartPoint } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import type { ChartSpatialIndex } from "@sharadox/graphical-user-interface-web-library/chart-spatial-index/type";
+import { shapeBounds, shapeContains } from "@sharadox/sharadox-design-web-library/chart-geometry";
+import type { ChartItem, ChartPoint } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import type { ChartSpatialIndex } from "@sharadox/sharadox-design-web-library/chart-spatial-index/type";
 
 /** The smallest cell of the index, in pixels. */
 const SMALLEST_CELL = 8;

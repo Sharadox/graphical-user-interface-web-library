@@ -4,7 +4,7 @@ import type {
   ErrorCorrection,
   QrOutline,
   QrOutlineCorner,
-} from "@sharadox/graphical-user-interface-web-library/qr-code-matrix/type";
+} from "@sharadox/sharadox-design-web-library/qr-code-matrix/type";
 
 const LEVELS = { low: "L", medium: "M", quartile: "Q", high: "H" } as const;
 

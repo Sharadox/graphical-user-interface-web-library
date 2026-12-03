@@ -2,9 +2,9 @@ import { render } from "@testing-library/react";
 import { join } from "node:path";
 import { compile } from "sass";
 import { expect, test } from "vitest";
-import { Badge } from "@sharadox/graphical-user-interface-web-library/badge";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { Badge } from "@sharadox/sharadox-design-web-library/badge";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 test("an outlined index 16 label in running text, any look", () => {
   const { container, rerender } = render(<Badge>New</Badge>);

@@ -1,10 +1,6 @@
-import type { PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type {
-  ChartMark,
-  ChartMarkRole,
-  ChartModel,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
-import type { ChartMarkStatus } from "@sharadox/graphical-user-interface-web-library/chart-interaction/type";
+import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ChartMark, ChartMarkRole, ChartModel } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
+import type { ChartMarkStatus } from "@sharadox/sharadox-design-web-library/chart-interaction/type";
 
 /** What the WebGL renderer draws: a chart's model in its drawing's size, and how to find each mark's look. */
 export interface ChartWebGlRendererProperties {

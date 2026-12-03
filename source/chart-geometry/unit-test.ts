@@ -5,7 +5,7 @@ import {
   shapeContains,
   shapePath,
   short,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry";
+} from "@sharadox/sharadox-design-web-library/chart-geometry";
 
 test("a number short enough for a path", () => {
   expect(short(1.23456)).toBe(1.23);

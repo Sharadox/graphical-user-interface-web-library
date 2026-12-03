@@ -1,5 +1,5 @@
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
-import type { BaseProperties, ScaleStep } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
+import type { BaseProperties, ScaleStep } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * A grid's tracks along one axis: a count of equal tracks (`3`), `auto-fit` or `auto-fill` (as many tracks as fit,

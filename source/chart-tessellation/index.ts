@@ -1,9 +1,5 @@
-import { areaOutline, pointAt } from "@sharadox/graphical-user-interface-web-library/chart-geometry";
-import type {
-  ChartPoint,
-  ChartSector,
-  ChartShape,
-} from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { areaOutline, pointAt } from "@sharadox/sharadox-design-web-library/chart-geometry";
+import type { ChartPoint, ChartSector, ChartShape } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 /** How far, in pixels, the straight steps standing for an arc may stray from it. */
 const TOLERANCE = 0.1;

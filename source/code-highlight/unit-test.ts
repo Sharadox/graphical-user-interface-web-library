@@ -4,8 +4,8 @@ import {
   highlightCode,
   parseHighlight,
   splitLines,
-} from "@sharadox/graphical-user-interface-web-library/code-highlight";
-import type { CodeToken } from "@sharadox/graphical-user-interface-web-library/code-highlight/type";
+} from "@sharadox/sharadox-design-web-library/code-highlight";
+import type { CodeToken } from "@sharadox/sharadox-design-web-library/code-highlight/type";
 
 /** Every token's name and words, flattened, to look for one. */
 const flat = (tokens: CodeToken[]): Array<[string, string]> =>

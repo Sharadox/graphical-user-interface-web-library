@@ -1,4 +1,4 @@
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * A small square showing one thing, drawn only from the data it's given (it knows nothing of sessions): someone's

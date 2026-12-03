@@ -1,6 +1,6 @@
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import type { SkeletonValueProperties } from "@sharadox/graphical-user-interface-web-library/skeleton-value/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import type { SkeletonValueProperties } from "@sharadox/sharadox-design-web-library/skeleton-value/type";
 import styles from "./index.module.scss";
 
 /**

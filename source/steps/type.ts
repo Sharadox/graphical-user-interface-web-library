@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { BaseProperties, PartProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { Responsive } from "@sharadox/graphical-user-interface-web-library/responsive/type";
+import type { BaseProperties, PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { Responsive } from "@sharadox/sharadox-design-web-library/responsive/type";
 
 /** One step of a flow: its name and, under it, a few words. */
 export interface Step {

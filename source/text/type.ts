@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /** A heading's level, from 1 (the page's title) to 6. */
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;

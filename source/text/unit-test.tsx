@@ -1,10 +1,10 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { TEXT_KINDS, Text } from "@sharadox/graphical-user-interface-web-library/text";
-import type { TextKind } from "@sharadox/graphical-user-interface-web-library/text/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle, fontSizes } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { TEXT_KINDS, Text } from "@sharadox/sharadox-design-web-library/text";
+import type { TextKind } from "@sharadox/sharadox-design-web-library/text/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle, fontSizes } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 afterEach(cleanup);
 

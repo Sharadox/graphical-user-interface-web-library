@@ -3,7 +3,7 @@ import type {
   ValidityDetails,
   ValidityMessages,
   ValidityText,
-} from "@sharadox/graphical-user-interface-web-library/validity-message/type";
+} from "@sharadox/sharadox-design-web-library/validity-message/type";
 
 /** "1 character", "2 characters". */
 const characters = (count: string | undefined) => `${count} character${count === "1" ? "" : "s"}`;

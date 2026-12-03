@@ -1,5 +1,5 @@
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ChartAxesLook, ChartLook } from "@sharadox/graphical-user-interface-web-library/chart-frame/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ChartAxesLook, ChartLook } from "@sharadox/sharadox-design-web-library/chart-frame/type";
 
 /** Bars standing up from the bottom (`vertical`, the default) or lying from the side the text starts at. */
 export type BarChartOrientation = "vertical" | "horizontal";

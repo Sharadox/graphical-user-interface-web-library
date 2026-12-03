@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cropRectangle, roundRectangle } from "@sharadox/graphical-user-interface-web-library/crop-rectangle";
+import { cropRectangle, roundRectangle } from "@sharadox/sharadox-design-web-library/crop-rectangle";
 
 const WIDE = { width: 400, height: 200 };
 const TALL = { width: 200, height: 400 };

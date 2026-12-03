@@ -1,4 +1,4 @@
-import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
+import type { CheckboxProperties } from "@sharadox/sharadox-design-web-library/checkbox/type";
 
 /** What a radio group tells the checkboxes inside it: their shared name, the choice, and the group's looks. */
 export interface RadioGroupContextValue {

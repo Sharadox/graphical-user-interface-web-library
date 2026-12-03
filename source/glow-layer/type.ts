@@ -1,4 +1,4 @@
-import type { GlowBoundary } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { GlowBoundary } from "@sharadox/sharadox-design-web-library/box/type";
 
 export interface GlowLayerProperties {
   /** The look attributes it wears: its box's color, color style, glow position

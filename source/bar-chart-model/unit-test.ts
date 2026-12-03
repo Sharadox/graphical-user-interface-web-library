@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { barChartModel } from "@sharadox/graphical-user-interface-web-library/bar-chart-model";
-import type { BarChartModelOptions } from "@sharadox/graphical-user-interface-web-library/bar-chart-model/type";
-import type { ChartRectangle } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import { barChartModel } from "@sharadox/sharadox-design-web-library/bar-chart-model";
+import type { BarChartModelOptions } from "@sharadox/sharadox-design-web-library/bar-chart-model/type";
+import type { ChartRectangle } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 const options: BarChartModelOptions = {
   width: 480,

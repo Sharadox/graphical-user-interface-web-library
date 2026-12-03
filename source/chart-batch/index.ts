@@ -1,5 +1,5 @@
-import type { ChartBatch } from "@sharadox/graphical-user-interface-web-library/chart-batch/type";
-import type { ChartMark } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import type { ChartBatch } from "@sharadox/sharadox-design-web-library/chart-batch/type";
+import type { ChartMark } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 /**
  * A chart's marks gathered into batches drawn alike, the same for every renderer (an SVG group, a WebGL draw): bars

@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+- The library is now `@sharadox/sharadox-design-web-library`, Sharadox's own design system (was
+  `@sharadox/graphical-user-interface-web-library`). Nothing else changes: only the import name.
 - Sizes are named by their height and written as numbers: `16`, `24` (new), `32` (the default) and `48` (were small,
   medium and large), per breakpoint too; text and icons 10, 12, 14 and 16px; CSS values `--size-<height>-<value>`.
   Tags inside a tag field are one size down (a 16 field holds 16 tags without their outline). Box takes

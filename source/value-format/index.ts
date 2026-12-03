@@ -1,4 +1,4 @@
-import type { ValueFormat } from "@sharadox/graphical-user-interface-web-library/value-format/type";
+import type { ValueFormat } from "@sharadox/sharadox-design-web-library/value-format/type";
 
 /** Each number format made, by its locale and options: made once, as making one costs far more than using it. */
 const formats = new Map<string, Intl.NumberFormat>();

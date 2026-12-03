@@ -1,4 +1,4 @@
-import type { BaseProperties } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BaseProperties } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * A countdown builds on Box: every base property but content (it shows the time left), and its own.

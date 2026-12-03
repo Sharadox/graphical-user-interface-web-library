@@ -3,7 +3,7 @@ import type {
   BaseProperties,
   HorizontalPositionName,
   VerticalPositionName,
-} from "@sharadox/graphical-user-interface-web-library/box/type";
+} from "@sharadox/sharadox-design-web-library/box/type";
 
 /** What a popover's trigger takes, so it opens the panel and says so to assistive technology. */
 export interface PopoverTriggerAttributes {

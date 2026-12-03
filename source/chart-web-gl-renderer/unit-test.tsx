@@ -1,16 +1,16 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { BarChart } from "@sharadox/graphical-user-interface-web-library/bar-chart";
-import { CHART_WEB_GL_THRESHOLD } from "@sharadox/graphical-user-interface-web-library/chart-renderer";
-import { releaseSharedWebGl } from "@sharadox/graphical-user-interface-web-library/chart-web-gl-context";
-import { LineChart } from "@sharadox/graphical-user-interface-web-library/line-chart";
-import { PieChart } from "@sharadox/graphical-user-interface-web-library/pie-chart";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { leave, pointTo } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
+import { BarChart } from "@sharadox/sharadox-design-web-library/bar-chart";
+import { CHART_WEB_GL_THRESHOLD } from "@sharadox/sharadox-design-web-library/chart-renderer";
+import { releaseSharedWebGl } from "@sharadox/sharadox-design-web-library/chart-web-gl-context";
+import { LineChart } from "@sharadox/sharadox-design-web-library/line-chart";
+import { PieChart } from "@sharadox/sharadox-design-web-library/pie-chart";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { leave, pointTo } from "@sharadox/sharadox-design-web-library/test-fixture/chart-pointer";
 import {
   fakeWebGlContext,
   type FakeWebGlContext,
-} from "@sharadox/graphical-user-interface-web-library/test-fixture/web-gl-context";
+} from "@sharadox/sharadox-design-web-library/test-fixture/web-gl-context";
 
 let gl: ReturnType<typeof fakeWebGlContext>;
 let getContext: ReturnType<typeof vi.spyOn>;

@@ -5,7 +5,7 @@ import {
   shareOf,
   snap,
   widestTexts,
-} from "@sharadox/graphical-user-interface-web-library/track-value";
+} from "@sharadox/sharadox-design-web-library/track-value";
 
 const range = { minimum: 0, maximum: 100, step: 1 };
 

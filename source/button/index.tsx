@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useContext, type MouseEvent } from "react";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
-import { FormContext } from "@sharadox/graphical-user-interface-web-library/form-context";
-import type { BoxState } from "@sharadox/graphical-user-interface-web-library/box/type";
-import type { ButtonProperties } from "@sharadox/graphical-user-interface-web-library/button/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
+import { FormContext } from "@sharadox/sharadox-design-web-library/form-context";
+import type { BoxState } from "@sharadox/sharadox-design-web-library/box/type";
+import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
 
 /**
  * The button: a `<button>`, or with `href` a link (next/link's `Link`, or the site's own `link`) that looks the same,

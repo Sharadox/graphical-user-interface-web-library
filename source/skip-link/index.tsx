@@ -1,10 +1,10 @@
 "use client";
 import type { FocusEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import type { SkipLinkProperties } from "@sharadox/graphical-user-interface-web-library/skip-link/type";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import type { SkipLinkProperties } from "@sharadox/sharadox-design-web-library/skip-link/type";
 import styles from "./index.module.scss";
-import { defined } from "@sharadox/graphical-user-interface-web-library/box";
+import { defined } from "@sharadox/sharadox-design-web-library/box";
 
 /**
  * The page's first link, straight to its main content past the bar and menus. Hidden until the keyboard reaches it

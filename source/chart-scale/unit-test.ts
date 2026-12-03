@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { niceTicks, scale } from "@sharadox/graphical-user-interface-web-library/chart-scale";
+import { niceTicks, scale } from "@sharadox/sharadox-design-web-library/chart-scale";
 
 test("round ticks covering the values, about five of them", () => {
   expect(niceTicks(0, 87)).toEqual([0, 20, 40, 60, 80, 100]);

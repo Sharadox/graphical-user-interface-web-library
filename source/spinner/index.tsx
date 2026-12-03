@@ -1,7 +1,7 @@
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined } from "@sharadox/graphical-user-interface-web-library/box";
-import type { SpinnerProperties } from "@sharadox/graphical-user-interface-web-library/spinner/type";
+import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
+import type { SpinnerProperties } from "@sharadox/sharadox-design-web-library/spinner/type";
 import styles from "./index.module.scss";
 
 /**

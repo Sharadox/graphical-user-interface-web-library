@@ -1,4 +1,4 @@
-import type { TopLayerPlacement } from "@sharadox/graphical-user-interface-web-library/top-layer-position/type";
+import type { TopLayerPlacement } from "@sharadox/sharadox-design-web-library/top-layer-position/type";
 
 /** How a panel in the top layer sits by its anchor. */
 export interface TopLayerOptions {

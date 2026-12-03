@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ScrollArea } from "@sharadox/graphical-user-interface-web-library/scroll-area";
-import type { ScrollAreaProperties } from "@sharadox/graphical-user-interface-web-library/scroll-area/type";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
+import { ScrollArea } from "@sharadox/sharadox-design-web-library/scroll-area";
+import type { ScrollAreaProperties } from "@sharadox/sharadox-design-web-library/scroll-area/type";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 const observers: { callback: ResizeObserverCallback; observed: Element[]; disconnected: boolean }[] = [];
 

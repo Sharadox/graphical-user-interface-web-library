@@ -4,7 +4,7 @@ import {
   DIAL_CODES,
   internationalPhoneNumber,
   readPhoneNumber,
-} from "@sharadox/graphical-user-interface-web-library/phone-number";
+} from "@sharadox/sharadox-design-web-library/phone-number";
 
 test("every country with a flag has its calling code, digits only", () => {
   expect(Object.keys(DIAL_CODES).sort()).toEqual(Object.keys(FLAG_SVGS).sort());

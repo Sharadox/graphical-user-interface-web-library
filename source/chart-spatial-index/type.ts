@@ -1,4 +1,4 @@
-import type { ChartPoint } from "@sharadox/graphical-user-interface-web-library/chart-geometry/type";
+import type { ChartPoint } from "@sharadox/sharadox-design-web-library/chart-geometry/type";
 
 /** A chart's items indexed by where they are, to find the one under the pointer quickly among thousands. */
 export interface ChartSpatialIndex {

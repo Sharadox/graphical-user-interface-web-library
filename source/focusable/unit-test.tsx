@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { focusableElements } from "@sharadox/graphical-user-interface-web-library/focusable";
+import { focusableElements } from "@sharadox/sharadox-design-web-library/focusable";
 
 afterEach(cleanup);
 

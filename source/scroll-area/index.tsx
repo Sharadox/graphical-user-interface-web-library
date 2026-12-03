@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { ScrollAreaProperties } from "@sharadox/graphical-user-interface-web-library/scroll-area/type";
+import { Box, defined, insidePartProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { ScrollAreaProperties } from "@sharadox/sharadox-design-web-library/scroll-area/type";
 import styles from "./index.module.scss";
 
 /** The axis CSS snaps along, for each orientation. */

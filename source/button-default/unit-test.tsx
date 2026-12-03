@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { Button } from "@sharadox/graphical-user-interface-web-library/button";
-import { ButtonDefault } from "@sharadox/graphical-user-interface-web-library/button-default";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
 
 afterEach(cleanup);
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { topLayerPosition } from "@sharadox/graphical-user-interface-web-library/top-layer-position";
+import { topLayerPosition } from "@sharadox/sharadox-design-web-library/top-layer-position";
 
 // A field 200 by 40 at (100, 100), in a 1000 by 800 viewport; a panel 300 by 200.
 const ANCHOR = { top: 100, left: 100, width: 200, height: 40 };

@@ -6,7 +6,7 @@ import type {
   Positions,
   ScrollbarState,
   ScrollbarVariant,
-} from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
+} from "@sharadox/sharadox-design-web-library/interface-configuration/type";
 
 /** The color style that follows the device's light or dark preference. */
 export const INHERIT_COLOR_STYLE = "inherit";

@@ -1,9 +1,6 @@
-import type { Axis, AxisDeclarations } from "@sharadox/graphical-user-interface-web-library/box-axis/type";
-import { DEFAULT_INTERFACE } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import type {
-  HorizontalPosition,
-  Positions,
-} from "@sharadox/graphical-user-interface-web-library/interface-configuration/type";
+import type { Axis, AxisDeclarations } from "@sharadox/sharadox-design-web-library/box-axis/type";
+import { DEFAULT_INTERFACE } from "@sharadox/sharadox-design-web-library/interface-configuration";
+import type { HorizontalPosition, Positions } from "@sharadox/sharadox-design-web-library/interface-configuration/type";
 
 const GLASS = "blur(var(--glass-blur))";
 

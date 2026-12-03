@@ -1,10 +1,10 @@
 "use client";
 import { useId, useState } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
-import { Box, defined, insidePartProperties, partProperties } from "@sharadox/graphical-user-interface-web-library/box";
-import type { CheckboxProperties } from "@sharadox/graphical-user-interface-web-library/checkbox/type";
-import { RadioGroupContext } from "@sharadox/graphical-user-interface-web-library/radio-group-context";
-import type { RadioGroupProperties } from "@sharadox/graphical-user-interface-web-library/radio-group/type";
+import { Box, defined, insidePartProperties, partProperties } from "@sharadox/sharadox-design-web-library/box";
+import type { CheckboxProperties } from "@sharadox/sharadox-design-web-library/checkbox/type";
+import { RadioGroupContext } from "@sharadox/sharadox-design-web-library/radio-group-context";
+import type { RadioGroupProperties } from "@sharadox/sharadox-design-web-library/radio-group/type";
 import styles from "./index.module.scss";
 
 /**

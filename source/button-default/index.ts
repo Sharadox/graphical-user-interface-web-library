@@ -1,6 +1,6 @@
 "use client";
 import { createContext } from "react";
-import type { BoxLook } from "@sharadox/graphical-user-interface-web-library/box/type";
+import type { BoxLook } from "@sharadox/sharadox-design-web-library/box/type";
 
 /**
  * The look every `Button` inside takes by default, over its own (outlined, index) and under what is passed to it: a

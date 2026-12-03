@@ -2,9 +2,9 @@ import { join } from "node:path";
 import { compile } from "sass";
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { Wrapper } from "@sharadox/graphical-user-interface-web-library/wrapper";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { followsThePointer } from "@sharadox/graphical-user-interface-web-library/test-fixture/follows-the-pointer";
+import { Wrapper } from "@sharadox/sharadox-design-web-library/wrapper";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { followsThePointer } from "@sharadox/sharadox-design-web-library/test-fixture/follows-the-pointer";
 
 test("the page's width, any element, and every box look", () => {
   const { container } = render(

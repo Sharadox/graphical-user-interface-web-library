@@ -1,10 +1,10 @@
 import { renderToString } from "react-dom/server";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { PhoneField } from "@sharadox/graphical-user-interface-web-library/phone-field";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { checksRules } from "@sharadox/graphical-user-interface-web-library/test-fixture/checks-rules";
-import { speaksValidityMessages } from "@sharadox/graphical-user-interface-web-library/test-fixture/speaks-validity-messages";
+import { PhoneField } from "@sharadox/sharadox-design-web-library/phone-field";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { checksRules } from "@sharadox/sharadox-design-web-library/test-fixture/checks-rules";
+import { speaksValidityMessages } from "@sharadox/sharadox-design-web-library/test-fixture/speaks-validity-messages";
 
 afterEach(() => {
   cleanup();

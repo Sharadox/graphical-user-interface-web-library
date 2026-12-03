@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { CHART_WEB_GL_THRESHOLD, chartRenderer } from "@sharadox/graphical-user-interface-web-library/chart-renderer";
+import { CHART_WEB_GL_THRESHOLD, chartRenderer } from "@sharadox/sharadox-design-web-library/chart-renderer";
 
 test("automatically SVG up to the threshold, WebGL past it; either can be forced", () => {
   expect(CHART_WEB_GL_THRESHOLD).toBeGreaterThanOrEqual(2000);

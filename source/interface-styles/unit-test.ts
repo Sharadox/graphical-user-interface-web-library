@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { defineInterface } from "@sharadox/graphical-user-interface-web-library/interface-configuration";
-import { interfaceStyles } from "@sharadox/graphical-user-interface-web-library/interface-styles";
+import { defineInterface } from "@sharadox/sharadox-design-web-library/interface-configuration";
+import { interfaceStyles } from "@sharadox/sharadox-design-web-library/interface-styles";
 
 test("the interface's color, corner and line styles as remembered style groups, inherit being the device's", () => {
   const styles = interfaceStyles(defineInterface());

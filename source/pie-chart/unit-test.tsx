@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { PieChart } from "@sharadox/graphical-user-interface-web-library/pie-chart";
-import { buildsOnBox } from "@sharadox/graphical-user-interface-web-library/test-fixture/builds-on-box";
-import { compiledStyle } from "@sharadox/graphical-user-interface-web-library/test-fixture/compiled-style";
-import { leave, pointTo } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
-import { items, lookOf } from "@sharadox/graphical-user-interface-web-library/test-fixture/chart-pointer";
+import { PieChart } from "@sharadox/sharadox-design-web-library/pie-chart";
+import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
+import { leave, pointTo } from "@sharadox/sharadox-design-web-library/test-fixture/chart-pointer";
+import { items, lookOf } from "@sharadox/sharadox-design-web-library/test-fixture/chart-pointer";
 
 afterEach(() => {
   cleanup();
